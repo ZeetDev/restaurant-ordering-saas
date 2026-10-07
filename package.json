@@ -7,10 +7,13 @@
     "dev": "turbo dev",
     "lint": "turbo lint",
     "format": "turbo format",
-    "typecheck": "turbo typecheck"
+    "typecheck": "turbo typecheck",
+    "tree": "folder-tree",
+    "tree:save": "folder-tree --output TREE.md"
   },
   "devDependencies": {
     "@workspace/eslint-config": "workspace:*",
+    "@workspace/folder-tree": "workspace:*",
     "@workspace/typescript-config": "workspace:*",
     "prettier": "^3.9.9",
     "prettier-plugin-tailwindcss": "^0.8.1",

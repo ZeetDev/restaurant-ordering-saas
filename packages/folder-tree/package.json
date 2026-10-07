@@ -1,0 +1,12 @@
+{
+  "name": "@workspace/folder-tree",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "folder-tree": "./bin/folder-tree.mjs"
+  },
+  "engines": {
+    "node": ">=20.9.0"
+  }
+}

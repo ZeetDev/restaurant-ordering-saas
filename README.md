@@ -2,6 +2,22 @@
 
 This is a Next.js monorepo template with shadcn/ui.
 
+## Folder tree
+
+Print the repository's folder and file structure:
+
+```bash
+pnpm tree
+```
+
+Save the structure to `TREE.md`:
+
+```bash
+pnpm tree:save
+```
+
+Pass additional options after `--`, for example `pnpm tree -- --depth 3 apps/web`.
+
 ## Adding components
 
 To add components to your app, run the following command at the root of your `web` app:
