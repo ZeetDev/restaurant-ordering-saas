@@ -1,11 +1,19 @@
 {
-  "endOfLine": "lf",
-  "semi": false,
+  "semi": true,
   "singleQuote": false,
+  "trailingComma": "all",
   "tabWidth": 2,
-  "trailingComma": "es5",
-  "printWidth": 80,
+  "printWidth": 100,
+  "endOfLine": "lf",
   "plugins": ["prettier-plugin-tailwindcss"],
-  "tailwindStylesheet": "packages/ui/src/styles/globals.css",
-  "tailwindFunctions": ["cn", "cva"]
+  "tailwindStylesheet": "./packages/ui/src/styles/globals.css",
+  "tailwindFunctions": ["cn", "cva"],
+  "overrides": [
+    {
+      "files": ["*.md", "*.mdx"],
+      "options": {
+        "proseWrap": "preserve"
+      }
+    }
+  ]
 }

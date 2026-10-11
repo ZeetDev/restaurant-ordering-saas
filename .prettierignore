@@ -1,7 +1,10 @@
-dist/
-node_modules/
-.next/
-.turbo/
-coverage/
-pnpm-lock.yaml
+**/.next/
+**/.turbo/
+**/build/
+**/coverage/
+**/dist/
+**/node_modules/
+**/out/
 .pnpm-store/
+pnpm-lock.yaml
+TREE.md

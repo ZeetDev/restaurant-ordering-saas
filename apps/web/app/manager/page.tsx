@@ -3,5 +3,5 @@ export default function ManagerPage() {
     <main className="flex min-h-screen items-center justify-center">
       <h1 className="text-2xl font-semibold">Manager Dashboard</h1>
     </main>
-  )
+  );
 }

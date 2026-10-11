@@ -286,10 +286,10 @@ These components may use components from `packages/ui`.
 Example concept:
 
 ```tsx
-import { Button } from "@workspace/ui/components/button"
+import { Button } from "@workspace/ui/components/button";
 
 export function CustomerCartBar() {
-  return <Button>View Cart</Button>
+  return <Button>View Cart</Button>;
 }
 ```
 
@@ -375,20 +375,20 @@ They belong in the web app or a feature-specific location.
 
 Use this quick guide:
 
-| Component | Location |
-|---|---|
-| Button | `packages/ui` |
-| Input | `packages/ui` |
-| Dialog | `packages/ui` |
-| Badge | `packages/ui` |
-| ThemeProvider | `apps/web/components` |
-| AdminSidebar | `apps/web/components` |
-| KitchenOrderCard | `apps/web/components` or feature folder |
-| CustomerCart | web feature/component |
-| MenuItemCard | web feature/component |
-| TableBill | web feature/component |
-| OrderStatusBadge primitive | possibly `packages/ui` if generic |
-| Restaurant-aware order status component | web feature/component |
+| Component                               | Location                                |
+| --------------------------------------- | --------------------------------------- |
+| Button                                  | `packages/ui`                           |
+| Input                                   | `packages/ui`                           |
+| Dialog                                  | `packages/ui`                           |
+| Badge                                   | `packages/ui`                           |
+| ThemeProvider                           | `apps/web/components`                   |
+| AdminSidebar                            | `apps/web/components`                   |
+| KitchenOrderCard                        | `apps/web/components` or feature folder |
+| CustomerCart                            | web feature/component                   |
+| MenuItemCard                            | web feature/component                   |
+| TableBill                               | web feature/component                   |
+| OrderStatusBadge primitive              | possibly `packages/ui` if generic       |
+| Restaurant-aware order status component | web feature/component                   |
 
 Simple rule:
 
@@ -798,7 +798,7 @@ That is how the web app can import shared components directly.
 A typical generated monorepo import may look like:
 
 ```tsx
-import { Button } from "@workspace/ui/components/button"
+import { Button } from "@workspace/ui/components/button";
 ```
 
 Always confirm the actual package name from:
@@ -810,7 +810,7 @@ packages/ui/package.json
 Do not create deep relative imports such as:
 
 ```tsx
-import { Button } from "../../../../packages/ui/src/components/button"
+import { Button } from "../../../../packages/ui/src/components/button";
 ```
 
 That defeats the purpose of workspace packages.
@@ -1466,17 +1466,17 @@ Then commit and push normally.
 
 # 51. Dependency Ownership Examples
 
-| Dependency | Recommended location |
-|---|---|
-| `@tanstack/react-query` | `apps/web` |
-| `zustand` | `apps/web` |
-| `react-hook-form` | `apps/web` |
-| `zod` | web initially; shared contract package later if needed |
-| `@supabase/supabase-js` | `apps/web` / backend-related package when architecture requires |
-| `date-fns` | wherever actually used |
-| shadcn component dependency | usually `packages/ui` |
-| UI-only primitive library | `packages/ui` if used by shared components |
-| Sass | `apps/web` when used by web styles |
+| Dependency                  | Recommended location                                            |
+| --------------------------- | --------------------------------------------------------------- |
+| `@tanstack/react-query`     | `apps/web`                                                      |
+| `zustand`                   | `apps/web`                                                      |
+| `react-hook-form`           | `apps/web`                                                      |
+| `zod`                       | web initially; shared contract package later if needed          |
+| `@supabase/supabase-js`     | `apps/web` / backend-related package when architecture requires |
+| `date-fns`                  | wherever actually used                                          |
+| shadcn component dependency | usually `packages/ui`                                           |
+| UI-only primitive library   | `packages/ui` if used by shared components                      |
+| Sass                        | `apps/web` when used by web styles                              |
 
 ---
 

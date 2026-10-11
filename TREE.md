@@ -2,9 +2,16 @@ restaurant-ordering-saas/
 ├── apps/
 │   └── web/
 │       ├── app/
-│       │   ├── (admin)/
-│       │   ├── (customer)/
-│       │   ├── (kitchen)/
+│       │   ├── cashier/
+│       │   │   └── page.tsx
+│       │   ├── floor-staff/
+│       │   │   └── page.tsx
+│       │   ├── kitchen/
+│       │   │   └── page.tsx
+│       │   ├── manager/
+│       │   │   └── page.tsx
+│       │   ├── owner/
+│       │   │   └── page.tsx
 │       │   ├── favicon.ico
 │       │   ├── layout.tsx
 │       │   └── page.tsx
@@ -17,7 +24,6 @@ restaurant-ordering-saas/
 │       │   └── .gitkeep
 │       ├── components.json
 │       ├── eslint.config.js
-│       ├── next-env.d.ts
 │       ├── next.config.ts
 │       ├── package.json
 │       ├── postcss.config.mjs
@@ -26,8 +32,10 @@ restaurant-ordering-saas/
 │   ├── eslint-config/
 │   │   ├── base.js
 │   │   ├── next.js
+│   │   ├── node.js
 │   │   ├── package.json
 │   │   ├── react-internal.js
+│   │   ├── react.js
 │   │   └── README.md
 │   ├── folder-tree/
 │   │   ├── bin/
@@ -57,7 +65,8 @@ restaurant-ordering-saas/
 │       ├── postcss.config.mjs
 │       ├── tsconfig.json
 │       └── tsconfig.lint.json
-├── .eslintrc.js
+├── .editorconfig
+├── .gitattributes
 ├── .gitignore
 ├── .npmrc
 ├── .prettierignore

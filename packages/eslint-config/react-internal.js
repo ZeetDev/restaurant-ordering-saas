@@ -1,16 +1,18 @@
-import pluginReactHooks from "eslint-plugin-react-hooks"
-import globals from "globals"
+import { defineConfig } from "eslint/config";
+import globals from "globals";
 
-import { config as baseConfig } from "./base.js"
+import { reactConfig } from "./react.js";
 
 /**
  * A custom ESLint configuration for libraries that use React.
  *
  * @type {import("eslint").Linter.Config[]}
  */
-export const config = [
-  ...baseConfig,
+export const config = defineConfig([
+  ...reactConfig,
   {
+    name: "workspace/react",
+    files: ["**/*.{js,mjs,cjs,jsx,ts,tsx}"],
     languageOptions: {
       globals: {
         ...globals.serviceworker,
@@ -18,5 +20,4 @@ export const config = [
       },
     },
   },
-  pluginReactHooks.configs.flat.recommended,
-]
+]);
