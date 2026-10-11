@@ -1,7 +1,8 @@
 import "@workspace/ui/globals.css";
 
-import { cn } from "@workspace/ui/lib/utils";
 import { Figtree, Geist_Mono } from "next/font/google";
+
+import { cn } from "@workspace/ui/lib/utils";
 
 import { ThemeProvider } from "@/components/theme-provider";
 

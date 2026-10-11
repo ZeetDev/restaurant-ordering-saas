@@ -11,16 +11,24 @@ export const tailwindConfig = defineConfig([
   {
     name: "workspace/tailwind",
     files: ["**/*.{js,mjs,cjs,jsx,ts,tsx}"],
-    ...betterTailwindcss.configs.correctness,
+    ...betterTailwindcss.configs["recommended-error"],
     rules: {
-      ...betterTailwindcss.configs.correctness.rules,
-      "better-tailwindcss/no-duplicate-classes": "error",
-      "better-tailwindcss/no-unnecessary-whitespace": "error",
+      ...betterTailwindcss.configs["recommended-error"].rules,
+      "better-tailwindcss/enforce-consistent-variant-order": "error",
+
+      // Prettier owns line wrapping; canonical classes cover the other disabled rules.
+      "better-tailwindcss/enforce-consistent-important-position": "off",
+      "better-tailwindcss/enforce-consistent-line-wrapping": "off",
+      "better-tailwindcss/enforce-consistent-variable-syntax": "off",
+      "better-tailwindcss/enforce-logical-properties": "off",
+      "better-tailwindcss/enforce-shorthand-classes": "off",
     },
     settings: {
       "better-tailwindcss": {
         cwd: tailwindDirectory,
+        detectComponentClasses: true,
         entryPoint: tailwindEntryPoint,
+        rootFontSize: 16,
       },
     },
   },

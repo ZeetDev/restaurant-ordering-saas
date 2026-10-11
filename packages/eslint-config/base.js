@@ -45,7 +45,22 @@ export const config = defineConfig([
       ],
       eqeqeq: ["error", "always", { null: "ignore" }],
       "simple-import-sort/exports": "error",
-      "simple-import-sort/imports": "error",
+      "simple-import-sort/imports": [
+        "error",
+        {
+          groups: [
+            ["^\\u0000"],
+            ["^node:"],
+            ["^react(?:$|/)", "^next(?:$|/)"],
+            ["^@?\\w"],
+            ["^@/types", "^@/lib", "^@/hooks"],
+            ["^@/components"],
+            ["^@/"],
+            ["^\\.\\.(?!/?$)", "^\\.\\./?$"],
+            ["^\\./(?=.*/)(?!/?$)", "^\\.(?!/?$)", "^\\./?$"],
+          ],
+        },
+      ],
       "turbo/no-undeclared-env-vars": "warn",
     },
   },
