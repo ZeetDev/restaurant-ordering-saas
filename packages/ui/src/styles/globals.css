@@ -9,6 +9,27 @@
 
 @theme inline {
   --font-heading: var(--font-sans);
+  --color-restaurant-primary: var(--restaurant-color-primary);
+  --color-restaurant-hover: var(--restaurant-color-hover);
+  --color-restaurant-soft: var(--restaurant-color-soft);
+  --color-restaurant-accent: var(--restaurant-color-accent);
+  --color-restaurant-accent-soft: var(--restaurant-color-accent-soft);
+  --color-restaurant-text: var(--restaurant-color-text);
+  --color-restaurant-secondary: var(--restaurant-color-secondary);
+  --color-restaurant-bg: var(--restaurant-color-bg);
+  --color-restaurant-surface: var(--restaurant-color-surface);
+  --color-restaurant-border: var(--restaurant-color-border);
+  --color-restaurant-success: var(--restaurant-color-success);
+  --color-restaurant-warning: var(--restaurant-color-warning);
+  --color-restaurant-error: var(--restaurant-color-error);
+  --color-restaurant-info: var(--restaurant-color-info);
+  --color-restaurant-success-ink: var(--restaurant-color-success-ink);
+  --color-restaurant-success-soft: var(--restaurant-color-success-soft);
+  --color-restaurant-warning-ink: var(--restaurant-color-warning-ink);
+  --color-restaurant-warning-soft: var(--restaurant-color-warning-soft);
+  --color-restaurant-error-ink: var(--restaurant-color-error-ink);
+  --color-restaurant-error-soft: var(--restaurant-color-error-soft);
+  --color-restaurant-coral-ink: var(--restaurant-color-coral-ink);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -51,72 +72,130 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --restaurant-color-primary: #6f7d5b;
+  --restaurant-color-hover: #5c694c;
+  --restaurant-color-soft: #e9eee4;
+  --restaurant-color-accent: #111310;
+  --restaurant-color-accent-soft: #eef0ea;
+  --restaurant-color-text: #171a16;
+  --restaurant-color-secondary: #747a71;
+  --restaurant-color-bg: #f3f4f0;
+  --restaurant-color-surface: #ffffff;
+  --restaurant-color-border: #e3e6df;
+  --restaurant-color-success: #3e8a57;
+  --restaurant-color-warning: #d9a126;
+  --restaurant-color-error: #c95349;
+  --restaurant-color-info: #62786a;
+  --restaurant-color-success-ink: #2e7044;
+  --restaurant-color-success-soft: #e8f3ea;
+  --restaurant-color-warning-ink: #855f12;
+  --restaurant-color-warning-soft: #fbf3dd;
+  --restaurant-color-error-ink: #983c35;
+  --restaurant-color-error-soft: #fae9e7;
+  --restaurant-color-coral-ink: #a34a3e;
+  --restaurant-color-on-primary: #000000;
+
+  --background: var(--restaurant-color-bg);
+  --foreground: var(--restaurant-color-text);
+  --card: var(--restaurant-color-surface);
+  --card-foreground: var(--restaurant-color-text);
+  --popover: var(--restaurant-color-surface);
+  --popover-foreground: var(--restaurant-color-text);
+  --primary: var(--restaurant-color-primary);
+  --primary-foreground: var(--restaurant-color-on-primary);
+  --secondary: var(--restaurant-color-soft);
+  --secondary-foreground: var(--restaurant-color-text);
+  --muted: var(--restaurant-color-accent-soft);
+  --muted-foreground: var(--restaurant-color-secondary);
+  --accent: var(--restaurant-color-soft);
+  --accent-foreground: var(--restaurant-color-text);
+  --destructive: var(--restaurant-color-error);
+  --border: var(--restaurant-color-border);
+  --input: var(--restaurant-color-border);
+  --ring: var(--restaurant-color-primary);
+  --chart-1: var(--restaurant-color-primary);
+  --chart-2: var(--restaurant-color-success);
+  --chart-3: var(--restaurant-color-warning);
+  --chart-4: var(--restaurant-color-info);
+  --chart-5: var(--restaurant-color-error);
+  --radius: 1.125rem;
+  --sidebar: var(--restaurant-color-accent);
+  --sidebar-foreground: var(--restaurant-color-surface);
+  --sidebar-primary: var(--restaurant-color-primary);
+  --sidebar-primary-foreground: var(--restaurant-color-on-primary);
+  --sidebar-accent: var(--restaurant-color-hover);
+  --sidebar-accent-foreground: var(--restaurant-color-surface);
+  --sidebar-border: var(--restaurant-color-hover);
+  --sidebar-ring: var(--restaurant-color-primary);
+}
+
+:root[data-color-theme="ocean"] {
+  --restaurant-color-primary: #336477;
+  --restaurant-color-hover: #285264;
+  --restaurant-color-soft: #e4eff3;
+  --restaurant-color-on-primary: #ffffff;
+}
+
+:root[data-color-theme="clay"] {
+  --restaurant-color-primary: #a64f3c;
+  --restaurant-color-hover: #89402f;
+  --restaurant-color-soft: #f7e8e3;
+  --restaurant-color-on-primary: #ffffff;
+}
+
+:root[data-color-theme="plum"] {
+  --restaurant-color-primary: #76566f;
+  --restaurant-color-hover: #61465c;
+  --restaurant-color-soft: #f1e8ef;
+  --restaurant-color-on-primary: #ffffff;
+}
+
+:root[data-color-theme="indigo"] {
+  --restaurant-color-primary: #52638f;
+  --restaurant-color-hover: #414f75;
+  --restaurant-color-soft: #e8ebf5;
+  --restaurant-color-on-primary: #ffffff;
+}
+
+:root[data-color-theme="marigold"] {
+  --restaurant-color-primary: #9b6b13;
+  --restaurant-color-hover: #7e560e;
+  --restaurant-color-soft: #faf0d9;
+  --restaurant-color-on-primary: #000000;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: #10120f;
+  --foreground: #f4f6f1;
+  --card: #181b17;
+  --card-foreground: #f4f6f1;
+  --popover: #181b17;
+  --popover-foreground: #f4f6f1;
+  --primary: var(--restaurant-color-primary);
+  --primary-foreground: var(--restaurant-color-on-primary);
+  --secondary: color-mix(in srgb, var(--restaurant-color-primary) 18%, #1d211b);
+  --secondary-foreground: #f4f6f1;
+  --muted: #22261f;
+  --muted-foreground: #b3baae;
+  --accent: color-mix(in srgb, var(--restaurant-color-primary) 24%, #181b17);
+  --accent-foreground: #f4f6f1;
+  --destructive: #e17168;
+  --border: #30362d;
+  --input: #394037;
+  --ring: var(--restaurant-color-primary);
+  --chart-1: var(--restaurant-color-primary);
+  --chart-2: #68ad7c;
+  --chart-3: #e3b64c;
+  --chart-4: #839b8d;
+  --chart-5: #e17168;
+  --sidebar: #0b0d0a;
+  --sidebar-foreground: #f4f6f1;
+  --sidebar-primary: var(--restaurant-color-primary);
+  --sidebar-primary-foreground: var(--restaurant-color-on-primary);
+  --sidebar-accent: color-mix(in srgb, var(--restaurant-color-primary) 20%, #151814);
+  --sidebar-accent-foreground: #f4f6f1;
+  --sidebar-border: #282d26;
+  --sidebar-ring: var(--restaurant-color-primary);
 }
 
 @layer base {
@@ -125,5 +204,12 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+  ::selection {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  html {
+    scrollbar-color: var(--muted-foreground) var(--background);
   }
 }
