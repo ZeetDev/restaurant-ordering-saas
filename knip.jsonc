@@ -1,0 +1,40 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "treatConfigHintsAsErrors": true,
+  "treatTagHintsAsErrors": true,
+  "rules": {
+    "cycles": "error",
+  },
+  "workspaces": {
+    "apps/web": {
+      // Installed for upcoming product features; new unused dependencies still fail the check.
+      "ignoreDependencies": [
+        "@hookform/resolvers",
+        "@hugeicons/core-free-icons",
+        "@hugeicons/react",
+        "@supabase/ssr",
+        "@supabase/supabase-js",
+        "@tanstack/react-query",
+        "date-fns",
+        "lucide-react",
+        "react-hook-form",
+        "sonner",
+        "zod",
+        "zustand",
+      ],
+    },
+    "packages/ui": {
+      // Shared UI dependencies reserved for components that have not been added yet.
+      "ignoreDependencies": [
+        "@hugeicons/core-free-icons",
+        "@hugeicons/react",
+        "next-themes",
+        "zod",
+      ],
+    },
+    "packages/typescript-config": {
+      // Resolved by each consuming Next.js application, not by this config-only package.
+      "ignoreUnresolved": ["next"],
+    },
+  },
+}

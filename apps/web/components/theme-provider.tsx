@@ -2,6 +2,7 @@
 
 import * as React from "react";
 
+import { MotionConfig } from "motion/react";
 import { ThemeProvider as NextThemesProvider, useTheme } from "next-themes";
 
 function ThemeProvider({ children, ...props }: React.ComponentProps<typeof NextThemesProvider>) {
@@ -13,8 +14,10 @@ function ThemeProvider({ children, ...props }: React.ComponentProps<typeof NextT
       disableTransitionOnChange
       {...props}
     >
-      <ThemeHotkey />
-      {children}
+      <MotionConfig reducedMotion="user">
+        <ThemeHotkey />
+        {children}
+      </MotionConfig>
     </NextThemesProvider>
   );
 }
