@@ -1,0 +1,30 @@
+import Link from "next/link";
+
+const items = [
+  { id: "colors", label: "Colors", href: "/design-system/colors" },
+  { id: "buttons", label: "Buttons", href: "/design-system/buttons" },
+] as const;
+
+export function DesignSystemNav({ current }: { current: (typeof items)[number]["id"] }) {
+  return (
+    <nav aria-label="Design system" className="mt-8 border-b border-border">
+      <ul className="flex gap-7">
+        {items.map((item) => {
+          const active = item.id === current;
+
+          return (
+            <li key={item.id}>
+              <Link
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className="relative block py-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring aria-[current=page]:text-foreground aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-0 aria-[current=page]:after:-bottom-px aria-[current=page]:after:h-0.5 aria-[current=page]:after:bg-primary"
+              >
+                {item.label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}

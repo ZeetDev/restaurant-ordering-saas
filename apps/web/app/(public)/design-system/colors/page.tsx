@@ -1,3 +1,4 @@
+import { DesignSystemNav } from "@/components/design-system-nav";
 import { ThemeCustomizer } from "@/components/theme/theme-customizer";
 
 const colorGroups = [
@@ -69,6 +70,8 @@ export default function ColorsPage() {
             <dd className="font-medium">21</dd>
           </dl>
         </header>
+
+        <DesignSystemNav current="colors" />
 
         <ThemeCustomizer />
 
