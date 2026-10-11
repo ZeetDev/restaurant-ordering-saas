@@ -4,6 +4,7 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import globals from "globals";
 
 import { config as baseConfig } from "./base.js";
+import { tailwindConfig } from "./tailwind.js";
 
 /**
  * A custom ESLint configuration for libraries that use Next.js.
@@ -12,6 +13,7 @@ import { config as baseConfig } from "./base.js";
  */
 export const nextJsConfig = defineConfig([
   ...baseConfig,
+  ...tailwindConfig,
   {
     name: "workspace/next",
     files: ["**/*.{js,mjs,cjs,jsx,ts,tsx}"],

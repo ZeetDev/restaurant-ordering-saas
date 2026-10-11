@@ -12,6 +12,14 @@ Shared ESLint 10 flat configurations for the workspace.
   `@workspace/ui`.
 - `@workspace/eslint-config/next-js`: Next.js applications with Core Web
   Vitals rules.
+- `@workspace/eslint-config/tailwind`: Tailwind CSS v4 correctness rules using
+  the shared UI stylesheet. It is already included by the Next.js and browser
+  React presets.
+
+The base preset removes unused imports, reports unused variables, and sorts
+imports and exports. Tailwind class formatting remains owned by Prettier;
+ESLint checks Tailwind correctness and duplicate classes without competing
+with Prettier's class sorter.
 
 Each workspace owns a small `eslint.config.js` and exports the appropriate
 preset. For example, a future backend package can use:

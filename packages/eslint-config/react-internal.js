@@ -2,6 +2,7 @@ import { defineConfig } from "eslint/config";
 import globals from "globals";
 
 import { reactConfig } from "./react.js";
+import { tailwindConfig } from "./tailwind.js";
 
 /**
  * A custom ESLint configuration for libraries that use React.
@@ -10,6 +11,7 @@ import { reactConfig } from "./react.js";
  */
 export const config = defineConfig([
   ...reactConfig,
+  ...tailwindConfig,
   {
     name: "workspace/react",
     files: ["**/*.{js,mjs,cjs,jsx,ts,tsx}"],
