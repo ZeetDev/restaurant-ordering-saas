@@ -86,7 +86,7 @@ export function ThemeCustomizer() {
                   type="button"
                   aria-pressed={selected}
                   onClick={() => setColorTheme(option.id)}
-                  className="flex min-h-11 min-w-0 items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-left text-sm font-medium transition-[color,background-color,border-color,box-shadow] duration-200 ease-out hover:border-[var(--theme-option-color)] hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-option-color)] xl:px-2 xl:text-[0.8125rem]"
+                  className="flex min-h-11 min-w-0 items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-left text-sm font-medium transition-[color,background-color,border-color,box-shadow] duration-200 ease-out hover:border-(--theme-option-color) hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--theme-option-color) xl:px-2 xl:text-[0.8125rem]"
                   style={optionStyle}
                 >
                   <span

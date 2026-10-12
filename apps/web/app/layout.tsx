@@ -1,6 +1,6 @@
 import "@workspace/ui/globals.css";
 
-import { Figtree, Geist_Mono } from "next/font/google";
+import { DM_Sans, Geist_Mono } from "next/font/google";
 import Script from "next/script";
 
 import { cn } from "@workspace/ui/lib/utils";
@@ -8,7 +8,7 @@ import { cn } from "@workspace/ui/lib/utils";
 import { COLOR_THEME_BOOT_SCRIPT } from "@/components/theme/color-themes";
 import { ThemeProvider } from "@/components/theme-provider";
 
-const figtree = Figtree({ subsets: ["latin"], variable: "--font-sans" });
+const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-dm-sans" });
 
 const fontMono = Geist_Mono({
   subsets: ["latin"],
@@ -24,7 +24,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={cn("antialiased", fontMono.variable, "font-sans", figtree.variable)}
+      className={cn("font-sans", dmSans.variable, fontMono.variable)}
     >
       <Script id="restaurant-color-theme" strategy="beforeInteractive">
         {COLOR_THEME_BOOT_SCRIPT}

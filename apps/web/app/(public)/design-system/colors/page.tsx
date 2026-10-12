@@ -9,45 +9,46 @@ const colorGroups = [
       ["Primary", "restaurant.color.primary", "Theme value", "--restaurant-color-primary"],
       ["Hover", "restaurant.color.hover", "Theme value", "--restaurant-color-hover"],
       ["Soft", "restaurant.color.soft", "Theme value", "--restaurant-color-soft"],
-      ["Accent", "restaurant.color.accent", "stone-950", "--restaurant-color-accent"],
+      ["Accent", "restaurant.color.accent", "#111310", "--restaurant-color-accent"],
       [
         "Accent soft",
         "restaurant.color.accentSoft",
-        "stone-100",
+        "warm neutral",
         "--restaurant-color-accent-soft",
       ],
-      ["Text", "restaurant.color.text", "stone-950", "--restaurant-color-text"],
-      ["Secondary", "restaurant.color.secondary", "stone-500", "--restaurant-color-secondary"],
-      ["Background", "restaurant.color.bg", "stone-50", "--restaurant-color-bg"],
-      ["Surface", "restaurant.color.surface", "near-white", "--restaurant-color-surface"],
-      ["Border", "restaurant.color.border", "stone-200", "--restaurant-color-border"],
+      ["Text", "restaurant.color.text", "#171A16", "--restaurant-color-text"],
+      ["Secondary", "restaurant.color.secondary", "AA text", "--restaurant-color-secondary"],
+      ["Background", "restaurant.color.bg", "#F3F4F0", "--restaurant-color-bg"],
+      ["Surface", "restaurant.color.surface", "tinted white", "--restaurant-color-surface"],
+      ["Border", "restaurant.color.border", "#E3E6DF", "--restaurant-color-border"],
     ],
   },
   {
     name: "Feedback",
     description: "Operational states for orders, payments, and service alerts.",
     colors: [
-      ["Success", "restaurant.color.success", "green-400", "--restaurant-color-success"],
-      ["Success ink", "restaurant.color.successInk", "green-700", "--restaurant-color-success-ink"],
+      ["Success", "restaurant.color.success", "#3E8A57", "--restaurant-color-success"],
+      ["Success ink", "restaurant.color.successInk", "#2E7044", "--restaurant-color-success-ink"],
       [
         "Success soft",
         "restaurant.color.successSoft",
-        "green-50",
+        "#E8F3EA",
         "--restaurant-color-success-soft",
       ],
-      ["Warning", "restaurant.color.warning", "amber-400", "--restaurant-color-warning"],
-      ["Warning ink", "restaurant.color.warningInk", "amber-700", "--restaurant-color-warning-ink"],
+      ["Warning", "restaurant.color.warning", "#D9A126", "--restaurant-color-warning"],
+      ["Warning ink", "restaurant.color.warningInk", "#855F12", "--restaurant-color-warning-ink"],
       [
         "Warning soft",
         "restaurant.color.warningSoft",
-        "amber-50",
+        "#FBF3DD",
         "--restaurant-color-warning-soft",
       ],
-      ["Error", "restaurant.color.error", "red-400", "--restaurant-color-error"],
-      ["Error ink", "restaurant.color.errorInk", "red-700", "--restaurant-color-error-ink"],
-      ["Error soft", "restaurant.color.errorSoft", "red-50", "--restaurant-color-error-soft"],
-      ["Info", "restaurant.color.info", "sky-400", "--restaurant-color-info"],
-      ["Coral ink", "restaurant.color.coralInk", "orange-700", "--restaurant-color-coral-ink"],
+      ["Error", "restaurant.color.error", "#C95349", "--restaurant-color-error"],
+      ["Error ink", "restaurant.color.errorInk", "#983C35", "--restaurant-color-error-ink"],
+      ["Error soft", "restaurant.color.errorSoft", "#FAE9E7", "--restaurant-color-error-soft"],
+      ["Info", "restaurant.color.info", "#62786A", "--restaurant-color-info"],
+      ["Info soft", "restaurant.color.infoSoft", "pale blue", "--restaurant-color-info-soft"],
+      ["Coral ink", "restaurant.color.coralInk", "warm red", "--restaurant-color-coral-ink"],
     ],
   },
 ] as const;
@@ -68,11 +69,11 @@ export default function ColorsPage() {
           </div>
           <dl className="grid grid-cols-2 gap-x-8 gap-y-2 text-sm tabular-nums">
             <dt className="text-muted-foreground">Source</dt>
-            <dd className="font-medium">Tailwind CSS</dd>
+            <dd className="font-medium">Penpot / OKLCH</dd>
             <dt className="text-muted-foreground">Token set</dt>
             <dd className="font-medium">restaurant-core</dd>
             <dt className="text-muted-foreground">Colors</dt>
-            <dd className="font-medium">21</dd>
+            <dd className="font-medium">22</dd>
           </dl>
         </header>
 

@@ -1,13 +1,5 @@
 import { Button } from "@workspace/ui/components/button";
-import {
-  ArrowRight,
-  Check,
-  Download,
-  MoreHorizontal,
-  Plus,
-  RefreshCw,
-  Trash2,
-} from "lucide-react";
+import { ArrowRight, Check, Download, MoreHorizontal, Plus, RefreshCw, Trash2 } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { DesignSystemNav } from "@/components/design-system-nav";
@@ -134,8 +126,8 @@ export default function ButtonsPage() {
               Interaction states
             </h2>
             <p className="mt-3 text-sm/6 text-muted-foreground">
-              Every state remains recognizable without relying on movement alone. Use Tab to try
-              the real keyboard focus treatment.
+              Every state remains recognizable without relying on movement alone. Use Tab to try the
+              real keyboard focus treatment.
             </p>
           </div>
 

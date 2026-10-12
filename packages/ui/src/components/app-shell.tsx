@@ -1,0 +1,70 @@
+import { cn } from "cn";
+import type { ComponentProps, ReactNode } from "react";
+
+type StaffAppShellProps = ComponentProps<"div"> & {
+  sidebar: ReactNode;
+  header?: ReactNode;
+  children: ReactNode;
+};
+
+function StaffAppShell({ children, className, header, sidebar, ...props }: StaffAppShellProps) {
+  return (
+    <div
+      {...props}
+      data-slot="staff-app-shell"
+      className={cn(
+        "min-h-dvh bg-background text-foreground lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)]",
+        className,
+      )}
+    >
+      <aside className="hidden min-h-dvh bg-sidebar text-sidebar-foreground lg:block">
+        <div className="sticky top-0 h-dvh overflow-y-auto">{sidebar}</div>
+      </aside>
+      <div className="min-w-0">
+        {header ? (
+          <header className="sticky top-0 z-30 border-b border-border bg-card/96 backdrop-blur-sm">
+            {header}
+          </header>
+        ) : null}
+        <main>{children}</main>
+      </div>
+    </div>
+  );
+}
+
+type CustomerAppShellProps = ComponentProps<"div"> & {
+  header?: ReactNode;
+  bottomNavigation?: ReactNode;
+  children: ReactNode;
+};
+
+function CustomerAppShell({
+  bottomNavigation,
+  children,
+  className,
+  header,
+  ...props
+}: CustomerAppShellProps) {
+  return (
+    <div
+      {...props}
+      data-slot="customer-app-shell"
+      className={cn("mx-auto min-h-dvh w-full max-w-lg bg-background text-foreground", className)}
+    >
+      {header ? (
+        <header className="sticky top-0 z-30 bg-background/96 backdrop-blur-sm">{header}</header>
+      ) : null}
+      <main className={cn(bottomNavigation && "pb-28")}>{children}</main>
+      {bottomNavigation ? (
+        <nav
+          aria-label="Customer navigation"
+          className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-lg bg-background/96 px-5 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-sm"
+        >
+          {bottomNavigation}
+        </nav>
+      ) : null}
+    </div>
+  );
+}
+
+export { CustomerAppShell, StaffAppShell };

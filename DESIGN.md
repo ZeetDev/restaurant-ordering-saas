@@ -1,0 +1,56 @@
+# Restaurant Ordering Design System
+
+## Direction
+
+Warm, food-first product UI. Use a restrained sage palette, softly tinted neutrals, clear operational statuses, and DM Sans throughout. Customer surfaces are comfortable and mobile-first. Staff surfaces are denser but must remain readable at a glance.
+
+## Color
+
+- Brand sage: `#6F7D5B`, used for identity and selected surfaces.
+- Interactive sage: `#5C694C`, used behind white normal-sized text to meet WCAG AA.
+- Action ink: `#111310`.
+- Background: `#F3F4F0`.
+- Surface: `#FFFFFF`.
+- Text: `#171A16`.
+- Secondary text: `#686E65`; the lighter Penpot neutral `#747A71` is reserved for non-text decoration or large text.
+- Border: `#E3E6DF`.
+- Soft sage: `#E9EEE4`.
+- Success: `#3E8A57`, ink `#2E7044`, soft `#E8F3EA`.
+- Warning: `#D9A126`, ink `#855F12`, soft `#FBF3DD`.
+- Error: `#C95349`, ink `#983C35`, soft `#FAE9E7`.
+- Info: `#62786A`, with a pale blue-green surface.
+
+## Typography
+
+Use DM Sans as the single interface family.
+
+- Display: 32/38, 700.
+- Title: 24/30, 700.
+- Heading: 18/24, 700.
+- Body: 14/21, 400.
+- Label: 14/19, 600.
+- Caption: 12/18, 400 or 600.
+
+Avoid interface text below 12 pixels. Use tabular numerals for totals, times, tokens, and order identifiers.
+
+## Spacing and Shape
+
+Use an 8 pixel spacing rhythm with 20 pixel mobile page gutters. Controls are at least 44 pixels tall. Default app buttons are 48 pixels tall; checkout and primary submit actions may be 56 pixels. Use 14 pixel control radii, 20 pixel card radii, and pill radii for statuses and primary buttons.
+
+## Components
+
+- Buttons: primary sage, ink, tonal, outline, ghost, and destructive variants. Include hover, focus, active, disabled, and loading states.
+- Fields: labels remain visible outside controls; descriptions and errors use semantic text and `aria-describedby`.
+- Status badges: color, icon, and label are always paired.
+- Notices: use a full tinted surface with a leading icon, never a decorative side stripe.
+- Customer shell: compact top bar, generous content gutter, and a touch-friendly bottom navigation.
+- Staff shell: dark stationary sidebar, light content area, and a clear top bar with live operational context.
+- Loading: use content-shaped skeletons rather than blocking spinners.
+
+## Motion
+
+Use 150 to 250 millisecond state transitions with ease-out curves. Respect reduced motion. Motion explains feedback or state changes only.
+
+## Responsive Behavior
+
+Customer screens are designed from 390 pixels upward. Staff screens use a persistent sidebar at desktop widths and collapse navigation below 1024 pixels. Tables should become stacked records or horizontally scroll within a labeled region, never shrink text below the minimum type scale.
