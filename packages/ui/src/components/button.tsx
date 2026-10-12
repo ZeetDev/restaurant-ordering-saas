@@ -18,7 +18,7 @@ const buttonVariants = cva(
         ghost:
           "text-foreground hover:bg-muted aria-expanded:bg-muted aria-expanded:text-foreground",
         destructive:
-          "bg-restaurant-error-soft text-restaurant-error-ink hover:bg-[color-mix(in_srgb,var(--restaurant-color-error-soft),var(--restaurant-color-error)_12%)] focus-visible:ring-destructive",
+          "border-restaurant-error/20 bg-restaurant-error/16 text-restaurant-error shadow-[0_1px_2px_color-mix(in_srgb,var(--restaurant-color-error)_12%,transparent)] backdrop-blur-sm hover:border-restaurant-error/30 hover:bg-restaurant-error/24 focus-visible:ring-restaurant-error",
         link: "border-0 text-primary underline-offset-4 hover:text-restaurant-hover hover:underline focus-visible:ring-offset-4",
       },
       size: {
@@ -69,11 +69,14 @@ function Button({
       className={cn(buttonVariants({ variant, size, className }))}
     >
       {isLoading ? (
-        <>
-          <span aria-hidden="true" className="invisible inline-flex items-center gap-[inherit]">
+        <span className="inline-grid items-center justify-items-center">
+          <span
+            aria-hidden="true"
+            className="invisible col-start-1 row-start-1 inline-flex items-center gap-[inherit]"
+          >
             {children}
           </span>
-          <span className="absolute inset-0 inline-flex items-center justify-center gap-2">
+          <span className="col-start-1 row-start-1 inline-flex items-center justify-center gap-2">
             <span
               aria-hidden="true"
               data-slot="button-spinner"
@@ -81,7 +84,7 @@ function Button({
             />
             {isIconOnly ? <span className="sr-only">{loadingText}</span> : loadingText}
           </span>
-        </>
+        </span>
       ) : (
         children
       )}
