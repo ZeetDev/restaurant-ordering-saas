@@ -93,14 +93,14 @@
   --restaurant-color-primary: oklch(50.15% 0.047 127.6);
   --restaurant-color-hover: oklch(44% 0.043 127.6);
   --restaurant-color-soft: oklch(94.26% 0.0143 128.6);
-  --restaurant-color-accent: oklch(18.33% 0.0068 135);
-  --restaurant-color-accent-soft: oklch(95.2% 0.006 125);
-  --restaurant-color-text: oklch(21.3% 0.009 137.8);
-  --restaurant-color-secondary: oklch(53.02% 0.0156 135);
-  --restaurant-color-secondary-subtle: oklch(57.16% 0.0153 135);
-  --restaurant-color-bg: oklch(96.53% 0.0054 117.9);
-  --restaurant-color-surface: oklch(99.2% 0.002 118);
-  --restaurant-color-border: oklch(92.07% 0.0099 125.7);
+  --restaurant-color-accent: #202020;
+  --restaurant-color-accent-soft: #f3efeb;
+  --restaurant-color-text: #202020;
+  --restaurant-color-secondary: #6b6763;
+  --restaurant-color-secondary-subtle: #7a756f;
+  --restaurant-color-bg: #fcfaf8;
+  --restaurant-color-surface: #fffdfb;
+  --restaurant-color-border: #e8e3de;
   --restaurant-color-success: oklch(57.14% 0.1093 152.2);
   --restaurant-color-warning: oklch(74.3% 0.1432 81.5);
   --restaurant-color-error: oklch(59.35% 0.1526 27.5);
@@ -113,7 +113,7 @@
   --restaurant-color-error-ink: oklch(48.13% 0.1252 27.1);
   --restaurant-color-error-soft: oklch(94.7% 0.0188 25.6);
   --restaurant-color-coral-ink: oklch(52% 0.12 37);
-  --restaurant-color-on-primary: oklch(99.2% 0.002 118);
+  --restaurant-color-on-primary: #fffdfb;
   --restaurant-color-achromatic-primary: var(--color-stone-950);
   --restaurant-color-achromatic-hover: var(--color-stone-700);
   --restaurant-color-achromatic-soft: var(--color-stone-100);
@@ -280,6 +280,39 @@
   --sidebar-accent-foreground: #f5f5f5;
   --sidebar-border: #2b2b2b;
   --sidebar-ring: var(--restaurant-color-primary);
+}
+
+[data-customer-theme="light"] {
+  color-scheme: light;
+  --restaurant-color-achromatic-primary: var(--color-stone-950);
+  --restaurant-color-achromatic-hover: var(--color-stone-700);
+  --restaurant-color-achromatic-soft: var(--color-stone-100);
+  --restaurant-color-achromatic-foreground: var(--color-stone-50);
+  --background: var(--restaurant-color-bg);
+  --foreground: var(--restaurant-color-text);
+  --card: var(--restaurant-color-surface);
+  --card-foreground: var(--restaurant-color-text);
+  --popover: var(--restaurant-color-surface);
+  --popover-foreground: var(--restaurant-color-text);
+  --primary: var(--restaurant-color-primary);
+  --primary-foreground: var(--restaurant-color-on-primary);
+  --secondary: var(--restaurant-color-soft);
+  --secondary-foreground: var(--restaurant-color-text);
+  --muted: var(--restaurant-color-accent-soft);
+  --muted-foreground: var(--restaurant-color-secondary);
+  --accent: var(--restaurant-color-soft);
+  --accent-foreground: var(--restaurant-color-text);
+  --destructive: var(--restaurant-color-error);
+  --border: var(--restaurant-color-border);
+  --input: var(--restaurant-color-border);
+  --ring: var(--restaurant-color-primary);
+}
+
+:root[data-color-theme="achromatic"] [data-customer-theme="light"] {
+  --restaurant-color-primary: var(--color-stone-950);
+  --restaurant-color-hover: var(--color-stone-700);
+  --restaurant-color-soft: var(--color-stone-100);
+  --restaurant-color-on-primary: var(--color-stone-50);
 }
 
 @layer base {

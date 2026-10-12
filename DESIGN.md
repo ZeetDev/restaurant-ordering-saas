@@ -8,12 +8,12 @@ Warm, food-first product UI. Use a restrained sage palette, softly tinted neutra
 
 - Brand sage: `#6F7D5B`, used for identity and selected surfaces.
 - Interactive sage: `#5C694C`, used behind white normal-sized text to meet WCAG AA.
-- Action ink: `#111310`.
-- Background: `#F3F4F0`.
-- Surface: `#FFFFFF`.
-- Text: `#171A16`.
-- Secondary text: `#686E65`; the lighter Penpot neutral `#747A71` is reserved for non-text decoration or large text.
-- Border: `#E3E6DF`.
+- Action ink: `#202020`.
+- Background: `#FCFAF8`.
+- Surface: `#FFFDFB`.
+- Text: `#202020`.
+- Secondary text: `#6B6763`; the lighter warm neutral `#7A756F` is reserved for non-text decoration or large text.
+- Border: `#E8E3DE`.
 - Soft sage: `#E9EEE4`.
 - Success: `#3E8A57`, ink `#2E7044`, soft `#E8F3EA`.
 - Warning: `#D9A126`, ink `#855F12`, soft `#FBF3DD`.

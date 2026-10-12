@@ -18,3 +18,14 @@ even when the prompt does not mention the file.
 This requirement applies to Codex, Cursor, Claude, and any other coding agent working in
 this repository. `CLAUDE.md` imports this file, and Cursor and Codex load `AGENTS.md`
 directly.
+
+## Static UI data and shared implementation
+
+- Store reusable static or mock application data under `apps/web/data/static/`. Keep it
+  separate from route files and presentational components so it can be replaced by real
+  data access without rewriting the UI.
+- Reuse components, tokens, and general-purpose interaction logic from `@workspace/ui`
+  before creating page-local primitives. Add shared behavior to the UI package when it is
+  useful across multiple screens.
+- Customer-facing menu items with an image region must use a real local image asset. Never
+  ship an empty image box, blank placeholder, or broken remote image as finished UI.

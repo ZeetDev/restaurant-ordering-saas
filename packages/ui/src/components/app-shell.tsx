@@ -35,11 +35,13 @@ function StaffAppShell({ children, className, header, sidebar, ...props }: Staff
 type CustomerAppShellProps = ComponentProps<"div"> & {
   header?: ReactNode;
   bottomNavigation?: ReactNode;
+  bottomNavigationExpanded?: boolean;
   children: ReactNode;
 };
 
 function CustomerAppShell({
   bottomNavigation,
+  bottomNavigationExpanded = false,
   children,
   className,
   header,
@@ -49,16 +51,24 @@ function CustomerAppShell({
     <div
       {...props}
       data-slot="customer-app-shell"
-      className={cn("mx-auto min-h-dvh w-full max-w-lg bg-background text-foreground", className)}
+      data-customer-theme="light"
+      className={cn(
+        "mx-auto min-h-dvh w-full max-w-205 overflow-x-clip bg-background text-foreground min-[821px]:border-x min-[821px]:border-border min-[821px]:shadow-[0_24px_80px_color-mix(in_srgb,var(--foreground)_8%,transparent)]",
+        className,
+      )}
     >
       {header ? (
-        <header className="sticky top-0 z-30 bg-background/96 backdrop-blur-sm">{header}</header>
+        <header className="sticky top-0 z-30 bg-background/96 pt-[env(safe-area-inset-top)] backdrop-blur-sm">
+          {header}
+        </header>
       ) : null}
-      <main className={cn(bottomNavigation && "pb-28")}>{children}</main>
+      <main className={cn(bottomNavigation && (bottomNavigationExpanded ? "pb-44" : "pb-28"))}>
+        {children}
+      </main>
       {bottomNavigation ? (
         <nav
           aria-label="Customer navigation"
-          className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-lg bg-background/96 px-5 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-sm"
+          className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-205 border-t border-border bg-background/96 px-5 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-sm"
         >
           {bottomNavigation}
         </nav>
