@@ -7,6 +7,7 @@ import Link from "next/link";
 import { CustomerAppShell } from "@workspace/ui/components/app-shell";
 import { Button } from "@workspace/ui/components/button";
 import { Input } from "@workspace/ui/components/input";
+import { QuantityControl } from "@workspace/ui/components/quantity-control";
 import { StatusBadge } from "@workspace/ui/components/status-badge";
 import { Description, Text } from "@workspace/ui/components/typography";
 import {
@@ -16,8 +17,6 @@ import {
   Flame,
   Leaf,
   MapPin,
-  Minus,
-  Plus,
   Search,
   SearchX,
   ShoppingBag,
@@ -85,19 +84,19 @@ function MenuItemCard({
   return (
     <article
       data-slot="customer-menu-card"
-      className="grid grid-cols-[minmax(0,1fr)_6rem] items-start gap-4 rounded-card border border-border/70 bg-card p-4 sm:grid-cols-[minmax(0,1fr)_7rem] md:grid-cols-1 md:gap-0 md:overflow-hidden md:p-0"
+      className="grid grid-cols-[7rem_minmax(0,1fr)] items-start gap-x-2 gap-y-2 rounded-card border border-border/70 bg-card p-3 min-[400px]:gap-x-4 min-[400px]:p-4"
     >
       {!imageFailed ? (
         <div
           data-slot="customer-menu-photo"
-          className="relative col-start-2 row-start-1 aspect-square overflow-hidden rounded-inset bg-muted md:col-start-1 md:aspect-16/10 md:rounded-none"
+          className="relative col-start-1 row-span-2 row-start-1 aspect-square w-full overflow-hidden rounded-inset bg-muted"
         >
           <Image
             fill
             alt={item.imageAlt}
             className="object-cover"
             loading={eager ? "eager" : "lazy"}
-            sizes="(min-width: 768px) 372px, (min-width: 640px) 112px, 96px"
+            sizes="112px"
             src={item.image}
             onError={() => setImageFailed(true)}
           />
@@ -106,19 +105,12 @@ function MenuItemCard({
 
       <div
         data-slot="customer-menu-content"
-        className={`col-start-1 row-start-1 min-w-0 md:row-start-2 md:p-5 md:pb-0 ${imageFailed ? "col-span-2 md:col-span-1" : ""}`}
+        className={`row-start-1 min-w-0 ${imageFailed ? "col-span-2 col-start-1" : "col-start-2"}`}
       >
         <Text as="h3" variant="heading">
           {item.name}
         </Text>
-        <Description className="mt-2 text-pretty">{item.description}</Description>
-      </div>
-
-      <div
-        data-slot="customer-menu-actions"
-        className="col-span-2 flex min-w-0 flex-col gap-4 md:col-span-1 md:p-5 md:pt-4"
-      >
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
           <StatusBadge
             className="min-h-0 gap-1.5 rounded-none bg-transparent p-0 font-medium"
             icon={
@@ -140,8 +132,14 @@ function MenuItemCard({
             {item.spiceLabel}
           </StatusBadge>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-4">
-          <Text as="p" variant="label" weight="bold" numeric>
+      </div>
+
+      <div
+        data-slot="customer-menu-actions"
+        className={`min-w-0 ${imageFailed ? "col-span-2 col-start-1" : "col-start-2"}`}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Text as="p" variant="heading" weight="bold" numeric>
             {currency.format(item.price)}
           </Text>
 
@@ -149,45 +147,16 @@ function MenuItemCard({
             <Button disabled type="button" variant="outline">
               Sold out
             </Button>
-          ) : quantity > 0 ? (
-            <div
-              className="flex min-h-12 items-center rounded-control bg-secondary text-secondary-foreground"
-              role="group"
-              aria-label={`${item.name} quantity`}
-            >
-              <Button
-                aria-label={`Remove one ${item.name}`}
-                onClick={onRemove}
-                size="icon-sm"
-                type="button"
-                variant="ghost"
-              >
-                <Minus aria-hidden="true" />
-              </Button>
-              <output className="min-w-7 text-center text-label font-bold tabular-nums">
-                {quantity}
-              </output>
-              <Button
-                aria-label={`Add another ${item.name}`}
-                onClick={onAdd}
-                size="icon-sm"
-                type="button"
-                variant="ghost"
-              >
-                <Plus aria-hidden="true" />
-              </Button>
-            </div>
           ) : (
-            <Button
-              aria-label={`Add ${item.name}`}
-              className="min-w-24 shadow-none"
-              onClick={onAdd}
-              type="button"
-              variant="secondary"
-            >
-              <Plus aria-hidden="true" data-icon="inline-start" />
-              Add
-            </Button>
+            <QuantityControl
+              label={item.name}
+              size="xs"
+              value={quantity}
+              onValueChange={(nextQuantity) => {
+                if (nextQuantity > quantity) onAdd();
+                else onRemove();
+              }}
+            />
           )}
         </div>
       </div>
@@ -248,7 +217,7 @@ function CustomerNavigation({
           className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-control bg-secondary px-2 text-caption font-semibold text-secondary-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           href="#menu"
         >
-          <Utensils aria-hidden="true" className="size-5" />
+          <Utensils aria-hidden="true" className="size-5 text-primary" />
           Menu
         </a>
         <Link
@@ -409,7 +378,7 @@ export function CustomerMenuScreen({ data, restaurantSlug }: CustomerMenuScreenP
                     event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
                   }}
                   type="button"
-                  variant={selected ? "secondary" : "ghost"}
+                  variant={selected ? "default" : "ghost"}
                 >
                   {category.label}
                 </Button>

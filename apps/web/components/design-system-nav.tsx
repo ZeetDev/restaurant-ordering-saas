@@ -6,6 +6,7 @@ const items = [
   { id: "colors", label: "Colors", href: "/design-system/colors" },
   { id: "buttons", label: "Buttons", href: "/design-system/buttons" },
   { id: "tabs", label: "Tabs", href: "/design-system/tabs" },
+  { id: "quantity-control", label: "Quantity control", href: "/design-system/quantity-control" },
 ] as const;
 
 export function DesignSystemNav({ current }: { current: (typeof items)[number]["id"] }) {
