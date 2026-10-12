@@ -2,7 +2,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 import type { ComponentProps, ReactNode } from "react";
 
-const noticeVariants = cva("flex gap-3 rounded-control p-4 text-sm/6", {
+const noticeVariants = cva("flex gap-3 rounded-inset p-4 text-sm/6", {
   variants: {
     tone: {
       neutral: "bg-muted text-foreground",

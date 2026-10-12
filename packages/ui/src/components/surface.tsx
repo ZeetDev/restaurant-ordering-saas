@@ -9,7 +9,7 @@ const surfaceVariants = cva("text-card-foreground", {
         "rounded-card border border-border bg-card shadow-[0_12px_30px_color-mix(in_srgb,var(--foreground)_6%,transparent)]",
       flat: "rounded-card border border-border bg-card",
       soft: "rounded-card bg-muted",
-      inset: "rounded-control bg-background",
+      inset: "rounded-inset bg-background",
     },
     padding: {
       none: "",

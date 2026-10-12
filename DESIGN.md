@@ -35,11 +35,12 @@ Avoid interface text below 12 pixels. Use tabular numerals for totals, times, to
 
 ## Spacing and Shape
 
-Use an 8 pixel spacing rhythm with 20 pixel mobile page gutters. Controls are at least 44 pixels tall. Default app buttons are 48 pixels tall; checkout and primary submit actions may be 56 pixels. Use 14 pixel control radii, 20 pixel card radii, and pill radii for statuses and primary buttons.
+Use an 8 pixel spacing rhythm with 20 pixel mobile page gutters. Controls are at least 44 pixels tall. Default app buttons are 48 pixels tall; checkout and primary submit actions may be 56 pixels. Use fully rounded pill radii for buttons, fields, category controls, quantity controls, and navigation selections across the app. The shared control radius is 9999 pixels. Keep 20 pixel card radii and 14 pixel radii for photography and non-interactive inset surfaces.
 
 ## Components
 
 - Buttons: primary sage, ink, tonal, outline, ghost, and destructive variants. Include hover, focus, active, disabled, and loading states.
+- Tabs: fully rounded 48 px controls in a soft pill group or an open underlined list. Filled tabs use the primary theme color; underlined tabs pair a bold label with a primary indicator. Include visible keyboard focus, readable disabled labels, horizontal scrolling, and vertical orientation support.
 - Fields: labels remain visible outside controls; descriptions and errors use semantic text and `aria-describedby`.
 - Status badges: color, icon, and label are always paired.
 - Notices: use a full tinted surface with a leading icon, never a decorative side stripe.

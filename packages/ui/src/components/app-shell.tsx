@@ -51,24 +51,30 @@ function CustomerAppShell({
     <div
       {...props}
       data-slot="customer-app-shell"
-      data-customer-theme="light"
       className={cn(
-        "mx-auto min-h-dvh w-full max-w-205 overflow-x-clip bg-background text-foreground min-[821px]:border-x min-[821px]:border-border min-[821px]:shadow-[0_24px_80px_color-mix(in_srgb,var(--foreground)_8%,transparent)]",
+        "mx-auto min-h-dvh w-full max-w-205 overflow-x-clip bg-background text-foreground min-[821px]:border-x min-[821px]:border-border",
         className,
       )}
     >
       {header ? (
-        <header className="sticky top-0 z-30 bg-background/96 pt-[env(safe-area-inset-top)] backdrop-blur-sm">
+        <header className="sticky top-0 z-30 border-b border-border/60 bg-background pt-[env(safe-area-inset-top)]">
           {header}
         </header>
       ) : null}
-      <main className={cn(bottomNavigation && (bottomNavigationExpanded ? "pb-44" : "pb-28"))}>
+      <main
+        className={cn(
+          bottomNavigation &&
+            (bottomNavigationExpanded
+              ? "pb-[calc(12rem+env(safe-area-inset-bottom))]"
+              : "pb-[calc(7rem+env(safe-area-inset-bottom))]"),
+        )}
+      >
         {children}
       </main>
       {bottomNavigation ? (
         <nav
           aria-label="Customer navigation"
-          className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-205 border-t border-border bg-background/96 px-5 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-sm"
+          className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-205 border-t border-border/70 bg-card px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-(--customer-nav-shadow) sm:px-6"
         >
           {bottomNavigation}
         </nav>
