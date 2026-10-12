@@ -63,7 +63,7 @@ export default function ColorsPage() {
           </div>
           <dl className="grid grid-cols-2 gap-x-8 gap-y-2 text-sm tabular-nums">
             <dt className="text-muted-foreground">Source</dt>
-            <dd className="font-medium">Penpot</dd>
+            <dd className="font-medium">Tailwind CSS</dd>
             <dt className="text-muted-foreground">Token set</dt>
             <dd className="font-medium">restaurant-core</dd>
             <dt className="text-muted-foreground">Colors</dt>
@@ -114,8 +114,8 @@ export default function ColorsPage() {
         </div>
 
         <footer className="mt-20 border-t border-border pt-6 text-sm text-muted-foreground">
-          Sage mirrors the active Penpot token set. Brand presets remap primary, hover, and soft
-          roles while operational feedback colors stay consistent.
+          Brand presets use Tailwind’s modern color scale: 400 for primary, 500 for hover, and 50
+          for soft surfaces. Operational feedback colors stay consistent across every theme.
         </footer>
       </div>
     </main>

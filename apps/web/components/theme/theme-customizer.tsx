@@ -1,6 +1,7 @@
 "use client";
 
 import { useTheme } from "next-themes";
+import type { CSSProperties } from "react";
 
 import { colorThemes } from "@/components/theme/color-themes";
 import { useColorTheme } from "@/components/theme-provider";
@@ -67,6 +68,17 @@ export function ThemeCustomizer() {
           <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
             {colorThemes.map((option) => {
               const selected = colorTheme === option.id;
+              const optionStyle = {
+                "--theme-option-color": option.primary,
+                ...(selected
+                  ? {
+                      backgroundColor:
+                        "color-mix(in srgb, var(--theme-option-color) 14%, var(--background))",
+                      borderColor: "var(--theme-option-color)",
+                      boxShadow: "inset 0 0 0 1px var(--theme-option-color)",
+                    }
+                  : {}),
+              } as CSSProperties;
 
               return (
                 <button
@@ -74,7 +86,8 @@ export function ThemeCustomizer() {
                   type="button"
                   aria-pressed={selected}
                   onClick={() => setColorTheme(option.id)}
-                  className="flex min-h-11 items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-left text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:border-primary aria-pressed:bg-secondary"
+                  className="flex min-h-11 items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-left text-sm font-medium transition-[color,background-color,border-color,box-shadow] duration-200 ease-out hover:border-[var(--theme-option-color)] hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-option-color)]"
+                  style={optionStyle}
                 >
                   <span
                     aria-hidden="true"

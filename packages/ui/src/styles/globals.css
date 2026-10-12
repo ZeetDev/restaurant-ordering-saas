@@ -72,9 +72,9 @@
 }
 
 :root {
-  --restaurant-color-primary: #6f7d5b;
-  --restaurant-color-hover: #5c694c;
-  --restaurant-color-soft: #e9eee4;
+  --restaurant-color-primary: var(--color-emerald-400);
+  --restaurant-color-hover: var(--color-emerald-500);
+  --restaurant-color-soft: var(--color-emerald-50);
   --restaurant-color-accent: #111310;
   --restaurant-color-accent-soft: #eef0ea;
   --restaurant-color-text: #171a16;
@@ -93,7 +93,7 @@
   --restaurant-color-error-ink: var(--color-red-700);
   --restaurant-color-error-soft: var(--color-red-50);
   --restaurant-color-coral-ink: var(--color-orange-700);
-  --restaurant-color-on-primary: #000000;
+  --restaurant-color-on-primary: var(--color-slate-950);
 
   --background: var(--restaurant-color-bg);
   --foreground: var(--restaurant-color-text);
@@ -129,39 +129,76 @@
   --sidebar-ring: var(--restaurant-color-primary);
 }
 
-:root[data-color-theme="ocean"] {
-  --restaurant-color-primary: #336477;
-  --restaurant-color-hover: #285264;
-  --restaurant-color-soft: #e4eff3;
-  --restaurant-color-on-primary: #ffffff;
+:root[data-color-theme="red"] {
+  --restaurant-color-primary: var(--color-red-400);
+  --restaurant-color-hover: var(--color-red-500);
+  --restaurant-color-soft: var(--color-red-50);
 }
 
-:root[data-color-theme="clay"] {
-  --restaurant-color-primary: #a64f3c;
-  --restaurant-color-hover: #89402f;
-  --restaurant-color-soft: #f7e8e3;
-  --restaurant-color-on-primary: #ffffff;
+:root[data-color-theme="rose"] {
+  --restaurant-color-primary: var(--color-rose-400);
+  --restaurant-color-hover: var(--color-rose-500);
+  --restaurant-color-soft: var(--color-rose-50);
 }
 
-:root[data-color-theme="plum"] {
-  --restaurant-color-primary: #76566f;
-  --restaurant-color-hover: #61465c;
-  --restaurant-color-soft: #f1e8ef;
-  --restaurant-color-on-primary: #ffffff;
+:root[data-color-theme="orange"] {
+  --restaurant-color-primary: var(--color-orange-400);
+  --restaurant-color-hover: var(--color-orange-500);
+  --restaurant-color-soft: var(--color-orange-50);
 }
 
-:root[data-color-theme="indigo"] {
-  --restaurant-color-primary: #52638f;
-  --restaurant-color-hover: #414f75;
-  --restaurant-color-soft: #e8ebf5;
-  --restaurant-color-on-primary: #ffffff;
+:root[data-color-theme="amber"] {
+  --restaurant-color-primary: var(--color-amber-400);
+  --restaurant-color-hover: var(--color-amber-500);
+  --restaurant-color-soft: var(--color-amber-50);
 }
 
-:root[data-color-theme="marigold"] {
-  --restaurant-color-primary: #9b6b13;
-  --restaurant-color-hover: #7e560e;
-  --restaurant-color-soft: #faf0d9;
-  --restaurant-color-on-primary: #000000;
+:root[data-color-theme="lime"] {
+  --restaurant-color-primary: var(--color-lime-400);
+  --restaurant-color-hover: var(--color-lime-500);
+  --restaurant-color-soft: var(--color-lime-50);
+}
+
+:root[data-color-theme="emerald"] {
+  --restaurant-color-primary: var(--color-emerald-400);
+  --restaurant-color-hover: var(--color-emerald-500);
+  --restaurant-color-soft: var(--color-emerald-50);
+}
+
+:root[data-color-theme="teal"] {
+  --restaurant-color-primary: var(--color-teal-400);
+  --restaurant-color-hover: var(--color-teal-500);
+  --restaurant-color-soft: var(--color-teal-50);
+}
+
+:root[data-color-theme="sky"] {
+  --restaurant-color-primary: var(--color-sky-400);
+  --restaurant-color-hover: var(--color-sky-500);
+  --restaurant-color-soft: var(--color-sky-50);
+}
+
+:root[data-color-theme="blue"] {
+  --restaurant-color-primary: var(--color-blue-400);
+  --restaurant-color-hover: var(--color-blue-500);
+  --restaurant-color-soft: var(--color-blue-50);
+}
+
+:root[data-color-theme="violet"] {
+  --restaurant-color-primary: var(--color-violet-400);
+  --restaurant-color-hover: var(--color-violet-500);
+  --restaurant-color-soft: var(--color-violet-50);
+}
+
+:root[data-color-theme="fuchsia"] {
+  --restaurant-color-primary: var(--color-fuchsia-400);
+  --restaurant-color-hover: var(--color-fuchsia-500);
+  --restaurant-color-soft: var(--color-fuchsia-50);
+}
+
+:root[data-color-theme="slate"] {
+  --restaurant-color-primary: var(--color-slate-400);
+  --restaurant-color-hover: var(--color-slate-500);
+  --restaurant-color-soft: var(--color-slate-50);
 }
 
 .dark {
