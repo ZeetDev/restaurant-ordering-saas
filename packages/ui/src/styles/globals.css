@@ -97,6 +97,18 @@
   --height-lg: 3.25rem;
   --height-xl: 3.5rem;
 
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.8125rem;
+  --font-size-md: 0.875rem;
+  --font-size-lg: 0.9375rem;
+  --font-size-xl: 1rem;
+
+  --font-weight-xs: 600;
+  --font-weight-sm: 600;
+  --font-weight-md: 600;
+  --font-weight-lg: 600;
+  --font-weight-xl: 600;
+
   --restaurant-color-brand: oklch(56.87% 0.0529 126.2);
   --restaurant-color-primary: oklch(50.15% 0.047 127.6);
   --restaurant-color-hover: oklch(44% 0.043 127.6);

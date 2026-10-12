@@ -45,6 +45,12 @@ Shared height tokens apply to buttons, tabs, inputs, and future single-line cont
 Use `h-(--height-md)` for height or `min-h-(--height-md)` when content may grow.
 Tabs default to `size="md"` on `TabsList`; triggers inherit that size and can override it individually.
 
+The same global scale defines `--font-size-xs/sm/md/lg/xl` (12/13/14/15/16 px)
+and `--font-weight-xs/sm/md/lg/xl` (600 for every size, semibold). Buttons and tabs choose
+matching typography by size; inputs default to medium. Future fields and select
+controls should reuse these variables. Use `text-(length:--font-size-sm)` and
+`font-(weight:--font-weight-sm)` in Tailwind, or reference the variables in CSS.
+
 - Buttons: primary sage, ink, tonal, outline, ghost, and destructive variants. Include hover, focus, active, disabled, and loading states.
 - Tabs: fully rounded 48 px controls in a soft pill group or an open underlined list. Filled tabs use the primary theme color; underlined tabs pair a bold label with a primary indicator. Include visible keyboard focus, readable disabled labels, horizontal scrolling, and vertical orientation support.
 - Tab motion: the measured pill or underline slides in 250 ms with `--tabs-ease`. Design-system panels use Motion for a 150 ms fade with 4 px of travel. Initial content appears immediately; reduced motion disables sliding and panel travel. Active tabs retain their appearance on hover; inactive tabs change text color only.

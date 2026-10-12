@@ -4,7 +4,7 @@ import { cn } from "cn";
 import type { ReactNode } from "react";
 
 const buttonVariants = cva(
-  "group/button relative inline-flex shrink-0 items-center justify-center rounded-full border border-transparent bg-clip-padding font-semibold whitespace-nowrap transition-[color,background-color,border-color,box-shadow,transform] duration-200 ease-out outline-none select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:translate-y-0 disabled:opacity-50 aria-busy:cursor-wait aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/30 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button relative inline-flex shrink-0 items-center justify-center rounded-full border border-transparent bg-clip-padding text-(length:--font-size-md) font-(weight:--font-weight-md) whitespace-nowrap transition-[color,background-color,border-color,box-shadow,transform] duration-200 ease-out outline-none select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:translate-y-0 disabled:opacity-50 aria-busy:cursor-wait aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/30 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -23,16 +23,18 @@ const buttonVariants = cva(
       },
       size: {
         default:
-          "h-(--height-md) gap-2 px-5 text-sm has-data-[icon=inline-end]:pr-4 has-data-[icon=inline-start]:pl-4",
-        xs: "h-(--height-xs) gap-1.5 px-4 text-sm has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
-        sm: "h-(--height-sm) gap-1.5 px-4 text-sm has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
-        lg: "h-(--height-lg) gap-2 px-5 text-[0.9375rem] has-data-[icon=inline-end]:pr-4 has-data-[icon=inline-start]:pl-4 [&_svg:not([class*='size-'])]:size-4.5",
-        xl: "h-(--height-xl) gap-2.5 px-6 text-base has-data-[icon=inline-end]:pr-5 has-data-[icon=inline-start]:pl-5 [&_svg:not([class*='size-'])]:size-5",
+          "h-(--height-md) gap-2 px-5 has-data-[icon=inline-end]:pr-4 has-data-[icon=inline-start]:pl-4",
+        xs: "h-(--height-xs) gap-1.5 px-4 text-(length:--font-size-xs) font-(weight:--font-weight-xs) has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
+        sm: "h-(--height-sm) gap-1.5 px-4 text-(length:--font-size-sm) font-(weight:--font-weight-sm) has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
+        lg: "h-(--height-lg) gap-2 px-5 text-(length:--font-size-lg) font-(weight:--font-weight-lg) has-data-[icon=inline-end]:pr-4 has-data-[icon=inline-start]:pl-4 [&_svg:not([class*='size-'])]:size-4.5",
+        xl: "h-(--height-xl) gap-2.5 px-6 text-(length:--font-size-xl) font-(weight:--font-weight-xl) has-data-[icon=inline-end]:pr-5 has-data-[icon=inline-start]:pl-5 [&_svg:not([class*='size-'])]:size-5",
         icon: "size-(--height-md)",
-        "icon-xs": "size-(--height-xs)",
-        "icon-sm": "size-(--height-sm)",
-        "icon-lg": "size-(--height-lg) [&_svg:not([class*='size-'])]:size-4.5",
-        "icon-xl": "size-(--height-xl) [&_svg:not([class*='size-'])]:size-5",
+        "icon-xs": "size-(--height-xs) text-(length:--font-size-xs) font-(weight:--font-weight-xs)",
+        "icon-sm": "size-(--height-sm) text-(length:--font-size-sm) font-(weight:--font-weight-sm)",
+        "icon-lg":
+          "size-(--height-lg) text-(length:--font-size-lg) font-(weight:--font-weight-lg) [&_svg:not([class*='size-'])]:size-4.5",
+        "icon-xl":
+          "size-(--height-xl) text-(length:--font-size-xl) font-(weight:--font-weight-xl) [&_svg:not([class*='size-'])]:size-5",
       },
     },
     defaultVariants: {

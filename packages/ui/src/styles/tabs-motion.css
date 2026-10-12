@@ -82,6 +82,13 @@
   min-height: var(--control-height);
   padding: 0.5rem var(--control-padding);
   border-radius: var(--radius-control);
+  font-size: var(--control-font-size);
+  font-weight: var(--control-font-weight);
+  line-height: 1.4;
+}
+
+.t-tab[aria-selected="true"] {
+  font-weight: var(--control-active-font-weight);
 }
 
 .t-tabs .t-tab:not([aria-selected="true"]):hover {
