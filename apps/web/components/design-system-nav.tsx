@@ -11,7 +11,7 @@ export function DesignSystemNav({ current }: { current: (typeof items)[number]["
   return (
     <nav
       aria-label="Design system"
-      className="mt-8 overflow-x-auto border-b border-border [scrollbar-width:thin]"
+      className="mt-8 scrollbar-thin overflow-x-auto border-b border-border"
     >
       <ul className="flex min-w-max gap-6 sm:gap-7">
         {items.map((item) => {

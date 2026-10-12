@@ -8,50 +8,43 @@ const scale = [
     variant: "display",
     specification: "32 / 38 · 700",
     sample: "Order confirmed",
-    guidance: "Rare, short moments with strong emotional or task significance.",
+    description: "Short, high-significance product moments.",
   },
   {
     name: "Title",
     variant: "title",
     specification: "24 / 30 · 700",
-    sample: "Your table order",
-    guidance: "Primary page titles on customer and compact product surfaces.",
+    sample: "Tonight’s service",
+    description: "Page titles and primary content headings.",
   },
   {
     name: "Heading",
     variant: "heading",
     specification: "18 / 24 · 700",
-    sample: "Popular this evening",
-    guidance: "Section headings, panel titles, and prominent item names.",
+    sample: "Orders needing attention",
+    description: "Sections, panels, and prominent item names.",
   },
   {
     name: "Body",
     variant: "body",
     specification: "14 / 21 · 400",
-    sample: "Fresh ingredients, clear choices, and a comfortable reading rhythm.",
-    guidance: "Default prose, supporting content, and most interface copy.",
+    sample: "Clear supporting copy for every product surface.",
+    description: "Default prose and interface information.",
   },
   {
     name: "Label",
     variant: "label",
     specification: "14 / 19 · 600",
     sample: "Payment method",
-    guidance: "Controls, persistent field labels, navigation, and compact actions.",
+    description: "Controls, fields, navigation, and actions.",
   },
   {
     name: "Caption",
     variant: "caption",
     specification: "12 / 18 · 400",
     sample: "Updated a moment ago",
-    guidance: "Metadata and tertiary context. Never use interface text below this size.",
+    description: "Metadata and quiet supporting context.",
   },
-] as const;
-
-const textExamples = [
-  ["Semantic title", '<Text as="h2" variant="title">'],
-  ["Inline label", '<Text as="span" variant="label">'],
-  ["Quiet metadata", '<Text variant="caption" tone="muted">'],
-  ["Order total", '<Text variant="heading" numeric>'],
 ] as const;
 
 function SectionIntro({
@@ -60,11 +53,13 @@ function SectionIntro({
   title,
 }: Readonly<{ description: string; id: string; title: string }>) {
   return (
-    <div className="max-w-2xl">
+    <div className="grid gap-3 lg:grid-cols-[minmax(0,0.7fr)_minmax(24rem,0.8fr)] lg:items-end lg:gap-16">
       <Text as="h2" id={id} variant="title" balance>
         {title}
       </Text>
-      <Description className="mt-3">{description}</Description>
+      <Description className="lg:justify-self-end" measure="compact">
+        {description}
+      </Description>
     </div>
   );
 }
@@ -73,21 +68,21 @@ export default function TypographyPage() {
   return (
     <main className="min-h-dvh bg-background text-foreground">
       <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20">
-        <header className="grid gap-8 border-b border-border pb-12 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-          <div className="max-w-3xl">
+        <header className="grid gap-10 border-b border-border pb-12 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-end lg:gap-20 lg:pb-16">
+          <div>
             <Text as="p" variant="label" tone="brand" className="tracking-[0.12em] uppercase">
               Restaurant ordering
             </Text>
-            <Text as="h1" variant="display" balance className="mt-3">
-              Typography that stays clear everywhere
-            </Text>
-            <Description className="mt-4" size="body">
-              One deliberate DM Sans scale for calm customer ordering, fast staff decisions, and
-              accessible administration on every supported screen.
-            </Description>
+            <h1 className="mt-4 max-w-4xl text-4xl/11 font-bold tracking-[-0.04em] text-balance lg:text-5xl/14">
+              One type system for every service moment
+            </h1>
+            <p className="mt-5 max-w-2xl text-base/7 text-muted-foreground sm:text-lg/8">
+              DM Sans keeps guest ordering calm on a phone and restaurant operations clear across
+              wide desktop workspaces.
+            </p>
           </div>
 
-          <dl className="grid grid-cols-2 gap-x-8 gap-y-2">
+          <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-8 gap-y-3 border-t border-border pt-5 lg:border-t-0 lg:pt-0">
             <Text as="dt" variant="caption" tone="muted">
               Family
             </Text>
@@ -95,34 +90,34 @@ export default function TypographyPage() {
               DM Sans
             </Text>
             <Text as="dt" variant="caption" tone="muted">
-              Base size
+              Base
             </Text>
             <Text as="dd" variant="label" numeric>
-              14 px
+              14 / 21
             </Text>
             <Text as="dt" variant="caption" tone="muted">
-              Minimum size
+              Minimum
             </Text>
             <Text as="dd" variant="label" numeric>
-              12 px
+              12 / 18
             </Text>
           </dl>
         </header>
 
         <DesignSystemNav current="typography" />
 
-        <section className="mt-14" aria-labelledby="type-scale">
+        <section className="mt-16 lg:mt-20" aria-labelledby="type-scale">
           <SectionIntro
             id="type-scale"
-            title="A compact, dependable scale"
-            description="The sizes stay fixed across viewports so hierarchy remains predictable. Responsive layout and line length do the adapting, not shrinking type."
+            title="Type scale"
+            description="Six stable roles create hierarchy without changing size between customer, staff, and administration surfaces."
           />
 
-          <div className="mt-8 border-y border-border">
+          <div className="mt-9 border-y border-border lg:mt-12">
             {scale.map((item) => (
               <div
                 key={item.name}
-                className="grid gap-4 border-b border-border py-7 last:border-b-0 md:grid-cols-[8rem_minmax(0,1fr)_15rem] md:items-baseline md:gap-8"
+                className="grid gap-4 border-b border-border py-7 last:border-b-0 md:grid-cols-[8rem_minmax(0,1fr)] md:items-baseline md:gap-8 lg:grid-cols-[9rem_minmax(0,1fr)_18rem] lg:gap-12 lg:py-8"
               >
                 <div>
                   <Text variant="label">{item.name}</Text>
@@ -131,196 +126,108 @@ export default function TypographyPage() {
                   </Text>
                 </div>
                 <Text variant={item.variant}>{item.sample}</Text>
-                <Description size="caption" measure="compact">
-                  {item.guidance}
+                <Description
+                  size="caption"
+                  measure="compact"
+                  className="md:col-start-2 lg:col-start-3"
+                >
+                  {item.description}
                 </Description>
               </div>
             ))}
           </div>
         </section>
 
-        <section className="mt-20 border-t border-border pt-16" aria-labelledby="type-primitives">
+        <section
+          className="mt-20 border-t border-border pt-16 lg:mt-28 lg:pt-20"
+          aria-labelledby="desktop-hierarchy"
+        >
           <SectionIntro
-            id="type-primitives"
-            title="Two primitives, one visual language"
-            description="Use Text for semantic hierarchy and Description for supporting copy. Both accept native HTML attributes, render without client JavaScript, and can be extended with className when a composition needs it."
+            id="desktop-hierarchy"
+            title="Desktop hierarchy"
+            description="A wider canvas adds structure and breathing room while the familiar type roles stay readable at operational speed."
           />
 
-          <div className="mt-10 grid gap-12 lg:grid-cols-2 lg:gap-16">
-            <div>
-              <div className="border-b border-border pb-5">
-                <Text as="h3" variant="heading">
-                  Text
-                </Text>
-                <Description className="mt-2">
-                  Choose the semantic element with{" "}
-                  <code className="font-mono text-[0.92em]">as</code>, then choose its visual role
-                  with <code className="font-mono text-[0.92em]">variant</code>.
-                </Description>
+          <div className="mt-9 overflow-hidden rounded-card border border-border bg-card lg:mt-12">
+            <div className="flex flex-col gap-2 border-b border-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-7 lg:px-10">
+              <Text variant="label">Spice Garden workspace</Text>
+              <Text variant="caption" tone="muted" numeric>
+                Tuesday · 7:42 pm · Dinner service
+              </Text>
+            </div>
+
+            <div className="px-5 py-8 sm:px-7 sm:py-10 lg:px-10 lg:py-12">
+              <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_16rem] lg:items-end lg:gap-16">
+                <div>
+                  <Text
+                    variant="caption"
+                    tone="brand"
+                    weight="semibold"
+                    className="tracking-[0.12em] uppercase"
+                  >
+                    Service overview
+                  </Text>
+                  <Text as="h3" variant="display" balance className="mt-3 max-w-2xl">
+                    Keep tonight’s service moving
+                  </Text>
+                  <Description className="mt-4" measure="readable">
+                    Live orders, table requests, and payment issues are grouped by the next action
+                    your team needs to take.
+                  </Description>
+                </div>
+
+                <div className="grid grid-cols-2 gap-x-6 gap-y-2 border-t border-border pt-5 lg:border-t-0 lg:pt-0">
+                  <Text variant="caption" tone="muted">
+                    Open tables
+                  </Text>
+                  <Text variant="heading" numeric className="text-right">
+                    18
+                  </Text>
+                  <Text variant="caption" tone="muted">
+                    Active orders
+                  </Text>
+                  <Text variant="heading" numeric className="text-right">
+                    7
+                  </Text>
+                </div>
               </div>
-              <ul className="divide-y divide-border">
-                {textExamples.map(([label, code]) => (
-                  <li key={label} className="grid gap-2 py-5 sm:grid-cols-[8rem_minmax(0,1fr)]">
-                    <Text variant="caption" tone="muted">
-                      {label}
+
+              <div className="mt-10 grid border-t border-border pt-8 md:grid-cols-2 md:gap-10 lg:mt-12 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-16 lg:pt-10">
+                <section aria-labelledby="desktop-orders">
+                  <Text as="h4" id="desktop-orders" variant="heading">
+                    Orders needing attention
+                  </Text>
+                  <Description className="mt-2" measure="compact">
+                    Three accepted orders are waiting for a kitchen update.
+                  </Description>
+                  <div className="mt-6 flex items-baseline justify-between gap-6 border-t border-border pt-4">
+                    <Text weight="medium">Table 12 · Order 1084</Text>
+                    <Text as="span" variant="label" tone="warning" numeric className="shrink-0">
+                      11 min
                     </Text>
-                    <code className="overflow-x-auto font-mono text-xs leading-5 text-foreground">
-                      {code}
-                    </code>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div>
-              <div className="border-b border-border pb-5">
-                <Text as="h3" variant="heading">
-                  Description
-                </Text>
-                <Description className="mt-2">
-                  Supporting copy defaults to a readable 70 character measure and the secondary text
-                  color. Use caption size only for metadata.
-                </Description>
-              </div>
-              <div className="space-y-7 py-5">
-                <div>
-                  <Text variant="label">Body description</Text>
-                  <Description className="mt-2">
-                    Add a note for the kitchen if you have an allergy or a preparation preference.
-                    The restaurant will confirm whether the request can be accommodated.
-                  </Description>
-                </div>
-                <div>
-                  <Text variant="label">Caption description</Text>
-                  <Description size="caption" className="mt-2">
-                    Prices include applicable restaurant taxes.
-                  </Description>
-                </div>
-                <div>
-                  <Text variant="label">Semantic feedback</Text>
-                  <Description tone="error" weight="medium" className="mt-2">
-                    Choose at least one preparation option before continuing.
-                  </Description>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="mt-20 border-t border-border pt-16" aria-labelledby="type-composition">
-          <SectionIntro
-            id="type-composition"
-            title="Hierarchy in real product moments"
-            description="The same tokens support relaxed guest reading and denser restaurant operations without creating a second type system."
-          />
-
-          <div className="mt-10 grid gap-10 lg:grid-cols-2 lg:gap-16">
-            <article aria-labelledby="customer-example">
-              <Text
-                variant="caption"
-                tone="brand"
-                weight="semibold"
-                className="tracking-[0.12em] uppercase"
-              >
-                Customer
-              </Text>
-              <Text as="h3" id="customer-example" variant="title" className="mt-3">
-                Dinner menu
-              </Text>
-              <Description className="mt-3" measure="compact">
-                Browse dishes prepared for tonight. Dietary details and availability appear with
-                each item.
-              </Description>
-              <div className="mt-7 border-y border-border py-5">
-                <div className="flex items-start justify-between gap-6">
-                  <div className="min-w-0">
-                    <Text variant="heading">Charred paneer tikka</Text>
-                    <Description size="caption" measure="compact" className="mt-1.5">
-                      Mint chutney, pickled onion, and roasted peppers
-                    </Description>
                   </div>
-                  <Text as="span" variant="label" numeric className="shrink-0">
-                    ₹320
-                  </Text>
-                </div>
-              </div>
-            </article>
+                </section>
 
-            <article aria-labelledby="staff-example">
-              <Text
-                variant="caption"
-                tone="brand"
-                weight="semibold"
-                className="tracking-[0.12em] uppercase"
-              >
-                Staff
-              </Text>
-              <div className="mt-3 flex items-start justify-between gap-6">
-                <div>
-                  <Text as="h3" id="staff-example" variant="heading">
-                    Table 08
+                <section
+                  aria-labelledby="desktop-dining-room"
+                  className="mt-8 border-t border-border pt-8 md:mt-0 md:border-t-0 md:pt-0"
+                >
+                  <Text as="h4" id="desktop-dining-room" variant="heading">
+                    Dining room
                   </Text>
-                  <Description size="caption" className="mt-1">
-                    Order 1048 · received 4 min ago
+                  <Description className="mt-2" measure="compact">
+                    Two tables requested assistance. The oldest request arrived four minutes ago.
                   </Description>
-                </div>
-                <Text as="span" variant="label" tone="warning">
-                  Preparing
-                </Text>
-              </div>
-              <div className="mt-7 border-y border-border py-5">
-                <div className="flex items-baseline justify-between gap-6">
-                  <Text weight="medium">2 × Charred paneer tikka</Text>
-                  <Text as="span" variant="label" numeric className="shrink-0">
-                    ₹640
+                  <Text variant="caption" tone="muted" numeric className="mt-6">
+                    Last synced 24 seconds ago
                   </Text>
-                </div>
-                <Description size="caption" className="mt-2">
-                  One mild, one regular. Serve mint chutney separately.
-                </Description>
+                </section>
               </div>
-            </article>
+            </div>
           </div>
         </section>
 
-        <section className="mt-20 border-y border-border py-12" aria-labelledby="type-rules">
-          <div className="grid gap-10 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-16">
-            <SectionIntro
-              id="type-rules"
-              title="Usage rules"
-              description="Small constraints keep typography consistent as the product grows."
-            />
-            <ul className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
-              {[
-                [
-                  "Keep semantics separate",
-                  "Choose h1–h6 for document structure, then apply the matching visual variant.",
-                ],
-                [
-                  "Protect reading width",
-                  "Use readable for prose and compact for short supporting copy.",
-                ],
-                [
-                  "Use stable numbers",
-                  "Apply numeric to prices, quantities, times, totals, and order identifiers.",
-                ],
-                [
-                  "Let layout respond",
-                  "Keep type sizes stable while columns, gutters, and measures adapt to the viewport.",
-                ],
-              ].map(([title, description]) => (
-                <li key={title} className="border-t border-border pt-4">
-                  <Text variant="label">{title}</Text>
-                  <Description size="caption" className="mt-2" measure="compact">
-                    {description}
-                  </Description>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        <footer className="flex flex-col gap-2 pt-6 sm:flex-row sm:items-center sm:justify-between">
+        <footer className="mt-20 flex flex-col gap-2 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
           <Description size="caption">
             Shared across customer, staff, and administration experiences.
           </Description>
