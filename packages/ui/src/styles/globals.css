@@ -249,4 +249,7 @@
   html {
     scrollbar-color: var(--muted-foreground) var(--background);
   }
+  button {
+    @apply cursor-pointer;
+  }
 }

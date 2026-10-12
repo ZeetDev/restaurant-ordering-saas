@@ -1,7 +1,14 @@
 export const COLOR_THEME_STORAGE_KEY = "restaurant-color-theme";
-export const DEFAULT_COLOR_THEME = "emerald";
+export const DEFAULT_COLOR_THEME = "achromatic";
 
 export const colorThemes = [
+  {
+    id: "achromatic",
+    name: "Default",
+    primary: "var(--restaurant-color-achromatic-primary)",
+    hover: "var(--restaurant-color-achromatic-hover)",
+    soft: "var(--restaurant-color-achromatic-soft)",
+  },
   {
     id: "red",
     name: "Red",

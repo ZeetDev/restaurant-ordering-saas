@@ -65,7 +65,7 @@ export function ThemeCustomizer() {
 
         <fieldset>
           <legend className="text-sm font-semibold">Brand color</legend>
-          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
+          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-7">
             {colorThemes.map((option) => {
               const selected = colorTheme === option.id;
               const optionStyle = {
@@ -86,7 +86,7 @@ export function ThemeCustomizer() {
                   type="button"
                   aria-pressed={selected}
                   onClick={() => setColorTheme(option.id)}
-                  className="flex min-h-11 items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-left text-sm font-medium transition-[color,background-color,border-color,box-shadow] duration-200 ease-out hover:border-[var(--theme-option-color)] hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-option-color)]"
+                  className="flex min-h-11 min-w-0 items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-left text-sm font-medium transition-[color,background-color,border-color,box-shadow] duration-200 ease-out hover:border-[var(--theme-option-color)] hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-option-color)] xl:px-2 xl:text-[0.8125rem]"
                   style={optionStyle}
                 >
                   <span
