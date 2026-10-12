@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
 import { Check, ChefHat, ClipboardList } from "lucide-react";
 
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
+import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 import { StatusBadge } from "@workspace/ui/components/status-badge";
 
 import { DesignSystemNav } from "@/components/design-system-nav";
-import { orderTabExamples } from "@/data/static/design-system-tabs";
+import { AnimatedTabsContent as TabsContent } from "@/components/design-system/animated-tabs-content";
+import { orderTabExamples, tabSizeExamples } from "@/data/static/design-system-tabs";
 
 const tabIcons = { new: ClipboardList, preparing: ChefHat, served: Check };
 
@@ -125,6 +126,54 @@ export default function TabsPage() {
               <OrderTabs variant="line" />
             </Example>
           </div>
+        </section>
+
+        <section className="mt-16 border-t border-border pt-12" aria-labelledby="tab-sizes">
+          <h2 id="tab-sizes" className="text-2xl font-semibold tracking-[-0.02em]">
+            Five shared sizes
+          </h2>
+          <p className="mt-3 max-w-2xl text-sm/6 text-muted-foreground">
+            One height scale for tabs, buttons, fields, and future controls. Set the size on the
+            list; every tab inherits it. Heights below describe each trigger, excluding track
+            padding.
+          </p>
+          <ul className="mt-8 divide-y divide-border">
+            {tabSizeExamples.map((item) => (
+              <li key={item.size} className="grid gap-6 py-8 lg:grid-cols-[12rem_minmax(0,1fr)]">
+                <div>
+                  <h3 className="text-heading font-semibold">{item.label}</h3>
+                  <p className="mt-1 text-caption text-muted-foreground tabular-nums">
+                    {item.height} px
+                  </p>
+                  <code className="mt-2 block text-caption text-muted-foreground">
+                    {item.token}
+                  </code>
+                </div>
+                <div className="grid min-w-0 gap-6 sm:grid-cols-2">
+                  {(["default", "line"] as const).map((variant) => (
+                    <Tabs key={variant} defaultValue="new">
+                      <TabsList
+                        size={item.size}
+                        variant={variant}
+                        aria-label={`${item.label} ${variant === "line" ? "underlined" : "pill"} tabs`}
+                      >
+                        <TabsTrigger value="new">New</TabsTrigger>
+                        <TabsTrigger value="preparing">Preparing</TabsTrigger>
+                      </TabsList>
+                      <TabsContent value="new">
+                        <p className="text-caption text-muted-foreground">New orders selected.</p>
+                      </TabsContent>
+                      <TabsContent value="preparing">
+                        <p className="text-caption text-muted-foreground">
+                          Preparing orders selected.
+                        </p>
+                      </TabsContent>
+                    </Tabs>
+                  ))}
+                </div>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section className="mt-16 border-t border-border pt-12" aria-labelledby="tab-details">

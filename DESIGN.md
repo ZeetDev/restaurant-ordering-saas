@@ -39,8 +39,15 @@ Use an 8 pixel spacing rhythm with 20 pixel mobile page gutters. Controls are at
 
 ## Components
 
+Shared height tokens apply to buttons, tabs, inputs, and future single-line controls:
+`--height-xs` (40 px), `--height-sm` (44 px), `--height-md` (48 px),
+`--height-lg` (52 px), and `--height-xl` (56 px). Values use rem units to scale with text.
+Use `h-(--height-md)` for height or `min-h-(--height-md)` when content may grow.
+Tabs default to `size="md"` on `TabsList`; triggers inherit that size and can override it individually.
+
 - Buttons: primary sage, ink, tonal, outline, ghost, and destructive variants. Include hover, focus, active, disabled, and loading states.
 - Tabs: fully rounded 48 px controls in a soft pill group or an open underlined list. Filled tabs use the primary theme color; underlined tabs pair a bold label with a primary indicator. Include visible keyboard focus, readable disabled labels, horizontal scrolling, and vertical orientation support.
+- Tab motion: the measured pill or underline slides in 250 ms with `--tabs-ease`. Design-system panels use Motion for a 150 ms fade with 4 px of travel. Initial content appears immediately; reduced motion disables sliding and panel travel. Active tabs retain their appearance on hover; inactive tabs change text color only.
 - Fields: labels remain visible outside controls; descriptions and errors use semantic text and `aria-describedby`.
 - Status badges: color, icon, and label are always paired.
 - Notices: use a full tinted surface with a leading icon, never a decorative side stripe.

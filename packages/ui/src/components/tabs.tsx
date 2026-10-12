@@ -19,47 +19,76 @@ function Tabs({ className, orientation = "horizontal", ...props }: TabsPrimitive
   );
 }
 
+const tabSizes = {
+  xs: "[--control-height:var(--height-xs)] [--control-padding:1rem] [--control-gap:0.375rem]",
+  sm: "[--control-height:var(--height-sm)] [--control-padding:1rem] [--control-gap:0.375rem]",
+  md: "[--control-height:var(--height-md)] [--control-padding:1.25rem] [--control-gap:0.5rem]",
+  lg: "[--control-height:var(--height-lg)] [--control-padding:1.25rem] [--control-gap:0.5rem]",
+  xl: "[--control-height:var(--height-xl)] [--control-padding:1.5rem] [--control-gap:0.625rem]",
+} as const;
+
 const tabsListVariants = cva(
-  "group/tabs-list inline-flex max-w-full min-w-0 shrink-0 items-center gap-1 overflow-x-auto p-1 text-muted-foreground group-data-[orientation=vertical]/tabs:flex-col group-data-[orientation=vertical]/tabs:items-stretch",
+  "t-tabs group/tabs-list inline-flex max-w-full min-w-0 shrink-0 items-center gap-1 overflow-x-auto p-1 text-muted-foreground group-data-[orientation=vertical]/tabs:flex-col group-data-[orientation=vertical]/tabs:items-stretch",
   {
     variants: {
+      size: tabSizes,
       variant: {
         default: "w-fit rounded-full bg-muted group-data-[orientation=vertical]/tabs:rounded-card",
         line: "w-fit rounded-none border-b border-border bg-transparent p-0 group-data-[orientation=vertical]/tabs:border-r group-data-[orientation=vertical]/tabs:border-b-0",
       },
     },
     defaultVariants: {
+      size: "md",
       variant: "default",
     },
   },
 );
 
 function TabsList({
+  children,
   className,
   variant = "default",
+  size = "md",
   ...props
 }: TabsPrimitive.List.Props & VariantProps<typeof tabsListVariants>) {
   return (
     <TabsPrimitive.List
       data-slot="tabs-list"
       data-variant={variant}
-      className={cn(tabsListVariants({ variant }), className)}
+      data-size={size}
+      className={cn(tabsListVariants({ variant, size }), className)}
       {...props}
-    />
+    >
+      {children}
+      <TabsPrimitive.Indicator
+        aria-hidden="true"
+        data-slot="tabs-indicator"
+        className="t-tabs-pill"
+        renderBeforeHydration
+      />
+    </TabsPrimitive.List>
   );
 }
 
-function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
+const tabsTriggerVariants = cva(
+  [
+    "t-tab relative inline-flex min-h-(--control-height) min-w-(--control-height) shrink-0 items-center justify-center gap-(--control-gap) rounded-full border border-transparent px-(--control-padding) py-2 text-label font-semibold whitespace-nowrap text-muted-foreground transition-[color,background-color,box-shadow,transform] duration-200 ease-out outline-none group-data-[orientation=vertical]/tabs:justify-start hover:not-data-active:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:translate-y-px disabled:pointer-events-none disabled:text-muted-foreground disabled:opacity-70 aria-disabled:pointer-events-none aria-disabled:opacity-70 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+    "data-active:bg-transparent data-active:font-bold data-active:text-primary-foreground",
+    "group-data-[variant=line]/tabs-list:data-active:bg-transparent group-data-[variant=line]/tabs-list:data-active:text-foreground",
+  ],
+  { variants: { size: tabSizes } },
+);
+
+function TabsTrigger({
+  className,
+  size,
+  ...props
+}: TabsPrimitive.Tab.Props & VariantProps<typeof tabsTriggerVariants>) {
   return (
     <TabsPrimitive.Tab
       data-slot="tabs-trigger"
-      className={cn(
-        "relative inline-flex min-h-12 min-w-12 shrink-0 items-center justify-center gap-2 rounded-full border border-transparent px-5 py-3 text-label font-semibold whitespace-nowrap text-muted-foreground transition-[color,background-color,box-shadow,transform] duration-200 ease-out outline-none group-data-[orientation=vertical]/tabs:justify-start hover:not-data-active:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:translate-y-px disabled:pointer-events-none disabled:text-muted-foreground disabled:opacity-70 aria-disabled:pointer-events-none aria-disabled:opacity-70 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-        "data-active:bg-primary data-active:font-bold data-active:text-primary-foreground",
-        "group-data-[variant=line]/tabs-list:data-active:bg-transparent group-data-[variant=line]/tabs-list:data-active:text-foreground",
-        "after:pointer-events-none after:absolute after:inset-x-5 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary after:opacity-0 after:transition-opacity after:duration-200 after:ease-out group-data-[orientation=vertical]/tabs:after:inset-x-auto group-data-[orientation=vertical]/tabs:after:inset-y-3 group-data-[orientation=vertical]/tabs:after:right-0 group-data-[orientation=vertical]/tabs:after:h-auto group-data-[orientation=vertical]/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-active:after:opacity-100",
-        className,
-      )}
+      data-size={size ?? undefined}
+      className={cn(tabsTriggerVariants({ size }), className)}
       {...props}
     />
   );
@@ -78,4 +107,4 @@ function TabsContent({ className, ...props }: TabsPrimitive.Panel.Props) {
   );
 }
 
-export { Tabs, TabsContent, TabsList, tabsListVariants, TabsTrigger };
+export { Tabs, TabsContent, TabsList, tabsListVariants, TabsTrigger, tabsTriggerVariants };

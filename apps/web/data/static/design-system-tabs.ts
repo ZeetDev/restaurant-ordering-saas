@@ -1,3 +1,11 @@
+export const tabSizeExamples = [
+  { size: "xs", label: "Small", height: 40, token: "--height-xs" },
+  { size: "sm", label: "Compact", height: 44, token: "--height-sm" },
+  { size: "md", label: "Medium", height: 48, token: "--height-md" },
+  { size: "lg", label: "Comfortable", height: 52, token: "--height-lg" },
+  { size: "xl", label: "Large", height: 56, token: "--height-xl" },
+] as const;
+
 export const orderTabExamples = [
   {
     value: "new",
