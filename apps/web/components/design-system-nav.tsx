@@ -2,14 +2,18 @@ import Link from "next/link";
 
 const items = [
   { id: "foundations", label: "Foundations", href: "/design-system/foundations" },
+  { id: "typography", label: "Typography", href: "/design-system/typography" },
   { id: "colors", label: "Colors", href: "/design-system/colors" },
   { id: "buttons", label: "Buttons", href: "/design-system/buttons" },
 ] as const;
 
 export function DesignSystemNav({ current }: { current: (typeof items)[number]["id"] }) {
   return (
-    <nav aria-label="Design system" className="mt-8 border-b border-border">
-      <ul className="flex gap-7">
+    <nav
+      aria-label="Design system"
+      className="mt-8 overflow-x-auto border-b border-border [scrollbar-width:thin]"
+    >
+      <ul className="flex min-w-max gap-6 sm:gap-7">
         {items.map((item) => {
           const active = item.id === current;
 
