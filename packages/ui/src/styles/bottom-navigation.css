@@ -1,0 +1,88 @@
+.t-tabs.customer-bottom-navigation {
+  display: flex;
+  width: 100%;
+  gap: 0;
+  padding: calc(var(--spacing) * 2);
+  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  --tabs-bar-bg: var(--background);
+  --tabs-pill-bg: var(--secondary);
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .t-tabs.customer-bottom-navigation {
+    --tabs-bar-bg: color-mix(in srgb, var(--background) 80%, transparent);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+}
+
+.customer-bottom-navigation-link {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 4rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing);
+  padding: calc(var(--spacing) * 2) var(--spacing);
+  border-radius: var(--radius-control);
+  color: var(--muted-foreground);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    color var(--tabs-dur) var(--tabs-ease),
+    transform var(--tabs-dur) var(--tabs-ease);
+}
+
+.customer-bottom-navigation-link[aria-current="page"] {
+  color: var(--secondary-foreground);
+}
+
+.customer-bottom-navigation-link[aria-current="page"] svg {
+  color: var(--primary);
+}
+
+.customer-bottom-navigation-link:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.customer-bottom-navigation-link:active {
+  transform: translateY(1px);
+}
+
+.customer-bottom-navigation-badge {
+  position: absolute;
+  bottom: 50%;
+  left: 75%;
+  display: grid;
+  min-width: 1.25rem;
+  min-height: 1.25rem;
+  padding-inline: var(--spacing);
+  place-items: center;
+  border-radius: var(--radius-control);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: var(--text-caption);
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .customer-bottom-navigation-link:not([aria-current="page"]):hover {
+    color: var(--foreground);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .customer-bottom-navigation-link {
+    transition: none;
+  }
+  .customer-bottom-navigation-link:active {
+    transform: none;
+  }
+}

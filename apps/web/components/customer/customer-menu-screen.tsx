@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 
 import { CustomerAppShell } from "@workspace/ui/components/app-shell";
 import { Button } from "@workspace/ui/components/button";
@@ -10,61 +9,25 @@ import { Input } from "@workspace/ui/components/input";
 import { QuantityControl } from "@workspace/ui/components/quantity-control";
 import { StatusBadge } from "@workspace/ui/components/status-badge";
 import { Description, Text } from "@workspace/ui/components/typography";
-import {
-  ArrowRight,
-  ClipboardList,
-  Drumstick,
-  Flame,
-  Leaf,
-  MapPin,
-  Search,
-  SearchX,
-  ShoppingBag,
-  Utensils,
-  X,
-} from "lucide-react";
+import { Drumstick, Flame, Leaf, Search, SearchX, X } from "lucide-react";
+
+import { useCustomerCart } from "@/lib/customer-cart";
 
 import type { CustomerMenuData, MenuItem } from "@/data/static/customer-menu";
+
+import { CustomerBottomBar } from "./customer-bottom-bar";
+import { CustomerTopBar } from "./customer-top-bar";
 
 type CustomerMenuScreenProps = {
   data: CustomerMenuData;
   restaurantSlug: string;
 };
 
-type Cart = Record<string, number>;
-
 const currency = new Intl.NumberFormat("en-IN", {
   style: "currency",
   currency: "INR",
   maximumFractionDigits: 0,
 });
-
-function MenuHeader({ data }: { data: CustomerMenuData }) {
-  return (
-    <div className="flex items-center justify-between gap-4 px-5 py-4 sm:px-6">
-      <div className="flex min-w-0 items-center gap-3">
-        <span
-          aria-hidden="true"
-          className="grid size-11 shrink-0 place-items-center rounded-control bg-secondary text-heading font-bold text-secondary-foreground"
-        >
-          A
-        </span>
-        <div className="min-w-0">
-          <Text as="p" variant="heading" className="truncate">
-            {data.restaurant.name}
-          </Text>
-          <Description size="caption" className="truncate">
-            Dine-in menu
-          </Description>
-        </div>
-      </div>
-      <span className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full bg-secondary px-3 text-caption font-semibold text-secondary-foreground">
-        <MapPin aria-hidden="true" className="size-3.5 text-primary" />
-        {data.restaurant.tableLabel}
-      </span>
-    </div>
-  );
-}
 
 function MenuItemCard({
   item,
@@ -84,7 +47,7 @@ function MenuItemCard({
   return (
     <article
       data-slot="customer-menu-card"
-      className="grid grid-cols-[7rem_minmax(0,1fr)] items-start gap-x-2 gap-y-2 rounded-card border border-border/70 bg-card p-3 min-[400px]:gap-x-4 min-[400px]:p-4"
+      className="grid grid-cols-[7rem_minmax(0,1fr)] items-start gap-2 rounded-card border border-border/70 bg-card p-3 min-[400px]:gap-x-4 min-[400px]:p-4"
     >
       {!imageFailed ? (
         <div
@@ -185,69 +148,10 @@ function EmptyResults({ onClear }: { onClear: () => void }) {
   );
 }
 
-function CustomerNavigation({
-  cartCount,
-  cartTotal,
-  restaurantSlug,
-}: {
-  cartCount: number;
-  cartTotal: number;
-  restaurantSlug: string;
-}) {
-  return (
-    <div className="space-y-2">
-      {cartCount > 0 ? (
-        <Link
-          href={`/r/${restaurantSlug}/cart`}
-          className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-control bg-primary px-4 py-3 text-label text-primary-foreground transition-[background-color,transform] duration-200 ease-out outline-none hover:bg-restaurant-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:translate-y-px"
-        >
-          <span className="font-semibold tabular-nums">
-            {cartCount} {cartCount === 1 ? "item" : "items"} · {currency.format(cartTotal)}
-          </span>
-          <span className="inline-flex items-center gap-2 font-semibold">
-            View cart
-            <ArrowRight aria-hidden="true" className="size-4" />
-          </span>
-        </Link>
-      ) : null}
-
-      <div className="grid min-h-16 grid-cols-3 gap-2">
-        <a
-          aria-current="page"
-          className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-control bg-secondary px-2 text-caption font-semibold text-secondary-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-          href="#menu"
-        >
-          <Utensils aria-hidden="true" className="size-5 text-primary" />
-          Menu
-        </a>
-        <Link
-          className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-control px-2 text-caption font-medium text-muted-foreground transition-colors duration-200 ease-out outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:bg-muted"
-          href={`/r/${restaurantSlug}/orders`}
-        >
-          <ClipboardList aria-hidden="true" className="size-5" />
-          Orders
-        </Link>
-        <Link
-          className="relative flex min-h-16 flex-col items-center justify-center gap-1 rounded-control px-2 text-caption font-medium text-muted-foreground transition-colors duration-200 ease-out outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:bg-muted"
-          href={`/r/${restaurantSlug}/cart`}
-        >
-          <ShoppingBag aria-hidden="true" className="size-5" />
-          Cart
-          {cartCount > 0 ? (
-            <span className="absolute top-1 right-3 grid min-h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-caption font-bold text-primary-foreground tabular-nums">
-              {cartCount}
-            </span>
-          ) : null}
-        </Link>
-      </div>
-    </div>
-  );
-}
-
 export function CustomerMenuScreen({ data, restaurantSlug }: CustomerMenuScreenProps) {
   const [activeCategory, setActiveCategory] = useState(data.categories[0]?.id ?? "popular");
   const [query, setQuery] = useState("");
-  const [cart, setCart] = useState<Cart>({});
+  const { cart, setCart } = useCustomerCart(restaurantSlug);
   const [announcement, setAnnouncement] = useState("");
 
   const normalizedQuery = query.trim().toLocaleLowerCase();
@@ -265,20 +169,6 @@ export function CustomerMenuScreen({ data, restaurantSlug }: CustomerMenuScreenP
         return matchesCategory && matchesQuery;
       }),
     [activeCategory, data.items, normalizedQuery],
-  );
-
-  const cartSummary = useMemo(
-    () =>
-      data.items.reduce(
-        (summary, item) => {
-          const quantity = cart[item.id] ?? 0;
-          summary.count += quantity;
-          summary.total += quantity * item.price;
-          return summary;
-        },
-        { count: 0, total: 0 },
-      ),
-    [cart, data.items],
   );
 
   function updateItem(item: MenuItem, delta: 1 | -1) {
@@ -308,26 +198,23 @@ export function CustomerMenuScreen({ data, restaurantSlug }: CustomerMenuScreenP
   return (
     <div className="min-h-dvh bg-background">
       <CustomerAppShell
-        header={<MenuHeader data={data} />}
-        bottomNavigationExpanded={cartSummary.count > 0}
-        bottomNavigation={
-          <CustomerNavigation
-            cartCount={cartSummary.count}
-            cartTotal={cartSummary.total}
+        header={
+          <CustomerTopBar
+            restaurantName={data.restaurant.name}
             restaurantSlug={restaurantSlug}
+            tableLabel={data.restaurant.tableLabel}
           />
         }
+        bottomNavigation={<CustomerBottomBar restaurantSlug={restaurantSlug} />}
       >
-        <div id="restaurant-intro" className="px-5 pt-8 sm:px-6">
-          <div className="max-w-72 sm:max-w-none">
-            <Text as="h1" variant="title" className="text-balance">
-              What would you like at the table?
-            </Text>
-          </div>
+        <div id="restaurant-intro" className="px-5 pt-4 sm:px-6">
+          <Text as="h1" variant="title" className="text-pretty">
+            What would you like at the table?
+          </Text>
           <Description className="mt-2">{data.restaurant.descriptor}</Description>
         </div>
 
-        <section id="menu" aria-labelledby="menu-heading" className="mt-6 scroll-mt-24">
+        <section id="menu" aria-labelledby="menu-heading" className="mt-4 scroll-mt-24">
           <div className="px-5 sm:px-6">
             <label className="sr-only" htmlFor="menu-search">
               Search the menu
@@ -363,7 +250,7 @@ export function CustomerMenuScreen({ data, restaurantSlug }: CustomerMenuScreenP
 
           <div
             aria-label="Menu categories"
-            className="mt-4 flex scroll-px-5 scrollbar-none gap-2 overflow-x-auto px-5 py-2 sm:scroll-px-6 sm:px-6 [&::-webkit-scrollbar]:hidden"
+            className="mt-2 flex scroll-px-5 scrollbar-none gap-1 overflow-x-auto px-5 py-1 sm:scroll-px-6 sm:px-6 [&::-webkit-scrollbar]:hidden"
           >
             {data.categories.map((category) => {
               const selected = activeCategory === category.id;
@@ -371,7 +258,7 @@ export function CustomerMenuScreen({ data, restaurantSlug }: CustomerMenuScreenP
               return (
                 <Button
                   aria-pressed={selected}
-                  className="px-4 shadow-none"
+                  className="px-3 shadow-none"
                   key={category.id}
                   onClick={(event) => {
                     setActiveCategory(category.id);
@@ -386,7 +273,7 @@ export function CustomerMenuScreen({ data, restaurantSlug }: CustomerMenuScreenP
             })}
           </div>
 
-          <div className="px-5 pt-6 sm:px-6">
+          <div className="px-5 pt-3 sm:px-6">
             <div className="flex items-end justify-between gap-4">
               <div>
                 <Text as="h2" id="menu-heading" variant="heading">
@@ -403,7 +290,7 @@ export function CustomerMenuScreen({ data, restaurantSlug }: CustomerMenuScreenP
               </Text>
             </div>
 
-            <div className="mt-5 grid items-start gap-4 md:grid-cols-2">
+            <div className="mt-4 grid items-start gap-4 md:grid-cols-2">
               {visibleItems.length > 0 ? (
                 visibleItems.map((item, index) => (
                   <MenuItemCard

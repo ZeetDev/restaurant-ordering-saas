@@ -57,7 +57,7 @@ function CustomerAppShell({
       )}
     >
       {header ? (
-        <header className="sticky top-0 z-30 border-b border-border/60 bg-background pt-[env(safe-area-inset-top)]">
+        <header className="sticky top-0 z-30 bg-background pt-[env(safe-area-inset-top)]">
           {header}
         </header>
       ) : null}
@@ -65,8 +65,8 @@ function CustomerAppShell({
         className={cn(
           bottomNavigation &&
             (bottomNavigationExpanded
-              ? "pb-[calc(12rem+env(safe-area-inset-bottom))]"
-              : "pb-[calc(7rem+env(safe-area-inset-bottom))]"),
+              ? "pb-[calc(12.5rem+env(safe-area-inset-bottom))]"
+              : "pb-[calc(7.5rem+env(safe-area-inset-bottom))]"),
         )}
       >
         {children}
@@ -74,7 +74,7 @@ function CustomerAppShell({
       {bottomNavigation ? (
         <nav
           aria-label="Customer navigation"
-          className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-205 border-t border-border/70 bg-card px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-(--customer-nav-shadow) sm:px-6"
+          className="pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto max-w-205 px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] *:pointer-events-auto sm:px-6"
         >
           {bottomNavigation}
         </nav>
