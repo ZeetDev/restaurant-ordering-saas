@@ -34,6 +34,8 @@ const tabsListVariants = cva(
       size: tabSizes,
       variant: {
         default: "w-fit rounded-full bg-muted group-data-[orientation=vertical]/tabs:rounded-card",
+        tonal:
+          "w-fit rounded-full bg-transparent group-data-[orientation=vertical]/tabs:rounded-card",
         line: "w-fit rounded-none border-b border-border bg-transparent p-0 group-data-[orientation=vertical]/tabs:border-r group-data-[orientation=vertical]/tabs:border-b-0",
       },
     },

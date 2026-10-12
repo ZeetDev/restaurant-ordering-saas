@@ -122,6 +122,13 @@
   border-radius: var(--radius-card);
 }
 
+/* A quiet selection pill on an open surface, for category navigation. */
+.t-tabs[data-variant="tonal"] {
+  --tabs-bar-bg: transparent;
+  --tabs-pill-bg: var(--secondary);
+  --tabs-text-active: var(--secondary-foreground);
+}
+
 .t-tabs[data-variant="line"] {
   --tabs-text-active: var(--foreground);
   padding: 0;

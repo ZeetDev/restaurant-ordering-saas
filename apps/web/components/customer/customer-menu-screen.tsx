@@ -8,6 +8,7 @@ import { Button } from "@workspace/ui/components/button";
 import { Input } from "@workspace/ui/components/input";
 import { QuantityControl } from "@workspace/ui/components/quantity-control";
 import { StatusBadge } from "@workspace/ui/components/status-badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 import { Description, Text } from "@workspace/ui/components/typography";
 import { Drumstick, Flame, Leaf, Search, SearchX, X } from "lucide-react";
 
@@ -28,6 +29,19 @@ const currency = new Intl.NumberFormat("en-IN", {
   currency: "INR",
   maximumFractionDigits: 0,
 });
+
+function centerCategoryTab(tab: HTMLElement) {
+  const list = tab.closest<HTMLElement>('[role="tablist"]');
+  if (!list || list.scrollWidth <= list.clientWidth) return;
+  const tabBounds = tab.getBoundingClientRect();
+  const listBounds = list.getBoundingClientRect();
+  const left =
+    list.scrollLeft + tabBounds.left - listBounds.left - (list.clientWidth - tabBounds.width) / 2;
+  list.scrollTo({
+    left: Math.max(0, Math.min(left, list.scrollWidth - list.clientWidth)),
+    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+  });
+}
 
 function MenuItemCard({
   item,
@@ -207,14 +221,9 @@ export function CustomerMenuScreen({ data, restaurantSlug }: CustomerMenuScreenP
         }
         bottomNavigation={<CustomerBottomBar restaurantSlug={restaurantSlug} />}
       >
-        <div id="restaurant-intro" className="px-5 pt-4 sm:px-6">
-          <Text as="h1" variant="title" className="text-pretty">
-            What would you like at the table?
-          </Text>
-          <Description className="mt-2">{data.restaurant.descriptor}</Description>
-        </div>
+        <h1 className="sr-only">{data.restaurant.name} menu</h1>
 
-        <section id="menu" aria-labelledby="menu-heading" className="mt-4 scroll-mt-24">
+        <section id="menu" aria-labelledby="menu-heading" className="mt-2 scroll-mt-24">
           <div className="px-5 sm:px-6">
             <label className="sr-only" htmlFor="menu-search">
               Search the menu
@@ -229,7 +238,7 @@ export function CustomerMenuScreen({ data, restaurantSlug }: CustomerMenuScreenP
                 className="h-12 rounded-control border-border bg-card px-12 text-base shadow-none placeholder:text-muted-foreground"
                 id="menu-search"
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search dishes or ingredients"
+                placeholder="Search the menu"
                 type="search"
                 value={query}
               />
@@ -248,65 +257,68 @@ export function CustomerMenuScreen({ data, restaurantSlug }: CustomerMenuScreenP
             </div>
           </div>
 
-          <div
-            aria-label="Menu categories"
-            className="mt-2 flex scroll-px-5 scrollbar-none gap-1 overflow-x-auto px-5 py-1 sm:scroll-px-6 sm:px-6 [&::-webkit-scrollbar]:hidden"
+          <Tabs
+            value={activeCategory}
+            onValueChange={(value) => {
+              if (typeof value === "string") setActiveCategory(value);
+            }}
+            className="mt-4 gap-3"
           >
-            {data.categories.map((category) => {
-              const selected = activeCategory === category.id;
+            <div className="px-5 sm:px-6">
+              <TabsList
+                aria-label="Menu categories"
+                variant="tonal"
+                className="w-full scrollbar-none [--control-padding:1.25rem] [&::-webkit-scrollbar]:hidden"
+                style={{ gap: 0, paddingInline: 0 }}
+              >
+                {data.categories.map((category) => (
+                  <TabsTrigger
+                    key={category.id}
+                    value={category.id}
+                    onFocus={(event) => centerCategoryTab(event.currentTarget)}
+                    onClick={(event) => centerCategoryTab(event.currentTarget)}
+                  >
+                    {category.label}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </div>
 
-              return (
-                <Button
-                  aria-pressed={selected}
-                  className="px-3 shadow-none"
-                  key={category.id}
-                  onClick={(event) => {
-                    setActiveCategory(category.id);
-                    event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
-                  }}
-                  type="button"
-                  variant={selected ? "default" : "ghost"}
-                >
-                  {category.label}
-                </Button>
-              );
-            })}
-          </div>
-
-          <div className="px-5 pt-3 sm:px-6">
-            <div className="flex items-end justify-between gap-4">
-              <div>
-                <Text as="h2" id="menu-heading" variant="heading">
-                  {activeCategoryData?.heading}
+            <TabsContent value={activeCategory} className="rounded-none px-5 sm:px-6">
+              <div className="flex items-end justify-between gap-4">
+                <div>
+                  <Text as="h2" id="menu-heading" variant="heading">
+                    {activeCategoryData?.heading}
+                  </Text>
+                  {normalizedQuery ? (
+                    <Description size="caption" className="mt-1">
+                      Results for “{query.trim()}”
+                    </Description>
+                  ) : null}
+                </div>
+                <Text as="p" variant="caption" tone="muted" numeric className="shrink-0">
+                  {visibleItems.length} {visibleItems.length === 1 ? "dish" : "dishes"}
                 </Text>
-                <Description size="caption" className="mt-1">
-                  {normalizedQuery
-                    ? `Results for “${query.trim()}”`
-                    : activeCategoryData?.description}
-                </Description>
               </div>
-              <Text as="p" variant="caption" tone="muted" numeric className="shrink-0">
-                {visibleItems.length} {visibleItems.length === 1 ? "dish" : "dishes"}
-              </Text>
-            </div>
 
-            <div className="mt-4 grid items-start gap-4 md:grid-cols-2">
-              {visibleItems.length > 0 ? (
-                visibleItems.map((item, index) => (
-                  <MenuItemCard
-                    eager={index < 2}
-                    item={item}
-                    key={item.id}
-                    onAdd={() => updateItem(item, 1)}
-                    onRemove={() => updateItem(item, -1)}
-                    quantity={cart[item.id] ?? 0}
-                  />
-                ))
-              ) : (
-                <EmptyResults onClear={clearSearch} />
-              )}
-            </div>
-          </div>
+              <div className="mt-4 grid items-start gap-4 md:grid-cols-2">
+                {visibleItems.length > 0 ? (
+                  visibleItems.map((item, index) => (
+                    <MenuItemCard
+                      eager={index < 2}
+                      item={item}
+                      key={item.id}
+                      onAdd={() => updateItem(item, 1)}
+                      onRemove={() => updateItem(item, -1)}
+                      quantity={cart[item.id] ?? 0}
+                    />
+                  ))
+                ) : (
+                  <EmptyResults onClear={clearSearch} />
+                )}
+              </div>
+            </TabsContent>
+          </Tabs>
         </section>
 
         <p aria-live="polite" className="sr-only" role="status">
