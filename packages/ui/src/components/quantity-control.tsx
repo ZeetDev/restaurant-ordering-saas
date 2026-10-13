@@ -16,10 +16,10 @@ type QuantityControlProps = {
 };
 
 const quantitySizes = {
-  xs: { button: "icon-xs", wrapper: "gap-x-3 p-1", value: "text-(length:--font-size-xs)" },
-  sm: { button: "icon-sm", wrapper: "gap-x-3 p-1", value: "text-(length:--font-size-sm)" },
-  md: { button: "icon", wrapper: "gap-x-3 p-1", value: "text-(length:--font-size-md)" },
-  lg: { button: "icon-xl", wrapper: "gap-x-4 p-2", value: "text-(length:--font-size-xl)" },
+  xs: { button: "icon-xs", wrapper: "gap-x-2.5 p-2", value: "text-(length:--font-size-xs)" },
+  sm: { button: "icon-sm", wrapper: "gap-x-2.5 p-2", value: "text-(length:--font-size-sm)" },
+  md: { button: "icon", wrapper: "gap-x-2.5 p-2", value: "text-(length:--font-size-md)" },
+  lg: { button: "icon-xl", wrapper: "gap-x-3.5 p-3", value: "text-(length:--font-size-xl)" },
 } as const;
 
 function QuantityControl({
