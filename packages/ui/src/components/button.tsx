@@ -25,7 +25,7 @@ const buttonVariants = cva(
         default:
           "h-(--height-md) gap-2 px-5 has-data-[icon=inline-end]:pr-4 has-data-[icon=inline-start]:pl-4",
         xs: "h-(--height-xs) gap-1.5 px-4 text-(length:--font-size-xs) font-(weight:--font-weight-xs) has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
-        sm: "h-(--height-sm) gap-1.5 px-4 text-(length:--font-size-sm) font-(weight:--font-weight-sm) has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
+        sm: "h-(--height-sm) gap-1.5 px-5 text-(length:--font-size-sm) font-(weight:--font-weight-sm) has-data-[icon=inline-end]:pr-4 has-data-[icon=inline-start]:pl-4",
         lg: "h-(--height-lg) gap-2 px-5 text-(length:--font-size-lg) font-(weight:--font-weight-lg) has-data-[icon=inline-end]:pr-4 has-data-[icon=inline-start]:pl-4 [&_svg:not([class*='size-'])]:size-4.5",
         xl: "h-(--height-xl) gap-2.5 px-6 text-(length:--font-size-xl) font-(weight:--font-weight-xl) has-data-[icon=inline-end]:pr-5 has-data-[icon=inline-start]:pl-5 [&_svg:not([class*='size-'])]:size-5",
         icon: "size-(--height-md)",

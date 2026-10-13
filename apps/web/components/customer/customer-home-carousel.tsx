@@ -8,7 +8,6 @@ import { Button } from "@workspace/ui/components/button";
 import { Carousel } from "@workspace/ui/components/carousel";
 import { Skeleton } from "@workspace/ui/components/skeleton";
 import { Text } from "@workspace/ui/components/typography";
-import { Tag } from "lucide-react";
 
 import { customerHomeBanners } from "@/data/static/customer-home";
 import { customerMenu } from "@/data/static/customer-menu";
@@ -36,18 +35,21 @@ function HomeBanner({
 
   return (
     <div
-      className={`${styles.banner} grid h-full min-h-52 grid-cols-1 items-center overflow-hidden rounded-card ${imageState !== "error" ? "@min-[18rem]:grid-cols-[46%_54%]" : ""}`}
+      className={`${styles.banner} grid h-full min-h-52 grid-cols-1 items-center overflow-hidden rounded-card p-5 ${imageState !== "error" ? "@min-[18rem]:grid-cols-[52%_48%]" : ""}`}
       data-slot="customer-home-banner"
       data-tone={banner.tone}
     >
-      <div className="flex min-w-0 flex-col items-start px-6 py-4 @min-[18rem]:pr-0">
-        <span
-          className={`${styles.offer} mb-2.5 inline-flex items-center gap-1.5 rounded-control border px-2.5 py-1 text-caption font-semibold tabular-nums`}
+      <div className="relative z-10 flex min-w-0 flex-col items-start @min-[18rem]:pr-2">
+        <p className={`${styles.offer} mb-2.5 tabular-nums`}>
+          <span className={styles.offerLead}>Save</span>
+          <strong>{banner.discountPercent}% off</strong>
+        </p>
+        <Text
+          as="h2"
+          variant="title"
+          weight="bold"
+          className="wrap-anywhere text-[1.625rem] leading-8 font-extrabold tracking-[-0.025em]"
         >
-          <Tag aria-hidden="true" className="size-3.5" />
-          {banner.discountPercent}% off
-        </span>
-        <Text as="h2" variant="title" weight="bold" className="wrap-anywhere">
           <span className="block">{banner.title}</span>
           <span className="block">{banner.highlight}</span>
         </Text>
@@ -70,7 +72,7 @@ function HomeBanner({
         ) : null}
         <Button
           size="sm"
-          className="mt-3 h-auto min-h-(--height-sm) max-w-full px-3 py-2 whitespace-normal shadow-none"
+          className="mt-3 h-auto min-h-(--height-sm) max-w-full py-2 whitespace-normal shadow-none"
           render={<Link href={menuHref} />}
           nativeButton={false}
           role="link"
@@ -79,21 +81,27 @@ function HomeBanner({
         </Button>
       </div>
       {imageState !== "error" ? (
-        <div className="pr-6 pb-4 pl-2 @min-[18rem]:py-3 @min-[18rem]:pl-0">
+        <div className="relative mt-3 min-w-0 @min-[18rem]:-ml-2 @min-[18rem]:mt-0">
           <div
-            className="relative ml-auto h-40 w-full max-w-72 sm:h-44"
+            className={`${styles.artwork} relative mr-auto h-32 w-full max-w-48 @min-[24rem]:h-36 sm:h-40 sm:max-w-52`}
             data-slot="customer-home-banner-image"
           >
+            <svg aria-hidden="true" className={styles.illustration} viewBox="0 0 72 52" fill="none">
+              <path d="M12 23c7-2 11-7 12-15" />
+              <path d="M28 20c5-5 7-10 6-17" />
+              <path d="M44 22c3-4 4-8 3-13" />
+              <path d="M55 34c5-2 9-1 13 2" />
+            </svg>
             {imageState === "loading" ? (
-              <Skeleton className="absolute inset-4 rounded-full motion-reduce:animate-none" />
+              <Skeleton className="absolute inset-3 rounded-full motion-reduce:animate-none" />
             ) : null}
             <Image
               src={banner.image}
               alt={banner.imageAlt}
               fill
               loading={eager ? "eager" : "lazy"}
-              sizes="(max-width: 820px) 46vw, 288px"
-              className="object-contain"
+              sizes="(max-width: 430px) 38vw, 208px"
+              className={`${styles.foodImage} object-contain`}
               draggable={false}
               onLoad={() => setImageState("loaded")}
               onError={() => setImageState("error")}
@@ -108,7 +116,6 @@ function HomeBanner({
 export function CustomerHomeCarousel({ restaurantSlug }: { restaurantSlug: string }) {
   return (
     <Carousel
-      className="mx-2 sm:mx-3"
       label="From our kitchen"
       showControls={false}
       slides={customerHomeBanners.map((banner, index) => ({
