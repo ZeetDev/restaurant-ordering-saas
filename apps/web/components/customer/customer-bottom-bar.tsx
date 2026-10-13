@@ -5,11 +5,13 @@ import Link from "next/link";
 import { BottomNavigation } from "@workspace/ui/components/bottom-navigation";
 import { Button } from "@workspace/ui/components/button";
 import { SlidingNumber } from "@workspace/ui/components/sliding-number";
-import { ArrowRight, Bell, ClipboardList, House, ShoppingBag, Utensils } from "lucide-react";
+import { ArrowRight, Bell, ClipboardList, ShoppingBag, Utensils } from "lucide-react";
+import type { ReactNode } from "react";
 
 type CustomerBottomBarProps = {
   restaurantSlug: string;
-  activeItem?: "home" | "menu" | "orders" | "service";
+  activeItem?: "menu" | "orders" | "service" | "cart";
+  action?: ReactNode;
   cartItemCount?: number;
   cartTotal?: number;
 };
@@ -17,6 +19,7 @@ type CustomerBottomBarProps = {
 export function CustomerBottomBar({
   restaurantSlug,
   activeItem = "menu",
+  action,
   cartItemCount = 0,
   cartTotal,
 }: CustomerBottomBarProps) {
@@ -25,7 +28,9 @@ export function CustomerBottomBar({
     <BottomNavigation
       activeItem={activeItem}
       action={
-        cartItemCount > 0 && cartTotal ? (
+        action !== undefined ? (
+          action
+        ) : cartItemCount > 0 && cartTotal ? (
           <div className="flex items-center justify-between gap-3 rounded-card bg-primary p-2 pl-4 text-primary-foreground shadow-[0_1px_2px_color-mix(in_srgb,var(--foreground)_14%,transparent)]">
             <div className="flex min-w-0 items-center gap-2.5">
               <ShoppingBag aria-hidden="true" className="size-5 shrink-0" />
@@ -48,7 +53,7 @@ export function CustomerBottomBar({
               </div>
             </div>
             <Button
-              render={<Link href={`${base}/cart`} />}
+              render={<Link href={`${base}/cart?from=home`} />}
               nativeButton={false}
               variant="link"
               className="shrink-0 px-3 text-primary-foreground hover:text-primary-foreground"
@@ -60,12 +65,6 @@ export function CustomerBottomBar({
         ) : null
       }
       items={[
-        {
-          id: "home",
-          label: "Home",
-          href: `${base}/home`,
-          icon: <House className="size-5" />,
-        },
         {
           id: "menu",
           label: "Menu",

@@ -35,6 +35,7 @@ export function CustomerServiceScreen({
     <CustomerAppShell
       header={
         <CustomerTopBar
+          cartSource="service"
           restaurantName={customerMenu.restaurant.name}
           restaurantSlug={restaurantSlug}
           tableLabel={customerMenu.restaurant.tableLabel}

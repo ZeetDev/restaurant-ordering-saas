@@ -9,7 +9,7 @@ export const customerHomeBanners = [
     buttonLabel: "Order now",
     discountPercent: 5,
     tone: "mint",
-    image: "/images/home/paneer-tikka-cutout.png",
+    image: "/images/home/paneer-tikka-illustrated.png",
     imageAlt: "Charred paneer tikka on a platter with mint chutney",
   },
   {
@@ -21,7 +21,7 @@ export const customerHomeBanners = [
     buttonLabel: "Try it now",
     discountPercent: 10,
     tone: "apricot",
-    image: "/images/home/butter-chicken-cutout.png",
+    image: "/images/home/butter-chicken-illustrated.png",
     imageAlt: "Butter chicken in a copper serving bowl with cream and coriander",
   },
   {
@@ -33,15 +33,9 @@ export const customerHomeBanners = [
     buttonLabel: "Order dessert",
     discountPercent: 15,
     tone: "lilac",
-    image: "/images/home/gulab-jamun-cutout.png",
+    image: "/images/home/gulab-jamun-illustrated.png",
     imageAlt: "Gulab jamun in a bowl with saffron syrup, pistachios, and rose petals",
   },
-] as const;
-
-export const customerHomeSteps = [
-  { id: "choose", title: "Choose your dishes", description: "Find your favourites in the menu." },
-  { id: "review", title: "Review your cart", description: "Check your choices before ordering." },
-  { id: "follow", title: "Follow your order", description: "See what happens next in Orders." },
 ] as const;
 
 export const customerServiceOptions = [

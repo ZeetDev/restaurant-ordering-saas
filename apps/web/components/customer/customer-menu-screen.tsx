@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 
 import { CustomerAppShell } from "@workspace/ui/components/app-shell";
 import { Badge } from "@workspace/ui/components/badge";
@@ -11,19 +12,22 @@ import { QuantityControl } from "@workspace/ui/components/quantity-control";
 import { SlidingNumber } from "@workspace/ui/components/sliding-number";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 import { Description, Text } from "@workspace/ui/components/typography";
-import { Search, SearchX, X } from "lucide-react";
+import { ImageOff, LayoutGrid, List, Plus, Search, SearchX, X } from "lucide-react";
 
 import { useCustomerCart } from "@/lib/customer-cart";
 
 import type { CustomerMenuData, MenuItem } from "@/data/static/customer-menu";
 
 import { CustomerBottomBar } from "./customer-bottom-bar";
+import { CustomerHomeCarousel } from "./customer-home-carousel";
 import { CustomerTopBar } from "./customer-top-bar";
 
 type CustomerMenuScreenProps = {
   data: CustomerMenuData;
   restaurantSlug: string;
 };
+
+type MenuView = "grid" | "list";
 
 const currency = new Intl.NumberFormat("en-IN", {
   style: "currency",
@@ -54,78 +58,166 @@ function MenuItemCard({
   item,
   quantity,
   eager,
+  restaurantSlug,
+  view,
   onAdd,
   onRemove,
 }: {
   item: MenuItem;
   quantity: number;
   eager: boolean;
+  restaurantSlug: string;
+  view: MenuView;
   onAdd: () => void;
   onRemove: () => void;
 }) {
   const [imageFailed, setImageFailed] = useState(false);
+  const itemHref = `/r/${restaurantSlug}/items/${item.id}?from=menu`;
+
+  const photo = (
+    <div
+      data-slot="customer-menu-photo"
+      className={
+        view === "grid"
+          ? "relative aspect-4/3 w-full overflow-hidden rounded-inset bg-muted"
+          : "relative aspect-square w-24 shrink-0 overflow-hidden rounded-inset bg-muted min-[400px]:w-28"
+      }
+    >
+      {!imageFailed ? (
+        <Image
+          fill
+          alt={item.imageAlt}
+          className="object-contain p-2 transition-transform duration-200 ease-out group-hover/menu-card:scale-[1.02] motion-reduce:transition-none"
+          loading={eager ? "eager" : "lazy"}
+          sizes={view === "grid" ? "(max-width: 820px) 45vw, 360px" : "112px"}
+          src={item.image}
+          onError={() => setImageFailed(true)}
+        />
+      ) : (
+        <div className="grid size-full place-items-center text-center text-muted-foreground">
+          <span className="grid justify-items-center gap-1 text-caption font-semibold">
+            <ImageOff aria-hidden="true" className="size-5" />
+            Image unavailable
+          </span>
+        </div>
+      )}
+    </div>
+  );
+
+  const quantityControl = !item.available ? (
+    <Button disabled size="xs" type="button" variant="outline">
+      Sold out
+    </Button>
+  ) : quantity === 0 ? (
+    <Button
+      aria-label={`Add ${item.name}`}
+      onClick={onAdd}
+      size="icon-xs"
+      type="button"
+      title={`Add ${item.name}`}
+    >
+      <Plus aria-hidden="true" />
+    </Button>
+  ) : (
+    <QuantityControl
+      label={item.name}
+      size="xs"
+      value={quantity}
+      onValueChange={(nextQuantity) => {
+        if (nextQuantity > quantity) onAdd();
+        else onRemove();
+      }}
+    />
+  );
+
+  if (view === "grid") {
+    return (
+      <article
+        data-slot="customer-menu-card"
+        className="group/menu-card relative flex h-full min-w-0 flex-col rounded-card border border-border/80 bg-card p-2.5 transition-[border-color,transform] duration-200 ease-out active:scale-[0.99] has-focus-visible:border-ring motion-reduce:transition-none"
+      >
+        <Link
+          aria-label={`View ${item.name}`}
+          className="absolute inset-0 z-1 rounded-card outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          href={itemHref}
+        />
+        {photo}
+        <div className="flex min-w-0 flex-1 flex-col px-0.5 pt-3 pb-0.5">
+          <Text
+            as="h3"
+            variant="label"
+            weight="bold"
+            className="line-clamp-2 min-h-10 wrap-anywhere"
+          >
+            {item.name}
+          </Text>
+          <div className="mt-2 flex flex-wrap gap-1">
+            <Badge
+              size="sm"
+              variant={item.dietaryLabel === "Vegetarian" ? "vegetarian" : "nonVegetarian"}
+            >
+              {item.dietaryLabel}
+            </Badge>
+          </div>
+          <div
+            className={`mt-auto flex gap-2 pt-3 ${
+              quantity > 0 ? "flex-col items-start" : "items-end justify-between"
+            }`}
+          >
+            <Text as="p" variant="label" weight="bold" numeric>
+              {currency.format(item.price)}
+            </Text>
+            <div className={`relative z-10 ${quantity > 0 ? "self-end" : ""}`}>
+              {quantityControl}
+            </div>
+          </div>
+        </div>
+      </article>
+    );
+  }
 
   return (
     <article
       data-slot="customer-menu-card"
-      className="grid grid-cols-[7rem_minmax(0,1fr)] items-start gap-2 rounded-card border border-border/70 bg-card p-3 min-[400px]:gap-x-4 min-[400px]:p-4"
+      className="group/menu-card relative flex min-w-0 items-start gap-3 rounded-card border border-border/80 bg-card p-3 transition-[border-color,transform] duration-200 ease-out active:scale-[0.99] has-focus-visible:border-ring motion-reduce:transition-none min-[400px]:gap-4"
     >
-      {!imageFailed ? (
-        <div
-          data-slot="customer-menu-photo"
-          className="relative col-start-1 row-span-2 row-start-1 aspect-square w-full overflow-hidden rounded-inset bg-muted"
+      <Link
+        aria-label={`View ${item.name}`}
+        className="absolute inset-0 z-1 rounded-card outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        href={itemHref}
+      />
+      {photo}
+      <div data-slot="customer-menu-content" className="flex min-w-0 flex-1 flex-col self-stretch">
+        <Text
+          as="h3"
+          variant="label"
+          weight="bold"
+          className="wrap-anywhere min-[400px]:text-heading"
         >
-          <Image
-            fill
-            alt={item.imageAlt}
-            className="object-cover"
-            loading={eager ? "eager" : "lazy"}
-            sizes="112px"
-            src={item.image}
-            onError={() => setImageFailed(true)}
-          />
-        </div>
-      ) : null}
-
-      <div
-        data-slot="customer-menu-content"
-        className={`row-start-1 min-w-0 ${imageFailed ? "col-span-2 col-start-1" : "col-start-2"}`}
-      >
-        <Text as="h3" variant="heading">
           {item.name}
         </Text>
-        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-          <Badge variant={item.dietaryLabel === "Vegetarian" ? "vegetarian" : "nonVegetarian"}>
+        <Description size="caption" className="mt-1 line-clamp-2">
+          {item.description}
+        </Description>
+        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+          <Badge
+            size="sm"
+            variant={item.dietaryLabel === "Vegetarian" ? "vegetarian" : "nonVegetarian"}
+          >
             {item.dietaryLabel}
           </Badge>
-          <Badge variant={spiceBadgeVariants[item.spiceLabel]}>{item.spiceLabel}</Badge>
+          <Badge size="sm" variant={spiceBadgeVariants[item.spiceLabel]}>
+            {item.spiceLabel}
+          </Badge>
         </div>
-      </div>
-
-      <div
-        data-slot="customer-menu-actions"
-        className={`min-w-0 ${imageFailed ? "col-span-2 col-start-1" : "col-start-2"}`}
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <Text as="p" variant="heading" weight="bold" numeric>
+        <div
+          data-slot="customer-menu-actions"
+          className="mt-auto flex flex-wrap items-end justify-between gap-2 pt-3"
+        >
+          <Text as="p" variant="label" weight="bold" numeric>
             {currency.format(item.price)}
           </Text>
-
-          {!item.available ? (
-            <Button disabled type="button" variant="outline">
-              Sold out
-            </Button>
-          ) : (
-            <QuantityControl
-              label={item.name}
-              size="xs"
-              value={quantity}
-              onValueChange={(nextQuantity) => {
-                if (nextQuantity > quantity) onAdd();
-                else onRemove();
-              }}
-            />
-          )}
+          <div className="relative z-10">{quantityControl}</div>
         </div>
       </div>
     </article>
@@ -134,7 +226,7 @@ function MenuItemCard({
 
 function EmptyResults({ onClear }: { onClear: () => void }) {
   return (
-    <div className="grid min-h-72 place-items-center rounded-card border border-dashed border-border bg-card px-6 py-12 text-center md:col-span-2">
+    <div className="col-span-full grid min-h-72 place-items-center rounded-card border border-dashed border-border bg-card px-6 py-12 text-center">
       <div className="grid justify-items-center">
         <span className="grid size-14 place-items-center rounded-full bg-secondary text-secondary-foreground">
           <SearchX aria-hidden="true" className="size-6" />
@@ -156,6 +248,7 @@ function EmptyResults({ onClear }: { onClear: () => void }) {
 export function CustomerMenuScreen({ data, restaurantSlug }: CustomerMenuScreenProps) {
   const [activeCategory, setActiveCategory] = useState(data.categories[0]?.id ?? "popular");
   const [query, setQuery] = useState("");
+  const [view, setView] = useState<MenuView>("grid");
   const { cart, setCart } = useCustomerCart(restaurantSlug);
   const [announcement, setAnnouncement] = useState("");
 
@@ -166,7 +259,7 @@ export function CustomerMenuScreen({ data, restaurantSlug }: CustomerMenuScreenP
   const visibleItems = useMemo(
     () =>
       data.items.filter((item) => {
-        const matchesCategory = item.categoryIds.includes(activeCategory);
+        const matchesCategory = normalizedQuery || item.categoryIds.includes(activeCategory);
         const searchableText = [item.name, item.description, ...item.tags]
           .join(" ")
           .toLocaleLowerCase();
@@ -234,14 +327,19 @@ export function CustomerMenuScreen({ data, restaurantSlug }: CustomerMenuScreenP
         }
         bottomNavigationExpanded={cartItemCount > 0}
       >
-        <h1 className="sr-only">{data.restaurant.name} menu</h1>
-
         <section id="menu" aria-labelledby="menu-heading" className="mt-2 scroll-mt-24">
-          <div className="px-5 sm:px-6">
+          <div className="@container px-5 sm:px-6">
+            <div className="pt-2">
+              <Text as="h1" variant="title" balance>
+                Good food, at your table.
+              </Text>
+              <Description className="mt-1">{data.restaurant.descriptor}</Description>
+            </div>
+
             <label className="sr-only" htmlFor="menu-search">
               Search the menu
             </label>
-            <div className="relative">
+            <div className="relative mt-4">
               <Search
                 aria-hidden="true"
                 className="pointer-events-none absolute top-1/2 left-4 z-10 size-5 -translate-y-1/2 text-muted-foreground"
@@ -267,6 +365,10 @@ export function CustomerMenuScreen({ data, restaurantSlug }: CustomerMenuScreenP
                   <X aria-hidden="true" />
                 </Button>
               ) : null}
+            </div>
+
+            <div className="mt-5">
+              <CustomerHomeCarousel />
             </div>
           </div>
 
@@ -298,10 +400,10 @@ export function CustomerMenuScreen({ data, restaurantSlug }: CustomerMenuScreenP
             </div>
 
             <TabsContent value={activeCategory} className="rounded-none px-5 sm:px-6">
-              <div className="flex items-end justify-between gap-4">
+              <div className="flex items-center justify-between gap-3">
                 <div>
                   <Text as="h2" id="menu-heading" variant="heading">
-                    {activeCategoryData?.heading}
+                    {normalizedQuery ? "Search results" : activeCategoryData?.heading}
                   </Text>
                   {normalizedQuery ? (
                     <Description size="caption" className="mt-1">
@@ -309,16 +411,66 @@ export function CustomerMenuScreen({ data, restaurantSlug }: CustomerMenuScreenP
                     </Description>
                   ) : null}
                 </div>
-                <Text as="p" variant="caption" tone="muted" numeric className="shrink-0">
-                  <span className="sr-only">{visibleItems.length}</span>
-                  <span aria-hidden="true" className="inline-flex align-middle">
-                    <SlidingNumber value={visibleItems.length} />
-                  </span>{" "}
-                  {visibleItems.length === 1 ? "dish" : "dishes"}
-                </Text>
+                <div className="flex shrink-0 items-center gap-2">
+                  <Text
+                    as="p"
+                    variant="caption"
+                    tone="muted"
+                    numeric
+                    className="hidden min-[390px]:block"
+                  >
+                    <span className="sr-only">{visibleItems.length}</span>
+                    <span aria-hidden="true" className="inline-flex align-middle">
+                      <SlidingNumber value={visibleItems.length} />
+                    </span>{" "}
+                    {visibleItems.length === 1 ? "dish" : "dishes"}
+                  </Text>
+                  <div
+                    aria-label="Menu view"
+                    className="flex rounded-control bg-muted p-1"
+                    role="group"
+                  >
+                    <Button
+                      aria-label="Grid view"
+                      aria-pressed={view === "grid"}
+                      className={
+                        view === "grid"
+                          ? "bg-card shadow-sm hover:bg-card"
+                          : "text-muted-foreground"
+                      }
+                      onClick={() => setView("grid")}
+                      size="icon-sm"
+                      title="Grid view"
+                      type="button"
+                      variant="ghost"
+                    >
+                      <LayoutGrid aria-hidden="true" />
+                    </Button>
+                    <Button
+                      aria-label="List view"
+                      aria-pressed={view === "list"}
+                      className={
+                        view === "list"
+                          ? "bg-card shadow-sm hover:bg-card"
+                          : "text-muted-foreground"
+                      }
+                      onClick={() => setView("list")}
+                      size="icon-sm"
+                      title="List view"
+                      type="button"
+                      variant="ghost"
+                    >
+                      <List aria-hidden="true" />
+                    </Button>
+                  </div>
+                </div>
               </div>
 
-              <div className="mt-4 grid items-start gap-4 md:grid-cols-2">
+              <div
+                className={`mt-4 grid items-stretch gap-3 sm:gap-4 ${
+                  view === "grid" ? "grid-cols-1 min-[360px]:grid-cols-2" : "grid-cols-1"
+                }`}
+              >
                 {visibleItems.length > 0 ? (
                   visibleItems.map((item, index) => (
                     <MenuItemCard
@@ -328,6 +480,8 @@ export function CustomerMenuScreen({ data, restaurantSlug }: CustomerMenuScreenP
                       onAdd={() => updateItem(item, 1)}
                       onRemove={() => updateItem(item, -1)}
                       quantity={cart[item.id] ?? 0}
+                      restaurantSlug={restaurantSlug}
+                      view={view}
                     />
                   ))
                 ) : (

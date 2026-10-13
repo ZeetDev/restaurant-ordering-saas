@@ -10,6 +10,7 @@ import { MapPin, ShoppingBag, UtensilsCrossed } from "lucide-react";
 import { useCustomerCart } from "@/lib/customer-cart";
 
 type CustomerTopBarProps = {
+  cartSource?: "home" | "service";
   restaurantName: string;
   restaurantSlug: string;
   tableLabel: string;
@@ -17,6 +18,7 @@ type CustomerTopBarProps = {
 };
 
 export function CustomerTopBar({
+  cartSource = "home",
   restaurantName,
   restaurantSlug,
   tableLabel,
@@ -41,8 +43,8 @@ export function CustomerTopBar({
     >
       <div className="flex min-w-0 flex-[1_1_12rem] items-center gap-3">
         <Link
-          href={`/r/${restaurantSlug}/home`}
-          aria-label={`${restaurantName} home`}
+          href={`/r/${restaurantSlug}`}
+          aria-label={`Open ${restaurantName} menu`}
           className="grid size-12 shrink-0 place-items-center rounded-control bg-secondary text-primary outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           <UtensilsCrossed aria-hidden="true" className="size-6" strokeWidth={1.75} />
@@ -59,7 +61,7 @@ export function CustomerTopBar({
         </div>
       </div>
       <Button
-        render={<Link href={`/r/${restaurantSlug}/cart`} />}
+        render={<Link href={`/r/${restaurantSlug}/cart?from=${cartSource}`} />}
         nativeButton={false}
         role="link"
         variant="outline"

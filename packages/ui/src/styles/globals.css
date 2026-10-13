@@ -397,26 +397,6 @@
   overflow-wrap: anywhere;
 }
 
-/* Let enlarged text take the full card width before the photograph. */
-@container (max-width: 16rem) {
-  [data-slot="customer-menu-content"] {
-    grid-column: 1 / -1;
-    grid-row: 1;
-  }
-
-  [data-slot="customer-menu-photo"] {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    width: min(100%, 8rem);
-    aspect-ratio: 1;
-    border-radius: var(--radius-inset);
-  }
-
-  [data-slot="customer-menu-actions"] {
-    grid-column: 1 / -1;
-  }
-}
-
 #menu-search::-webkit-search-cancel-button {
   appearance: none;
 }

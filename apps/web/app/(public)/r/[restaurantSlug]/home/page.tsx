@@ -1,4 +1,4 @@
-import { CustomerHomeScreen } from "@/components/customer/customer-home-screen";
+import { redirect } from "next/navigation";
 
 export default async function CustomerHomePage({
   params,
@@ -6,5 +6,5 @@ export default async function CustomerHomePage({
   params: Promise<{ restaurantSlug: string }>;
 }) {
   const { restaurantSlug } = await params;
-  return <CustomerHomeScreen restaurantSlug={restaurantSlug} />;
+  redirect(`/r/${restaurantSlug}`);
 }
