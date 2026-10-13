@@ -18,7 +18,6 @@ import {
   ArrowRight,
   Check,
   ChefHat,
-  CircleAlert,
   Clock3,
   ImageOff,
   RefreshCw,
@@ -402,37 +401,40 @@ export function CustomerCartScreen({
                   Review everything before it goes to the kitchen.
                 </Description>
               </div>
-              <Button
-                aria-expanded={confirmingClear}
-                onClick={() => setConfirmingClear(true)}
-                size="xs"
-                type="button"
-                variant="ghost"
-                className="text-restaurant-error-ink hover:bg-restaurant-error-soft"
-              >
-                <Trash2 aria-hidden="true" />
-                Clear cart
-              </Button>
             </div>
 
             {confirmingClear ? (
-              <Notice
-                className="mt-5 items-start"
-                icon={<CircleAlert className="size-5" />}
+              <Surface
+                className="mt-5 flex items-start gap-3"
                 role="alert"
-                title="Clear your entire cart?"
-                tone="warning"
+                aria-labelledby="clear-cart-title"
+                variant="flat"
               >
-                <p>All dishes and quantities will be removed.</p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <Button onClick={() => setConfirmingClear(false)} size="xs" variant="outline">
-                    Keep my cart
-                  </Button>
-                  <Button onClick={clearCart} size="xs" variant="destructive">
-                    Clear cart
-                  </Button>
+                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-secondary text-primary">
+                  <Trash2 aria-hidden="true" className="size-4.5" />
+                </span>
+                <div className="min-w-0">
+                  <Text as="h2" id="clear-cart-title" variant="label" weight="bold">
+                    Clear your entire cart?
+                  </Text>
+                  <Description className="mt-1">
+                    All dishes and quantities will be removed.
+                  </Description>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <Button onClick={() => setConfirmingClear(false)} size="sm" variant="outline">
+                      Keep my cart
+                    </Button>
+                    <Button
+                      className="text-restaurant-error-ink hover:text-restaurant-error-ink"
+                      onClick={clearCart}
+                      size="sm"
+                      variant="link"
+                    >
+                      Clear cart
+                    </Button>
+                  </div>
                 </div>
-              </Notice>
+              </Surface>
             ) : null}
 
             {!isOnline ? (
@@ -450,17 +452,30 @@ export function CustomerCartScreen({
             <div className="mt-6 grid gap-6 sm:grid-cols-[minmax(0,1.15fr)_minmax(17rem,0.85fr)] sm:items-start">
               <div className="min-w-0 space-y-6">
                 <Surface padding="default" variant="flat">
-                  <div className="flex items-center justify-between gap-4 pb-4">
-                    <Text as="h2" variant="heading">
-                      Dishes
-                    </Text>
-                    <Text as="p" variant="caption" tone="muted" numeric>
-                      <span className="sr-only">{summary.itemCount}</span>
-                      <span aria-hidden="true" className="inline-flex">
-                        <SlidingNumber value={summary.itemCount} />
-                      </span>{" "}
-                      {summary.itemCount === 1 ? "item" : "items"}
-                    </Text>
+                  <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+                    <div className="min-w-0">
+                      <Text as="h2" variant="heading">
+                        Dishes
+                      </Text>
+                      <Text as="p" variant="caption" tone="muted" numeric className="mt-1">
+                        <span className="sr-only">{summary.itemCount}</span>
+                        <span aria-hidden="true" className="inline-flex">
+                          <SlidingNumber value={summary.itemCount} />
+                        </span>{" "}
+                        {summary.itemCount === 1 ? "item" : "items"}
+                      </Text>
+                    </div>
+                    <Button
+                      aria-expanded={confirmingClear}
+                      onClick={() => setConfirmingClear(true)}
+                      size="sm"
+                      type="button"
+                      variant="link"
+                      className="px-0 text-restaurant-error-ink hover:text-restaurant-error-ink"
+                    >
+                      <Trash2 aria-hidden="true" />
+                      Clear cart
+                    </Button>
                   </div>
                   <ul className="divide-y divide-border" aria-label="Items in your cart">
                     {lines.map((line) => (
@@ -515,38 +530,6 @@ export function CustomerCartScreen({
                       </span>
                     </p>
                   </div>
-
-                  <button
-                    aria-pressed={needsCutlery}
-                    className="mt-5 flex min-h-14 w-full items-center gap-3 rounded-inset border border-border bg-card p-4 text-left transition-[background-color,border-color,transform] duration-200 ease-out outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:translate-y-px"
-                    onClick={() => {
-                      setNeedsCutlery((current) => !current);
-                      setAnnouncement(
-                        needsCutlery ? "Cutlery request removed." : "Cutlery requested.",
-                      );
-                    }}
-                    type="button"
-                  >
-                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-secondary text-primary">
-                      <Utensils aria-hidden="true" className="size-4.5" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-label font-semibold">Request cutlery</span>
-                      <span className="block text-caption text-muted-foreground">
-                        Ask the team for spoons, forks or knives.
-                      </span>
-                    </span>
-                    <span
-                      aria-hidden="true"
-                      className={`grid size-6 shrink-0 place-items-center rounded-full border transition-colors duration-200 ease-out ${
-                        needsCutlery
-                          ? "border-primary bg-primary text-primary-foreground"
-                          : "border-input bg-background text-transparent"
-                      }`}
-                    >
-                      <Check className="size-3.5" />
-                    </span>
-                  </button>
                 </Surface>
               </div>
 
@@ -601,6 +584,38 @@ export function CustomerCartScreen({
                       </Text>
                     </div>
                   </dl>
+
+                  <button
+                    aria-pressed={needsCutlery}
+                    className="mt-5 flex min-h-14 w-full items-center gap-3 rounded-inset border border-border bg-card p-4 text-left transition-[background-color,border-color,transform] duration-200 ease-out outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:translate-y-px"
+                    onClick={() => {
+                      setNeedsCutlery((current) => !current);
+                      setAnnouncement(
+                        needsCutlery ? "Cutlery request removed." : "Cutlery requested.",
+                      );
+                    }}
+                    type="button"
+                  >
+                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-secondary text-primary">
+                      <Utensils aria-hidden="true" className="size-4.5" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-label font-semibold">Request cutlery</span>
+                      <span className="block text-caption text-muted-foreground">
+                        Ask the team for spoons, forks or knives.
+                      </span>
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className={`grid size-6 shrink-0 place-items-center rounded-full border transition-colors duration-200 ease-out ${
+                        needsCutlery
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-input bg-background text-transparent"
+                      }`}
+                    >
+                      <Check className="size-3.5" />
+                    </span>
+                  </button>
 
                   <p className="mt-5 flex items-start gap-2 rounded-inset bg-secondary p-3 text-caption text-secondary-foreground">
                     <RefreshCw aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
