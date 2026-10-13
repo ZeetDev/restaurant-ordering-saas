@@ -43,6 +43,7 @@ type CustomerCartScreenProps = {
 
 type CartLine = {
   item: MenuItem;
+  instructions?: string;
   quantity: number;
   total: number;
 };
@@ -117,6 +118,11 @@ function CartItemRow({
             <Description size="caption" className="mt-1 line-clamp-2">
               {item.description}
             </Description>
+            {line.instructions ? (
+              <Description size="caption" className="mt-2">
+                Special instructions: {line.instructions}
+              </Description>
+            ) : null}
           </div>
           <Text as="p" variant="label" weight="bold" numeric className="shrink-0">
             <Money value={total} />
@@ -279,7 +285,7 @@ export function CustomerCartScreen({
   data,
   restaurantSlug,
 }: CustomerCartScreenProps) {
-  const { cart, setCart } = useCustomerCart(restaurantSlug);
+  const { cart, setCart, itemInstructions } = useCustomerCart(restaurantSlug);
   const [announcement, setAnnouncement] = useState("");
   const [instructions, setInstructions] = useState("");
   const [needsCutlery, setNeedsCutlery] = useState(false);
@@ -306,9 +312,18 @@ export function CustomerCartScreen({
     () =>
       data.items.flatMap((item): CartLine[] => {
         const quantity = cart[item.id] ?? 0;
-        return quantity > 0 ? [{ item, quantity, total: item.price * quantity }] : [];
+        return quantity > 0
+          ? [
+              {
+                item,
+                quantity,
+                total: item.price * quantity,
+                instructions: itemInstructions[item.id],
+              },
+            ]
+          : [];
       }),
-    [cart, data.items],
+    [cart, data.items, itemInstructions],
   );
 
   const summary = useMemo(() => {
@@ -360,7 +375,14 @@ export function CustomerCartScreen({
   return (
     <div className="min-h-dvh bg-muted/45">
       <CustomerAppShell
-        header={<CustomerBackBar destinationLabel={backDestinationLabel} fallbackHref={backHref} />}
+        header={
+          <CustomerBackBar
+            pageTitle={completedOrder ? "Order confirmation" : "Your cart"}
+            searchHref={`/r/${restaurantSlug}#menu-search`}
+            destinationLabel={backDestinationLabel}
+            fallbackHref={backHref}
+          />
+        }
       >
         {completedOrder ? (
           <OrderConfirmation

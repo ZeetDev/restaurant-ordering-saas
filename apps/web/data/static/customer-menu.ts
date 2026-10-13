@@ -12,12 +12,19 @@ export type MenuItem = {
   price: number;
   image: string;
   imageAlt: string;
+  images?: { src: string; alt: string }[];
   categoryIds: string[];
   tags: string[];
   dietaryLabel: "Vegetarian" | "Non-vegetarian";
   spiceLabel: "Mild" | "Medium" | "Hot";
   available: boolean;
+  estimatedPrepTime?: string;
 };
+
+export const customerMenuItemDetails = {
+  estimatedPrepTime: "10–15 min",
+  instructionLimit: 180,
+} as const;
 
 export type CustomerMenuData = {
   restaurant: {

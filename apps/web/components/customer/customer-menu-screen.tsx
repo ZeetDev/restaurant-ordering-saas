@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -246,6 +246,16 @@ function EmptyResults({ onClear }: { onClear: () => void }) {
 }
 
 export function CustomerMenuScreen({ data, restaurantSlug }: CustomerMenuScreenProps) {
+  useEffect(() => {
+    function focusSearch() {
+      if (window.location.hash === "#menu-search") {
+        document.getElementById("menu-search")?.focus();
+      }
+    }
+    focusSearch();
+    window.addEventListener("hashchange", focusSearch);
+    return () => window.removeEventListener("hashchange", focusSearch);
+  }, []);
   const [activeCategory, setActiveCategory] = useState(data.categories[0]?.id ?? "popular");
   const [query, setQuery] = useState("");
   const [view, setView] = useState<MenuView>("grid");
