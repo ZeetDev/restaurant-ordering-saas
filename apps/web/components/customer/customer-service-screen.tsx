@@ -23,8 +23,14 @@ const icons = {
   tissues: StickyNote,
 };
 
-export function CustomerServiceScreen({ restaurantSlug }: { restaurantSlug: string }) {
-  const [selected, setSelected] = useState<string>("staff");
+export function CustomerServiceScreen({
+  restaurantSlug,
+  initialRequest = "staff",
+}: {
+  restaurantSlug: string;
+  initialRequest?: (typeof customerServiceOptions)[number]["id"];
+}) {
+  const [selected, setSelected] = useState<string>(initialRequest);
   return (
     <CustomerAppShell
       header={

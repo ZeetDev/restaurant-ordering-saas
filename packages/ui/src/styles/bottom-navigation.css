@@ -48,6 +48,12 @@
   outline-offset: -2px;
 }
 
+.customer-bottom-navigation-link > span:last-child {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
 .customer-bottom-navigation-link:active {
   transform: translateY(1px);
 }

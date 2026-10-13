@@ -1,7 +1,7 @@
 "use client";
-import { useEffect, useId } from "react";
+import { useEffect, useId, useSyncExternalStore } from "react";
 
-import { motion, type MotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
+import { motion, type MotionValue, useSpring, useTransform } from "motion/react";
 import useMeasure from "react-use-measure";
 
 const TRANSITION = {
@@ -10,6 +10,20 @@ const TRANSITION = {
   damping: 18,
   mass: 0.3,
 };
+
+function subscribeReducedMotion(onChange: () => void) {
+  const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+function getReducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function getServerReducedMotion() {
+  return false;
+}
 
 function Digit({ value, place }: { value: number; place: number }) {
   const valueRoundedToPlace = Math.floor(value / place) % 10;
@@ -20,12 +34,12 @@ function Digit({ value, place }: { value: number; place: number }) {
   }, [animatedValue, valueRoundedToPlace]);
 
   return (
-    <div className="relative inline-block w-[1ch] overflow-x-visible overflow-y-clip leading-none tabular-nums">
-      <div className="invisible">0</div>
+    <span className="relative inline-block w-[1ch] overflow-x-visible overflow-y-clip leading-none tabular-nums">
+      <span className="invisible">0</span>
       {Array.from({ length: 10 }, (_, i) => (
         <Number key={i} mv={animatedValue} number={i} />
       ))}
-    </div>
+    </span>
   );
 }
 
@@ -83,7 +97,12 @@ export function SlidingNumber({
   locale,
   useGrouping = false,
 }: SlidingNumberProps) {
-  const reducedMotion = useReducedMotion();
+  // Hydrate the server's markup first, then apply the browser's motion preference.
+  const reducedMotion = useSyncExternalStore(
+    subscribeReducedMotion,
+    getReducedMotion,
+    getServerReducedMotion,
+  );
   const absValue = Math.abs(value);
   const [integerPart = "0", decimalPart] = absValue.toString().split(".");
   const integerValue = parseInt(integerPart, 10);
@@ -100,7 +119,7 @@ export function SlidingNumber({
       <span>
         {useGrouping
           ? new Intl.NumberFormat(locale, { maximumFractionDigits: 20 }).format(value)
-          : String(value).replace(".", decimalSeparator)}
+          : `${value < 0 ? "-" : ""}${paddedInteger}${decimalPart ? `${decimalSeparator}${decimalPart}` : ""}`}
       </span>
     );
   }
@@ -108,7 +127,7 @@ export function SlidingNumber({
   let digitIndex = 0;
 
   return (
-    <div className="flex items-center">
+    <span className="inline-flex items-center">
       {value < 0 && "-"}
       {integerDisplay.split("").map((character, index) => {
         if (!/\d/.test(character)) return <span key={`separator-${index}`}>{character}</span>;
@@ -127,6 +146,6 @@ export function SlidingNumber({
           ))}
         </>
       )}
-    </div>
+    </span>
   );
 }
