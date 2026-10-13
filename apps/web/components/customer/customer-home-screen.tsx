@@ -28,16 +28,13 @@ export function CustomerHomeScreen({ restaurantSlug }: { restaurantSlug: string 
         bottomNavigation={<CustomerBottomBar restaurantSlug={restaurantSlug} activeItem="home" />}
       >
         <div className="@container px-5 pt-6 pb-2 sm:px-6 sm:pt-8">
-          <div className="mb-6">
+          <div className="mb-5">
             <Text variant="caption" weight="semibold" tone="brand">
               Good food. Great company.
             </Text>
             <Text as="h1" variant="title" className="mt-3 max-w-[18ch]" balance>
               Settle in. Your table is ready.
             </Text>
-            <Description className="mt-3 max-w-[42ch]">
-              Browse, order, and relax. Make yourself at home, no sign-up needed.
-            </Description>
           </div>
           <CustomerHomeCarousel restaurantSlug={restaurantSlug} />
           <section aria-labelledby="home-help-heading" className="mt-8">

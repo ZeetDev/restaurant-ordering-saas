@@ -36,11 +36,11 @@ function HomeBanner({
 
   return (
     <div
-      className={`${styles.banner} grid h-full min-h-52 grid-cols-1 items-center overflow-hidden rounded-card ${imageState !== "error" ? "@min-[18rem]:grid-cols-[44%_56%]" : ""}`}
+      className={`${styles.banner} grid h-full min-h-52 grid-cols-1 items-center overflow-hidden rounded-card ${imageState !== "error" ? "@min-[18rem]:grid-cols-[46%_54%]" : ""}`}
       data-slot="customer-home-banner"
       data-tone={banner.tone}
     >
-      <div className="flex min-w-0 flex-col items-start px-5 py-4 sm:px-6 @min-[18rem]:pr-0">
+      <div className="flex min-w-0 flex-col items-start px-6 py-4 @min-[18rem]:pr-0">
         <span
           className={`${styles.offer} mb-2.5 inline-flex items-center gap-1.5 rounded-control border px-2.5 py-1 text-caption font-semibold tabular-nums`}
         >
@@ -79,7 +79,7 @@ function HomeBanner({
         </Button>
       </div>
       {imageState !== "error" ? (
-        <div className="px-2 pb-4 sm:pr-5 @min-[18rem]:py-3 @min-[18rem]:pl-0">
+        <div className="pr-6 pb-4 pl-2 @min-[18rem]:py-3 @min-[18rem]:pl-0">
           <div
             className="relative ml-auto h-40 w-full max-w-72 sm:h-44"
             data-slot="customer-home-banner-image"
@@ -108,7 +108,7 @@ function HomeBanner({
 export function CustomerHomeCarousel({ restaurantSlug }: { restaurantSlug: string }) {
   return (
     <Carousel
-      className="mx-1 sm:mx-2"
+      className="mx-2 sm:mx-3"
       label="From our kitchen"
       showControls={false}
       slides={customerHomeBanners.map((banner, index) => ({
