@@ -1,14 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { Button } from "@workspace/ui/components/button";
-import { ChevronLeft, Search, Share2 } from "lucide-react";
+import { Bell, ChevronLeft, Search, Share2 } from "lucide-react";
 
 type CustomerBackBarProps = {
   pageTitle: string;
-  searchHref: string;
+  searchHref?: string;
+  serviceHref?: string;
+  share?: { title: string; href: string };
   destinationLabel: string;
   fallbackHref: string;
   returnToPrevious?: boolean;
@@ -18,6 +21,8 @@ type CustomerBackBarProps = {
 export function CustomerBackBar({
   pageTitle,
   searchHref,
+  serviceHref,
+  share,
   destinationLabel,
   fallbackHref,
   returnToPrevious = false,
@@ -41,13 +46,13 @@ export function CustomerBackBar({
   }
 
   async function sharePage() {
-    if (isSharing) return;
+    if (!share || isSharing) return;
     setIsSharing(true);
     setShareMessage("");
     try {
-      const url = window.location.href;
+      const url = new URL(share.href, window.location.origin).href;
       if (navigator.share) {
-        await navigator.share({ title: document.title || pageTitle, url });
+        await navigator.share({ title: share.title, url });
       } else {
         await navigator.clipboard.writeText(url);
         setShareMessage("Link copied.");
@@ -79,35 +84,53 @@ export function CustomerBackBar({
         </Button>
         <p className="min-w-0 flex-1 text-heading font-semibold wrap-break-word">{pageTitle}</p>
         <div className="flex shrink-0 items-center gap-2">
-          <Button
-            aria-label="Search the menu"
-            title="Search the menu"
-            size="icon-sm"
-            variant="outline"
-            type="button"
-            onClick={() => router.push(searchHref)}
-          >
-            <Search aria-hidden="true" className="size-5" />
-          </Button>
-          <Button
-            aria-label="Share this page"
-            title="Share this page"
-            size="icon-sm"
-            variant="outline"
-            type="button"
-            disabled={isSharing}
-            onClick={sharePage}
-          >
-            <Share2 aria-hidden="true" className="size-5" />
-          </Button>
+          {searchHref ? (
+            <Button
+              aria-label="Search the menu"
+              title="Search the menu"
+              size="icon-sm"
+              variant="outline"
+              render={<Link href={searchHref} />}
+              nativeButton={false}
+            >
+              <Search aria-hidden="true" className="size-5" />
+            </Button>
+          ) : null}
+          {serviceHref ? (
+            <Button
+              aria-label="Request service"
+              title="Request service"
+              size="icon-sm"
+              variant="outline"
+              render={<Link href={serviceHref} />}
+              nativeButton={false}
+            >
+              <Bell aria-hidden="true" className="size-5" />
+            </Button>
+          ) : null}
+          {share ? (
+            <Button
+              aria-label="Share this dish"
+              title="Share this dish"
+              size="icon-sm"
+              variant="outline"
+              type="button"
+              disabled={isSharing}
+              onClick={sharePage}
+            >
+              <Share2 aria-hidden="true" className="size-5" />
+            </Button>
+          ) : null}
         </div>
       </div>
-      <p
-        role="status"
-        className={shareMessage ? "mt-2 text-caption text-muted-foreground" : "sr-only"}
-      >
-        {shareMessage}
-      </p>
+      {share ? (
+        <p
+          role="status"
+          className={shareMessage ? "mt-2 text-caption text-muted-foreground" : "sr-only"}
+        >
+          {shareMessage}
+        </p>
+      ) : null}
     </div>
   );
 }

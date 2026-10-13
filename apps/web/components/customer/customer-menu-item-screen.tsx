@@ -80,6 +80,7 @@ export function CustomerMenuItemScreen({
           <CustomerBackBar
             pageTitle="Dish details"
             searchHref={`/r/${restaurantSlug}#menu-search`}
+            share={{ title: item.name, href: `/r/${restaurantSlug}/items/${item.id}` }}
             destinationLabel={backDestinationLabel}
             fallbackHref={backHref}
             returnToPrevious={returnToPrevious}

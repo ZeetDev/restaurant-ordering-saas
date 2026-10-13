@@ -31,8 +31,8 @@ export default function QuantityControlPage() {
             default.
           </p>
           <p className="text-body text-muted-foreground">
-            The extra small variant uses 40 px buttons. Use small or larger for customer ordering,
-            where touch targets must be at least 44 px.
+            Button circles are 36, 40, 44, and 52 px for extra small through large. Compact variants
+            keep at least 44 px touch targets, with tighter padding and symmetric gaps.
           </p>
           <pre className="overflow-x-auto rounded-inset bg-muted p-4 text-sm">
             <code>{`import { QuantityControl } from "@workspace/ui/components/quantity-control";

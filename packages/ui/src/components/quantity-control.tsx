@@ -16,11 +16,35 @@ type QuantityControlProps = {
 };
 
 const quantitySizes = {
-  xs: { button: "icon-xs", wrapper: "gap-x-2.5 p-2", value: "text-(length:--font-size-xs)" },
-  sm: { button: "icon-sm", wrapper: "gap-x-2.5 p-2", value: "text-(length:--font-size-sm)" },
-  md: { button: "icon", wrapper: "gap-x-2.5 p-2", value: "text-(length:--font-size-md)" },
-  lg: { button: "icon-xl", wrapper: "gap-x-3.5 p-3", value: "text-(length:--font-size-xl)" },
+  xs: {
+    button: "icon-xs",
+    buttonClass: "size-[calc(var(--height-xs)-var(--spacing))]",
+    wrapper: "gap-x-2 p-1",
+    value: "text-(length:--font-size-xs)",
+  },
+  sm: {
+    button: "icon-xs",
+    buttonClass: "",
+    wrapper: "gap-x-2 p-1",
+    value: "text-(length:--font-size-sm)",
+  },
+  md: {
+    button: "icon-sm",
+    buttonClass: "",
+    wrapper: "gap-x-2 p-1",
+    value: "text-(length:--font-size-md)",
+  },
+  lg: {
+    button: "icon-lg",
+    buttonClass: "",
+    wrapper: "gap-x-3 p-2",
+    value: "text-(length:--font-size-xl)",
+  },
 } as const;
+
+// Extend compact buttons' hit areas without enlarging their visible circles.
+const actionTarget =
+  "after:absolute after:top-1/2 after:left-1/2 after:size-(--height-sm) after:-translate-1/2 after:content-['']";
 
 function QuantityControl({
   value,
@@ -47,7 +71,11 @@ function QuantityControl({
     >
       <Button
         aria-label={`Remove one ${label}`}
-        className="bg-background text-foreground hover:bg-foreground hover:text-background disabled:opacity-70"
+        className={cn(
+          "bg-background text-foreground hover:bg-foreground hover:text-background disabled:opacity-70",
+          actionTarget,
+          sizing.buttonClass,
+        )}
         disabled={disabled || value <= min}
         onClick={() => onValueChange(Math.max(min, value - 1))}
         size={sizing.button}
@@ -79,7 +107,7 @@ function QuantityControl({
       </output>
       <Button
         aria-label={`Add one ${label}`}
-        className="shadow-none"
+        className={cn("shadow-none", actionTarget, sizing.buttonClass)}
         disabled={disabled || value >= max}
         onClick={() => onValueChange(Math.min(max, value + 1))}
         size={sizing.button}

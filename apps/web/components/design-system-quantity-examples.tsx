@@ -51,12 +51,12 @@ export function DesignSystemQuantityExamples() {
             <div key={size} className="space-y-4">
               <h3 className="text-label font-semibold">
                 {size === "xs"
-                  ? "Extra small · 40 px buttons"
+                  ? "Extra small · 36 px buttons"
                   : size === "sm"
-                    ? "Small · 44 px buttons"
+                    ? "Small · 40 px buttons"
                     : size === "md"
-                      ? "Medium · 48 px buttons"
-                      : "Large · 56 px buttons"}
+                      ? "Medium · 44 px buttons"
+                      : "Large · 52 px buttons"}
               </h3>
               <QuantityControl
                 label={`${size} demo dish`}

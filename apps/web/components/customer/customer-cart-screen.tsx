@@ -6,6 +6,7 @@ import Link from "next/link";
 
 import { CustomerAppShell } from "@workspace/ui/components/app-shell";
 import { Badge } from "@workspace/ui/components/badge";
+import { BottomActionBar } from "@workspace/ui/components/bottom-action-bar";
 import { Button } from "@workspace/ui/components/button";
 import { Notice } from "@workspace/ui/components/notice";
 import { QuantityControl } from "@workspace/ui/components/quantity-control";
@@ -115,9 +116,6 @@ function CartItemRow({
                 {item.name}
               </Text>
             </Link>
-            <Description size="caption" className="mt-1 line-clamp-2">
-              {item.description}
-            </Description>
             {line.instructions ? (
               <Description size="caption" className="mt-2">
                 Special instructions: {line.instructions}
@@ -378,7 +376,7 @@ export function CustomerCartScreen({
         header={
           <CustomerBackBar
             pageTitle={completedOrder ? "Order confirmation" : "Your cart"}
-            searchHref={`/r/${restaurantSlug}#menu-search`}
+            serviceHref={`/r/${restaurantSlug}/request-service`}
             destinationLabel={backDestinationLabel}
             fallbackHref={backHref}
           />
@@ -452,7 +450,7 @@ export function CustomerCartScreen({
             <div className="mt-6 grid gap-6 sm:grid-cols-[minmax(0,1.15fr)_minmax(17rem,0.85fr)] sm:items-start">
               <div className="min-w-0 space-y-6">
                 <Surface padding="default" variant="flat">
-                  <div className="flex items-center justify-between gap-4 border-b border-border pb-4">
+                  <div className="flex items-center justify-between gap-4 pb-4">
                     <Text as="h2" variant="heading">
                       Dishes
                     </Text>
@@ -520,10 +518,12 @@ export function CustomerCartScreen({
 
                   <button
                     aria-pressed={needsCutlery}
-                    className="mt-5 flex min-h-14 w-full items-center gap-3 rounded-inset border border-border bg-card px-4 text-left transition-[background-color,border-color,transform] duration-200 ease-out outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:translate-y-px"
+                    className="mt-5 flex min-h-14 w-full items-center gap-3 rounded-inset border border-border bg-card p-4 text-left transition-[background-color,border-color,transform] duration-200 ease-out outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:translate-y-px"
                     onClick={() => {
                       setNeedsCutlery((current) => !current);
-                      setAnnouncement(needsCutlery ? "Cutlery removed." : "Cutlery added.");
+                      setAnnouncement(
+                        needsCutlery ? "Cutlery request removed." : "Cutlery requested.",
+                      );
                     }}
                     type="button"
                   >
@@ -531,9 +531,9 @@ export function CustomerCartScreen({
                       <Utensils aria-hidden="true" className="size-4.5" />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-label font-semibold">Add cutlery</span>
+                      <span className="block text-label font-semibold">Request cutlery</span>
                       <span className="block text-caption text-muted-foreground">
-                        Only if your table needs it
+                        Ask the team for spoons, forks or knives.
                       </span>
                     </span>
                     <span
@@ -606,23 +606,28 @@ export function CustomerCartScreen({
                     <RefreshCw aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
                     Quantities and totals update immediately. Payment is collected at your table.
                   </p>
-                  <Button
-                    className="mt-5 w-full"
-                    disabled={!isOnline || summary.itemCount === 0}
-                    isLoading={isSubmitting}
-                    loadingText="Sending order"
-                    onClick={placeOrder}
-                    size="xl"
-                    type="button"
-                  >
-                    Place order
-                    <ArrowRight aria-hidden="true" />
-                  </Button>
                 </Surface>
               </div>
             </div>
           </section>
         )}
+
+        {!completedOrder && lines.length > 0 ? (
+          <BottomActionBar role="region" aria-label="Cart actions">
+            <Button
+              className="w-full"
+              disabled={!isOnline || summary.itemCount === 0}
+              isLoading={isSubmitting}
+              loadingText="Sending order"
+              onClick={placeOrder}
+              size="xl"
+              type="button"
+            >
+              Place order
+              <ArrowRight aria-hidden="true" />
+            </Button>
+          </BottomActionBar>
+        ) : null}
 
         <p aria-live="polite" className="sr-only" role="status">
           {announcement}
