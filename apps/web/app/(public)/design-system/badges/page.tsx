@@ -4,6 +4,7 @@ import { Check, CircleAlert, Flame, Info, Leaf, Salad, Sparkles, Tag } from "luc
 import Link from "next/link";
 
 import { DesignSystemNav } from "@/components/design-system-nav";
+import { BadgeDisplayVariants } from "@/components/design-system/badge-display-variants";
 
 const interfaceBadges = [
   { variant: "default", label: "Featured", icon: Sparkles },
@@ -75,8 +76,8 @@ export default function BadgesPage() {
           </p>
           <h1 className="mt-3 text-4xl font-bold tracking-[-0.04em] sm:text-5xl">Badges</h1>
           <p className="mt-4 max-w-2xl text-base/7 text-muted-foreground sm:text-lg/8">
-            Compact labels for category, dietary and operational context. Pair every semantic
-            color with a clear label and an icon.
+            Compact labels for category, dietary and operational context. Pair every semantic color
+            with a clear label and an icon.
           </p>
         </header>
 
@@ -96,6 +97,18 @@ export default function BadgesPage() {
                 View foundations
               </Badge>
             </div>
+          </Surface>
+        </section>
+
+        <section className="mt-20 border-t border-border pt-16" aria-labelledby="badge-display">
+          <SectionHeading
+            id="badge-display"
+            description="Badges can be text-only, use a compact status dot, or include a close button when people can remove the label."
+          >
+            Display variants
+          </SectionHeading>
+          <Surface variant="flat" className="mt-8">
+            <BadgeDisplayVariants />
           </Surface>
         </section>
 
