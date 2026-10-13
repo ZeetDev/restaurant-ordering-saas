@@ -37,12 +37,3 @@ export const customerHomeBanners = [
     imageAlt: "Gulab jamun in a bowl with saffron syrup, pistachios, and rose petals",
   },
 ] as const;
-
-export const customerServiceOptions = [
-  { id: "staff", label: "Call staff" },
-  { id: "clean", label: "Clean table" },
-  { id: "water", label: "Water" },
-  { id: "plate", label: "Extra plate" },
-  { id: "cutlery", label: "Spoon / fork" },
-  { id: "tissues", label: "Tissues" },
-] as const;

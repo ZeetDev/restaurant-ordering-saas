@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 
 import { Button } from "@workspace/ui/components/button";
 import { Bell, ChevronLeft, Search, Share2 } from "lucide-react";
+import type { ReactNode } from "react";
 
 type CustomerBackBarProps = {
   pageTitle: string;
@@ -15,6 +16,8 @@ type CustomerBackBarProps = {
   destinationLabel: string;
   fallbackHref: string;
   returnToPrevious?: boolean;
+  context?: ReactNode;
+  disabled?: boolean;
 };
 
 /** Shared page header for focused customer ordering screens. */
@@ -26,6 +29,8 @@ export function CustomerBackBar({
   destinationLabel,
   fallbackHref,
   returnToPrevious = false,
+  context,
+  disabled = false,
 }: CustomerBackBarProps) {
   const router = useRouter();
   const [hasScrolled, setHasScrolled] = useState(false);
@@ -71,9 +76,10 @@ export function CustomerBackBar({
       data-slot="customer-back-bar"
       className={`border-b p-5 sm:p-6 ${hasScrolled ? "border-border" : "border-transparent"}`}
     >
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <Button
           aria-label={label}
+          disabled={disabled}
           onClick={goBack}
           size="icon-sm"
           title={label}
@@ -82,8 +88,9 @@ export function CustomerBackBar({
         >
           <ChevronLeft aria-hidden="true" className="size-5" />
         </Button>
-        <p className="min-w-0 flex-1 text-heading font-semibold wrap-break-word">{pageTitle}</p>
-        <div className="flex shrink-0 items-center gap-2">
+        <p className="min-w-[7ch] flex-1 text-heading font-semibold wrap-break-word">{pageTitle}</p>
+        <div className="ml-auto flex shrink-0 items-center gap-2">
+          {context}
           {searchHref ? (
             <Button
               aria-label="Search the menu"
