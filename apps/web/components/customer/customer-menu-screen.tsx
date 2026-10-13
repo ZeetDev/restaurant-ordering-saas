@@ -8,6 +8,7 @@ import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import { Input } from "@workspace/ui/components/input";
 import { QuantityControl } from "@workspace/ui/components/quantity-control";
+import { SlidingNumber } from "@workspace/ui/components/sliding-number";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 import { Description, Text } from "@workspace/ui/components/typography";
 import { Search, SearchX, X } from "lucide-react";
@@ -175,6 +176,21 @@ export function CustomerMenuScreen({ data, restaurantSlug }: CustomerMenuScreenP
     [activeCategory, data.items, normalizedQuery],
   );
 
+  const { cartItemCount, cartTotal } = useMemo(
+    () =>
+      data.items.reduce(
+        (summary, item) => {
+          const quantity = cart[item.id] ?? 0;
+          return {
+            cartItemCount: summary.cartItemCount + quantity,
+            cartTotal: summary.cartTotal + item.price * quantity,
+          };
+        },
+        { cartItemCount: 0, cartTotal: 0 },
+      ),
+    [cart, data.items],
+  );
+
   function updateItem(item: MenuItem, delta: 1 | -1) {
     setCart((current) => {
       const nextQuantity = Math.max(0, (current[item.id] ?? 0) + delta);
@@ -209,7 +225,14 @@ export function CustomerMenuScreen({ data, restaurantSlug }: CustomerMenuScreenP
             tableLabel={data.restaurant.tableLabel}
           />
         }
-        bottomNavigation={<CustomerBottomBar restaurantSlug={restaurantSlug} />}
+        bottomNavigation={
+          <CustomerBottomBar
+            cartItemCount={cartItemCount}
+            cartTotal={cartTotal}
+            restaurantSlug={restaurantSlug}
+          />
+        }
+        bottomNavigationExpanded={cartItemCount > 0}
       >
         <h1 className="sr-only">{data.restaurant.name} menu</h1>
 
@@ -287,7 +310,11 @@ export function CustomerMenuScreen({ data, restaurantSlug }: CustomerMenuScreenP
                   ) : null}
                 </div>
                 <Text as="p" variant="caption" tone="muted" numeric className="shrink-0">
-                  {visibleItems.length} {visibleItems.length === 1 ? "dish" : "dishes"}
+                  <span className="sr-only">{visibleItems.length}</span>
+                  <span aria-hidden="true" className="inline-flex align-middle">
+                    <SlidingNumber value={visibleItems.length} />
+                  </span>{" "}
+                  {visibleItems.length === 1 ? "dish" : "dishes"}
                 </Text>
               </div>
 

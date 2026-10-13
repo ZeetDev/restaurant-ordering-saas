@@ -66,7 +66,7 @@ function CustomerAppShell({
           bottomNavigation &&
             (bottomNavigationExpanded
               ? "pb-[calc(12.5rem+env(safe-area-inset-bottom))]"
-              : "pb-[calc(7.5rem+env(safe-area-inset-bottom))]"),
+              : "pb-[calc(6.5rem+env(safe-area-inset-bottom))]"),
         )}
       >
         {children}
@@ -74,7 +74,7 @@ function CustomerAppShell({
       {bottomNavigation ? (
         <nav
           aria-label="Customer navigation"
-          className="pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto max-w-205 px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] *:pointer-events-auto sm:px-6"
+          className="pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto max-w-205 px-5 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] *:pointer-events-auto sm:px-6"
         >
           {bottomNavigation}
         </nav>

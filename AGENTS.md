@@ -27,5 +27,7 @@ directly.
 - Reuse components, tokens, and general-purpose interaction logic from `@workspace/ui`
   before creating page-local primitives. Add shared behavior to the UI package when it is
   useful across multiple screens.
+- Use `@workspace/ui/components/sliding-number` anywhere a visible numeric value changes
+  dynamically. Preserve a screen-reader-readable static value alongside the animation.
 - Customer-facing menu items with an image region must use a real local image asset. Never
   ship an empty image box, blank placeholder, or broken remote image as finished UI.

@@ -3,18 +3,62 @@
 import Link from "next/link";
 
 import { BottomNavigation } from "@workspace/ui/components/bottom-navigation";
-import { Bell, ClipboardList, House, Utensils } from "lucide-react";
+import { Button } from "@workspace/ui/components/button";
+import { SlidingNumber } from "@workspace/ui/components/sliding-number";
+import { ArrowRight, Bell, ClipboardList, House, ShoppingBag, Utensils } from "lucide-react";
 
 type CustomerBottomBarProps = {
   restaurantSlug: string;
   activeItem?: "home" | "menu" | "orders" | "service";
+  cartItemCount?: number;
+  cartTotal?: number;
 };
 
-export function CustomerBottomBar({ restaurantSlug, activeItem = "menu" }: CustomerBottomBarProps) {
+export function CustomerBottomBar({
+  restaurantSlug,
+  activeItem = "menu",
+  cartItemCount = 0,
+  cartTotal,
+}: CustomerBottomBarProps) {
   const base = `/r/${restaurantSlug}`;
   return (
     <BottomNavigation
       activeItem={activeItem}
+      action={
+        cartItemCount > 0 && cartTotal ? (
+          <div className="flex items-center justify-between gap-3 rounded-card bg-primary p-2 pl-4 text-primary-foreground shadow-[0_1px_2px_color-mix(in_srgb,var(--foreground)_14%,transparent)]">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <ShoppingBag aria-hidden="true" className="size-5 shrink-0" />
+              <div className="min-w-0">
+                <p className="text-caption font-semibold" aria-live="polite">
+                  <span className="sr-only">
+                    {cartItemCount} {cartItemCount === 1 ? "item" : "items"} in cart
+                  </span>
+                  <span aria-hidden="true" className="inline-flex">
+                    <SlidingNumber value={cartItemCount} />
+                  </span>{" "}
+                  {cartItemCount === 1 ? "item" : "items"} in cart
+                </p>
+                <p className="text-label font-bold tabular-nums" aria-live="polite">
+                  <span className="sr-only">₹{cartTotal.toLocaleString("en-IN")}</span>
+                  <span aria-hidden="true" className="inline-flex items-center">
+                    ₹<SlidingNumber value={cartTotal} locale="en-IN" useGrouping />
+                  </span>
+                </p>
+              </div>
+            </div>
+            <Button
+              render={<Link href={`${base}/cart`} />}
+              nativeButton={false}
+              variant="link"
+              className="shrink-0 px-3 text-primary-foreground hover:text-primary-foreground"
+            >
+              View cart
+              <ArrowRight aria-hidden="true" className="size-4" />
+            </Button>
+          </div>
+        ) : null
+      }
       items={[
         {
           id: "home",

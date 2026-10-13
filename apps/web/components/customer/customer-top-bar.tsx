@@ -1,8 +1,10 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 
 import { Button } from "@workspace/ui/components/button";
+import { SlidingNumber } from "@workspace/ui/components/sliding-number";
 import { MapPin, ShoppingBag, UtensilsCrossed } from "lucide-react";
 
 import { useCustomerCart } from "@/lib/customer-cart";
@@ -21,9 +23,22 @@ export function CustomerTopBar({
   subtitle = "Dine-in menu",
 }: CustomerTopBarProps) {
   const { cart } = useCustomerCart(restaurantSlug);
+  const [hasScrolled, setHasScrolled] = useState(false);
   const count = Object.values(cart).reduce((sum, quantity) => sum + quantity, 0);
+
+  useEffect(() => {
+    const updateScrolledState = () => setHasScrolled(window.scrollY > 0);
+    updateScrolledState();
+    window.addEventListener("scroll", updateScrolledState, { passive: true });
+    return () => window.removeEventListener("scroll", updateScrolledState);
+  }, []);
+
   return (
-    <div className="flex items-center justify-between gap-3 px-5 py-4 sm:px-6">
+    <div
+      className={`flex items-center justify-between gap-3 border-b px-5 py-4 transition-colors duration-200 ease-out sm:px-6 ${
+        hasScrolled ? "border-border" : "border-transparent"
+      }`}
+    >
       <div className="flex min-w-0 items-center gap-3">
         <Link
           href={`/r/${restaurantSlug}/home`}
@@ -57,7 +72,8 @@ export function CustomerTopBar({
             aria-hidden="true"
             className="grid min-h-5 min-w-5 shrink-0 place-items-center rounded-control bg-primary px-1 text-caption font-bold text-primary-foreground tabular-nums"
           >
-            {count > 99 ? "99+" : count}
+            <SlidingNumber value={Math.min(count, 99)} />
+            {count > 99 ? "+" : null}
           </span>
         ) : null}
       </Button>

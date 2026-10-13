@@ -72,12 +72,16 @@ type SlidingNumberProps = {
   value: number;
   padStart?: boolean;
   decimalSeparator?: string;
+  locale?: string;
+  useGrouping?: boolean;
 };
 
 export function SlidingNumber({
   value,
   padStart = false,
   decimalSeparator = ".",
+  locale,
+  useGrouping = false,
 }: SlidingNumberProps) {
   const reducedMotion = useReducedMotion();
   const absValue = Math.abs(value);
@@ -86,21 +90,31 @@ export function SlidingNumber({
   const paddedInteger = padStart && integerValue < 10 ? `0${integerPart}` : integerPart;
   const integerDigits = paddedInteger.split("");
   const integerPlaces = integerDigits.map((_, i) => Math.pow(10, integerDigits.length - i - 1));
+  const integerDisplay =
+    useGrouping && !padStart
+      ? new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(integerValue)
+      : paddedInteger;
 
   if (reducedMotion) {
-    return <span>{String(value).replace(".", decimalSeparator)}</span>;
+    return (
+      <span>
+        {useGrouping
+          ? new Intl.NumberFormat(locale, { maximumFractionDigits: 20 }).format(value)
+          : String(value).replace(".", decimalSeparator)}
+      </span>
+    );
   }
+
+  let digitIndex = 0;
 
   return (
     <div className="flex items-center">
       {value < 0 && "-"}
-      {integerDigits.map((_, index) => (
-        <Digit
-          key={`pos-${integerPlaces[index]}`}
-          value={integerValue}
-          place={integerPlaces[index]!}
-        />
-      ))}
+      {integerDisplay.split("").map((character, index) => {
+        if (!/\d/.test(character)) return <span key={`separator-${index}`}>{character}</span>;
+        const place = integerPlaces[digitIndex++]!;
+        return <Digit key={`pos-${place}`} value={integerValue} place={place} />;
+      })}
       {decimalPart && (
         <>
           <span>{decimalSeparator}</span>

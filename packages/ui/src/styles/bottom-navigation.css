@@ -4,7 +4,7 @@
   gap: 0;
   padding: calc(var(--spacing) * 2);
   border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
-  border-radius: calc(var(--radius-card) + var(--spacing) * 4);
+  border-radius: var(--radius-control);
   --tabs-bar-bg: var(--card);
   --tabs-pill-bg: color-mix(in srgb, var(--secondary) 55%, transparent);
 }
