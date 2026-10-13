@@ -4,13 +4,13 @@ import { useMemo, useState } from "react";
 import Image from "next/image";
 
 import { CustomerAppShell } from "@workspace/ui/components/app-shell";
+import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import { Input } from "@workspace/ui/components/input";
 import { QuantityControl } from "@workspace/ui/components/quantity-control";
-import { StatusBadge } from "@workspace/ui/components/status-badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 import { Description, Text } from "@workspace/ui/components/typography";
-import { Drumstick, Flame, Leaf, Search, SearchX, X } from "lucide-react";
+import { Search, SearchX, X } from "lucide-react";
 
 import { useCustomerCart } from "@/lib/customer-cart";
 
@@ -29,6 +29,12 @@ const currency = new Intl.NumberFormat("en-IN", {
   currency: "INR",
   maximumFractionDigits: 0,
 });
+
+const spiceBadgeVariants = {
+  Mild: "mild",
+  Medium: "medium",
+  Hot: "hot",
+} as const;
 
 function centerCategoryTab(tab: HTMLElement) {
   const list = tab.closest<HTMLElement>('[role="tablist"]');
@@ -88,26 +94,10 @@ function MenuItemCard({
           {item.name}
         </Text>
         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-          <StatusBadge
-            className="min-h-0 gap-1.5 rounded-none bg-transparent p-0 font-medium"
-            icon={
-              item.dietaryLabel === "Vegetarian" ? (
-                <Leaf aria-hidden="true" className="size-3" />
-              ) : (
-                <Drumstick aria-hidden="true" className="size-3" />
-              )
-            }
-            tone={item.dietaryLabel === "Vegetarian" ? "success" : "error"}
-          >
+          <Badge variant={item.dietaryLabel === "Vegetarian" ? "vegetarian" : "nonVegetarian"}>
             {item.dietaryLabel}
-          </StatusBadge>
-          <StatusBadge
-            className="min-h-0 gap-1.5 rounded-none bg-transparent p-0 font-normal"
-            icon={<Flame aria-hidden="true" className="size-3" />}
-            tone="neutral"
-          >
-            {item.spiceLabel}
-          </StatusBadge>
+          </Badge>
+          <Badge variant={spiceBadgeVariants[item.spiceLabel]}>{item.spiceLabel}</Badge>
         </div>
       </div>
 

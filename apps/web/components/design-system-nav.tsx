@@ -5,6 +5,7 @@ const items = [
   { id: "typography", label: "Typography", href: "/design-system/typography" },
   { id: "colors", label: "Colors", href: "/design-system/colors" },
   { id: "buttons", label: "Buttons", href: "/design-system/buttons" },
+  { id: "badges", label: "Badges", href: "/design-system/badges" },
   { id: "tabs", label: "Tabs", href: "/design-system/tabs" },
   { id: "quantity-control", label: "Quantity control", href: "/design-system/quantity-control" },
 ] as const;
