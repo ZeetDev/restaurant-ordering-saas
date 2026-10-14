@@ -16,6 +16,8 @@ import { Check, Clock3, LockKeyhole, ReceiptText, ShieldCheck } from "lucide-rea
 import { useCustomerCheckout, useCustomerVisit } from "@/lib/customer-cart";
 import { customerVisitAdapter } from "@/lib/customer-visit-adapter";
 
+import { customerDesignPreview } from "@/data/static/customer-design-preview";
+
 import { CustomerBackBar } from "./customer-back-bar";
 import { CheckoutLoading, CheckoutMoney } from "./customer-checkout-parts";
 import { CustomerStateScreen } from "./customer-state-screen";
@@ -27,7 +29,15 @@ export function CustomerBillScreen({ restaurantSlug }: { restaurantSlug: string 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
   const base = `/r/${restaurantSlug}`;
-  const billOrders = useMemo(() => orders.filter((order) => order.status !== "rejected"), [orders]);
+  const billOrders = useMemo(
+    () =>
+      orders.filter((order) =>
+        customerDesignPreview
+          ? order.status !== "rejected"
+          : order.status === "preparing" || order.status === "served",
+      ),
+    [orders],
+  );
   const totals = useMemo(
     () =>
       billOrders.reduce(

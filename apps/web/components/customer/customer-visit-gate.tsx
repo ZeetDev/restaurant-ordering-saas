@@ -8,8 +8,10 @@ import { Button } from "@workspace/ui/components/button";
 import { Text } from "@workspace/ui/components/typography";
 import { BadgeCheck, CirclePause, DoorClosed, LockKeyhole, RefreshCw, WifiOff } from "lucide-react";
 
-import { useCustomerVisit } from "@/lib/customer-cart";
+import { initializeCustomerDesignPreview, useCustomerVisit } from "@/lib/customer-cart";
 import { customerVisitAdapter } from "@/lib/customer-visit-adapter";
+
+import { customerDesignPreview } from "@/data/static/customer-design-preview";
 
 import { CustomerStateScreen } from "./customer-state-screen";
 
@@ -44,7 +46,11 @@ export function CustomerVisitGate({
   const base = `/r/${restaurantSlug}`;
 
   useEffect(() => {
-    const update = () => setIsOnline(navigator.onLine);
+    if (ready) initializeCustomerDesignPreview(restaurantSlug);
+  }, [ready, restaurantSlug]);
+
+  useEffect(() => {
+    const update = () => setIsOnline(customerDesignPreview || navigator.onLine);
     update();
     window.addEventListener("online", update);
     window.addEventListener("offline", update);
@@ -75,6 +81,15 @@ export function CustomerVisitGate({
   }
 
   if (!ready) return children;
+
+  // DESIGN PHASE: keep live guards below dormant on normal ordering routes.
+  // The isolated gallery still renders every visit/connection feedback design.
+  if (
+    customerDesignPreview &&
+    restaurantSlug !== "checkout-preview" &&
+    !(pathname === `${base}/bill` && visit.status === "complete")
+  )
+    return children;
 
   if (!isOnline) {
     return (
@@ -135,7 +150,20 @@ export function CustomerVisitGate({
   if (visit.status === "complete" && !isOrderRoute) {
     return (
       <CustomerStateScreen
-        actions={<ActionLink href={`${base}/orders`}>View your orders</ActionLink>}
+        actions={
+          customerDesignPreview ? (
+            <Button
+              nativeButton={false}
+              role="link"
+              render={<Link href={base} />}
+              onClick={() => updateVisit({ status: "active", billStatus: "idle" })}
+            >
+              Finish visit
+            </Button>
+          ) : (
+            <ActionLink href={`${base}/orders`}>View your orders</ActionLink>
+          )
+        }
         description="Your table bill is settled and this visit is closed. Thank you for dining with us."
         icon={<BadgeCheck className="size-9" />}
         statusLabel="Visit complete"

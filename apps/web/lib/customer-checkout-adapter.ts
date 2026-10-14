@@ -1,11 +1,15 @@
+import { customerDesignPreview } from "@/data/static/customer-design-preview";
+
 import type { Checkout, CustomerOrder } from "./customer-checkout";
 
 /** Local design preview. Replace with visit-scoped APIs, server pricing,
  * idempotency keys, provider webhooks, and cashier-confirmed payment.
  * Never trust a client redirect as proof of payment. */
-export const checkoutPreview = process.env.NODE_ENV !== "production";
+export const checkoutPreview = customerDesignPreview || process.env.NODE_ENV !== "production";
 
 function assertAvailable() {
+  // DESIGN PHASE: live availability guards are suspended, not removed.
+  if (customerDesignPreview) return;
   if (!checkoutPreview)
     throw new Error(
       "Online ordering isn’t connected yet. Please ask your table team to place this order.",
@@ -14,7 +18,10 @@ function assertAvailable() {
     throw new Error("You’re offline. Your order is saved. Reconnect and try again.");
 }
 
-const pause = () => new Promise<void>((resolve) => window.setTimeout(resolve, 650));
+const pause = () =>
+  customerDesignPreview
+    ? Promise.resolve()
+    : new Promise<void>((resolve) => window.setTimeout(resolve, 650));
 
 export const customerCheckoutAdapter = {
   async startPayment(checkout: Checkout, selection: { app: string; upiId?: string }) {
@@ -33,6 +40,7 @@ export const customerCheckoutAdapter = {
     };
   },
   async checkPayment(checkout: Checkout) {
+    if (customerDesignPreview) return { paymentStatus: "paid" as const };
     assertAvailable();
     await pause();
     assertAvailable();
@@ -54,6 +62,7 @@ export const customerCheckoutAdapter = {
     };
   },
   async checkCounter() {
+    if (customerDesignPreview) return { paymentStatus: "paid" as const };
     assertAvailable();
     await pause();
     assertAvailable();
@@ -62,6 +71,16 @@ export const customerCheckoutAdapter = {
     return { paymentStatus: "pending" as const };
   },
   async checkOrder(order: CustomerOrder): Promise<CustomerOrder> {
+    if (customerDesignPreview)
+      return {
+        ...order,
+        status:
+          order.status === "awaiting-staff"
+            ? "preparing"
+            : order.status === "preparing"
+              ? "served"
+              : order.status,
+      };
     assertAvailable();
     await pause();
     assertAvailable();

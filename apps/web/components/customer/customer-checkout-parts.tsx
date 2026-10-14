@@ -63,7 +63,7 @@ export function CheckoutFrame({
       >
         {checkoutPreview ? (
           <p className="px-5 pt-2 text-caption text-muted-foreground sm:px-6">
-            Preview only · No real payments or orders
+            Design preview · No real payments or orders
           </p>
         ) : null}
         {children}
@@ -149,6 +149,7 @@ export function CheckoutChoice({
   description,
   leading,
   badge,
+  disabled = false,
 }: {
   name: string;
   value: string;
@@ -158,12 +159,14 @@ export function CheckoutChoice({
   description: string;
   leading?: ReactNode;
   badge?: ReactNode;
+  disabled?: boolean;
 }) {
   return (
     <label className={styles.choice} data-selected={checked}>
       <input
         className={styles.radio}
         type="radio"
+        disabled={disabled}
         name={name}
         value={value}
         checked={checked}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
@@ -41,6 +42,11 @@ const useServiceDraftStore = create<ServiceDraftStore>()(
 export function useCustomerServiceDraft(restaurantSlug: string, initialRequest: CustomerServiceId) {
   useEffect(() => {
     void useServiceDraftStore.persist.rehydrate();
+    const restore = () => {
+      void useServiceDraftStore.persist.rehydrate();
+    };
+    window.addEventListener("pageshow", restore);
+    return () => window.removeEventListener("pageshow", restore);
   }, []);
   const key = restaurantSlug;
   const initial = defaults[initialRequest];

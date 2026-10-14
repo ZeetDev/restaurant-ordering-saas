@@ -34,9 +34,11 @@ import { useCustomerCart, useCustomerCheckout } from "@/lib/customer-cart";
 import { cartFingerprint, validateCheckout } from "@/lib/customer-checkout";
 import { checkoutPreview, customerCheckoutAdapter } from "@/lib/customer-checkout-adapter";
 
+import { customerDesignPreview } from "@/data/static/customer-design-preview";
 import { customerMenu } from "@/data/static/customer-menu";
 import { customerPaymentMethods, customerUpiApps } from "@/data/static/customer-payment";
 
+import styles from "./customer-checkout.module.css";
 import {
   CheckoutChoice,
   CheckoutContext,
@@ -47,7 +49,6 @@ import {
   CheckoutSummary,
   MissingCheckout,
 } from "./customer-checkout-parts";
-import styles from "./customer-checkout.module.css";
 
 const steps = [
   "options",
@@ -86,6 +87,7 @@ export function CustomerPaymentScreen({
   const pollLock = useRef(false);
   const base = `/r/${restaurantSlug}`;
   const paymentHref = `${base}/payment`;
+  const restrictedMethods = customerDesignPreview && requestedStep === "restricted";
   let step: PaymentStep = steps.includes(requestedStep as PaymentStep)
     ? (requestedStep as PaymentStep)
     : "options";
@@ -150,7 +152,7 @@ export function CustomerPaymentScreen({
   }
 
   useEffect(() => {
-    const update = () => setIsOnline(navigator.onLine);
+    const update = () => setIsOnline(customerDesignPreview || navigator.onLine);
     update();
     window.addEventListener("online", update);
     window.addEventListener("offline", update);
@@ -165,6 +167,8 @@ export function CustomerPaymentScreen({
   }, [base, checkout?.orderId, router]);
 
   useEffect(() => {
+    // DESIGN PHASE: keep processing/pending screens visible until the next click.
+    if (customerDesignPreview) return;
     if (!checkout || checkout.paymentStatus !== "pending" || checkout.method !== "upi" || !isOnline)
       return;
     let disposed = false;
@@ -202,7 +206,8 @@ export function CustomerPaymentScreen({
     setBusy(true);
     setError("");
     try {
-      if (action !== "check") {
+      // Restore server price/availability and fingerprint checks for real ordering.
+      if (!customerDesignPreview && action !== "check") {
         validateCheckout(checkout, customerMenu);
         if (
           !locked &&
@@ -223,6 +228,7 @@ export function CustomerPaymentScreen({
         router.replace(`${base}/orders/${order.orderId}?confirmed=1`);
       } else if (action === "pay") {
         if (
+          !customerDesignPreview &&
           step === "upi-id" &&
           !/^[a-zA-Z0-9._-]{2,256}@[a-zA-Z][a-zA-Z0-9.-]{1,63}$/.test(upiId.trim())
         ) {
@@ -347,9 +353,14 @@ export function CustomerPaymentScreen({
                   name="payment-method"
                   value={option.id}
                   checked={checkout.method === option.id}
+                  disabled={restrictedMethods && option.id !== "later"}
                   onChange={() => updateCheckout({ method: option.id })}
                   title={option.label}
-                  description={option.description}
+                  description={
+                    restrictedMethods && option.id !== "later"
+                      ? "Not available at this restaurant"
+                      : option.description
+                  }
                   badge={
                     option.id === "later" ? (
                       <span className="rounded-control bg-card px-2 py-1 text-caption font-semibold text-primary">

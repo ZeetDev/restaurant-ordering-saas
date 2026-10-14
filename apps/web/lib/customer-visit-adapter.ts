@@ -1,3 +1,5 @@
+import { customerDesignPreview } from "@/data/static/customer-design-preview";
+
 import type { CustomerServiceRequest, CustomerVisit } from "./customer-visit";
 
 /** Local interaction preview. Replace these methods with visit-scoped server
@@ -5,6 +7,8 @@ import type { CustomerServiceRequest, CustomerVisit } from "./customer-visit";
 const visitPreview = process.env.NODE_ENV !== "production";
 
 function assertAvailable() {
+  // DESIGN PHASE: preserve the real-development guard for later restoration.
+  if (customerDesignPreview) return;
   if (!visitPreview) {
     throw new Error(
       "Online table requests aren’t connected yet. Please ask a member of staff for help.",
@@ -15,7 +19,10 @@ function assertAvailable() {
   }
 }
 
-const pause = () => new Promise<void>((resolve) => window.setTimeout(resolve, 650));
+const pause = () =>
+  customerDesignPreview
+    ? Promise.resolve()
+    : new Promise<void>((resolve) => window.setTimeout(resolve, 650));
 
 export const customerVisitAdapter = {
   async sendServiceRequest(input: {
@@ -43,6 +50,11 @@ export const customerVisitAdapter = {
   },
 
   async checkBill(visit: CustomerVisit): Promise<Partial<CustomerVisit>> {
+    // Explicit preview clicks advance the design; no timer invents settlement.
+    if (customerDesignPreview)
+      return visit.billStatus === "requested"
+        ? { billStatus: "settling" }
+        : { billStatus: "paid", status: "complete" };
     assertAvailable();
     await pause();
     assertAvailable();

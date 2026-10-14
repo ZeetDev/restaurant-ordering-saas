@@ -5,14 +5,16 @@ import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
+import { customerDesignCart, customerDesignPreview } from "@/data/static/customer-design-preview";
+import { customerMenu } from "@/data/static/customer-menu";
+
 import type { Checkout, CheckoutDetails, CustomerOrder } from "./customer-checkout";
+import { createCheckout } from "./customer-checkout";
 import {
   type CustomerVisit,
   type CustomerVisitStatus,
   defaultCustomerVisit,
 } from "./customer-visit";
-
-import type { CustomerPaymentMethod } from "@/data/static/customer-payment";
 
 type Cart = Record<string, number>;
 const emptyCart: Cart = {};
@@ -126,7 +128,9 @@ const useCustomerCartStore = create<CustomerCartState>()(
         }),
     }),
     {
-      name: "customer-ordering-session",
+      name: customerDesignPreview
+        ? "customer-ordering-design-session"
+        : "customer-ordering-session",
       storage: createJSONStorage(() => ({
         getItem: (name) => {
           try {
@@ -155,6 +159,32 @@ const useCustomerCartStore = create<CustomerCartState>()(
     },
   ),
 );
+
+/** Temporary sample session for direct links during design review. */
+export function initializeCustomerDesignPreview(slug: string) {
+  if (!customerDesignPreview || slug === "checkout-preview") return;
+  const state = useCustomerCartStore.getState();
+  if (state.checkouts[slug]) return;
+  const checkout = createCheckout(customerMenu, slug, customerDesignCart, {}, defaultDetails);
+  const order: CustomerOrder = {
+    ...checkout,
+    id: "design-accepted-order",
+    orderId: "R-DESIGN",
+    submittedAt: Date.now(),
+    status: "preparing",
+  };
+  useCustomerCartStore.setState({
+    carts: { ...state.carts, [slug]: { ...customerDesignCart } },
+    checkouts: { ...state.checkouts, [slug]: checkout },
+    orders: { ...state.orders, [slug]: [order] },
+    visits: { ...state.visits, [slug]: { ...defaultCustomerVisit } },
+  });
+}
+
+export function clearCustomerDesignCart(slug: string) {
+  if (!customerDesignPreview) return;
+  useCustomerCartStore.getState().setCart(slug, () => ({}));
+}
 
 function subscribeHydration(onChange: () => void) {
   return useCustomerCartStore.persist.onFinishHydration(onChange);
@@ -246,7 +276,10 @@ export function useCustomerVisit(restaurantSlug: string) {
 
 /** Isolated fixture data for the local design gallery, never the guest's cart. */
 export function restoreCheckoutPreview(checkout: Checkout, order?: CustomerOrder) {
-  if (process.env.NODE_ENV === "production" || checkout.restaurantSlug !== "checkout-preview")
+  if (
+    (!customerDesignPreview && process.env.NODE_ENV === "production") ||
+    checkout.restaurantSlug !== "checkout-preview"
+  )
     return;
   const slug = checkout.restaurantSlug;
   useCustomerCartStore.setState((state) => ({
@@ -272,7 +305,11 @@ export function restoreVisitPreview(
   restaurantSlug: string,
   update: Partial<CustomerVisit> & { status?: CustomerVisitStatus },
 ) {
-  if (process.env.NODE_ENV === "production" || restaurantSlug !== "checkout-preview") return;
+  if (
+    (!customerDesignPreview && process.env.NODE_ENV === "production") ||
+    restaurantSlug !== "checkout-preview"
+  )
+    return;
   useCustomerCartStore.setState((state) => ({
     visits: {
       ...state.visits,

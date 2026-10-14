@@ -1,19 +1,24 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 
 import { CustomerAppShell } from "@workspace/ui/components/app-shell";
 import { Button } from "@workspace/ui/components/button";
 import { Notice } from "@workspace/ui/components/notice";
+import { RadioGroup, RadioGroupItem } from "@workspace/ui/components/radio-group";
 import { Surface } from "@workspace/ui/components/surface";
-import { Textarea } from "@workspace/ui/components/textarea";
+import { TextareaField } from "@workspace/ui/components/textarea-field";
 import { Description, Text } from "@workspace/ui/components/typography";
 import {
+  ArrowLeft,
+  ArrowRight,
   Bell,
   Check,
   CircleDot,
   Droplet,
+  Info,
   ReceiptText,
   Sparkles,
   StickyNote,
@@ -21,13 +26,16 @@ import {
 } from "lucide-react";
 
 import { useCustomerVisit } from "@/lib/customer-cart";
+import { useCustomerServiceDraft } from "@/lib/customer-service";
 import { customerVisitAdapter } from "@/lib/customer-visit-adapter";
 
+import { customerDesignPreview } from "@/data/static/customer-design-preview";
 import { customerMenu } from "@/data/static/customer-menu";
 import type { CustomerServiceId } from "@/data/static/customer-service";
 import { customerServiceOptions, customerServiceSettings } from "@/data/static/customer-service";
 
 import { CustomerBottomBar } from "./customer-bottom-bar";
+import styles from "./customer-service-screen.module.css";
 import { CustomerStateScreen } from "./customer-state-screen";
 import { CustomerTopBar } from "./customer-top-bar";
 
@@ -86,9 +94,12 @@ function ServiceChoice({
   return (
     <label
       htmlFor={`${idPrefix}-${option.id}`}
-      className={`relative cursor-pointer rounded-card border p-4 transition-[background-color,border-color] duration-200 ease-out active:border-primary has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-background ${wide ? "col-span-2 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 @max-[17rem]:col-span-1" : "flex min-h-36 flex-col items-start gap-2"} ${selected ? "border-primary bg-secondary" : "border-border bg-card [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted"}`}
+      className={`relative cursor-pointer rounded-card border p-4 transition-[background-color,border-color] duration-200 ease-out active:border-primary has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-background ${wide ? "col-span-2 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 @max-[17rem]:col-span-1 @max-[17rem]:gap-2" : "flex min-h-36 flex-col items-start gap-2"} ${selected ? "border-primary bg-secondary" : "border-border bg-card [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted"}`}
     >
-      <ServiceIllustration option={option} className={wide ? "size-20" : "size-16"} />
+      <ServiceIllustration
+        option={option}
+        className={wide ? "size-20 @max-[17rem]:size-16" : "size-16"}
+      />
       <span
         className={`min-w-0 ${wide ? "@max-[17rem]:col-span-3 @max-[17rem]:row-start-2" : "mt-1"}`}
       >
@@ -124,12 +135,25 @@ export function CustomerServiceScreen({
   restaurantSlug: string;
   initialRequest?: CustomerServiceId;
 }) {
-  const [selected, setSelected] = useState<string>(initialRequest);
-  const [message, setMessage] = useState("");
+  const { draft, updateDraft } = useCustomerServiceDraft(restaurantSlug, initialRequest);
+  const [presenting, setPresenting] = useState(false);
+  const [announcement, setAnnouncement] = useState("");
+  const formId = useId();
+  const presentationTitle = useRef<HTMLHeadingElement>(null);
+  const radioRefs = useRef<Partial<Record<CustomerServiceId, HTMLElement>>>({});
+  const tableLabel = customerMenu.restaurant.tableLabel;
+  function showRequest() {
+    setPresenting(true);
+  }
+  function editRequest() {
+    setPresenting(false);
+  }
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { ready, visit, updateVisit } = useCustomerVisit(restaurantSlug);
-  const selectedOption = customerServiceOptions.find((option) => option.id === selected);
+  const selectedOption =
+    customerServiceOptions.find((option) => option.id === draft.selected) ??
+    customerServiceOptions[0];
 
   async function sendRequest() {
     if (!selectedOption || isSubmitting) return;
@@ -139,7 +163,7 @@ export function CustomerServiceScreen({
       const request = await customerVisitAdapter.sendServiceRequest({
         optionId: selectedOption.id,
         label: selectedOption.label,
-        message,
+        message: draft.message,
       });
       updateVisit({ lastServiceRequest: request });
     } catch (cause) {
@@ -158,7 +182,7 @@ export function CustomerServiceScreen({
             <Button
               onClick={() => {
                 updateVisit({ lastServiceRequest: undefined });
-                setMessage("");
+                updateDraft({ message: "" });
                 setError("");
               }}
             >
@@ -190,70 +214,16 @@ export function CustomerServiceScreen({
   }
 
   return (
-    <CustomerAppShell
-      header={
-        <CustomerTopBar
-          cartSource="service"
-          restaurantName={customerMenu.restaurant.name}
-          restaurantSlug={restaurantSlug}
-          tableLabel={customerMenu.restaurant.tableLabel}
-          subtitle="Request service"
-        />
-      }
-      bottomNavigation={<CustomerBottomBar restaurantSlug={restaurantSlug} activeItem="service" />}
-    >
-      <div className="px-5 py-8 sm:px-6">
-        <Text as="h1" variant="title">
-          A little help?
-        </Text>
-        <Description className="mt-2">
-          Choose what you need at {customerMenu.restaurant.tableLabel}.
-        </Description>
-        <fieldset className="mt-6">
-          <legend className="sr-only">Choose a service request</legend>
-          <div className="grid grid-cols-2 gap-3">
-            {customerServiceOptions.map((option) => {
-              const Icon = icons[option.id];
-              return (
-                <label key={option.id} className="relative cursor-pointer">
-                  <input
-                    className="peer sr-only"
-                    type="radio"
-                    name="service"
-                    value={option.id}
-                    checked={selected === option.id}
-                    onChange={() => setSelected(option.id)}
-                  />
-                  <span className="flex min-h-28 flex-col justify-between gap-4 rounded-card border border-border bg-card p-4 peer-checked:border-primary peer-checked:bg-secondary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring">
-                    <span className="flex items-center justify-between gap-2">
-                      <Icon aria-hidden="true" className="size-6 text-primary" />
-                      {selected === option.id ? (
-                        <Check aria-hidden="true" className="size-5 text-primary" />
-                      ) : null}
-                    </span>
-                    <span className="text-label font-semibold">{option.label}</span>
-                  </span>
-                </label>
-              );
-            })}
-          </div>
-        </fieldset>
-
-        <div className="mt-8">
-          <div className="mb-3 flex justify-between gap-4">
-            <label htmlFor="service-message" className="text-label font-semibold">
-              Add a message
-            </label>
-            <span className="text-caption text-muted-foreground">Optional</span>
-          </div>
-          <Textarea
-            id="service-message"
-            aria-describedby={error ? "service-error" : "service-description"}
-            className="rounded-card"
-            maxLength={500}
-            onChange={(event) => setMessage(event.target.value)}
-            placeholder="Anything else we should know?"
-            value={message}
+    <div className="min-h-dvh bg-muted/45">
+      <CustomerAppShell
+        className={styles.shell}
+        header={
+          <CustomerTopBar
+            cartSource="service"
+            restaurantName={customerMenu.restaurant.name}
+            restaurantSlug={restaurantSlug}
+            tableLabel={tableLabel}
+            subtitle="Table service"
           />
         }
         bottomNavigationExpanded
@@ -262,19 +232,32 @@ export function CustomerServiceScreen({
             restaurantSlug={restaurantSlug}
             activeItem="service"
             action={
-              <Button
-                className="h-auto min-h-(--height-xl) w-full flex-wrap py-4 whitespace-normal"
-                size="xl"
-                type={presenting ? "button" : "submit"}
-                form={presenting ? undefined : formId}
-                onClick={presenting ? editRequest : undefined}
-                variant={presenting ? "outline" : "default"}
-                aria-describedby={presenting ? undefined : "service-availability"}
-              >
-                {presenting ? <ArrowLeft aria-hidden="true" /> : null}
-                {presenting ? "Change request" : "Show request to staff"}
-                {!presenting ? <ArrowRight aria-hidden="true" /> : null}
-              </Button>
+              <div className="mx-auto max-w-xl sm:px-6">
+                <Button
+                  className="h-auto min-h-(--height-xl) w-full flex-wrap py-4 whitespace-normal"
+                  size="xl"
+                  type="button"
+                  onClick={
+                    customerDesignPreview
+                      ? () => void sendRequest()
+                      : presenting
+                        ? editRequest
+                        : showRequest
+                  }
+                  isLoading={isSubmitting}
+                  loadingText="Sending request"
+                  variant={presenting ? "outline" : "default"}
+                  aria-describedby={presenting ? undefined : "service-availability"}
+                >
+                  {presenting ? <ArrowLeft aria-hidden="true" /> : null}
+                  {customerDesignPreview
+                    ? "Send request"
+                    : presenting
+                      ? "Change request"
+                      : "Show request to staff"}
+                  {!presenting ? <ArrowRight aria-hidden="true" /> : null}
+                </Button>
+              </div>
             }
           />
         }
@@ -328,7 +311,8 @@ export function CustomerServiceScreen({
               id={formId}
               onSubmit={(event) => {
                 event.preventDefault();
-                showRequest();
+                if (customerDesignPreview) void sendRequest();
+                else showRequest();
               }}
               aria-labelledby="service-title"
             >
@@ -344,8 +328,9 @@ export function CustomerServiceScreen({
               >
                 <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
                 <span>
-                  Online requests aren’t available yet. Choose what you need and show it to our
-                  team.
+                  {customerDesignPreview
+                    ? "Design preview · No real request will be sent."
+                    : "Online requests aren’t available yet. Choose what you need and show it to our team."}
                 </span>
               </p>
 
@@ -424,16 +409,9 @@ export function CustomerServiceScreen({
             {error}
           </Notice>
         ) : null}
-        <Button
-          className="mt-5 w-full"
-          disabled={!ready || !selectedOption}
-          isLoading={isSubmitting}
-          loadingText="Sending request"
-          onClick={() => void sendRequest()}
-          size="xl"
-        >
-          Send request
-        </Button>
+        <p className="sr-only" role="status" aria-live="polite">
+          {announcement}
+        </p>
         <p className="mt-3 text-center text-caption text-muted-foreground">
           {selectedOption?.label} · {customerMenu.restaurant.tableLabel}
         </p>

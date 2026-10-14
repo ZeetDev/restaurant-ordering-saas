@@ -29,13 +29,16 @@ import {
 } from "lucide-react";
 
 import { useCustomerCart, useCustomerCheckout } from "@/lib/customer-cart";
+import { getCustomerCartSummary } from "@/lib/customer-cart-summary";
 import { createCheckout } from "@/lib/customer-checkout";
 
 import { customerCartPricing } from "@/data/static/customer-cart";
+import { customerDesignPreview } from "@/data/static/customer-design-preview";
 import type { CustomerMenuData, MenuItem } from "@/data/static/customer-menu";
 
 import { CustomerBackBar } from "./customer-back-bar";
 import { CheckoutLoading } from "./customer-checkout-parts";
+import { CustomerMoney as Money } from "./customer-money";
 
 type CustomerCartScreenProps = {
   backDestinationLabel: string;
@@ -202,7 +205,7 @@ export function CustomerCartScreen({
   const [isSubmitting, startNavigation] = useTransition();
 
   useEffect(() => {
-    const updateConnection = () => setIsOnline(window.navigator.onLine);
+    const updateConnection = () => setIsOnline(customerDesignPreview || window.navigator.onLine);
     updateConnection();
     window.addEventListener("online", updateConnection);
     window.addEventListener("offline", updateConnection);

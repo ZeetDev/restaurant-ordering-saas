@@ -19,7 +19,30 @@ This requirement applies to Codex, Cursor, Claude, and any other coding agent wo
 this repository. `CLAUDE.md` imports this file, and Cursor and Codex load `AGENTS.md`
 directly.
 
-## Customer ordering feedback and visit states
+## Customer ordering design phase
+
+The customer flow is currently a static, clickable design prototype. The temporary
+`customerDesignPreview` flag in `apps/web/data/static/customer-design-preview.ts`
+bypasses live connection, payment, checkout-validation, and visit restrictions.
+Keep sample data under `apps/web/data/static/` and all feedback screens accessible
+through `/design-system/checkout`; do not hide unfinished designs behind live guards.
+Keep navigation, quantities, notes, selections, and preview transitions functional.
+No preview action sends a real order, service request, bill request, or payment.
+
+When real development starts, disable this flag and replace the preview adapters
+and seeded sessions with restaurant/table/visit-scoped server data. Restore every
+condition below and every screen in Penpot's `05 · Customer Ordering`, including
+unavailable items, cart review, payment processing/pending/failed/canceled/success,
+counter confirmation/completion, rejection/refunds, offline recovery, billing,
+ordering paused, visit ended, table reset, and visit complete. Restore server price
+and availability validation, restaurant-enabled payment methods, staff acceptance,
+payment-provider/cashier confirmation, authoritative bill totals and paid balances,
+idempotency, live updates, and visit privacy. Never carry preview URL overrides,
+button-driven success, seeded orders, or simulated outcomes into real operations.
+Keep the route error boundary for unexpected errors; fix render errors rather than
+silencing them. Verify all real-state conditions before enabling customer ordering.
+
+## Customer ordering feedback and visit states (real development)
 
 The customer ordering flow already includes dedicated feedback and visit-state screens.
 When the flow is connected to real data, preserve these screens and their conditions;
