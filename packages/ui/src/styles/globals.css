@@ -95,6 +95,13 @@
 }
 
 :root {
+  /* Shared layout rhythm: use these for gaps between related UI groups. */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 0.75rem;
+  --space-lg: 1rem;
+  --space-xl: 1.5rem;
+
   --height-xs: 2.5rem;
   --height-sm: 2.75rem;
   --height-md: 3rem;

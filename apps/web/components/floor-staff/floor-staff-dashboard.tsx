@@ -21,6 +21,7 @@ import {
 } from "@workspace/ui/components/dialog";
 import { Input } from "@workspace/ui/components/input";
 import { Notice } from "@workspace/ui/components/notice";
+import { ScrollArea } from "@workspace/ui/components/scroll-area";
 import { SlidingNumber } from "@workspace/ui/components/sliding-number";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 import { Textarea } from "@workspace/ui/components/textarea";
@@ -81,6 +82,96 @@ function EmptyQueue({ children }: { children: ReactNode }) {
       <CheckCheck aria-hidden="true" className="size-5 shrink-0" />
       {children}
     </p>
+  );
+}
+
+function PriorityQueueCard({
+  titleId,
+  title,
+  description,
+  badge,
+  itemCount,
+  emptyMessage,
+  viewAllLabel,
+  children,
+}: {
+  titleId: string;
+  title: string;
+  description: string;
+  badge?: ReactNode;
+  itemCount: number;
+  emptyMessage: string;
+  viewAllLabel: string;
+  children: ReactNode;
+}) {
+  const [expanded, setExpanded] = useState(false);
+
+  return (
+    <Card
+      className="rounded-card ring-border"
+      style={{ borderRadius: "var(--radius-card)", gap: 0, paddingBlock: 0 }}
+    >
+      <CardHeader style={{ padding: "var(--card-spacing)" }}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <CardTitle>
+            <h2 id={titleId} className="text-heading font-bold">
+              {title}
+            </h2>
+          </CardTitle>
+          {badge}
+        </div>
+        <CardDescription>{description}</CardDescription>
+      </CardHeader>
+      <CardContent style={{ padding: 0 }}>
+        {itemCount === 0 ? (
+          <div style={{ padding: "var(--card-spacing)" }}>
+            <EmptyQueue>{emptyMessage}</EmptyQueue>
+          </div>
+        ) : (
+          <ScrollArea
+            aria-label={`${title} items`}
+            className={expanded ? "min-h-80" : "h-80"}
+          >
+            <div
+              style={{
+                padding: "var(--card-spacing)",
+                paddingBottom: "calc(var(--card-spacing) + 5rem)",
+              }}
+            >
+              {children}
+            </div>
+          </ScrollArea>
+        )}
+        <div
+          className={
+            itemCount === 0
+              ? "pointer-events-none mt-4"
+              : "pointer-events-none relative z-10 -mt-20 bg-linear-to-b from-card/0 via-card/90 to-card pt-16"
+          }
+          style={{
+            paddingInline: "var(--card-spacing)",
+            paddingBottom: "var(--card-spacing)",
+          }}
+        >
+          <Button
+            variant="link"
+            size="sm"
+            className="pointer-events-auto w-full"
+            disabled={itemCount === 0}
+            aria-expanded={expanded}
+            onClick={() => setExpanded((current) => !current)}
+          >
+            {expanded ? "Show less" : viewAllLabel}
+            <ArrowRight
+              aria-hidden="true"
+              className={
+                expanded ? "-rotate-90 transition-transform" : "rotate-90 transition-transform"
+              }
+            />
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
 
@@ -542,7 +633,7 @@ export function FloorStaffDashboard() {
   );
 
   return (
-    <div className="mx-auto max-w-400 space-y-6 p-5 sm:p-6 lg:p-8">
+    <div className="mx-auto max-w-400 space-y-(--space-xl) p-5 sm:p-6 lg:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
         <p className="flex items-center gap-2 text-muted-foreground">
           <Info aria-hidden="true" className="size-4 shrink-0" />
@@ -566,7 +657,10 @@ export function FloorStaffDashboard() {
           {feedback.message}
         </Notice>
       )}
-      <section aria-label="Floor summary" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <section
+        aria-label="Floor summary"
+        className="grid grid-cols-2 gap-(--space-xl) xl:grid-cols-4"
+      >
         {[
           {
             label: "Active tables",
@@ -626,14 +720,17 @@ export function FloorStaffDashboard() {
           </Button>
         ))}
       </section>
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid items-start gap-(--space-xl) xl:grid-cols-4">
         <section
           ref={tablesRef}
           tabIndex={-1}
-          className="order-2 min-w-0 scroll-mt-56 xl:order-1 xl:scroll-mt-36"
+          className="order-2 min-w-0 scroll-mt-56 xl:order-1 xl:col-span-3 xl:scroll-mt-36"
           aria-labelledby="floor-tables-title"
         >
-          <Card className="rounded-card ring-border">
+          <Card
+            className="rounded-card ring-border"
+            style={{ borderRadius: "var(--radius-card)" }}
+          >
             <CardHeader>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <CardTitle>
@@ -706,182 +803,164 @@ export function FloorStaffDashboard() {
             </CardContent>
           </Card>
         </section>
-        <aside aria-label="Priority tasks" className="order-1 min-w-0 space-y-6 xl:order-2">
+        <aside
+          aria-label="Priority tasks"
+          className="order-1 min-w-0 space-y-(--space-xl) xl:order-2 xl:col-span-1"
+        >
           <section
             ref={readyRef}
             className="scroll-mt-56 xl:scroll-mt-36"
             aria-labelledby="floor-ready-title"
           >
-            <Card className="rounded-card ring-border">
-              <CardHeader>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <CardTitle>
-                    <h2 id="floor-ready-title" className="text-heading font-bold">
-                      Ready to serve
-                    </h2>
-                  </CardTitle>
-                  <Badge variant="success" size="lg">
-                    <CheckCheck aria-hidden="true" className="size-3.5" />
-                    <Count value={readyCount} /> ready
-                  </Badge>
-                </div>
-                <CardDescription>Oldest first. Pick up, deliver, then mark served.</CardDescription>
-              </CardHeader>
-              <CardContent>
-                {readyOrders.length === 0 ? (
-                  <EmptyQueue>
-                    All ready orders have been served. New pickups will appear here.
-                  </EmptyQueue>
-                ) : (
-                  <ul className="space-y-3">
-                    {readyOrders.map((order) => (
-                      <li
-                        key={order.id}
-                        className="rounded-inset bg-muted p-4 text-foreground ring-1 ring-border"
+            <PriorityQueueCard
+              titleId="floor-ready-title"
+              title="Ready to serve"
+              description="Oldest first. Pick up, deliver, then mark served."
+              itemCount={readyOrders.length}
+              emptyMessage="All ready orders have been served. New pickups will appear here."
+              viewAllLabel="View all ready orders"
+              badge={
+                <Badge variant="success" size="lg">
+                  <CheckCheck aria-hidden="true" className="size-3.5" />
+                  <Count value={readyCount} /> ready
+                </Badge>
+              }
+            >
+              <ul className="divide-y divide-border">
+                {readyOrders.map((order) => (
+                  <li key={order.id} className="py-4 first:pt-0 last:pb-0">
+                    <div className="flex items-center justify-between gap-2">
+                      <Button
+                        variant="link"
+                        size="sm"
+                        className="p-0 text-foreground"
+                        onClick={() => openTable(order.table)}
                       >
-                        <div className="flex items-center justify-between gap-2">
-                          <Button
-                            variant="link"
-                            size="sm"
-                            className="p-0 text-current"
-                            onClick={() => openTable(order.table)}
-                          >
-                            Table {order.table}
-                          </Button>
-                          <span className="text-xs font-semibold tabular-nums">#{order.id}</span>
-                        </div>
-                        <p className="mt-2 text-sm/6">{order.items}</p>
-                        {order.note && <p className="mt-1 text-xs/5">Note: {order.note}</p>}
-                        <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-                          <span className="flex items-center gap-1.5 text-xs font-semibold">
-                            <Clock3 aria-hidden="true" className="size-3.5" />
-                            {order.status === "Picked up"
-                              ? "In delivery"
-                              : `Ready ${order.readyMinutes} min`}
-                          </span>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            disabled={!online}
-                            aria-label={`${order.status === "Ready" ? "Pick up" : "Mark served"} order ${order.id} for Table ${order.table}`}
-                            onClick={() => advanceOrder(order.id)}
-                          >
-                            {order.status === "Ready" ? "Pick up" : "Mark served"}
-                            <Check aria-hidden="true" />
-                          </Button>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </CardContent>
-            </Card>
+                        Table {order.table}
+                      </Button>
+                      <span className="text-xs font-semibold tabular-nums">#{order.id}</span>
+                    </div>
+                    <p className="mt-2 text-sm font-semibold">{order.items}</p>
+                    {order.note && (
+                      <p className="mt-1 text-xs/5 text-muted-foreground">Note: {order.note}</p>
+                    )}
+                    <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <Clock3 aria-hidden="true" className="size-3.5" />
+                      {order.status === "Picked up"
+                        ? "In delivery"
+                        : `Ready ${order.readyMinutes} min`}
+                    </p>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="mt-3 w-full"
+                      disabled={!online}
+                      aria-label={`${order.status === "Ready" ? "Pick up" : "Mark served"} order ${order.id} for Table ${order.table}`}
+                      onClick={() => advanceOrder(order.id)}
+                    >
+                      {order.status === "Ready" ? "Pick up" : "Mark served"}
+                      <Check aria-hidden="true" />
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            </PriorityQueueCard>
           </section>
           <section
             ref={requestsRef}
             className="scroll-mt-56 xl:scroll-mt-36"
             aria-labelledby="floor-requests-title"
           >
-            <Card className="rounded-card ring-border">
-              <CardHeader>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <CardTitle>
-                    <h2 id="floor-requests-title" className="text-heading font-bold">
-                      Service requests
-                    </h2>
-                  </CardTitle>
-                  <Badge variant="warning" size="lg">
-                    <BellRing aria-hidden="true" className="size-3.5" />
-                    <Count value={requestCount} /> open
-                  </Badge>
-                </div>
-                <CardDescription>Complete once the guest has what they need.</CardDescription>
-              </CardHeader>
-              <CardContent>
-                {openRequests.length === 0 ? (
-                  <EmptyQueue>
-                    All guest requests are complete. New requests will appear here.
-                  </EmptyQueue>
-                ) : (
-                  <ul className="divide-y divide-border">
-                    {openRequests.map((request) => (
-                      <li key={request.id} className="py-4 first:pt-0 last:pb-0">
-                        <div className="flex items-center justify-between gap-2">
-                          <Button
-                            variant="link"
-                            size="sm"
-                            className="p-0 text-foreground"
-                            onClick={() => openTable(request.table)}
-                          >
-                            Table {request.table}
-                          </Button>
-                          <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                            <Clock3 aria-hidden="true" className="size-3.5" />
-                            {request.minutes} min
-                          </span>
-                        </div>
-                        <p className="mt-2 text-sm font-semibold">{request.label}</p>
-                        <p className="mt-1 text-xs/5 text-muted-foreground">{request.message}</p>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="mt-3 w-full"
-                          disabled={!online}
-                          aria-label={`Complete ${request.label} for Table ${request.table}`}
-                          onClick={() => completeRequest(request.id)}
-                        >
-                          Complete request <Check aria-hidden="true" />
-                        </Button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </CardContent>
-            </Card>
+            <PriorityQueueCard
+              titleId="floor-requests-title"
+              title="Service requests"
+              description="Complete once the guest has what they need."
+              itemCount={openRequests.length}
+              emptyMessage="All guest requests are complete. New requests will appear here."
+              viewAllLabel="View all requests"
+              badge={
+                <Badge variant="warning" size="lg">
+                  <BellRing aria-hidden="true" className="size-3.5" />
+                  <Count value={requestCount} /> open
+                </Badge>
+              }
+            >
+              <ul className="divide-y divide-border">
+                {openRequests.map((request) => (
+                  <li key={request.id} className="py-4 first:pt-0 last:pb-0">
+                    <div className="flex items-center justify-between gap-2">
+                      <Button
+                        variant="link"
+                        size="sm"
+                        className="p-0 text-foreground"
+                        onClick={() => openTable(request.table)}
+                      >
+                        Table {request.table}
+                      </Button>
+                      <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                        <Clock3 aria-hidden="true" className="size-3.5" />
+                        {request.minutes} min
+                      </span>
+                    </div>
+                    <p className="mt-2 text-sm font-semibold">{request.label}</p>
+                    <p className="mt-1 text-xs/5 text-muted-foreground">{request.message}</p>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="mt-3 w-full"
+                      disabled={!online}
+                      aria-label={`Complete ${request.label} for Table ${request.table}`}
+                      onClick={() => completeRequest(request.id)}
+                    >
+                      Complete request <Check aria-hidden="true" />
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            </PriorityQueueCard>
           </section>
           <section aria-labelledby="floor-bills-title">
-            <Card className="rounded-card ring-border">
-              <CardHeader>
-                <CardTitle>
-                  <h2 id="floor-bills-title" className="text-heading font-bold">
-                    Bill handoff
-                  </h2>
-                </CardTitle>
-                <CardDescription>Confirm with the guest, then send to cashier.</CardDescription>
-              </CardHeader>
-              <CardContent>
-                {bills.length === 0 ? (
-                  <EmptyQueue>No bills waiting for handoff.</EmptyQueue>
-                ) : (
-                  <ul className="divide-y divide-border">
-                    {bills.map((table) => (
-                      <li
-                        key={table.number}
-                        className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0"
-                      >
-                        <div>
-                          <p className="text-sm font-semibold">Table {table.number}</p>
-                          <p className="mt-1 text-xs text-muted-foreground tabular-nums">
-                            {rupees(
-                              orders
-                                .filter((order) => order.table === table.number)
-                                .reduce((sum, order) => sum + order.total, 0),
-                            )}
-                          </p>
-                        </div>
-                        <Button variant="outline" size="sm" onClick={() => openTable(table.number)}>
-                          Review bill <ArrowRight aria-hidden="true" />
-                        </Button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                <p className="mt-4 flex gap-2 text-xs/5 text-muted-foreground">
-                  <ReceiptText aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-                  Payment and visit closure stay with cashier.
-                </p>
-              </CardContent>
-            </Card>
+            <PriorityQueueCard
+              titleId="floor-bills-title"
+              title="Bill handoff"
+              description="Confirm with the guest, then send to cashier."
+              itemCount={bills.length}
+              emptyMessage="No bills waiting for handoff."
+              viewAllLabel="View all bills"
+              badge={
+                <Badge variant="warning" size="lg">
+                  <ReceiptText aria-hidden="true" className="size-3.5" />
+                  <Count value={bills.length} /> waiting
+                </Badge>
+              }
+            >
+              <ul className="divide-y divide-border">
+                {bills.map((table) => (
+                  <li key={table.number} className="py-4 first:pt-0 last:pb-0">
+                    <p className="text-sm font-semibold">Table {table.number}</p>
+                    <p className="mt-1 text-xs text-muted-foreground tabular-nums">
+                      {rupees(
+                        orders
+                          .filter((order) => order.table === table.number)
+                          .reduce((sum, order) => sum + order.total, 0),
+                      )}
+                    </p>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="mt-3 w-full"
+                      onClick={() => openTable(table.number)}
+                    >
+                      Review bill <ArrowRight aria-hidden="true" />
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-4 flex gap-2 border-t border-border pt-4 text-xs/5 text-muted-foreground">
+                <ReceiptText aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                Payment and visit closure stay with cashier.
+              </p>
+            </PriorityQueueCard>
           </section>
         </aside>
       </div>
