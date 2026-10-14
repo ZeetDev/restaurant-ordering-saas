@@ -111,7 +111,12 @@ function PriorityQueueCard({
       className="rounded-card ring-border"
       style={{ borderRadius: "var(--radius-card)", gap: 0, paddingBlock: 0 }}
     >
-      <CardHeader style={{ padding: "var(--card-spacing)" }}>
+      <CardHeader
+        style={{
+          padding: "var(--card-spacing)",
+          paddingBottom: "var(--space-sm)",
+        }}
+      >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle>
             <h2 id={titleId} className="text-heading font-bold">
@@ -128,29 +133,34 @@ function PriorityQueueCard({
             <EmptyQueue>{emptyMessage}</EmptyQueue>
           </div>
         ) : (
-          <ScrollArea
-            aria-label={`${title} items`}
-            className={expanded ? "min-h-80" : "h-80"}
-          >
-            <div
-              style={{
-                padding: "var(--card-spacing)",
-                paddingBottom: "calc(var(--card-spacing) + 5rem)",
-              }}
+          <div className="relative">
+            <ScrollArea
+              aria-label={`${title} items`}
+              className={expanded ? "min-h-80" : "h-80"}
             >
-              {children}
-            </div>
-          </ScrollArea>
+              <div
+                style={{
+                  padding: "var(--card-spacing)",
+                  paddingBottom: "calc(var(--card-spacing) + 5rem)",
+                }}
+              >
+                {children}
+              </div>
+            </ScrollArea>
+            {!expanded && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-linear-to-b from-card/0 to-card"
+              />
+            )}
+          </div>
         )}
         <div
-          className={
-            itemCount === 0
-              ? "pointer-events-none mt-4"
-              : "pointer-events-none relative z-10 -mt-20 bg-linear-to-b from-card/0 via-card/90 to-card pt-16"
-          }
+          className="pointer-events-none relative z-10 bg-card"
           style={{
             paddingInline: "var(--card-spacing)",
             paddingBottom: "var(--card-spacing)",
+            paddingTop: "var(--space-sm)",
           }}
         >
           <Button
@@ -826,9 +836,9 @@ export function FloorStaffDashboard() {
                 </Badge>
               }
             >
-              <ul className="divide-y divide-border">
+              <ul className="space-y-6">
                 {readyOrders.map((order) => (
-                  <li key={order.id} className="py-4 first:pt-0 last:pb-0">
+                  <li key={order.id}>
                     <div className="flex items-center justify-between gap-2">
                       <Button
                         variant="link"
@@ -885,9 +895,9 @@ export function FloorStaffDashboard() {
                 </Badge>
               }
             >
-              <ul className="divide-y divide-border">
+              <ul className="space-y-6">
                 {openRequests.map((request) => (
-                  <li key={request.id} className="py-4 first:pt-0 last:pb-0">
+                  <li key={request.id}>
                     <div className="flex items-center justify-between gap-2">
                       <Button
                         variant="link"
@@ -934,9 +944,9 @@ export function FloorStaffDashboard() {
                 </Badge>
               }
             >
-              <ul className="divide-y divide-border">
+              <ul className="space-y-6">
                 {bills.map((table) => (
-                  <li key={table.number} className="py-4 first:pt-0 last:pb-0">
+                  <li key={table.number}>
                     <p className="text-sm font-semibold">Table {table.number}</p>
                     <p className="mt-1 text-xs text-muted-foreground tabular-nums">
                       {rupees(
@@ -956,7 +966,7 @@ export function FloorStaffDashboard() {
                   </li>
                 ))}
               </ul>
-              <p className="mt-4 flex gap-2 border-t border-border pt-4 text-xs/5 text-muted-foreground">
+              <p className="mt-6 flex gap-2 text-xs/5 text-muted-foreground">
                 <ReceiptText aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
                 Payment and visit closure stay with cashier.
               </p>
