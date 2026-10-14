@@ -97,7 +97,9 @@ export const customerCheckoutAdapter = {
       ...checkout,
       orderId: `R-${checkout.id.slice(0, 6).toUpperCase()}`,
       submittedAt: Date.now(),
-      status: "awaiting-staff",
+      // Counter fixtures mirror cashier acceptance; real orders still await staff.
+      status:
+        customerDesignPreview && checkout.method === "counter" ? "preparing" : "awaiting-staff",
     };
   },
 };

@@ -346,6 +346,10 @@ export function CustomerMenuScreen({ data, restaurantSlug }: CustomerMenuScreenP
               <Description className="mt-1">{data.restaurant.descriptor}</Description>
             </div>
 
+            <div className="mt-5">
+              <CustomerHomeCarousel />
+            </div>
+
             <label className="sr-only" htmlFor="menu-search">
               Search the menu
             </label>
@@ -375,10 +379,6 @@ export function CustomerMenuScreen({ data, restaurantSlug }: CustomerMenuScreenP
                   <X aria-hidden="true" />
                 </Button>
               ) : null}
-            </div>
-
-            <div className="mt-5">
-              <CustomerHomeCarousel />
             </div>
           </div>
 

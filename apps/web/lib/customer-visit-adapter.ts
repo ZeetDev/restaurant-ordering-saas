@@ -68,6 +68,15 @@ export const customerVisitAdapter = {
   },
 
   async checkVisit(visit: CustomerVisit): Promise<Partial<CustomerVisit>> {
+    // DESIGN PHASE: one click finishes the reset fixture and reveals the menu.
+    // A real table reset must remain server-authorized when preview mode is disabled.
+    if (customerDesignPreview && visit.status === "resetting")
+      return {
+        status: "active",
+        billStatus: "idle",
+        billRequestedAt: undefined,
+        completedAt: undefined,
+      };
     assertAvailable();
     await pause();
     assertAvailable();

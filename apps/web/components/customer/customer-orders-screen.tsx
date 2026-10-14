@@ -27,6 +27,10 @@ import type { CustomerOrder } from "@/lib/customer-checkout";
 import { customerCheckoutAdapter } from "@/lib/customer-checkout-adapter";
 
 import { customerCartPricing } from "@/data/static/customer-cart";
+import {
+  customerDesignFeedback,
+  customerDesignPreview,
+} from "@/data/static/customer-design-preview";
 import { customerOrderStages } from "@/data/static/customer-payment";
 
 import { CustomerBackBar } from "./customer-back-bar";
@@ -40,6 +44,7 @@ import {
   CheckoutSummary,
   MissingCheckout,
 } from "./customer-checkout-parts";
+import { CustomerStateScreen } from "./customer-state-screen";
 
 const statusLabels = {
   "awaiting-staff": "Awaiting staff",
@@ -290,6 +295,56 @@ export function CustomerOrderScreen({
         />
       </CheckoutFrame>
     );
+
+  // Reuse the standalone completion design at the end of the counter walkthrough.
+  // The stored order/payment state is required; a URL alone cannot establish success.
+  if (
+    customerDesignPreview &&
+    confirmed &&
+    order.method === "counter" &&
+    order.paymentStatus === "paid" &&
+    order.status !== "rejected"
+  ) {
+    const screen = customerDesignFeedback.find((feedback) => feedback.id === "counter-complete")!;
+    return (
+      <CustomerStateScreen
+        title={screen.title}
+        description={screen.description}
+        statusLabel={screen.label}
+        tone="success"
+        icon={<Check className="size-8" />}
+        actions={
+          <>
+            <Button nativeButton={false} role="link" render={<Link href={base} />}>
+              {screen.action}
+            </Button>
+            <Button
+              nativeButton={false}
+              role="link"
+              variant="outline"
+              render={<Link href={`${base}/orders/${order.orderId}`} />}
+            >
+              View order status
+            </Button>
+          </>
+        }
+      >
+        <CheckoutContext checkout={order} />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Text variant="heading" numeric>
+            #{order.orderId}
+          </Text>
+          <OrderPaymentBadge order={order} />
+        </div>
+        <Text variant="heading" numeric className="mt-4">
+          <CheckoutMoney value={order.total} />
+        </Text>
+        <Description size="caption" className="mt-3">
+          Design preview · No real payment or order was created.
+        </Description>
+      </CustomerStateScreen>
+    );
+  }
 
   const rejected = order.status === "rejected";
   const stage = customerOrderStages.findIndex((candidate) => candidate.id === order.status);
