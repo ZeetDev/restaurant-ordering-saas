@@ -52,3 +52,13 @@ identity. Desktop, 390 px, 320 px, dark-theme, and interaction checks passed;
 final web/UI TypeScript, scoped ESLint, detector, and diff whitespace checks
 passed. This records the reviewer's disposition, not a production-operations
 verdict: fixtures and simulated transitions remain explicitly preview-only.
+
+## Dark-mode correction
+
+Floor status labels and shell counters now use the common Badge component's
+success, warning, info and neutral variants. Shared semantic tokens provide dark
+success/warning/error/info surfaces for task panels and notices, including dialogs
+rendered through portals. Table filters use the common tonal Tabs variant, and
+pickup controls use the shared outline Button. The accepted layout is retained.
+Browser checks cover both themes and existing interactions; dark badges and ready
+panels meet at least 4.5:1 text contrast without light status backgrounds.

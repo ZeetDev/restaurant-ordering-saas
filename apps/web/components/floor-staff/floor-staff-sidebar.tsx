@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 
+import { Badge } from "@workspace/ui/components/badge";
 import { SlidingNumber } from "@workspace/ui/components/sliding-number";
 import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 import {
@@ -130,12 +131,13 @@ export function FloorStaffSidebar({
                   <span className="min-w-0 flex-1 wrap-anywhere">{item.label}</span>
                   {count !== undefined ? (
                     <>
-                      <span
+                      <Badge
+                        variant={countKey === "readyCount" ? "success" : "warning"}
                         aria-hidden="true"
-                        className={`inline-flex min-h-6 min-w-6 shrink-0 items-center justify-center rounded-full px-1.5 text-xs font-semibold tabular-nums ${countKey === "readyCount" ? "bg-restaurant-success-soft text-restaurant-success-ink" : "bg-restaurant-warning-soft text-restaurant-warning-ink"}`}
+                        className="min-h-6 min-w-6 px-1.5 tabular-nums"
                       >
                         <SlidingNumber value={count} />
-                      </span>
+                      </Badge>
                       <span className="sr-only">
                         {count} {countKey === "readyCount" ? "orders ready" : "open requests"}
                       </span>

@@ -269,6 +269,22 @@
 }
 
 .dark {
+  --restaurant-color-success-soft: color-mix(
+    in oklch,
+    var(--restaurant-color-success) 18%,
+    #171c17
+  );
+  --restaurant-color-success-ink: color-mix(in oklch, var(--restaurant-color-success) 72%, #f1f4ed);
+  --restaurant-color-warning-soft: color-mix(
+    in oklch,
+    var(--restaurant-color-warning) 17%,
+    #1d1b14
+  );
+  --restaurant-color-warning-ink: color-mix(in oklch, var(--restaurant-color-warning) 74%, #f5f1e8);
+  --restaurant-color-error-soft: color-mix(in oklch, var(--restaurant-color-error) 18%, #1e1716);
+  --restaurant-color-error-ink: color-mix(in oklch, var(--restaurant-color-error) 68%, #f5efed);
+  --restaurant-color-info-soft: #1d292b;
+  --restaurant-color-info: #a4c6bd;
   --restaurant-color-achromatic-primary: var(--color-stone-50);
   --restaurant-color-achromatic-hover: var(--color-stone-200);
   --restaurant-color-achromatic-soft: var(--color-stone-800);

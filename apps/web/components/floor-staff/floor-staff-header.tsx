@@ -2,9 +2,9 @@
 
 import { type ReactNode, useEffect, useState } from "react";
 
+import { Badge } from "@workspace/ui/components/badge";
 import { SlidingNumber } from "@workspace/ui/components/sliding-number";
 import { StaffHeader } from "@workspace/ui/components/staff-header";
-import { StatusBadge } from "@workspace/ui/components/status-badge";
 import { BellRing, CheckCheck, Clock3 } from "lucide-react";
 
 type FloorStaffHeaderProps = {
@@ -62,30 +62,30 @@ export function FloorStaffHeader({
       actions={
         <>
           <div role="status" aria-atomic="true" className="flex flex-wrap gap-2 sm:gap-3">
-            <StatusBadge
-              tone={readyCount > 0 ? "success" : "neutral"}
-              icon={<CheckCheck aria-hidden="true" className="size-4" />}
+            <Badge
+              variant={readyCount > 0 ? "success" : "neutral"}
               className="min-h-(--height-sm) gap-2 px-4 text-sm"
             >
+              <CheckCheck aria-hidden="true" className="size-4" />
               <span aria-hidden="true" className="inline-flex items-center gap-1.5">
                 <SlidingNumber value={readyCount} /> ready
               </span>
               <span className="sr-only">
                 {readyCount} {readyCount === 1 ? "order" : "orders"} ready to serve
               </span>
-            </StatusBadge>
-            <StatusBadge
-              tone={requestCount > 0 ? "warning" : "neutral"}
-              icon={<BellRing aria-hidden="true" className="size-4" />}
+            </Badge>
+            <Badge
+              variant={requestCount > 0 ? "warning" : "neutral"}
               className="min-h-(--height-sm) gap-2 px-4 text-sm"
             >
+              <BellRing aria-hidden="true" className="size-4" />
               <span aria-hidden="true" className="inline-flex items-center gap-1.5">
                 <SlidingNumber value={requestCount} /> {requestCount === 1 ? "request" : "requests"}
               </span>
               <span className="sr-only">
                 {requestCount} open service {requestCount === 1 ? "request" : "requests"}
               </span>
-            </StatusBadge>
+            </Badge>
           </div>
           <div className="ml-1 sm:ml-2 sm:border-l sm:border-border sm:pl-5">
             <FloorClock />

@@ -185,6 +185,47 @@ const output = __dirname;
     ).some((el) => el.textContent === "9"),
   );
   await page.evaluate(() => window.scrollTo(0, 0));
+  const darkStatusContrast = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 1;
+    const context = canvas.getContext("2d");
+    const rgb = (color) => {
+      context.clearRect(0, 0, 1, 1);
+      context.fillStyle = color;
+      context.fillRect(0, 0, 1, 1);
+      return Array.from(context.getImageData(0, 0, 1, 1).data).slice(0, 3);
+    };
+    const luminance = (channels) =>
+      channels
+        .map((value) => {
+          const channel = value / 255;
+          return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+        })
+        .reduce((total, value, index) => total + value * [0.2126, 0.7152, 0.0722][index], 0);
+    return Array.from(document.querySelectorAll('[data-slot="badge"], #floor-ready-title')).map(
+      (element) => {
+        const target = element.id ? element.closest("section").querySelector("li") : element;
+        const style = getComputedStyle(target);
+        const background = rgb(style.backgroundColor);
+        const bg = luminance(background);
+        const fg = luminance(rgb(style.color));
+        return {
+          label: target.textContent.trim().slice(0, 45),
+          background,
+          contrast: (Math.max(bg, fg) + 0.05) / (Math.min(bg, fg) + 0.05),
+        };
+      },
+    );
+  });
+  assert(
+    darkStatusContrast.every((status) => Math.max(...status.background) < 100),
+    "Light status surfaces remained in dark mode",
+  );
+  assert(
+    darkStatusContrast.every((status) => status.contrast >= 4.5),
+    "Dark status text contrast below AA",
+  );
+  console.log("Dark status surfaces and AA contrast:", darkStatusContrast);
   await page.screenshot({ path: path.join(output, "dark.png"), fullPage: true });
   assert.deepEqual(errors, [], "Browser runtime errors");
   console.log(

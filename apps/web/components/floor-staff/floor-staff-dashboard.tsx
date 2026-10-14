@@ -2,6 +2,7 @@
 
 import { type ReactNode, useRef, useState } from "react";
 
+import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import {
   Card,
@@ -21,7 +22,6 @@ import {
 import { Input } from "@workspace/ui/components/input";
 import { Notice } from "@workspace/ui/components/notice";
 import { SlidingNumber } from "@workspace/ui/components/sliding-number";
-import { StatusBadge, type StatusBadgeProps } from "@workspace/ui/components/status-badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 import { Textarea } from "@workspace/ui/components/textarea";
 import {
@@ -53,6 +53,7 @@ const rupees = (value: number) =>
     maximumFractionDigits: 0,
   }).format(value);
 type TableFilter = "all" | "attention" | "free" | "bills";
+type StatusTone = "neutral" | "success" | "warning" | "info";
 
 function Count({ value }: { value: number }) {
   return (
@@ -65,19 +66,12 @@ function Count({ value }: { value: number }) {
   );
 }
 
-function TableStatus({
-  label,
-  tone,
-  icon,
-}: {
-  label: string;
-  tone: StatusBadgeProps["tone"];
-  icon: ReactNode;
-}) {
+function TableStatus({ label, tone, icon }: { label: string; tone: StatusTone; icon: ReactNode }) {
   return (
-    <StatusBadge tone={tone} icon={icon}>
+    <Badge variant={tone} size="lg">
+      {icon}
       {label}
-    </StatusBadge>
+    </Badge>
   );
 }
 
@@ -244,8 +238,10 @@ function VisitDetail({ table }: { table: FloorTable }) {
                   <li key={order.id} className="space-y-2 py-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-sm font-semibold">#{order.id}</span>
-                      <StatusBadge
-                        tone={
+                      <Badge
+                        dot
+                        size="lg"
+                        variant={
                           order.status === "Ready"
                             ? "success"
                             : order.status === "Preparing"
@@ -254,7 +250,7 @@ function VisitDetail({ table }: { table: FloorTable }) {
                         }
                       >
                         {order.status}
-                      </StatusBadge>
+                      </Badge>
                     </div>
                     <p className="text-sm/6">{order.items}</p>
                     {order.note && (
@@ -470,7 +466,7 @@ export function FloorStaffDashboard() {
                       : request
                         ? "Guest request"
                         : "Active";
-            const tone: StatusBadgeProps["tone"] = !table.visitId
+            const tone: StatusTone = !table.visitId
               ? "neutral"
               : table.bill !== "open" || (request && !ready && !pickedUp)
                 ? "warning"
@@ -645,9 +641,9 @@ export function FloorStaffDashboard() {
                     Tables & visits
                   </h2>
                 </CardTitle>
-                <StatusBadge tone="neutral">
+                <Badge variant="neutral" size="lg" dot>
                   <Count value={active} /> active
-                </StatusBadge>
+                </Badge>
               </div>
               <CardDescription>Find a table and see what your guests need.</CardDescription>
             </CardHeader>
@@ -657,7 +653,7 @@ export function FloorStaffDashboard() {
                 onValueChange={(value) => setFilter(value as TableFilter)}
                 className="gap-4"
               >
-                <TabsList size="sm" className="w-full" aria-label="Filter tables">
+                <TabsList variant="tonal" size="sm" className="w-full" aria-label="Filter tables">
                   <TabsTrigger value="all">All tables</TabsTrigger>
                   <TabsTrigger value="attention">
                     Needs action <Count value={attentionCount} />
@@ -724,12 +720,10 @@ export function FloorStaffDashboard() {
                       Ready to serve
                     </h2>
                   </CardTitle>
-                  <StatusBadge
-                    tone="success"
-                    icon={<CheckCheck aria-hidden="true" className="size-3.5" />}
-                  >
+                  <Badge variant="success" size="lg">
+                    <CheckCheck aria-hidden="true" className="size-3.5" />
                     <Count value={readyCount} /> ready
-                  </StatusBadge>
+                  </Badge>
                 </div>
                 <CardDescription>Oldest first. Pick up, deliver, then mark served.</CardDescription>
               </CardHeader>
@@ -743,7 +737,7 @@ export function FloorStaffDashboard() {
                     {readyOrders.map((order) => (
                       <li
                         key={order.id}
-                        className="rounded-inset bg-restaurant-success-soft p-4 text-restaurant-success-ink"
+                        className="rounded-inset bg-muted p-4 text-foreground ring-1 ring-border"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <Button
@@ -767,7 +761,7 @@ export function FloorStaffDashboard() {
                           </span>
                           <Button
                             size="sm"
-                            variant="ink"
+                            variant="outline"
                             disabled={!online}
                             aria-label={`${order.status === "Ready" ? "Pick up" : "Mark served"} order ${order.id} for Table ${order.table}`}
                             onClick={() => advanceOrder(order.id)}
@@ -796,12 +790,10 @@ export function FloorStaffDashboard() {
                       Service requests
                     </h2>
                   </CardTitle>
-                  <StatusBadge
-                    tone="warning"
-                    icon={<BellRing aria-hidden="true" className="size-3.5" />}
-                  >
+                  <Badge variant="warning" size="lg">
+                    <BellRing aria-hidden="true" className="size-3.5" />
                     <Count value={requestCount} /> open
-                  </StatusBadge>
+                  </Badge>
                 </div>
                 <CardDescription>Complete once the guest has what they need.</CardDescription>
               </CardHeader>

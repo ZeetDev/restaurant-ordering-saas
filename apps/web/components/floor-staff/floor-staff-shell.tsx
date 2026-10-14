@@ -10,7 +10,7 @@ import {
   NavigationDrawerPanel,
   NavigationDrawerTrigger,
 } from "@workspace/ui/components/navigation-drawer";
-import { Menu, PanelLeft, PanelRight,   X } from "lucide-react";
+import { Menu, PanelLeftClose, PanelRightClose,   X } from "lucide-react";
 
 import { FloorStaffHeader } from "@/components/floor-staff/floor-staff-header";
 import {
@@ -75,10 +75,9 @@ function FloorStaffShellContent({ children }: { children: ReactNode }) {
                   onClick={() => setSidebarExpanded((expanded) => !expanded)}
                 >
                   {sidebarExpanded ? (
-                    <PanelLeft aria-hidden="true" className="size-5" />
-
+                    <PanelLeftClose  aria-hidden="true" className="size-5" />
                   ) : (
-                      <PanelRight aria-hidden="true" className="size-5" />
+                      <PanelRightClose  aria-hidden="true" className="size-5" />
                   )}
                 </Button>
                 <NavigationDrawerTrigger>
