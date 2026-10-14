@@ -19,6 +19,46 @@ This requirement applies to Codex, Cursor, Claude, and any other coding agent wo
 this repository. `CLAUDE.md` imports this file, and Cursor and Codex load `AGENTS.md`
 directly.
 
+## Customer ordering feedback and visit states
+
+The customer ordering flow already includes dedicated feedback and visit-state screens.
+When the flow is connected to real data, preserve these screens and their conditions;
+do not replace them with generic toasts, spinners, or page-local messages.
+
+- **Table bill**: Show accepted, non-rejected orders and server-authoritative totals.
+- **Request bill confirmation**: Ask for confirmation before creating a bill request.
+- **Bill requested**: Show only after the server accepts the request.
+- **Bill settlement locked**: Block new orders while the server reports that the bill is
+  being settled and the total is fixed.
+- **Visit complete**: Show only after authoritative payment settlement or visit closure.
+- **Request sent**: Show only after the server accepts a service request, and retain the
+  submitted request label/message.
+- **Connection lost**: Use for offline or failed live-connection conditions while
+  preserving the customer's cart and visit context for recovery.
+- **Ordering paused**, **Table visit ended**, and **Table reset in progress**: Drive these
+  from authoritative server visit state.
+- **Something went wrong**: Reserve this for unexpected route/render failures and include
+  a retry action. Keep expected action or validation errors inline with the action.
+
+When making these states dynamic:
+
+- Replace the preview-only methods in
+  `apps/web/lib/customer-visit-adapter.ts` with visit-scoped, server-authorized commands
+  and live state updates (SSE, WebSocket, or polling).
+- Treat `apps/web/lib/customer-visit.ts` as the shared visit and bill status vocabulary.
+  Update the types, store, server mapping, and screens together if that vocabulary changes.
+- Let the server determine order, bill, payment, and visit success. Query parameters,
+  redirects, and client-side timers must never be treated as proof of success.
+- Use idempotency protection for service requests, bill requests, order submission, and
+  payment actions so retries cannot create duplicates.
+- Preserve the cart, accepted orders, and last service request across reconnects and other
+  recoverable failures.
+- Keep `apps/web/components/customer/customer-state-screen.tsx` as the shared visual
+  pattern and `apps/web/components/customer/customer-visit-gate.tsx` as the global state
+  mapper unless a deliberate replacement is made across the whole flow.
+- The scenarios in `apps/web/data/static/customer-visit.ts` are development-only visual
+  fixtures. They must not become production truth.
+
 ## Static UI data and shared implementation
 
 - Store reusable static or mock application data under `apps/web/data/static/`. Keep it

@@ -2,439 +2,745 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
-import { CustomerAppShell } from "@workspace/ui/components/app-shell";
-import { Badge } from "@workspace/ui/components/badge";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@workspace/ui/components/accordion";
 import { BottomActionBar } from "@workspace/ui/components/bottom-action-bar";
 import { Button } from "@workspace/ui/components/button";
+import { Input } from "@workspace/ui/components/input";
 import { Notice } from "@workspace/ui/components/notice";
-import { RadioGroup, RadioGroupItem } from "@workspace/ui/components/radio-group";
-import { SlidingNumber } from "@workspace/ui/components/sliding-number";
+import { StatusBadge } from "@workspace/ui/components/status-badge";
 import { Surface } from "@workspace/ui/components/surface";
 import { Description, Text } from "@workspace/ui/components/typography";
 import {
   ArrowRight,
   Check,
-  ChefHat,
-  ChevronDown,
-  CircleCheck,
+  ChevronRight,
+  Clock3,
+  CreditCard,
+  LockKeyhole,
   ReceiptText,
-  ShoppingBag,
-  Smartphone,
-  Store,
+  RefreshCw,
+  ShieldCheck,
   WifiOff,
 } from "lucide-react";
 
-import type { CustomerDemoOrder } from "@/lib/customer-cart";
 import { useCustomerCart, useCustomerCheckout } from "@/lib/customer-cart";
-import { getCustomerCartSummary } from "@/lib/customer-cart-summary";
+import { cartFingerprint, validateCheckout } from "@/lib/customer-checkout";
+import { checkoutPreview, customerCheckoutAdapter } from "@/lib/customer-checkout-adapter";
 
-import { customerCartPricing } from "@/data/static/customer-cart";
-import type { CustomerMenuData } from "@/data/static/customer-menu";
-import { customerPaymentMessages, customerPaymentOptions } from "@/data/static/customer-payment";
+import { customerMenu } from "@/data/static/customer-menu";
+import { customerPaymentMethods, customerUpiApps } from "@/data/static/customer-payment";
 
-import { CustomerBackBar } from "./customer-back-bar";
-import { CustomerMoney } from "./customer-money";
+import {
+  CheckoutChoice,
+  CheckoutContext,
+  CheckoutFrame,
+  CheckoutLoading,
+  CheckoutMoney,
+  CheckoutPreviewNotice,
+  CheckoutSummary,
+  MissingCheckout,
+} from "./customer-checkout-parts";
+import styles from "./customer-checkout.module.css";
 
-const paymentOptionIcons = { receipt: ReceiptText, online: Smartphone, counter: Store };
-
-function DemoOrderConfirmation({
-  order,
-  restaurantSlug,
-  tableLabel,
-}: {
-  order: CustomerDemoOrder;
-  restaurantSlug: string;
-  tableLabel: string;
-}) {
-  const titleRef = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
-    titleRef.current?.focus();
-  }, []);
-
-  return (
-    <section
-      className="mx-auto max-w-xl px-5 py-10 sm:px-6 sm:py-14"
-      aria-labelledby="order-confirmation-title"
-    >
-      <span className="mx-auto grid size-16 place-items-center rounded-full bg-restaurant-success-soft text-restaurant-success-ink">
-        <Check aria-hidden="true" className="size-8" />
-      </span>
-      <h1
-        ref={titleRef}
-        tabIndex={-1}
-        id="order-confirmation-title"
-        className="mt-6 text-center text-title font-bold outline-none"
-      >
-        Your demo order is ready
-      </h1>
-      <Description align="center" className="mx-auto mt-2">
-        This is a preview. No order was sent to the restaurant and no payment was taken.
-      </Description>
-      <dl className="mt-8 divide-y divide-border rounded-card border border-border bg-card px-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 py-4">
-          <dt className="text-body text-muted-foreground">Demo order</dt>
-          <dd className="text-label font-semibold tabular-nums">
-            #{order.orderNumber} · {tableLabel}
-          </dd>
-        </div>
-        <div className="flex items-center justify-between gap-3 py-4">
-          <dt className="text-body text-muted-foreground">Payment choice</dt>
-          <dd className="text-label font-semibold">
-            {customerPaymentMessages[order.paymentMethod].footer}
-          </dd>
-        </div>
-        <div className="flex items-center justify-between gap-3 py-4">
-          <dt className="text-body text-muted-foreground">Order total</dt>
-          <dd className="text-heading font-bold">
-            <CustomerMoney value={order.total} />
-          </dd>
-        </div>
-      </dl>
-      <p className="mt-5 text-body text-muted-foreground">
-        {order.paymentMethod === "pay-at-end"
-          ? "In the live flow, staff accept your order and add it to your table bill. You settle up at the end."
-          : "In the live flow, ask our team to help you settle this order at the counter."}
-      </p>
-      <div className="mt-8 grid gap-3 min-[430px]:grid-cols-2">
-        <Button nativeButton={false} render={<Link href={`/r/${restaurantSlug}`} />} size="lg">
-          Order more
-          <ArrowRight aria-hidden="true" />
-        </Button>
-        <Button
-          nativeButton={false}
-          render={<Link href={`/r/${restaurantSlug}/request-service`} />}
-          size="lg"
-          variant="outline"
-        >
-          Request service
-        </Button>
-      </div>
-    </section>
-  );
-}
+const steps = [
+  "options",
+  "summary",
+  "upi",
+  "more",
+  "upi-id",
+  "processing",
+  "pending",
+  "paid",
+  "counter",
+  "token",
+  "waiting",
+  "failed",
+  "canceled",
+] as const;
+type PaymentStep = (typeof steps)[number];
 
 export function CustomerPaymentScreen({
-  data,
   restaurantSlug,
+  requestedStep,
 }: {
-  data: CustomerMenuData;
   restaurantSlug: string;
+  requestedStep?: string;
 }) {
-  const { cart, itemInstructions } = useCustomerCart(restaurantSlug);
-  const { details, updateDetails, order, completeDemoOrder } = useCustomerCheckout(restaurantSlug);
-  const [isOnline, setIsOnline] = useState(true);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const router = useRouter();
+  const { ready, checkout, updateCheckout, completeCheckout } = useCustomerCheckout(restaurantSlug);
+  const { cart, itemInstructions, checkoutDetails } = useCustomerCart(restaurantSlug);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [isOnline, setIsOnline] = useState(true);
+  const [upiId, setUpiId] = useState("");
+  const [upiError, setUpiError] = useState("");
   const [announcement, setAnnouncement] = useState("");
-  const submissionLock = useRef(false);
-  const mounted = useRef(true);
-  const summary = getCustomerCartSummary(data.items, cart);
-  const hasCart = Object.values(cart).some((quantity) => quantity > 0);
-  const completedOrder = !hasCart ? order : undefined;
-  const message = customerPaymentMessages[details.paymentMethod];
-  const canSubmit = isOnline && summary.itemCount > 0 && !summary.hasUnavailableItems;
+  const operationLock = useRef(false);
+  const pollLock = useRef(false);
+  const base = `/r/${restaurantSlug}`;
+  const paymentHref = `${base}/payment`;
+  let step: PaymentStep = steps.includes(requestedStep as PaymentStep)
+    ? (requestedStep as PaymentStep)
+    : "options";
+  // URL changes never establish payment success. The saved provider state wins.
+  if (checkout?.paymentStatus === "paid") step = "paid";
+  else if (checkout?.counterToken && checkout.paymentStatus === "pending")
+    step = step === "waiting" ? "waiting" : "token";
+  else if (checkout?.paymentStatus === "pending")
+    step = step === "processing" ? "processing" : "pending";
+  else if (
+    step === "paid" ||
+    step === "token" ||
+    step === "waiting" ||
+    step === "processing" ||
+    step === "pending"
+  )
+    step = "options";
+  else if ((step === "failed" || step === "canceled") && checkout?.paymentStatus !== step)
+    step = "options";
+  if (checkout?.paymentStatus === "failed") step = "failed";
+  if (checkout?.paymentStatus === "canceled") step = "canceled";
+  if (["summary", "upi", "more", "upi-id"].includes(step) && checkout?.method !== "upi")
+    step = "options";
+  if (step === "counter" && checkout?.method !== "counter") step = "options";
+
+  const method =
+    customerPaymentMethods.find((option) => option.id === checkout?.method) ??
+    customerPaymentMethods[0];
+  const visibleApps = customerUpiApps.filter((_, index) =>
+    step === "more" ? index >= 2 : index < 2,
+  );
+  const app = visibleApps.find((option) => option.id === checkout?.upiApp) ?? visibleApps[0]!;
+  const locked = checkout?.paymentStatus === "pending" || checkout?.paymentStatus === "paid";
+  const titles: Record<PaymentStep, string> = {
+    options: "Payment",
+    summary: "Review payment",
+    upi: "Pay with UPI",
+    more: "More UPI options",
+    "upi-id": "UPI ID",
+    processing: "Payment status",
+    pending: "Payment status",
+    paid: "Payment confirmed",
+    counter: "Pay at counter",
+    token: "Counter token",
+    waiting: "Waiting for cashier",
+    failed: "Payment failed",
+    canceled: "Payment canceled",
+  };
+  const backHref = locked
+    ? `${base}/orders`
+    : step === "options"
+      ? `${base}/cart`
+      : step === "summary" || step === "counter"
+        ? paymentHref
+        : step === "more" || step === "upi-id"
+          ? `${paymentHref}?step=upi`
+          : `${paymentHref}?step=summary`;
+
+  function go(next: PaymentStep) {
+    setError("");
+    router.push(next === "options" ? paymentHref : `${paymentHref}?step=${next}`);
+  }
 
   useEffect(() => {
-    mounted.current = true;
-    const updateConnection = () => setIsOnline(navigator.onLine);
-    updateConnection();
-    window.addEventListener("online", updateConnection);
-    window.addEventListener("offline", updateConnection);
+    const update = () => setIsOnline(navigator.onLine);
+    update();
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
     return () => {
-      mounted.current = false;
-      window.removeEventListener("online", updateConnection);
-      window.removeEventListener("offline", updateConnection);
+      window.removeEventListener("online", update);
+      window.removeEventListener("offline", update);
     };
   }, []);
 
-  async function sendOrder() {
-    if (submissionLock.current || !canSubmit) return;
-    submissionLock.current = true;
-    setIsSubmitting(true);
+  useEffect(() => {
+    if (checkout?.orderId) router.replace(`${base}/orders/${checkout.orderId}?confirmed=1`);
+  }, [base, checkout?.orderId, router]);
+
+  useEffect(() => {
+    if (!checkout || checkout.paymentStatus !== "pending" || checkout.method !== "upi" || !isOnline)
+      return;
+    let disposed = false;
+    const check = async () => {
+      if (pollLock.current) return;
+      pollLock.current = true;
+      try {
+        const result = await customerCheckoutAdapter.checkPayment(checkout);
+        if (!disposed && result.paymentStatus === "paid") {
+          updateCheckout(result);
+          setError("");
+          setAnnouncement("Payment confirmed. Your order has not been sent yet.");
+          router.replace(`${paymentHref}?step=paid`);
+        }
+      } catch (cause) {
+        if (!disposed)
+          setError(
+            cause instanceof Error ? cause.message : "We couldn’t check payment. Please try again.",
+          );
+      } finally {
+        pollLock.current = false;
+      }
+    };
+    void check();
+    const interval = window.setInterval(() => void check(), 3000);
+    return () => {
+      disposed = true;
+      window.clearInterval(interval);
+    };
+  }, [checkout, isOnline, paymentHref, router, updateCheckout]);
+
+  async function run(action: "send" | "pay" | "token" | "check") {
+    if (!checkout || operationLock.current || !isOnline) return;
+    operationLock.current = true;
+    setBusy(true);
     setError("");
-    setAnnouncement("Preparing your demo order.");
     try {
-      // Simulate the existing prototype flow; no restaurant or payment API is connected.
-      await new Promise((resolve) => window.setTimeout(resolve, 900));
-      if (!mounted.current) return;
-      if (!navigator.onLine)
-        throw new Error(
-          "You’re offline. Reconnect, then send your order again. Your choices are saved.",
+      if (action !== "check") {
+        validateCheckout(checkout, customerMenu);
+        if (
+          !locked &&
+          checkout.fingerprint !== cartFingerprint(cart, itemInstructions, checkoutDetails)
+        ) {
+          throw new Error(
+            "Your cart has changed. Review it again before continuing. No order was sent.",
+          );
+        }
+      }
+      if (action === "send") {
+        if (checkout.orderId) {
+          router.replace(`${base}/orders/${checkout.orderId}`);
+          return;
+        }
+        const order = await customerCheckoutAdapter.submitOrder(checkout);
+        completeCheckout(order);
+        router.replace(`${base}/orders/${order.orderId}?confirmed=1`);
+      } else if (action === "pay") {
+        if (
+          step === "upi-id" &&
+          !/^[a-zA-Z0-9._-]{2,256}@[a-zA-Z][a-zA-Z0-9.-]{1,63}$/.test(upiId.trim())
+        ) {
+          setUpiError("Enter a valid UPI ID, for example name@bank.");
+          document.getElementById("checkout-upi-id")?.focus();
+          return;
+        }
+        const result = await customerCheckoutAdapter.startPayment(checkout, {
+          app: step === "upi-id" ? "upi-id" : app.id,
+          upiId: step === "upi-id" ? upiId.trim() : undefined,
+        });
+        updateCheckout({ ...result, upiApp: step === "upi-id" ? "upi-id" : app.id });
+        go("processing");
+      } else if (action === "token") {
+        updateCheckout(await customerCheckoutAdapter.createCounterToken(checkout));
+        go("token");
+      } else {
+        const result =
+          checkout.method === "counter"
+            ? await customerCheckoutAdapter.checkCounter()
+            : await customerCheckoutAdapter.checkPayment(checkout);
+        updateCheckout(result);
+        setAnnouncement(
+          result.paymentStatus === "paid"
+            ? "Payment confirmed."
+            : "Payment is still awaiting confirmation. Please don’t pay again.",
         );
-      completeDemoOrder({
-        ...details,
-        itemCount: summary.itemCount,
-        total: summary.total,
-        orderNumber: String(Date.now()).slice(-4),
-        items: data.items
-          .filter((item) => (cart[item.id] ?? 0) > 0)
-          .map((item) => ({
-            id: item.id,
-            name: item.name,
-            quantity: cart[item.id] ?? 0,
-            instructions: itemInstructions[item.id],
-          })),
-      });
-      setAnnouncement("Demo order created. No order was sent and no payment was taken.");
-      window.scrollTo({ top: 0, behavior: "instant" });
+      }
     } catch (cause) {
       setError(
         cause instanceof Error
           ? cause.message
-          : "Couldn’t prepare your order. Please try again. Your choices are saved.",
+          : "We couldn’t complete that. Your order details are saved.",
       );
     } finally {
-      submissionLock.current = false;
-      if (mounted.current) setIsSubmitting(false);
+      operationLock.current = false;
+      setBusy(false);
     }
   }
 
+  if (!ready)
+    return (
+      <CheckoutFrame restaurantSlug={restaurantSlug} title="Payment">
+        <CheckoutLoading />
+      </CheckoutFrame>
+    );
+  if (!checkout)
+    return (
+      <CheckoutFrame restaurantSlug={restaurantSlug} title="Payment">
+        <MissingCheckout restaurantSlug={restaurantSlug} />
+      </CheckoutFrame>
+    );
+
+  let actionLabel = "Continue";
+  let action: () => void = () => go("options");
+  let showAmount = true;
+  if (step === "options") {
+    actionLabel = method.action;
+    action = () =>
+      checkout.method === "later"
+        ? void run("send")
+        : go(checkout.method === "counter" ? "counter" : "summary");
+  } else if (step === "summary") {
+    actionLabel = "Choose UPI method";
+    action = () => go("upi");
+  } else if (step === "upi" || step === "more" || step === "upi-id") {
+    actionLabel = step === "upi-id" ? "Request payment" : `Pay with ${app.label}`;
+    action = () => void run("pay");
+  } else if (step === "counter") {
+    actionLabel = "Create counter token";
+    action = () => void run("token");
+  } else if (step === "token") {
+    actionLabel = "I’m at the counter";
+    action = () => go("waiting");
+    showAmount = false;
+  } else if (step === "processing" || step === "pending" || step === "waiting") {
+    actionLabel = "Check payment status";
+    action = () => void run("check");
+    showAmount = false;
+  } else if (step === "paid") {
+    actionLabel = "Send paid order";
+    action = () => void run("send");
+    showAmount = false;
+  } else if (step === "failed" || step === "canceled") {
+    actionLabel = "Choose payment method";
+    action = () => {
+      updateCheckout({
+        paymentStatus: "idle",
+        paymentReference: undefined,
+        paymentStartedAt: undefined,
+      });
+      go("options");
+    };
+    showAmount = false;
+  }
+
   return (
-    <div className="min-h-dvh bg-muted/45">
-      <CustomerAppShell
-        header={
-          <CustomerBackBar
-            pageTitle={completedOrder ? "Order confirmation" : "Payment"}
-            destinationLabel="your cart"
-            fallbackHref={`/r/${restaurantSlug}/cart`}
-            disabled={isSubmitting}
-            context={
-              <Badge
-                variant="ghost"
-                className="shrink-0 bg-secondary text-secondary-foreground dark:text-secondary-foreground"
-              >
-                {data.restaurant.tableLabel}
-              </Badge>
-            }
-          />
-        }
-      >
-        {completedOrder ? (
-          <DemoOrderConfirmation
-            order={completedOrder}
-            restaurantSlug={restaurantSlug}
-            tableLabel={data.restaurant.tableLabel}
-          />
-        ) : !hasCart ? (
-          <section className="mx-auto grid max-w-sm justify-items-center px-5 py-16 text-center sm:px-6">
-            <ShoppingBag aria-hidden="true" className="size-12 text-primary" />
-            <Text as="h1" variant="title" className="mt-6">
-              Start with something delicious
+    <CheckoutFrame restaurantSlug={restaurantSlug} title={titles[step]} backHref={backHref}>
+      <section className="px-5 pt-4 pb-6 sm:px-6" aria-labelledby="payment-heading">
+        <CheckoutContext checkout={checkout} />
+        {step === "options" ? (
+          <>
+            <Text as="h1" id="payment-heading" variant="title" balance>
+              How would you like to pay?
             </Text>
-            <Description align="center" className="mt-2">
-              Add dishes to your cart, then choose how you’d like to pay.
+            <Description className="mt-2">
+              One last step before your order goes to the team.
             </Description>
-            <Button
-              className="mt-8"
-              nativeButton={false}
-              render={<Link href={`/r/${restaurantSlug}`} />}
-              size="lg"
-            >
-              Explore the menu
-              <ArrowRight aria-hidden="true" />
-            </Button>
-          </section>
-        ) : (
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              void sendOrder();
-            }}
-          >
-            <section
-              className="mx-auto max-w-xl px-5 pt-4 pb-6 sm:px-6 sm:pt-6"
-              aria-labelledby="payment-title"
-            >
-              <Surface variant="flat">
-                <Text as="h1" variant="title" id="payment-title">
-                  Choose how to pay
-                </Text>
-                <Description className="mt-2" id="payment-description">
-                  Select an option, then send your order.
-                </Description>
-
-                <fieldset className="mt-6 min-w-0" disabled={isSubmitting}>
-                  <legend className="sr-only">Payment method</legend>
-                  <RadioGroup
-                    className="@container gap-3"
-                    aria-label="Payment method"
-                    aria-describedby="payment-description"
-                    value={details.paymentMethod}
-                    onValueChange={(value) => {
-                      if (value !== "pay-at-end" && value !== "counter") return;
-                      const paymentMethod = value === "counter" ? "counter" : "pay-at-end";
-                      updateDetails({ paymentMethod });
-                      setAnnouncement(`${customerPaymentMessages[paymentMethod].footer} selected.`);
-                      setError("");
-                    }}
-                  >
-                    {customerPaymentOptions.map((option) => {
-                      const OptionIcon = paymentOptionIcons[option.icon];
-                      const selected = details.paymentMethod === option.id;
-                      return (
-                        <label
-                          key={option.id}
-                          htmlFor={`payment-${option.id}`}
-                          className={`grid min-h-14 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-inset border bg-card p-4 transition-colors duration-200 ease-out has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-background ${selected ? "border-primary" : "border-border"} ${option.available && !isSubmitting ? "cursor-pointer active:border-primary" : "cursor-not-allowed"} ${option.available && !selected && !isSubmitting ? "[@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted" : ""}`}
-                        >
-                          <span className="col-start-1 row-start-1 grid size-9 place-items-center rounded-full bg-secondary text-primary">
-                            <OptionIcon
-                              aria-hidden="true"
-                              className="size-4.5"
-                              strokeWidth={1.75}
-                            />
-                          </span>
-                          <span className="col-start-2 row-start-1 min-w-0 @max-[14rem]:col-span-3 @max-[14rem]:col-start-1 @max-[14rem]:row-start-2">
-                            <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                              <span
-                                id={`payment-${option.id}-title`}
-                                className="text-label font-semibold"
-                              >
-                                {option.title}
-                              </span>
-                              {option.recommended ? (
-                                <Badge
-                                  variant="ghost"
-                                  className="h-auto min-h-6 max-w-full bg-card wrap-anywhere whitespace-normal text-secondary-foreground dark:text-secondary-foreground"
-                                >
-                                  Recommended
-                                </Badge>
-                              ) : null}
-                            </span>
-                            <span
-                              id={`payment-${option.id}-description`}
-                              className="mt-1 block text-caption text-muted-foreground"
-                            >
-                              {option.description}
-                            </span>
-                          </span>
-                          <RadioGroupItem
-                            id={`payment-${option.id}`}
-                            value={option.id}
-                            disabled={!option.available || isSubmitting}
-                            aria-labelledby={`payment-${option.id}-title`}
-                            aria-describedby={`payment-${option.id}-description`}
-                            className="col-start-3 row-start-1 size-5 disabled:opacity-100"
-                          />
-                        </label>
-                      );
-                    })}
-                  </RadioGroup>
-                </fieldset>
-
-                <p
-                  className="mt-4 flex items-start gap-2 rounded-inset bg-secondary p-3 text-caption text-secondary-foreground"
-                  aria-live="polite"
-                  aria-atomic="true"
-                >
-                  <CircleCheck aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
-                  <span>{message.title}</span>
-                </p>
-              </Surface>
-
-              <Surface className="mt-6" variant="flat">
-                <details className="group">
-                  <summary className="flex min-h-14 cursor-pointer list-none flex-wrap items-center justify-between gap-3 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden">
-                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-secondary text-primary">
-                      <ChefHat aria-hidden="true" className="size-5" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-heading font-bold">Order summary</span>
-                      <span className="mt-1 block text-caption text-muted-foreground">
-                        <span className="sr-only">{summary.itemCount}</span>
-                        <span aria-hidden="true" className="inline-flex">
-                          <SlidingNumber value={summary.itemCount} />
-                        </span>{" "}
-                        {summary.itemCount === 1 ? "item" : "items"} · View bill details
+            <div className="mt-6 flex items-center justify-between gap-4 border-y border-border py-4">
+              <Text variant="body" tone="muted">
+                This order · {checkout.itemCount} {checkout.itemCount === 1 ? "item" : "items"}
+              </Text>
+              <Text variant="heading" numeric>
+                <CheckoutMoney value={checkout.total} />
+              </Text>
+            </div>
+            <fieldset className="mt-6 space-y-3" disabled={busy}>
+              <legend className="sr-only">Payment method</legend>
+              {customerPaymentMethods.map((option) => (
+                <CheckoutChoice
+                  key={option.id}
+                  name="payment-method"
+                  value={option.id}
+                  checked={checkout.method === option.id}
+                  onChange={() => updateCheckout({ method: option.id })}
+                  title={option.label}
+                  description={option.description}
+                  badge={
+                    option.id === "later" ? (
+                      <span className="rounded-control bg-card px-2 py-1 text-caption font-semibold text-primary">
+                        Recommended
                       </span>
-                    </span>
-                    <span className="flex items-center gap-3 text-heading font-bold">
-                      <CustomerMoney value={summary.total} />
-                      <ChevronDown
-                        aria-hidden="true"
-                        className="size-4 transition-transform duration-200 ease-out group-open:rotate-180"
-                      />
-                    </span>
-                  </summary>
-                  <dl className="mt-6 grid gap-3 text-body">
-                    <div className="flex items-center justify-between gap-4">
-                      <dt className="text-muted-foreground">Item subtotal</dt>
-                      <dd>
-                        <CustomerMoney value={summary.subtotal} />
-                      </dd>
-                    </div>
-                    <div className="flex items-center justify-between gap-4">
-                      <dt className="text-muted-foreground">Dine-in service fee</dt>
-                      <dd>
-                        <CustomerMoney value={summary.serviceFee} />
-                      </dd>
-                    </div>
-                    <div className="flex items-center justify-between gap-4">
-                      <dt className="text-muted-foreground">{customerCartPricing.taxLabel}</dt>
-                      <dd>
-                        <CustomerMoney value={summary.taxes} />
-                      </dd>
-                    </div>
-                  </dl>
-                </details>
-              </Surface>
-              {summary.hasUnavailableItems ? (
-                <Notice
-                  className="mt-4"
-                  tone="warning"
-                  title="A dish is no longer available"
-                  role="alert"
-                >
-                  Return to your cart and remove unavailable dishes before sending this order.
-                  <Link
-                    href={`/r/${restaurantSlug}/cart`}
-                    className="mt-2 flex min-h-11 items-center font-semibold underline underline-offset-4"
+                    ) : undefined
+                  }
+                />
+              ))}
+            </fieldset>
+            <Notice
+              className="mt-6"
+              title={
+                checkout.method === "later"
+                  ? "Enjoy now, settle later"
+                  : checkout.method === "upi"
+                    ? "Pay first, then send"
+                    : "Payment confirmed by the cashier"
+              }
+              icon={<ShieldCheck className="size-5" />}
+            >
+              {method.note}
+            </Notice>
+            <Accordion
+              className={styles.orderDetailsAccordion}
+              size="sm"
+              aria-label="Order details"
+            >
+              <AccordionItem value="order-details">
+                <AccordionTrigger headingLevel={2}>Review order details</AccordionTrigger>
+                <AccordionContent>
+                  <CheckoutSummary checkout={checkout} />
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
+          </>
+        ) : step === "summary" || step === "counter" ? (
+          <>
+            <Text as="h1" id="payment-heading" variant="title">
+              {step === "counter" ? "A token for the counter" : "Review before you pay"}
+            </Text>
+            <Description className="mt-2">
+              {step === "counter"
+                ? "Show your token to the cashier. Your order stays unsent until payment is confirmed."
+                : "Pay securely with UPI. Staff will confirm your table before preparing the order."}
+            </Description>
+            <CheckoutSummary checkout={checkout} />
+            <div className="mt-4 grid grid-cols-2 gap-3">
+              <Button
+                variant="outline"
+                nativeButton={false}
+                role="link"
+                render={<Link href={`${base}/cart`} />}
+              >
+                Edit order
+              </Button>
+              <Button variant="outline" onClick={() => go("options")}>
+                Change payment
+              </Button>
+            </div>
+          </>
+        ) : step === "upi" || step === "more" || step === "upi-id" ? (
+          <>
+            <Text as="h1" id="payment-heading" variant="title">
+              {step === "upi-id"
+                ? "Enter your UPI ID"
+                : step === "more"
+                  ? "More ways to pay"
+                  : "Choose your UPI app"}
+            </Text>
+            <Description className="mt-2">
+              Amount to pay now{" "}
+              <span className="font-semibold text-foreground">
+                <CheckoutMoney value={checkout.total} />
+              </span>
+            </Description>
+            {step === "upi-id" ? (
+              <div className="mt-6">
+                <label className="mb-2 block text-label font-semibold" htmlFor="checkout-upi-id">
+                  UPI ID
+                </label>
+                <Input
+                  id="checkout-upi-id"
+                  placeholder="name@bank"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  autoComplete="off"
+                  spellCheck={false}
+                  disabled={busy}
+                  inputMode="email"
+                  className="text-base"
+                  aria-invalid={!!upiError}
+                  aria-describedby={upiError ? "upi-id-error" : "upi-id-description"}
+                  value={upiId}
+                  onChange={(event) => {
+                    setUpiId(event.target.value);
+                    setUpiError("");
+                  }}
+                />
+                <p id="upi-id-description" className="mt-2 text-caption text-muted-foreground">
+                  Enter only your UPI ID. Your PIN stays in your UPI app.
+                </p>
+                {upiError ? (
+                  <p
+                    id="upi-id-error"
+                    role="alert"
+                    className="mt-2 text-caption text-restaurant-error-ink"
                   >
-                    Review your cart
-                  </Link>
-                </Notice>
-              ) : null}
-              {!isOnline ? (
-                <Notice
-                  className="mt-4"
-                  tone="error"
-                  title="You’re offline"
-                  icon={<WifiOff className="size-5" />}
-                  role="status"
-                >
-                  Your choices are saved. Reconnect to send your order.
-                </Notice>
-              ) : null}
-              {error ? (
-                <Notice className="mt-4" tone="error" title="Order not sent" role="alert">
-                  {error}
-                </Notice>
-              ) : null}
-              <p className="mt-4 text-caption text-muted-foreground">
-                Preview only. No order or payment is sent.
-              </p>
-            </section>
-            <BottomActionBar aria-label="Place order" role="region">
-              <div className="mx-auto max-w-xl sm:px-6">
-                <Button
-                  className="h-auto min-h-(--height-xl) w-full flex-wrap py-4 whitespace-normal"
-                  disabled={!canSubmit}
-                  isLoading={isSubmitting}
-                  loadingText="Preparing"
-                  size="xl"
-                  type="submit"
-                >
-                  Send order · <CustomerMoney value={summary.total} />
+                    {upiError}
+                  </p>
+                ) : null}
+                <Button variant="link" className="mt-3 px-0" onClick={() => go("upi")}>
+                  Use a UPI app instead
                 </Button>
               </div>
-            </BottomActionBar>
-          </form>
+            ) : (
+              <>
+                <fieldset className="mt-6 space-y-3" disabled={busy}>
+                  <legend className="sr-only">UPI app</legend>
+                  {visibleApps.map((option) => (
+                    <CheckoutChoice
+                      key={option.id}
+                      name="upi-app"
+                      value={option.id}
+                      checked={app.id === option.id}
+                      onChange={() => updateCheckout({ upiApp: option.id })}
+                      title={option.label}
+                      description={option.description}
+                      leading={<span className="text-heading font-bold">{option.initials}</span>}
+                    />
+                  ))}
+                </fieldset>
+                <Button
+                  className="mt-3 h-auto min-h-14 w-full justify-between px-5 py-3 whitespace-normal"
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => {
+                    if (step === "upi") {
+                      updateCheckout({ upiApp: "paytm" });
+                      go("more");
+                    } else {
+                      updateCheckout({ upiApp: "upi-id" });
+                      go("upi-id");
+                    }
+                  }}
+                >
+                  <span className="text-left">
+                    {step === "upi" ? "Other UPI options" : "Enter a UPI ID"}
+                    <span className="mt-1 block text-caption font-normal text-muted-foreground">
+                      {step === "upi"
+                        ? "Paytm, BHIM or a UPI ID"
+                        : "Use an address such as name@bank"}
+                    </span>
+                  </span>
+                  <ChevronRight aria-hidden="true" className="size-4" />
+                </Button>
+              </>
+            )}
+            <Notice
+              className="mt-6"
+              icon={<LockKeyhole className="size-5" />}
+              title="Your PIN stays private"
+            >
+              We never ask for your UPI PIN. Your order is sent only after confirmed payment.
+            </Notice>
+            {checkoutPreview ? (
+              <Description size="caption" className="mt-3">
+                In this preview, payment is simulated. No UPI app will open.
+              </Description>
+            ) : null}
+          </>
+        ) : step === "token" || step === "waiting" ? (
+          <>
+            <div className="py-3 text-center">
+              <span className="mx-auto grid size-20 place-items-center rounded-full bg-secondary text-primary">
+                <ReceiptText aria-hidden="true" className="size-8" />
+              </span>
+              <Text as="h1" id="payment-heading" variant="title" align="center" className="mt-6">
+                {step === "token" ? "Show this at the counter" : "Waiting for the cashier"}
+              </Text>
+              <Description align="center" className="mx-auto mt-2 max-w-[40ch]">
+                {step === "token"
+                  ? "The cashier will review your items and collect payment. This is not a kitchen order yet."
+                  : "The cashier confirms the final items and payment before your order reaches the kitchen."}
+              </Description>
+            </div>
+            <Surface variant="flat" className="mt-6">
+              <Text variant="caption" tone="muted">
+                Counter token · {checkout.tableLabel}
+              </Text>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                <Text variant="display" numeric>
+                  {checkout.counterToken}
+                </Text>
+                <StatusBadge tone="warning">
+                  <CheckoutMoney value={checkout.total} /> due
+                </StatusBadge>
+              </div>
+              <p className="mt-4 border-t border-border pt-4 text-caption text-muted-foreground">
+                Payment: awaiting cashier · Order: not sent
+              </p>
+            </Surface>
+            <Notice
+              className="mt-6"
+              tone="warning"
+              title="Staff confirms payment"
+              icon={<LockKeyhole className="size-5" />}
+            >
+              Tapping “I’m at the counter” doesn’t mark this order as paid. Please wait for the
+              cashier’s confirmation.
+            </Notice>
+            {checkoutPreview ? (
+              <Description size="caption" className="mt-3">
+                This preview keeps the token pending until a cashier integration is connected.
+              </Description>
+            ) : null}
+            <CheckoutSummary checkout={checkout} />
+          </>
+        ) : step === "paid" ? (
+          <>
+            <div className="py-3 text-center">
+              <span className="mx-auto grid size-20 place-items-center rounded-full bg-restaurant-success-soft text-restaurant-success-ink">
+                <Check aria-hidden="true" className="size-9" />
+              </span>
+              <Text as="h1" id="payment-heading" variant="title" align="center" className="mt-6">
+                Payment confirmed
+              </Text>
+              <Text variant="title" align="center" numeric className="mt-2">
+                <CheckoutMoney value={checkout.total} /> paid
+              </Text>
+              <Description align="center" className="mx-auto mt-2 max-w-[40ch]">
+                Your payment is complete. Send your order to the team, with no second payment.
+              </Description>
+            </div>
+            <Surface variant="flat" className="mt-6">
+              <div className="flex flex-wrap justify-between gap-3">
+                <Text variant="label">
+                  {checkout.method === "counter" ? "Paid at counter" : "Paid with UPI"}
+                </Text>
+                <StatusBadge tone="success">Paid</StatusBadge>
+              </div>
+              <Description size="caption" className="mt-3 wrap-anywhere">
+                Reference: {checkout.paymentReference ?? checkout.counterToken}
+              </Description>
+            </Surface>
+            <Notice
+              className="mt-6"
+              icon={<ShieldCheck className="size-5" />}
+              title="Next: staff acceptance"
+            >
+              Payment confirms the money. Your team still confirms the order and table before
+              preparation.
+            </Notice>
+            <CheckoutSummary checkout={checkout} />
+          </>
+        ) : step === "failed" || step === "canceled" ? (
+          <>
+            <Text as="h1" id="payment-heading" variant="title">
+              {step === "failed" ? "Payment wasn’t completed" : "Payment was canceled"}
+            </Text>
+            <Description className="mt-2">
+              Your order hasn’t been sent. Your items and instructions are still saved.
+            </Description>
+            <CheckoutSummary checkout={checkout} />
+            <Notice
+              className="mt-6"
+              tone="warning"
+              title="Check your UPI app first"
+              icon={<CreditCard className="size-5" />}
+            >
+              If your bank shows a debit or a pending payment, ask staff to check the payment before
+              trying again.
+            </Notice>
+          </>
+        ) : (
+          <>
+            <div className="py-3 text-center">
+              <span className="mx-auto grid size-20 place-items-center rounded-full bg-secondary text-primary">
+                <Clock3 aria-hidden="true" className="size-8" />
+              </span>
+              <Text as="h1" id="payment-heading" variant="title" align="center" className="mt-6">
+                {step === "processing"
+                  ? "Confirming your payment"
+                  : "Still waiting for confirmation"}
+              </Text>
+              <Description align="center" className="mx-auto mt-2 max-w-[40ch]">
+                Your order stays unsent while we check the payment result.
+              </Description>
+            </div>
+            <Surface variant="flat" className="mt-6">
+              <div className="flex flex-wrap justify-between gap-3">
+                <Text variant="heading" numeric>
+                  <CheckoutMoney value={checkout.total} />
+                </Text>
+                <StatusBadge tone="warning">Payment pending</StatusBadge>
+              </div>
+              <Description size="caption" className="mt-3 wrap-anywhere">
+                Reference: {checkout.paymentReference}
+              </Description>
+              <Description className="mt-3">
+                You can return to this payment from Your orders. Your details are saved in this
+                browser tab.
+              </Description>
+            </Surface>
+            <Notice
+              className="mt-6"
+              tone="warning"
+              title="Please don’t pay twice"
+              icon={<ShieldCheck className="size-5" />}
+            >
+              Wait for a confirmed result before making another payment. This screen checks
+              automatically while you’re online.
+            </Notice>
+          </>
         )}
-        <p className="sr-only" role="status" aria-live="polite">
-          {announcement}
+        {!isOnline ? (
+          <Notice
+            className="mt-6"
+            tone="error"
+            role="status"
+            title="You’re offline"
+            icon={<WifiOff className="size-5" />}
+          >
+            Your details are saved. Reconnect to continue or check payment status.
+          </Notice>
+        ) : null}
+        {error ? (
+          <Notice className="mt-6" tone="error" role="alert" title="We couldn’t complete that">
+            {error}
+            {!locked ? (
+              <Button
+                className="mt-2 px-0"
+                variant="link"
+                nativeButton={false}
+                role="link"
+                render={<Link href={`${base}/cart`} />}
+              >
+                Review cart
+              </Button>
+            ) : (
+              <Button
+                className="mt-2 px-0"
+                variant="link"
+                nativeButton={false}
+                role="link"
+                render={<Link href={`${base}/request-service`} />}
+              >
+                Ask staff for help
+              </Button>
+            )}
+          </Notice>
+        ) : null}
+        <CheckoutPreviewNotice />
+      </section>
+      <BottomActionBar role="region" aria-label="Payment actions">
+        <Button
+          size="xl"
+          className="h-auto min-h-(--height-xl) w-full py-3 whitespace-normal"
+          onClick={action}
+          isLoading={busy}
+          loadingText={
+            step === "paid" || checkout.method === "later" ? "Sending order" : "Please wait"
+          }
+          disabled={!isOnline}
+        >
+          {step === "pending" || step === "processing" || step === "waiting" ? (
+            <RefreshCw aria-hidden="true" className="size-5" />
+          ) : null}
+          {actionLabel}
+          {showAmount ? (
+            <>
+              <span aria-hidden="true">·</span>
+              <CheckoutMoney value={checkout.total} />
+            </>
+          ) : null}
+          <ArrowRight aria-hidden="true" className="size-5" />
+        </Button>
+        <p className="mt-2 text-center text-caption text-muted-foreground">
+          {locked
+            ? step === "paid"
+              ? "Paid · Order not sent yet"
+              : "Awaiting payment confirmation"
+            : checkout.method === "later"
+              ? "No payment due now"
+              : "Order not sent yet"}{" "}
+          · {checkout.tableLabel}
         </p>
-      </CustomerAppShell>
-    </div>
+      </BottomActionBar>
+      <p className="sr-only" role="status" aria-live="polite">
+        {announcement}
+      </p>
+    </CheckoutFrame>
   );
 }

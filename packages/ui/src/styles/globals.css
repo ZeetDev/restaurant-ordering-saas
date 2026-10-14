@@ -3,6 +3,7 @@
 @import "shadcn/tailwind.css";
 @import "./tabs-motion.css";
 @import "./bottom-navigation.css";
+@import "./accordion.css";
 
 @custom-variant dark (&:is(.dark *));
 @source "../../../apps/**/*.{ts,tsx}";

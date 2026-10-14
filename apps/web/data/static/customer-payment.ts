@@ -1,39 +1,50 @@
-export type CustomerPaymentMethod = "pay-at-end" | "counter";
-
-export const customerPaymentOptions = [
+export const customerPaymentMethods = [
   {
-    id: "pay-at-end",
-    title: "Pay at end",
-    description: "Settle your table bill before you leave.",
-    icon: "receipt",
-    recommended: true,
-    available: true,
+    id: "later",
+    label: "Pay after your meal",
+    description: "Settle your table bill when you’re ready to leave.",
+    action: "Send order",
+    note: "Nothing to pay now. Only accepted orders are added to your table bill.",
   },
   {
-    id: "online",
-    title: "UPI / online",
-    description: "Not available at this restaurant.",
-    icon: "online",
-    recommended: false,
-    available: false,
+    id: "upi",
+    label: "UPI / online",
+    description: "Pay now with your preferred UPI app.",
+    action: "Review & pay",
+    note: "Payment is confirmed first. Staff still accepts your order before preparation.",
   },
   {
     id: "counter",
-    title: "Pay at counter",
-    description: "Pay for this order with our team.",
-    icon: "counter",
-    recommended: false,
-    available: true,
+    label: "Pay at counter",
+    description: "Show a token to the cashier and pay before your order is sent.",
+    action: "Review counter payment",
+    note: "Creating a token doesn’t send a kitchen order. The cashier confirms payment first.",
   },
 ] as const;
 
-export const customerPaymentMessages = {
-  "pay-at-end": {
-    title: "No payment now. This order goes on your table bill.",
-    footer: "Pay at end",
+export const customerUpiApps = [
+  {
+    id: "google-pay",
+    label: "Google Pay",
+    initials: "G",
+    description: "Approve the payment in Google Pay.",
   },
-  counter: {
-    title: "Send your order, then pay at the counter.",
-    footer: "Pay at counter",
+  {
+    id: "phonepe",
+    label: "PhonePe",
+    initials: "P",
+    description: "Approve the payment in PhonePe.",
   },
-} as const;
+  { id: "paytm", label: "Paytm", initials: "P", description: "Approve the payment in Paytm." },
+  { id: "bhim", label: "BHIM UPI", initials: "B", description: "Use your BHIM UPI account." },
+] as const;
+
+export const customerOrderStages = [
+  {
+    id: "awaiting-staff",
+    label: "Staff acceptance",
+    description: "Your team confirms the order and table.",
+  },
+  { id: "preparing", label: "In the kitchen", description: "Your food is freshly prepared." },
+  { id: "served", label: "At your table", description: "Enjoy your meal." },
+] as const;
