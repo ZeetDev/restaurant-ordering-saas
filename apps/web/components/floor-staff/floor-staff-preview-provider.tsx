@@ -1,0 +1,137 @@
+"use client";
+
+import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
+
+import {
+  floorDashboardOrders,
+  floorDashboardRequests,
+  floorDashboardTables,
+  type FloorOrder,
+  type FloorRequest,
+  type FloorTable,
+} from "@/data/static/floor-staff-dashboard";
+
+type FloorPreview = {
+  tables: FloorTable[];
+  orders: FloorOrder[];
+  requests: FloorRequest[];
+  online: boolean;
+  readyCount: number;
+  requestCount: number;
+  feedback: { message: string; table: number } | null;
+  advanceOrder: (id: string) => void;
+  completeRequest: (id: string) => void;
+  handoffBill: (table: number) => void;
+  saveNote: (table: number, note: string) => void;
+  startVisit: (table: number, guests: number) => void;
+};
+const FloorPreviewContext = createContext<FloorPreview | null>(null);
+
+export function FloorStaffPreviewProvider({ children }: { children: ReactNode }) {
+  const [tables, setTables] = useState(floorDashboardTables);
+  const [orders, setOrders] = useState(floorDashboardOrders);
+  const [requests, setRequests] = useState(floorDashboardRequests);
+  const [online, setOnline] = useState(true);
+  const [feedback, setFeedback] = useState<FloorPreview["feedback"]>(null);
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine);
+    const initial = window.setTimeout(update, 0);
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    return () => {
+      window.clearTimeout(initial);
+      window.removeEventListener("online", update);
+      window.removeEventListener("offline", update);
+    };
+  }, []);
+
+  return (
+    <FloorPreviewContext.Provider
+      value={{
+        tables,
+        orders,
+        requests,
+        online,
+        feedback,
+        readyCount: orders.filter((o) => o.status === "Ready").length,
+        requestCount: requests.filter((r) => !r.completed).length,
+        advanceOrder(id) {
+          const order = orders.find((o) => o.id === id);
+          if (!online || !order || !["Ready", "Picked up"].includes(order.status)) return;
+          const status = order.status === "Ready" ? "Picked up" : "Served";
+          setOrders((current) =>
+            current.map((o) => (o.id === id && o.status === order.status ? { ...o, status } : o)),
+          );
+          setFeedback({
+            message: `Preview: ${id} for Table ${order.table} marked ${status.toLowerCase()}.`,
+            table: order.table,
+          });
+        },
+        completeRequest(id) {
+          const request = requests.find((r) => r.id === id);
+          if (!online || !request || request.completed) return;
+          setRequests((current) =>
+            current.map((r) => (r.id === id ? { ...r, completed: true } : r)),
+          );
+          setFeedback({
+            message: `Preview: “${request.label}” completed for Table ${request.table}.`,
+            table: request.table,
+          });
+        },
+        handoffBill(number) {
+          const table = tables.find((t) => t.number === number);
+          if (
+            !online ||
+            !table?.visitId ||
+            table.bill === "settling" ||
+            orders.some((o) => o.table === number && o.status !== "Served")
+          )
+            return;
+          setTables((current) =>
+            current.map((t) => (t.number === number ? { ...t, bill: "settling" } : t)),
+          );
+          setFeedback({
+            message: `Preview: Table ${number} bill handed to cashier. New ordering is locked.`,
+            table: number,
+          });
+        },
+        saveNote(number, note) {
+          if (!online) return;
+          setTables((current) => current.map((t) => (t.number === number ? { ...t, note } : t)));
+          setFeedback({ message: `Preview: Table ${number} visit note saved.`, table: number });
+        },
+        startVisit(number, guests) {
+          const table = tables.find((t) => t.number === number);
+          if (
+            !online ||
+            !table ||
+            table.visitId ||
+            !Number.isInteger(guests) ||
+            guests < 1 ||
+            guests > table.seats
+          )
+            return;
+          setTables((current) =>
+            current.map((t) =>
+              t.number === number && !t.visitId
+                ? { ...t, guests, minutes: 0, visitId: `PREVIEW-${number}` }
+                : t,
+            ),
+          );
+          setFeedback({
+            message: `Preview: Visit opened at Table ${number} for ${guests} guests.`,
+            table: number,
+          });
+        },
+      }}
+    >
+      {children}
+    </FloorPreviewContext.Provider>
+  );
+}
+
+export function useFloorStaffPreview() {
+  const context = useContext(FloorPreviewContext);
+  if (!context) throw new Error("Floor staff preview requires its provider");
+  return context;
+}

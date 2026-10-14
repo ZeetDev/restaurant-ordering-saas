@@ -82,6 +82,52 @@ When making these states dynamic:
 - The scenarios in `apps/web/data/static/customer-visit.ts` are development-only visual
   fixtures. They must not become production truth.
 
+## Floor staff & service UI
+
+Penpot's `02 · Floor Staff & Service` has been reviewed as the content and workflow
+reference for this flow. Its six desktop wireframes cover:
+
+- F1 · Floor Dashboard
+- F2 · Table Visit Detail
+- F3 · Ready to Serve
+- F4 · Service Requests
+- F5 · Manual Order
+- F6 · Floor History
+
+Treat these designs as product knowledge, not production-ready layouts or a pixel-copy
+contract. During implementation, preserve the intended content and workflow while
+creating production-ready UI using `PRODUCT.md`, `DESIGN.md`, and `@workspace/ui`.
+Resolve wireframe overlaps, small text and controls, inconsistent sample counts and
+statuses, and missing interaction states rather than reproducing them.
+
+Every screen must work well on both desktop and mobile. Design mobile layouts deliberately:
+collapse desktop navigation, stack dense records and panels, keep primary actions easy
+to reach, and preserve readable text and touch targets of at least 44 by 44 pixels.
+Verify the complete flow at both desktop and mobile widths.
+
+Preserve the role boundaries and workflow:
+
+- Floor staff manage tables and visits, guest service requests, staff-assisted orders,
+  visit notes, and bill handoff to cashier.
+- Kitchen owns preparation. Floor staff see kitchen status and handle
+  `Ready → Picked up → Served`; provide the actions and feedback for each transition.
+- Service requests remain separate from food orders and kitchen tickets, with a simple
+  open/new-to-completed flow. Do not add an assignment maze or an In Progress status.
+- Manual orders join an active table visit. Free tables without a visit and visits locked
+  for bill settlement cannot receive food orders. Preserve sold-out handling, quantities,
+  item editing/removal, notes, review, and submission feedback. The reference workflow
+  sends staff-created orders to Kitchen as Accepted.
+- Bill handoff needs clear confirmation and feedback, with ordering locked when handoff
+  starts. Cashier owns payment settlement and visit closure; floor staff never record
+  payment or mark a visit Paid.
+- Floor History is read-only and supports order/table lookup and service handoff context.
+
+Design the missing detail views, confirmations, loading, empty, validation, action-error,
+and connection-recovery states as part of implementation. Keep counts and status labels
+consistent across the shell and screens. Use static fixtures for design previews; when
+connecting real operations, use server-authorized state and commands for transitions,
+locks, and success, with duplicate-action protection and recovery that preserves work.
+
 ## Static UI data and shared implementation
 
 - Store reusable static or mock application data under `apps/web/data/static/`. Keep it

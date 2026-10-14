@@ -1,3 +1,5 @@
+import { FloorStaffDashboard } from "@/components/floor-staff/floor-staff-dashboard";
+
 export default function FloorStaffPage() {
-  return <h1>Floor Staff</h1>;
+  return <FloorStaffDashboard />;
 }

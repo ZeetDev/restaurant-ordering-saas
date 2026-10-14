@@ -4,6 +4,8 @@
 @import "./tabs-motion.css";
 @import "./bottom-navigation.css";
 @import "./accordion.css";
+@import "./navigation-drawer.css";
+@import "./sidebar-motion.css";
 
 @custom-variant dark (&:is(.dark *));
 @source "../../../apps/**/*.{ts,tsx}";
