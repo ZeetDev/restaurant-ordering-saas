@@ -1,0 +1,64 @@
+import type { CustomerServiceRequest, CustomerVisit } from "./customer-visit";
+
+/** Local interaction preview. Replace these methods with visit-scoped server
+ * commands and live table updates when the restaurant API is connected. */
+const visitPreview = process.env.NODE_ENV !== "production";
+
+function assertAvailable() {
+  if (!visitPreview) {
+    throw new Error(
+      "Online table requests aren’t connected yet. Please ask a member of staff for help.",
+    );
+  }
+  if (!navigator.onLine) {
+    throw new Error("You’re offline. Reconnect and try again.");
+  }
+}
+
+const pause = () => new Promise<void>((resolve) => window.setTimeout(resolve, 650));
+
+export const customerVisitAdapter = {
+  async sendServiceRequest(input: {
+    optionId: string;
+    label: string;
+    message: string;
+  }): Promise<CustomerServiceRequest> {
+    assertAvailable();
+    await pause();
+    assertAvailable();
+    return {
+      id: crypto.randomUUID(),
+      optionId: input.optionId,
+      label: input.label,
+      message: input.message.trim(),
+      sentAt: Date.now(),
+    };
+  },
+
+  async requestBill(): Promise<Pick<CustomerVisit, "billStatus" | "billRequestedAt">> {
+    assertAvailable();
+    await pause();
+    assertAvailable();
+    return { billStatus: "requested", billRequestedAt: Date.now() };
+  },
+
+  async checkBill(visit: CustomerVisit): Promise<Partial<CustomerVisit>> {
+    assertAvailable();
+    await pause();
+    assertAvailable();
+    if (!visit.billRequestedAt) {
+      throw new Error("We couldn’t find a bill request. Please ask your table team for help.");
+    }
+    const elapsed = Date.now() - visit.billRequestedAt;
+    if (elapsed < 3500) return { billStatus: "requested" };
+    if (elapsed < 7000) return { billStatus: "settling" };
+    return { billStatus: "paid", status: "complete", completedAt: Date.now() };
+  },
+
+  async checkVisit(visit: CustomerVisit): Promise<Partial<CustomerVisit>> {
+    assertAvailable();
+    await pause();
+    assertAvailable();
+    return visit;
+  },
+};

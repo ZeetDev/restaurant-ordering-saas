@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 import { CustomerAppShell } from "@workspace/ui/components/app-shell";
 import { Badge } from "@workspace/ui/components/badge";
@@ -27,12 +28,14 @@ import {
   WifiOff,
 } from "lucide-react";
 
-import { useCustomerCart } from "@/lib/customer-cart";
+import { useCustomerCart, useCustomerCheckout } from "@/lib/customer-cart";
+import { createCheckout } from "@/lib/customer-checkout";
 
 import { customerCartPricing } from "@/data/static/customer-cart";
 import type { CustomerMenuData, MenuItem } from "@/data/static/customer-menu";
 
 import { CustomerBackBar } from "./customer-back-bar";
+import { CheckoutLoading } from "./customer-checkout-parts";
 
 type CustomerCartScreenProps = {
   backDestinationLabel: string;
@@ -199,100 +202,22 @@ function EmptyCart({ restaurantSlug }: { restaurantSlug: string }) {
   );
 }
 
-function OrderConfirmation({
-  itemCount,
-  orderNumber,
-  restaurantSlug,
-  tableLabel,
-}: {
-  itemCount: number;
-  orderNumber: string;
-  restaurantSlug: string;
-  tableLabel: string;
-}) {
-  return (
-    <section className="px-5 py-10 sm:px-6 sm:py-14" aria-labelledby="order-confirmation-title">
-      <div className="mx-auto max-w-lg text-center">
-        <span className="mx-auto grid size-20 place-items-center rounded-full bg-restaurant-success-soft text-restaurant-success-ink">
-          <Check aria-hidden="true" className="size-9" strokeWidth={2} />
-        </span>
-        <Text as="h1" id="order-confirmation-title" variant="title" className="mt-6">
-          Your order is in
-        </Text>
-        <Description className="mx-auto mt-2 max-w-[42ch]">
-          The kitchen has received your order. We will bring it to {tableLabel} when it is ready.
-        </Description>
-
-        <Surface className="mt-8 text-left" variant="flat">
-          <dl className="grid gap-4">
-            <div className="flex items-center justify-between gap-4">
-              <Text as="dt" variant="body" tone="muted">
-                Order number
-              </Text>
-              <Text as="dd" variant="label" weight="bold" numeric>
-                #{orderNumber}
-              </Text>
-            </div>
-            <div className="flex items-center justify-between gap-4 border-t border-border pt-4">
-              <Text as="dt" variant="body" tone="muted">
-                Items sent
-              </Text>
-              <Text as="dd" variant="label" weight="bold" numeric>
-                {itemCount}
-              </Text>
-            </div>
-            <div className="flex items-center justify-between gap-4 border-t border-border pt-4">
-              <Text as="dt" variant="body" tone="muted">
-                Estimated time
-              </Text>
-              <Text as="dd" variant="label" weight="bold" numeric>
-                {customerCartPricing.estimatedPrepTime}
-              </Text>
-            </div>
-          </dl>
-        </Surface>
-
-        <div className="mt-7 grid gap-3 min-[430px]:grid-cols-2">
-          <Button
-            nativeButton={false}
-            render={<Link href={`/r/${restaurantSlug}`} />}
-            role="link"
-            size="lg"
-          >
-            Order more
-          </Button>
-          <Button
-            nativeButton={false}
-            render={<Link href={`/r/${restaurantSlug}/request-service`} />}
-            role="link"
-            size="lg"
-            variant="outline"
-          >
-            Request service
-          </Button>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 export function CustomerCartScreen({
   backDestinationLabel,
   backHref,
   data,
   restaurantSlug,
 }: CustomerCartScreenProps) {
-  const { cart, setCart, itemInstructions } = useCustomerCart(restaurantSlug);
+  const router = useRouter();
+  const { ready, checkout, saveCheckout } = useCustomerCheckout(restaurantSlug);
+  const { cart, setCart, itemInstructions, checkoutDetails, setCheckoutDetails } =
+    useCustomerCart(restaurantSlug);
   const [announcement, setAnnouncement] = useState("");
-  const [instructions, setInstructions] = useState("");
-  const [needsCutlery, setNeedsCutlery] = useState(false);
+  const { instructions, needsCutlery } = checkoutDetails;
+  const [checkoutError, setCheckoutError] = useState("");
   const [confirmingClear, setConfirmingClear] = useState(false);
   const [isOnline, setIsOnline] = useState(true);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [completedOrder, setCompletedOrder] = useState<{
-    itemCount: number;
-    orderNumber: string;
-  } | null>(null);
+  const [isSubmitting, startNavigation] = useTransition();
 
   useEffect(() => {
     const updateConnection = () => setIsOnline(window.navigator.onLine);
@@ -351,22 +276,24 @@ export function CustomerCartScreen({
     setAnnouncement("Your cart has been cleared.");
   }
 
-  async function placeOrder() {
+  function placeOrder() {
     if (!isOnline || isSubmitting || summary.itemCount === 0) return;
-    setIsSubmitting(true);
-    setAnnouncement("Sending your order to the kitchen.");
-    await new Promise((resolve) => window.setTimeout(resolve, 900));
-    const orderNumber = String(Date.now()).slice(-4);
-    setCompletedOrder({ itemCount: summary.itemCount, orderNumber });
-    setCart(() => ({}));
-    setIsSubmitting(false);
-    setAnnouncement(`Order ${orderNumber} sent to the kitchen.`);
-    window.scrollTo({
-      top: 0,
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "instant"
-        : "smooth",
-    });
+    setCheckoutError("");
+    try {
+      if (
+        !checkout?.orderId &&
+        (checkout?.paymentStatus === "pending" || checkout?.paymentStatus === "paid")
+      ) {
+        router.push(`/r/${restaurantSlug}/payment`);
+        return;
+      }
+      saveCheckout(createCheckout(data, restaurantSlug, cart, itemInstructions, checkoutDetails));
+      startNavigation(() => router.push(`/r/${restaurantSlug}/payment`));
+    } catch (cause) {
+      setCheckoutError(
+        cause instanceof Error ? cause.message : "Please review your cart before continuing.",
+      );
+    }
   }
 
   return (
@@ -374,20 +301,15 @@ export function CustomerCartScreen({
       <CustomerAppShell
         header={
           <CustomerBackBar
-            pageTitle={completedOrder ? "Order confirmation" : "Your cart"}
+            pageTitle="Your cart"
             serviceHref={`/r/${restaurantSlug}/request-service`}
             destinationLabel={backDestinationLabel}
             fallbackHref={backHref}
           />
         }
       >
-        {completedOrder ? (
-          <OrderConfirmation
-            itemCount={completedOrder.itemCount}
-            orderNumber={completedOrder.orderNumber}
-            restaurantSlug={restaurantSlug}
-            tableLabel={data.restaurant.tableLabel}
-          />
+        {!ready ? (
+          <CheckoutLoading />
         ) : lines.length === 0 ? (
           <EmptyCart restaurantSlug={restaurantSlug} />
         ) : (
@@ -402,6 +324,20 @@ export function CustomerCartScreen({
                 </Description>
               </div>
             </div>
+
+            {checkoutError ? (
+              <Notice className="mt-5" tone="error" role="alert" title="Review your cart">
+                {checkoutError}
+              </Notice>
+            ) : null}
+
+            {!checkout?.orderId &&
+            (checkout?.paymentStatus === "pending" || checkout?.paymentStatus === "paid") ? (
+              <Notice className="mt-5" tone="warning" title="Finish your existing checkout">
+                A payment is already in progress. Continue to check its status before starting
+                another order.
+              </Notice>
+            ) : null}
 
             {confirmingClear ? (
               <Surface
@@ -514,7 +450,7 @@ export function CustomerCartScreen({
                     className="mt-2 rounded-inset"
                     id="order-notes"
                     maxLength={customerCartPricing.instructionLimit}
-                    onChange={(event) => setInstructions(event.target.value)}
+                    onChange={(event) => setCheckoutDetails({ instructions: event.target.value })}
                     placeholder="For example, serve the drinks first"
                     value={instructions}
                   />
@@ -589,7 +525,7 @@ export function CustomerCartScreen({
                     aria-pressed={needsCutlery}
                     className="mt-5 flex min-h-14 w-full items-center gap-3 rounded-inset border border-border bg-card p-4 text-left transition-[background-color,border-color,transform] duration-200 ease-out outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:translate-y-px"
                     onClick={() => {
-                      setNeedsCutlery((current) => !current);
+                      setCheckoutDetails({ needsCutlery: !needsCutlery });
                       setAnnouncement(
                         needsCutlery ? "Cutlery request removed." : "Cutlery requested.",
                       );
@@ -619,7 +555,7 @@ export function CustomerCartScreen({
 
                   <p className="mt-5 flex items-start gap-2 rounded-inset bg-secondary p-3 text-caption text-secondary-foreground">
                     <RefreshCw aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
-                    Quantities and totals update immediately. Payment is collected at your table.
+                    Review your payment options next. Nothing has been sent to the kitchen yet.
                   </p>
                 </Surface>
               </div>
@@ -627,13 +563,13 @@ export function CustomerCartScreen({
           </section>
         )}
 
-        {!completedOrder && lines.length > 0 ? (
+        {ready && lines.length > 0 ? (
           <BottomActionBar role="region" aria-label="Cart actions">
             <Button
               className="w-full"
               disabled={!isOnline || summary.itemCount === 0}
               isLoading={isSubmitting}
-              loadingText="Sending order"
+              loadingText="Opening payment options"
               onClick={placeOrder}
               size="xl"
               type="button"

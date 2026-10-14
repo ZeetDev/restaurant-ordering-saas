@@ -55,6 +55,7 @@ export function CustomerBottomBar({
             <Button
               render={<Link href={`${base}/cart?from=home`} />}
               nativeButton={false}
+              role="link"
               variant="link"
               className="shrink-0 px-3 text-primary-foreground hover:text-primary-foreground"
             >

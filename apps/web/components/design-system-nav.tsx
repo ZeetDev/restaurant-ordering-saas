@@ -7,6 +7,7 @@ const items = [
   { id: "buttons", label: "Buttons", href: "/design-system/buttons" },
   { id: "badges", label: "Badges", href: "/design-system/badges" },
   { id: "tabs", label: "Tabs", href: "/design-system/tabs" },
+  { id: "accordion", label: "Accordion", href: "/design-system/accordion" },
   { id: "quantity-control", label: "Quantity control", href: "/design-system/quantity-control" },
 ] as const;
 

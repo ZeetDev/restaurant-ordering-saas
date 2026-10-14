@@ -1,0 +1,163 @@
+:root {
+  --acc-expand: 250ms;
+  --acc-collapse: 250ms;
+  --acc-chevron: 250ms;
+  --acc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* transitions.dev accordion expand. Keep the grid track unpadded. */
+.t-acc-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--acc-collapse) var(--acc-ease);
+}
+.t-acc[data-open="true"] .t-acc-panel {
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--acc-expand) var(--acc-ease);
+}
+.t-acc-panel-inner {
+  overflow: hidden;
+  opacity: 0;
+  filter: blur(2px);
+  transition:
+    opacity var(--acc-collapse) var(--acc-ease),
+    filter var(--acc-collapse) var(--acc-ease);
+}
+.t-acc[data-open="true"] .t-acc-panel-inner {
+  opacity: 1;
+  filter: blur(0);
+  transition:
+    opacity var(--acc-expand) var(--acc-ease),
+    filter var(--acc-expand) var(--acc-ease);
+}
+.t-acc-chevron {
+  display: inline-flex;
+  transform: scaleY(1);
+  transform-origin: center;
+  transition: transform var(--acc-chevron) var(--acc-ease);
+}
+.t-acc-chevron path {
+  vector-effect: non-scaling-stroke;
+}
+.t-acc[data-open="true"] .t-acc-chevron {
+  transform: scaleY(-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-acc-panel,
+  .t-acc-panel-inner,
+  .t-acc-chevron {
+    transition: none !important;
+  }
+}
+
+.accordion-root {
+  --accordion-gutter: 1.25rem;
+  --accordion-trigger-height: var(--height-xl);
+  --accordion-font-size: var(--font-size-md);
+  color: var(--foreground);
+}
+.accordion-root[data-size="sm"] {
+  --accordion-gutter: 1rem;
+  --accordion-trigger-height: var(--height-md);
+  --accordion-font-size: var(--font-size-sm);
+}
+.accordion-root[data-size="lg"] {
+  --accordion-gutter: 1.5rem;
+  --accordion-trigger-height: 4rem;
+  --accordion-font-size: var(--font-size-xl);
+}
+.accordion-item {
+  border-bottom: 1px solid var(--border);
+}
+.accordion-heading {
+  margin: 0;
+}
+.accordion-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: var(--accordion-trigger-height);
+  padding: 1rem var(--accordion-gutter);
+  border-radius: var(--radius-control);
+  text-align: start;
+  font-size: var(--accordion-font-size);
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.accordion-trigger:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -3px;
+}
+.accordion-trigger:disabled {
+  color: var(--muted-foreground);
+  cursor: not-allowed;
+}
+.accordion-leading,
+.accordion-indicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--primary);
+}
+.accordion-indicator {
+  color: var(--muted-foreground);
+}
+.accordion-indicator svg,
+.accordion-leading svg {
+  width: 100%;
+  height: 100%;
+}
+.accordion-content {
+  padding: 0 var(--accordion-gutter) 1.25rem;
+  font-size: var(--font-size-md);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  color: var(--muted-foreground);
+}
+.accordion-root[data-variant="outline"] {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+}
+.accordion-root[data-variant="outline"] > .accordion-item:last-child {
+  border-bottom: 0;
+}
+.accordion-root[data-variant="separated"],
+.accordion-root[data-variant="soft"] {
+  display: grid;
+  gap: 0.75rem;
+}
+.accordion-root[data-variant="separated"] > .accordion-item {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--card);
+}
+.accordion-root[data-variant="soft"] > .accordion-item {
+  border: 1px solid transparent;
+  border-radius: var(--radius-card);
+  background: var(--muted);
+}
+.accordion-root[data-variant="soft"] > .accordion-item[data-open="true"] {
+  background: var(--secondary);
+}
+.accordion-plus-stem {
+  transform-origin: 8px 8px;
+  transition:
+    transform var(--acc-chevron) var(--acc-ease),
+    opacity var(--acc-chevron) var(--acc-ease);
+}
+.t-acc[data-open="true"] .accordion-plus-stem {
+  transform: scaleY(0);
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .accordion-plus-stem {
+    transition: none;
+  }
+}
