@@ -30,6 +30,9 @@ STORY: Find the oldest ready ticket, check its table, items, amount, and kitchen
 pick it up, then confirm delivery. Drag handles and explicit buttons use the same
 preview command. Preserve age-based priority rather than manual reordering.
 FIRST VIEWPORT: One Delivery board toolbar contains search and the oldest-first note.
+The toolbar has an 18 px title with the sorting note beneath it, a wider search
+field aligned right on desktop, and a quiet bottom divider. On narrow screens,
+search stacks beneath the title and uses the full width. Loading follows this layout.
 Each of the three lane sections, including its header, reuses the Tables & visits
 panel's card background, border, 24 px padding, and 20 px corner radius. The outer
 board wrapper is unboxed. Loading uses the same lane containers.

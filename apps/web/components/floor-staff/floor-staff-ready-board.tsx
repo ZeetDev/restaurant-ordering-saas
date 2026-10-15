@@ -19,7 +19,6 @@ import {
   GripVertical,
   HandPlatter,
   Info,
-  PanelsTopLeft,
   Search,
   Truck,
   X,
@@ -391,11 +390,14 @@ export function FloorStaffReadyQueue() {
       <div className={styles.surface}>
         <FloorPreviewNotice showFeedback={false} />
         <div className={styles.toolbar}>
-          <div className="flex items-center gap-2 text-sm font-semibold">
-            <PanelsTopLeft aria-hidden="true" className="size-4 text-muted-foreground" />
-            <h2>Delivery board</h2>
+          <div className="min-w-0">
+            <h2 className="text-lg font-bold tracking-tight">Delivery board</h2>
+            <p className={styles.sortLabel}>
+              <ArrowDownWideNarrow aria-hidden="true" className="size-3.5 shrink-0" />
+              Oldest ready first
+            </p>
           </div>
-          <div className={styles.search}>
+          <div className={styles.search} role="search" aria-label="Search delivery orders">
             <label htmlFor={`${boardId}-search`} className="sr-only">
               Search table, order, or item
             </label>
@@ -408,7 +410,7 @@ export function FloorStaffReadyQueue() {
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search table, order, or item"
-              className="pr-12 pl-11"
+              className="bg-card pr-12 pl-11"
             />
             {search ? (
               <Button
@@ -422,10 +424,6 @@ export function FloorStaffReadyQueue() {
               </Button>
             ) : null}
           </div>
-          <p className={styles.sortLabel}>
-            <ArrowDownWideNarrow aria-hidden="true" className="size-4" />
-            Oldest ready first
-          </p>
         </div>
 
         <div className={styles.mobileFilters}>

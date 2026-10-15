@@ -8,11 +8,13 @@ export function FloorStaffReadyBoardLoading() {
       <span className="sr-only">Loading ready orders…</span>
       <div className={styles.surface} aria-hidden="true">
         <div className={styles.toolbar}>
-          <Skeleton className="h-5 w-36" />
+          <div className="space-y-2">
+            <Skeleton className="h-6 w-36" />
+            <Skeleton className="h-4 w-28" />
+          </div>
           <div className={styles.search}>
             <Skeleton className="h-(--height-md) w-full rounded-full" />
           </div>
-          <Skeleton className="h-4 w-28" />
         </div>
         <div className={styles.mobileFilters}>
           <Skeleton className="h-(--height-sm) w-72 max-w-full rounded-full" />
