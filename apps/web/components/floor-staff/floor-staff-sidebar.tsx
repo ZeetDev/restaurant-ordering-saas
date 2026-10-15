@@ -68,7 +68,13 @@ export function FloorStaffSidebar({
         </div>
       </Link>
 
-      <div className="rounded-card bg-sidebar-accent px-4 py-3">
+      <div
+        className="rounded-card border border-border px-4 py-3"
+        style={{
+          backgroundColor:
+            "color-mix(in oklch, var(--restaurant-color-primary) 10%, var(--card))",
+        }}
+      >
         <p className="flex items-center gap-2 text-sm font-semibold">
           <MapPin aria-hidden="true" className="size-4" />
           {floorStaffHeaderPreview.floorName}
@@ -91,7 +97,8 @@ export function FloorStaffSidebar({
                 borderRadius: 0,
                 overflow: "visible",
                 "--tabs-bar-bg": "transparent",
-                "--tabs-pill-bg": "var(--sidebar-accent)",
+                "--tabs-pill-bg":
+                  "color-mix(in oklch, var(--restaurant-color-primary) 10%, var(--card))",
                 "--tabs-text-muted":
                   "color-mix(in srgb, var(--sidebar-foreground) 80%, transparent)",
                 "--tabs-text-active": "var(--sidebar-accent-foreground)",

@@ -34,7 +34,7 @@ function StaffAppShell({
         inert={!sidebarExpanded}
         className={
           // eslint-disable-next-line better-tailwindcss/no-unknown-classes -- transitions-dev class is defined in sidebar-motion.css.
-          "t-resize hidden min-h-dvh shrink-0 overflow-clip bg-sidebar text-sidebar-foreground lg:block lg:w-(--staff-sidebar-width) lg:data-[expanded=false]:w-0"
+          "t-resize hidden min-h-dvh shrink-0 overflow-clip border-r border-border bg-card text-sidebar-foreground lg:block lg:w-(--staff-sidebar-width) lg:data-[expanded=false]:w-0 lg:data-[expanded=false]:border-r-0"
         }
       >
         <div className="sticky top-0 h-dvh w-(--staff-sidebar-width) overflow-y-auto">

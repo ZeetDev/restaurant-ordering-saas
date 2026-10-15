@@ -21,7 +21,6 @@ import {
 } from "@workspace/ui/components/dialog";
 import { Input } from "@workspace/ui/components/input";
 import { Notice } from "@workspace/ui/components/notice";
-import { ScrollArea } from "@workspace/ui/components/scroll-area";
 import { SlidingNumber } from "@workspace/ui/components/sliding-number";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 import { Textarea } from "@workspace/ui/components/textarea";
@@ -67,10 +66,9 @@ function Count({ value }: { value: number }) {
   );
 }
 
-function TableStatus({ label, tone, icon }: { label: string; tone: StatusTone; icon: ReactNode }) {
+function TableStatus({ label, tone }: { label: string; tone: StatusTone }) {
   return (
     <Badge variant={tone} size="lg">
-      {icon}
       {label}
     </Badge>
   );
@@ -93,6 +91,7 @@ function PriorityQueueCard({
   itemCount,
   emptyMessage,
   viewAllLabel,
+  viewAllBadgeVariant,
   children,
 }: {
   titleId: string;
@@ -102,6 +101,7 @@ function PriorityQueueCard({
   itemCount: number;
   emptyMessage: string;
   viewAllLabel: string;
+  viewAllBadgeVariant: Extract<StatusTone, "success" | "warning">;
   children: ReactNode;
 }) {
   const [expanded, setExpanded] = useState(false);
@@ -133,53 +133,47 @@ function PriorityQueueCard({
             <EmptyQueue>{emptyMessage}</EmptyQueue>
           </div>
         ) : (
-          <div className="relative">
-            <ScrollArea
-              aria-label={`${title} items`}
-              className={expanded ? "min-h-80" : "h-80"}
-            >
-              <div
-                style={{
-                  padding: "var(--card-spacing)",
-                  paddingBottom: "calc(var(--card-spacing) + 5rem)",
-                }}
-              >
-                {children}
-              </div>
-            </ScrollArea>
-            {!expanded && (
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-linear-to-b from-card/0 to-card"
-              />
-            )}
+          <div
+            role="region"
+            aria-label={`${title} items`}
+            className={expanded ? undefined : "[&>ul>li:nth-child(n+2)]:hidden"}
+            style={{
+              paddingInline: "var(--card-spacing)",
+              paddingTop: "var(--space-sm)",
+              paddingBottom: "var(--card-spacing)",
+            }}
+          >
+            {children}
           </div>
         )}
-        <div
-          className="pointer-events-none relative z-10 bg-card"
-          style={{
-            paddingInline: "var(--card-spacing)",
-            paddingBottom: "var(--card-spacing)",
-            paddingTop: "var(--space-sm)",
-          }}
-        >
-          <Button
-            variant="link"
-            size="sm"
-            className="pointer-events-auto w-full"
-            disabled={itemCount === 0}
-            aria-expanded={expanded}
-            onClick={() => setExpanded((current) => !current)}
-          >
-            {expanded ? "Show less" : viewAllLabel}
-            <ArrowRight
-              aria-hidden="true"
-              className={
-                expanded ? "-rotate-90 transition-transform" : "rotate-90 transition-transform"
-              }
-            />
-          </Button>
-        </div>
+        {itemCount > 1 && (
+          <div className="border-border border-t px-(--card-spacing) py-(--space-sm)">
+            <Button
+              variant="link"
+              size="sm"
+              className="w-full"
+              aria-expanded={expanded}
+              onClick={() => setExpanded((current) => !current)}
+            >
+              <span>{expanded ? "Show less" : viewAllLabel}</span>
+              <ArrowRight
+                aria-hidden="true"
+                className={
+                  expanded ? "-rotate-90 transition-transform" : "rotate-90 transition-transform"
+                }
+              />
+              {!expanded && (
+                <Badge
+                  variant={viewAllBadgeVariant}
+                  size="sm"
+                  className="ml-2 size-5 rounded-full p-0"
+                >
+                  <Count value={itemCount - 1} />
+                </Badge>
+              )}
+            </Button>
+          </div>
+        )}
       </CardContent>
     </Card>
   );
@@ -313,13 +307,6 @@ function VisitDetail({ table }: { table: FloorTable }) {
                     : "Ordering open"
               }
               tone={table.bill === "open" ? "info" : "warning"}
-              icon={
-                table.bill === "open" ? (
-                  <UtensilsCrossed aria-hidden="true" className="size-3.5" />
-                ) : (
-                  <LockKeyhole aria-hidden="true" className="size-3.5" />
-                )
-              }
             />
           </div>
           <section aria-labelledby="visit-orders-title">
@@ -340,7 +327,6 @@ function VisitDetail({ table }: { table: FloorTable }) {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-sm font-semibold">#{order.id}</span>
                       <Badge
-                        dot
                         size="lg"
                         variant={
                           order.status === "Ready"
@@ -574,63 +560,75 @@ export function FloorStaffDashboard() {
                 : ready
                   ? "success"
                   : "info";
-            const Icon = !table.visitId
-              ? TableProperties
-              : table.bill !== "open"
-                ? ReceiptText
-                : ready || pickedUp
-                  ? UtensilsCrossed
-                  : request
-                    ? BellRing
-                    : Users;
             return (
               <Button
                 key={table.number}
                 variant="outline"
                 onClick={() => openTable(table.number)}
                 aria-label={`Open Table ${table.number}, ${status}`}
-                className="h-auto min-h-48 w-full flex-col items-stretch justify-start gap-4 rounded-inset p-4 text-left font-normal whitespace-normal hover:border-primary/50 hover:bg-accent/30"
+                className="group h-auto min-h-44 w-full flex-col items-stretch justify-start gap-0 rounded-inset p-0 text-left font-normal whitespace-normal hover:border-primary/50 hover:bg-accent/30"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-base font-bold">Table {table.number}</h3>
-                  <TableStatus
-                    label={status}
-                    tone={tone}
-                    icon={<Icon aria-hidden="true" className="size-3.5" />}
-                  />
+                <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-4 pb-3">
+                  <h3 className="text-lg font-bold tracking-tight">Table {table.number}</h3>
+                  <TableStatus label={status} tone={tone} />
                 </div>
                 {table.visitId ? (
                   <>
-                    <div className="flex items-end justify-between gap-3">
+                    <div className="grid flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-5 px-4 py-3">
                       <div>
-                        <p className="text-xs/5 text-muted-foreground">Running bill</p>
-                        <p className="mt-1 text-xl font-semibold tabular-nums">{rupees(total)}</p>
+                        <p className="flex items-center gap-1.5 text-xs/5 font-medium text-muted-foreground">
+                          <ReceiptText aria-hidden="true" className="size-3.5" />
+                          Running bill
+                        </p>
+                        <p className="mt-1 text-2xl font-bold tracking-tight tabular-nums">
+                          {rupees(total)}
+                        </p>
                       </div>
-                      <p className="text-right text-xs/5 text-muted-foreground">
-                        {tableOrders.length} {tableOrders.length === 1 ? "order" : "orders"}
-                        <br />
-                        {table.guests} guests
-                      </p>
+                      <div className="space-y-2 text-xs text-muted-foreground">
+                        <p className="flex items-center gap-2">
+                          <ClipboardList aria-hidden="true" className="size-3.5 shrink-0" />
+                          <span className="tabular-nums">
+                            {tableOrders.length} {tableOrders.length === 1 ? "order" : "orders"}
+                          </span>
+                        </p>
+                        <p className="flex items-center gap-2">
+                          <Users aria-hidden="true" className="size-3.5 shrink-0" />
+                          <span className="tabular-nums">
+                            {table.guests} {table.guests === 1 ? "guest" : "guests"}
+                          </span>
+                        </p>
+                      </div>
                     </div>
-                    <div className="flex items-center justify-between gap-3 border-t border-border pt-3 text-xs">
+                    <div className="flex min-h-12 items-center justify-between gap-3 border-t border-border px-4 text-xs">
                       <span className="flex items-center gap-1.5 text-muted-foreground">
                         <Clock3 aria-hidden="true" className="size-3.5" />
                         {table.minutes === 0 ? "Just opened" : `${table.minutes} min`}
                       </span>
-                      <span className="flex items-center gap-1.5 font-semibold">
-                        View visit <ArrowRight aria-hidden="true" className="size-3.5" />
+                      <span className="flex items-center gap-2 font-semibold text-foreground">
+                        View visit
+                        <ArrowRight
+                          aria-hidden="true"
+                          className="size-3.5 transition-transform group-hover:translate-x-0.5"
+                        />
                       </span>
                     </div>
                   </>
                 ) : (
                   <>
-                    <p className="flex-1 text-sm/6 text-muted-foreground">
-                      {table.seats} seats
-                      <br />
-                      Ready for the next group
-                    </p>
-                    <span className="flex items-center justify-between border-t border-border pt-3 text-xs font-semibold">
-                      Start a visit <ArrowRight aria-hidden="true" className="size-3.5" />
+                    <div className="flex flex-1 items-center gap-3 px-4 py-3 text-sm text-muted-foreground">
+                      <Users aria-hidden="true" className="size-5 shrink-0" />
+                      <p>
+                        <span className="font-semibold text-foreground">{table.seats} seats</span>
+                        <br />
+                        Ready for the next group
+                      </p>
+                    </div>
+                    <span className="flex min-h-12 items-center justify-between border-t border-border px-4 text-xs font-semibold">
+                      Start a visit
+                      <ArrowRight
+                        aria-hidden="true"
+                        className="size-3.5 transition-transform group-hover:translate-x-0.5"
+                      />
                     </span>
                   </>
                 )}
@@ -748,7 +746,7 @@ export function FloorStaffDashboard() {
                     Tables & visits
                   </h2>
                 </CardTitle>
-                <Badge variant="neutral" size="lg" dot>
+                <Badge variant="neutral" size="lg">
                   <Count value={active} /> active
                 </Badge>
               </div>
@@ -763,13 +761,22 @@ export function FloorStaffDashboard() {
                 <TabsList variant="tonal" size="sm" className="w-full" aria-label="Filter tables">
                   <TabsTrigger value="all">All tables</TabsTrigger>
                   <TabsTrigger value="attention">
-                    Needs action <Count value={attentionCount} />
+                    Needs action
+                    <Badge variant="warning" size="sm" className="size-5 rounded-full p-0">
+                      <Count value={attentionCount} />
+                    </Badge>
                   </TabsTrigger>
                   <TabsTrigger value="free">
-                    Free <Count value={free} />
+                    Free
+                    <Badge variant="success" size="sm" className="size-5 rounded-full p-0">
+                      <Count value={free} />
+                    </Badge>
                   </TabsTrigger>
                   <TabsTrigger value="bills">
-                    Bills <Count value={bills.length} />
+                    Bills
+                    <Badge variant="warning" size="sm" className="size-5 rounded-full p-0">
+                      <Count value={bills.length} />
+                    </Badge>
                   </TabsTrigger>
                 </TabsList>
                 <div className="relative">
@@ -829,14 +836,14 @@ export function FloorStaffDashboard() {
               itemCount={readyOrders.length}
               emptyMessage="All ready orders have been served. New pickups will appear here."
               viewAllLabel="View all ready orders"
+              viewAllBadgeVariant="success"
               badge={
                 <Badge variant="success" size="lg">
-                  <CheckCheck aria-hidden="true" className="size-3.5" />
                   <Count value={readyCount} /> ready
                 </Badge>
               }
             >
-              <ul className="space-y-6">
+              <ul className="divide-border divide-y [&>li]:py-5 [&>li:first-child]:pt-0 [&>li:last-child]:pb-0">
                 {readyOrders.map((order) => (
                   <li key={order.id}>
                     <div className="flex items-center justify-between gap-2">
@@ -888,14 +895,14 @@ export function FloorStaffDashboard() {
               itemCount={openRequests.length}
               emptyMessage="All guest requests are complete. New requests will appear here."
               viewAllLabel="View all requests"
+              viewAllBadgeVariant="warning"
               badge={
                 <Badge variant="warning" size="lg">
-                  <BellRing aria-hidden="true" className="size-3.5" />
                   <Count value={requestCount} /> open
                 </Badge>
               }
             >
-              <ul className="space-y-6">
+              <ul className="divide-border divide-y [&>li]:py-5 [&>li:first-child]:pt-0 [&>li:last-child]:pb-0">
                 {openRequests.map((request) => (
                   <li key={request.id}>
                     <div className="flex items-center justify-between gap-2">
@@ -937,14 +944,14 @@ export function FloorStaffDashboard() {
               itemCount={bills.length}
               emptyMessage="No bills waiting for handoff."
               viewAllLabel="View all bills"
+              viewAllBadgeVariant="warning"
               badge={
                 <Badge variant="warning" size="lg">
-                  <ReceiptText aria-hidden="true" className="size-3.5" />
                   <Count value={bills.length} /> waiting
                 </Badge>
               }
             >
-              <ul className="space-y-6">
+              <ul className="divide-border divide-y [&>li]:py-5 [&>li:first-child]:pt-0 [&>li:last-child]:pb-0">
                 {bills.map((table) => (
                   <li key={table.number}>
                     <p className="text-sm font-semibold">Table {table.number}</p>
