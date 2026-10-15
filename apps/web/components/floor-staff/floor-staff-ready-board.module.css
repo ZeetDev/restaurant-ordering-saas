@@ -1,23 +1,53 @@
 .surface {
   container-type: inline-size;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1.25rem;
 }
 
 .surface > :first-child:empty {
   display: none;
 }
 
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+}
+
+.search {
+  position: relative;
+  order: 3;
+  width: 100%;
+}
+
+.sortLabel {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+}
+
 .board {
   display: grid;
   align-items: stretch;
-  gap: 1.25rem;
+  gap: 1rem;
 }
 
 .lane {
   --lane-color: var(--restaurant-color-success-ink);
+  display: flex;
   min-width: 0;
-  transition:
-    background-color var(--duration-quick) var(--ease-smooth-out),
-    outline-color var(--duration-quick) var(--ease-smooth-out);
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  padding: var(--space-xl);
 }
 
 .lane[data-status="Picked up"] {
@@ -32,16 +62,58 @@
   display: none;
 }
 
-.lane[data-eligible="true"] {
-  outline: 1px dashed var(--primary);
-  outline-offset: 8px;
-  border-radius: var(--radius-card);
-  background: color-mix(in srgb, var(--secondary) 35%, transparent);
+.laneHeader {
+  display: flex;
+  min-height: 4.5rem;
+  align-items: center;
+  gap: 0.625rem;
+  padding-bottom: 0.75rem;
 }
 
-.lane[data-over="true"] {
+.laneCount {
+  display: inline-flex;
+  min-width: 1.5rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  border-radius: var(--radius-control);
+  background: var(--muted);
+  padding: 0.125rem 0.375rem;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.laneBody {
+  flex: 1;
+  min-height: 20rem;
+  border-radius: var(--radius-card);
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+  transition:
+    background-color var(--duration-quick) var(--ease-smooth-out),
+    outline-color var(--duration-quick) var(--ease-smooth-out);
+}
+
+.lane[data-eligible="true"] .laneBody {
+  outline: 1px dashed var(--primary);
+}
+
+.lane[data-over="true"] .laneBody {
   outline-style: solid;
-  background: color-mix(in srgb, var(--secondary) 65%, transparent);
+  background: color-mix(in srgb, var(--secondary) 55%, transparent);
+}
+
+.ticketStack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.ticketPosition {
+  position: relative;
 }
 
 .laneIcon {
@@ -64,8 +136,12 @@
     border-color var(--duration-quick) var(--ease-smooth-out);
 }
 
+.ticket:hover {
+  border-color: color-mix(in srgb, var(--foreground) 24%, var(--border));
+}
+
 .ticket[data-dragging="true"] {
-  opacity: 0.3;
+  opacity: 0.2;
   border-style: dashed;
   border-color: var(--primary);
 }
@@ -75,15 +151,49 @@
   outline-offset: 3px;
 }
 
+.emptyLane,
+.dropSlot {
+  display: flex;
+  min-height: 12rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 1rem;
+  text-align: center;
+}
+
+.dropSlot {
+  gap: 0.5rem;
+  border: 1px dashed var(--primary);
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--primary) 6%, var(--card));
+  color: var(--foreground);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
 .overlay {
   pointer-events: none;
   cursor: grabbing;
   border-radius: var(--radius-card);
-  box-shadow: 0 16px 40px color-mix(in srgb, var(--foreground) 16%, transparent);
+  box-shadow: 0 18px 44px color-mix(in srgb, var(--foreground) 20%, transparent);
 }
 
 .overlay .ticket {
   border-color: var(--primary);
+  rotate: -2deg;
+}
+
+@container (min-width: 36rem) {
+  .search {
+    order: 0;
+    width: min(18rem, 45%);
+    margin-left: auto;
+  }
+
+  .sortLabel {
+    margin-left: 0;
+  }
 }
 
 @container (min-width: 52rem) {
@@ -93,8 +203,8 @@
 
   .lane,
   .lane[data-selected="false"] {
-    display: block;
-    min-height: 25rem;
+    display: flex;
+    min-height: 0;
   }
 
   .mobileFilters {
@@ -108,8 +218,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lane,
+  .laneBody,
   .ticket {
     transition: none;
+  }
+
+  .overlay .ticket {
+    rotate: none;
   }
 }

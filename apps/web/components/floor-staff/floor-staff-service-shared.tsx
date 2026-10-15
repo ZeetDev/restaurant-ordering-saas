@@ -40,7 +40,7 @@ export function FloorCount({ value }: { value: number }) {
   );
 }
 
-export function FloorPreviewNotice() {
+export function FloorPreviewNotice({ showFeedback = true }: { showFeedback?: boolean }) {
   const { online, feedback } = useFloorStaffPreview();
   return (
     <div className="space-y-3">
@@ -54,7 +54,7 @@ export function FloorPreviewNotice() {
           Your preview work is preserved. Reconnect to update orders, requests, or visits.
         </Notice>
       )}
-      {feedback && (
+      {showFeedback && feedback && (
         <Notice tone="success" role="status" icon={<Check className="size-4" />}>
           {feedback.message}
         </Notice>

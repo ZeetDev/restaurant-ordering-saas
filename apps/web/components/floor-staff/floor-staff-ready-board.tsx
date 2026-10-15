@@ -4,18 +4,20 @@ import { type ReactNode, useId, useState } from "react";
 import Link from "next/link";
 
 import { DragDropProvider, DragOverlay, useDraggable, useDroppable } from "@dnd-kit/react";
-import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import { Input } from "@workspace/ui/components/input";
+import { Notice } from "@workspace/ui/components/notice";
 import {
   ArrowDownWideNarrow,
   ArrowRight,
   ArrowUpRight,
+  Check,
   CheckCheck,
   Clock3,
   GripVertical,
   HandPlatter,
   Info,
+  PanelsTopLeft,
   Search,
   Truck,
   X,
@@ -48,7 +50,7 @@ function TicketContent({
 
   return (
     <>
-      <div className="flex items-start justify-between gap-2 px-4 pt-4 sm:px-5 sm:pt-5">
+      <div className="flex items-start justify-between gap-2 px-4 pt-3">
         <div className="min-w-0">
           <Link
             href={`/floor-staff/tables/${order.table}`}
@@ -57,13 +59,13 @@ function TicketContent({
             Table {order.table}
             <ArrowUpRight aria-hidden="true" className="size-4 text-muted-foreground" />
           </Link>
-          <p className="text-xs text-muted-foreground tabular-nums">Order #{order.id}</p>
+          <p className="text-xs/5 text-muted-foreground tabular-nums">Order #{order.id}</p>
         </div>
         {handle}
       </div>
 
-      <div className="px-4 pb-4 sm:px-5 sm:pb-5">
-        <div className="mt-3 flex flex-wrap items-center gap-2">
+      <div className="px-4 pt-3 pb-4">
+        <div className="flex flex-wrap items-center gap-2">
           {isReady ? (
             <span className="flex items-center gap-1.5 text-xs/5 text-muted-foreground">
               <Clock3 aria-hidden="true" className="size-3.5" />
@@ -80,7 +82,7 @@ function TicketContent({
             </span>
           )}
         </div>
-        <ul aria-label="Order items" className="mt-4 space-y-2">
+        <ul aria-label="Order items" className="mt-3 space-y-1">
           {order.items.split(" · ").map((item, index) => {
             const match = item.match(/^(\d+)\s*×\s*(.+)$/);
             return (
@@ -110,26 +112,29 @@ function TicketContent({
           </div>
         ) : null}
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-border px-4 py-3 sm:px-5">
-        <div className="flex flex-col">
-          <span className="text-xs/5 text-muted-foreground">Order total</span>
-          <span className="text-xl font-bold tracking-tight tabular-nums">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-border px-4 py-2">
+        <div aria-label={`Order total ${formatFloorMoney(order.total)}`}>
+          <span className="text-sm font-semibold tabular-nums">
             {formatFloorMoney(order.total)}
           </span>
         </div>
         {!isServed ? (
           <Button
-            className="px-0 text-foreground"
-            variant="link"
+            className="gap-2 px-3"
+            variant="ghost"
             size="sm"
             disabled={!online}
             onClick={onAdvance}
             aria-label={`${isReady ? "Pick up" : "Mark served"} order ${order.id} for Table ${order.table}`}
           >
-            {isReady ? "Pick up order" : "Mark served"}
+            {isReady ? "Pick up" : "Mark served"}
             {isReady ? <ArrowRight aria-hidden="true" /> : <CheckCheck aria-hidden="true" />}
           </Button>
-        ) : null}
+        ) : (
+          <span className="flex min-h-11 items-center gap-1.5 text-xs text-muted-foreground">
+            <CheckCheck aria-hidden="true" className="size-3.5" /> Served
+          </span>
+        )}
       </div>
     </>
   );
@@ -157,7 +162,8 @@ function OrderTicket({
     <motion.div
       layout={reducedMotion ? false : "position"}
       initial={false}
-      transition={{ duration: reducedMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: reducedMotion ? 0 : 0.25, ease: [0.22, 1, 0.36, 1] }}
+      className={styles.ticketPosition}
     >
       <article
         ref={ref}
@@ -198,6 +204,7 @@ function DeliveryLane({
   total,
   selected,
   dragging,
+  draggingHeight,
   searching,
   boardId,
   onAdvance,
@@ -207,11 +214,13 @@ function DeliveryLane({
   total: number;
   selected: boolean;
   dragging: FloorOrder | undefined;
+  draggingHeight: number | undefined;
   searching: boolean;
   boardId: string;
   onAdvance: (order: FloorOrder) => void;
 }) {
   const { online } = useFloorStaffPreview();
+  const reducedMotion = useReducedMotion();
   const { ref, isDropTarget } = useDroppable({
     id: lane.status,
     accept: (source) => source.type === lane.accepts,
@@ -220,6 +229,10 @@ function DeliveryLane({
   const eligible = online && dragging?.status === lane.accepts;
   const Icon = laneIcons[lane.status];
   const headingId = `${boardId}-${lane.status.replaceAll(" ", "-")}-heading`;
+  const tickets =
+    eligible && isDropTarget && dragging
+      ? [...orders, dragging].sort((a, b) => b.readyMinutes - a.readyMinutes)
+      : orders;
 
   return (
     <section
@@ -231,16 +244,16 @@ function DeliveryLane({
       data-eligible={eligible || undefined}
       data-over={isDropTarget || undefined}
     >
-      <div className="mb-4 flex items-start gap-3 border-b border-border px-1 pt-1 pb-4">
-        <span className={`${styles.laneIcon} mt-0.5 inline-flex size-5 shrink-0`}>
-          <Icon aria-hidden="true" className="size-5" />
+      <div className={styles.laneHeader}>
+        <span className={`${styles.laneIcon} inline-flex size-5 shrink-0`}>
+          <Icon aria-hidden="true" className="size-4.5" />
         </span>
         <div className="min-w-0 flex-1">
-          <div className="flex items-center justify-between gap-2">
-            <h3 id={headingId} className="text-base font-bold">
+          <div className="flex items-center gap-2.5">
+            <h3 id={headingId} className="text-sm font-bold">
               {lane.status}
             </h3>
-            <span className="inline-flex min-w-7 items-center justify-end text-sm font-semibold text-muted-foreground tabular-nums">
+            <span className={styles.laneCount}>
               <FloorCount value={orders.length} />
               {searching ? (
                 <>
@@ -250,49 +263,62 @@ function DeliveryLane({
               ) : null}
             </span>
           </div>
-          <p
-            className={`mt-1 text-xs/5 ${eligible ? "font-semibold text-primary" : "text-muted-foreground"}`}
-            role={eligible ? "status" : undefined}
-          >
-            {eligible
-              ? lane.status === "Picked up"
-                ? "Drop to pick up"
-                : "Drop to mark served"
-              : lane.description}
-          </p>
+          <p className="mt-1 text-xs/5 text-muted-foreground">{lane.description}</p>
         </div>
+        {lane.next ? (
+          <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+        ) : null}
       </div>
-      <div className="space-y-3">
-        {orders.map((order) => (
-          <OrderTicket
-            key={order.id}
-            order={order}
-            boardId={boardId}
-            onAdvance={() => onAdvance(order)}
-          />
-        ))}
-      </div>
-      {!orders.length ? (
-        <div className="flex min-h-64 flex-col items-center justify-center px-5 py-8 text-center">
-          <Icon aria-hidden="true" className="mb-4 size-7 text-muted-foreground" />
-          <h4 className="text-sm font-semibold">
-            {searching ? "No matching orders" : lane.emptyTitle}
-          </h4>
-          <p className="mt-2 max-w-60 text-sm/6 text-muted-foreground">
-            {searching ? "Try another table number, order ID, or item." : lane.emptyDescription}
-          </p>
+      <div className={styles.laneBody} role="region" aria-label={`${lane.status} orders`}>
+        <div className={styles.ticketStack}>
+          {tickets.map((order) =>
+            eligible && isDropTarget && order.id === dragging?.id ? (
+              <motion.div
+                key={`drop-${order.id}`}
+                layout={!reducedMotion}
+                className={styles.dropSlot}
+                style={{ minHeight: draggingHeight }}
+                role="status"
+              >
+                <Icon aria-hidden="true" className="size-5" />
+                <span>Release to {lane.status === "Picked up" ? "pick up" : "mark served"}</span>
+                <span className="text-xs font-normal">
+                  Table {dragging.table} · #{dragging.id}
+                </span>
+              </motion.div>
+            ) : (
+              <OrderTicket
+                key={order.id}
+                order={order}
+                boardId={boardId}
+                onAdvance={() => onAdvance(order)}
+              />
+            ),
+          )}
         </div>
-      ) : null}
+        {!orders.length && !(eligible && isDropTarget) ? (
+          <div className={styles.emptyLane}>
+            <Icon aria-hidden="true" className="mb-3 size-6 text-muted-foreground" />
+            <h4 className="text-sm font-semibold">
+              {searching ? "No matching orders" : lane.emptyTitle}
+            </h4>
+            <p className="mt-1.5 max-w-56 text-xs/5 text-muted-foreground">
+              {searching ? "Try another table number, order ID, or item." : lane.emptyDescription}
+            </p>
+          </div>
+        ) : null}
+      </div>
     </section>
   );
 }
 
 export function FloorStaffReadyQueue() {
-  const { orders, readyCount, online, advanceOrder } = useFloorStaffPreview();
+  const { orders, online, advanceOrder, feedback } = useFloorStaffPreview();
   const [selected, setSelected] = useState<DeliveryStatus>("Ready");
   const [search, setSearch] = useState("");
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState("");
+  const [draggingHeight, setDraggingHeight] = useState<number>();
   const reducedMotion = useReducedMotion();
   const boardId = useId();
   const query = search
@@ -308,48 +334,33 @@ export function FloorStaffReadyQueue() {
       order.id.toLowerCase().includes(query) ||
       order.items.toLowerCase().includes(query),
   );
-  const pickedUpCount = orders.filter((order) => order.status === "Picked up").length;
 
   function moveOrder(order: FloorOrder) {
     if (!online || (order.status !== "Ready" && order.status !== "Picked up")) return;
     const next = order.status === "Ready" ? "Picked up" : "Served";
     // Commit before dnd-kit's drop animation measures the destination ticket.
     flushSync(() => advanceOrder(order.id));
+    setSelected(next);
     setAnnouncement(`Order ${order.id} for Table ${order.table} moved to ${next}.`);
     requestAnimationFrame(() => {
       const ticket = document.getElementById(`${boardId}-${order.id}`);
       const focusTarget = ticket?.checkVisibility()
         ? ticket
-        : document.getElementById(`${boardId}-filter-${selected.replaceAll(" ", "-")}`);
+        : document.getElementById(`${boardId}-filter-${next.replaceAll(" ", "-")}`);
       focusTarget?.focus({ preventScroll: true });
     });
   }
 
   return (
-    <div className="min-w-0 p-5 sm:p-6 lg:p-8">
-      <div className={`${styles.surface} space-y-6`}>
-        <FloorPreviewNotice />
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h2 className="text-title font-bold">Ready to serve</h2>
-            <p className="mt-1 max-w-xl text-sm/6 text-muted-foreground">
-              From kitchen to table. Collect the oldest ready orders first.
-            </p>
+    <div className="min-w-0 p-5 sm:p-6">
+      <div className={styles.surface}>
+        <FloorPreviewNotice showFeedback={false} />
+        <div className={styles.toolbar}>
+          <div className="flex items-center gap-2 text-sm font-semibold">
+            <PanelsTopLeft aria-hidden="true" className="size-4 text-muted-foreground" />
+            <h2>Delivery board</h2>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Badge variant="success" size="lg">
-              <HandPlatter aria-hidden="true" />
-              <FloorCount value={readyCount} /> ready
-            </Badge>
-            <Badge variant="info" size="lg">
-              <Truck aria-hidden="true" />
-              <FloorCount value={pickedUpCount} /> on the way
-            </Badge>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="relative w-full sm:max-w-sm">
+          <div className={styles.search}>
             <label htmlFor={`${boardId}-search`} className="sr-only">
               Search table, order, or item
             </label>
@@ -362,7 +373,7 @@ export function FloorStaffReadyQueue() {
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search table, order, or item"
-              className="bg-card pr-12 pl-11"
+              className="pr-12 pl-11"
             />
             {search ? (
               <Button
@@ -376,15 +387,9 @@ export function FloorStaffReadyQueue() {
               </Button>
             ) : null}
           </div>
-          <p className="flex items-center gap-2 text-xs/5 text-muted-foreground">
+          <p className={styles.sortLabel}>
             <ArrowDownWideNarrow aria-hidden="true" className="size-4" />
             Oldest ready first
-            <span
-              className={`${styles.dragHint} ml-2 items-center gap-1.5 border-l border-border pl-3`}
-            >
-              <GripVertical aria-hidden="true" className="size-4" />
-              Drag to the next stage
-            </span>
           </p>
         </div>
 
@@ -426,7 +431,11 @@ export function FloorStaffReadyQueue() {
             if (!online) event.preventDefault();
           }}
           onDragStart={({ operation }) => {
-            setDraggingId(String(operation.source?.id ?? ""));
+            const id = String(operation.source?.id ?? "");
+            setDraggingId(id);
+            setDraggingHeight(
+              document.getElementById(`${boardId}-${id}`)?.getBoundingClientRect().height,
+            );
           }}
           onDragEnd={(event) => {
             setDraggingId(null);
@@ -437,7 +446,7 @@ export function FloorStaffReadyQueue() {
             if (order && lane && lane.accepts === order.status) moveOrder(order);
           }}
         >
-          <div className={styles.board}>
+          <div className={styles.board} data-dragging={Boolean(dragging) || undefined}>
             {floorDeliveryLanes.map((lane) => (
               <DeliveryLane
                 key={lane.status}
@@ -448,16 +457,83 @@ export function FloorStaffReadyQueue() {
                 total={orders.filter((order) => order.status === lane.status).length}
                 selected={selected === lane.status}
                 dragging={dragging}
+                draggingHeight={draggingHeight}
                 searching={Boolean(query)}
                 boardId={boardId}
-                onAdvance={moveOrder}
+                onAdvance={(order) => moveOrder(order)}
               />
             ))}
           </div>
           <DragOverlay
             className={styles.overlay}
             dropAnimation={
-              reducedMotion ? null : { duration: 200, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+              reducedMotion
+                ? null
+                : async ({ source, element, feedbackElement, translate }) => {
+                    // A cross-lane move remounts the ticket. dnd-kit's default animation
+                    // retains the removed source element, so resolve the live destination.
+                    const destination = document.getElementById(`${boardId}-${source.id}`);
+                    const target =
+                      destination ??
+                      (element instanceof HTMLElement && element.isConnected ? element : null);
+                    if (!target || !(feedbackElement instanceof HTMLElement)) return;
+
+                    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+
+                    if (
+                      feedbackElement.hasAttribute("popover") &&
+                      !feedbackElement.matches(":popover-open")
+                    )
+                      feedbackElement.showPopover();
+                    const running = feedbackElement
+                      .getAnimations()
+                      .find(
+                        (animation) =>
+                          animation.effect instanceof KeyframeEffect &&
+                          animation.effect.getKeyframes().some((frame) => "translate" in frame),
+                      );
+                    running?.pause();
+                    const current = feedbackElement.getBoundingClientRect();
+                    const final = target.getBoundingClientRect();
+                    const [computedX, computedY] = getComputedStyle(feedbackElement)
+                      .translate.split(" ")
+                      .map(Number.parseFloat);
+                    const x = Number.isFinite(computedX) ? computedX! : translate.x;
+                    const y = Number.isFinite(computedY) ? computedY! : translate.y;
+                    const visibility = target.style.visibility;
+                    target.style.visibility = "hidden";
+                    const rotation = feedbackElement.querySelector(`.${styles.ticket}`)?.animate(
+                      { rotate: ["-2deg", "0deg"] },
+                      {
+                        duration: 250,
+                        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+                        fill: "forwards",
+                      },
+                    );
+                    const animation = feedbackElement.animate(
+                      {
+                        translate: [
+                          `${x}px ${y}px`,
+                          `${x + final.left - current.left}px ${y + final.top - current.top}px`,
+                        ],
+                        minWidth: [`${current.width}px`, `${final.width}px`],
+                        maxWidth: [`${current.width}px`, `${final.width}px`],
+                        minHeight: [`${current.height}px`, `${final.height}px`],
+                        maxHeight: [`${current.height}px`, `${final.height}px`],
+                      },
+                      { duration: 250, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" },
+                    );
+                    try {
+                      await animation.finished;
+                    } catch {
+                      // Cancellation still restores the real ticket and lets dnd-kit clean up.
+                    } finally {
+                      target.style.visibility = visibility;
+                      animation.cancel();
+                      rotation?.cancel();
+                      running?.cancel();
+                    }
+                  }
             }
           >
             {(source) => {
@@ -470,10 +546,24 @@ export function FloorStaffReadyQueue() {
             }}
           </DragOverlay>
         </DragDropProvider>
-        <p className="flex items-start gap-2 text-xs/5 text-muted-foreground">
-          <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-          Kitchen controls preparation. Mark served only after delivering to the table.
-        </p>
+        {feedback ? (
+          <Notice
+            tone="success"
+            role="status"
+            icon={<Check aria-hidden="true" className="size-4" />}
+          >
+            {feedback.message}
+          </Notice>
+        ) : null}
+        <div className="flex flex-wrap items-center justify-between gap-3 text-xs/5 text-muted-foreground">
+          <p className="flex items-start gap-2">
+            <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+            Kitchen controls preparation. Mark served only after delivering to the table.
+          </p>
+          <p className={`${styles.dragHint} items-center gap-1.5`}>
+            <GripVertical aria-hidden="true" className="size-4" /> Drag a ticket to its next stage
+          </p>
+        </div>
       </div>
     </div>
   );

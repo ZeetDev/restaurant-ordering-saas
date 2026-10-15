@@ -7,6 +7,7 @@ related_targets:
     apps/web/app/(staff)/floor-staff/ready-to-serve/page.tsx,
     apps/web/components/floor-staff/floor-staff-ready-board.module.css,
     apps/web/components/floor-staff/floor-staff-ready-board-loading.tsx,
+    apps/web/components/floor-staff/floor-staff-service-shared.tsx,
     apps/web/data/static/floor-staff-ready.ts,
     apps/web/app/(staff)/floor-staff/ready-to-serve/loading.tsx,
   ]
@@ -15,94 +16,92 @@ related_targets:
 # Ready to serve board
 
 Mode: Operate. Floor staff repeatedly collect and deliver orders during service.
-The user approved a draggable Kanban with natural-height tickets, oldest ready
-orders first, and a mobile single-column queue. Static preview commands only.
+The user requested a Kanban-video-inspired layout and smooth dragging, adapted to
+the existing restaurant theme, colors, and platform workflow. Static preview commands only.
 
 ## Direction contract
 
-THESIS: Make the delivery handoff visible in three lanes, Ready → Picked up → Served.
-Preserve kitchen ownership and allow only the next delivery transition.
+THESIS: Make the delivery handoff visible in three stages, Ready → Picked up → Served.
+Kitchen owns preparation; floor staff can advance an order only to its next delivery stage.
 OWN-WORLD: Inherit DM Sans, sage actions, warm neutral surfaces, semantic status
-colors, pill controls, and the established staff shell. Bright restaurant lighting
-calls for the existing light work area and crisp, readable order tickets.
-STORY: Find the oldest ready ticket, check table, items and notes, pick it up, then
-confirm delivery. Drag handles and explicit buttons perform the same preview command.
-FIRST VIEWPORT: A compact heading and search precede three open, unboxed lanes
-with simple ruled headers. Table numbers lead natural-height tickets, item quantities
-align separately, and notes remain visible as inline text. Match Floor Service table
-cards: one card boundary, 16/20 px padding, and a full-bleed footer rule separating
-the order total from a quiet next-action link. Lane highlighting appears during drag only.
-Below the board's comfortable width, status filters reveal one full-width queue.
-FORM: User-selected Kanban extension, code-led; no concept seed required. Signature
-interaction: lift a ticket, illuminate only its next lane, and settle it there while
-counts and shared feedback update. Respect reduced motion and preserve oldest-first
-priority rather than manual reordering. Offline, canceled, and invalid drops change nothing.
-FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
-
-Verification limitation: browser tools currently expose no available browser. Code,
-route rendering, dependency compatibility, and mechanical design checks can be verified;
-visual and pointer/touch behavior require a browser-enabled follow-up if unavailable.
+colors, pill controls, shared card shapes, and the established staff shell. This is
+an ordinary extension within the current visual system, with no new identity.
+STORY: Find the oldest ready ticket, check its table, items, amount, and kitchen note,
+pick it up, then confirm delivery. Drag handles and explicit buttons use the same
+preview command. Preserve age-based priority rather than manual reordering.
+FIRST VIEWPORT: One Delivery board toolbar contains search and the oldest-first note.
+Each of the three lane sections, including its header, reuses the Tables & visits
+panel's card background, border, 24 px padding, and 20 px corner radius. The outer
+board wrapper is unboxed. Loading uses the same lane containers.
+Each lane pairs its title with an adjacent count and short stage description. Compact,
+natural-height tickets lead with the table, followed by order identity, stage context,
+item quantities, and inline kitchen notes. A divided footer pairs the amount with a
+ghost advance button. Lane bodies share their section's background. On desktop, lane
+bodies grow to fit their tickets and use the page's main scroll; mobile exposes one selected stage.
+FORM: Lift a ticket, retain a source ghost, highlight only its eligible next lane,
+preview its sorted destination slot, and settle the overlay onto the live destination.
+After advancing, select the next stage and move focus to the visible ticket or stage
+control. Respect reduced motion. Offline, canceled, backward, and skipped-stage drops
+must leave delivery state unchanged.
+FINISH: Source review and checks establish source-level readiness only. Rendered
+desktop/mobile layout and interaction acceptance require browser verification.
 
 ## Implementation evidence
 
-Implemented as an extension of the incumbent staff UI, with no durable visual-system
-change. `DESIGN.md` and `.impeccable/design.json` remain unchanged. No raster assets
-were introduced.
+- At a content-container width of 52 rem, three lanes and drag handles appear. The
+  board grows to its full content height, with no fixed height or nested lane scrollbars.
+  Lane drop regions stretch together to the longest queue. Below that width, stage controls
+  expose a single full-width queue; advance actions select the destination stage.
+- Search matches table, order, and item text. Lane counts show matching/total values
+  during search. `FloorCount` uses SlidingNumber alongside a static screen-reader value.
+  Shared Button, Input, Skeleton, and Notice primitives retain established states;
+  controls and table links retain at least 44 px touch targets.
+- Tickets use existing card, border, text, radius, and typography tokens. Lane ground
+  and drag feedback derive from existing semantic tokens; there are no new colors,
+  fonts, raster assets, or visual-system rules. Loading follows the board structure.
+- `@dnd-kit/react` allows only Ready → Picked up → Served. The source remains as a
+  faded ghost. Only the eligible next lane is highlighted; hovering it inserts a
+  placeholder at the oldest-first sorted position with the measured ticket height
+  as its exact minimum height.
+- The overlay tilts during drag. A custom 250 ms settle resolves the live, remounted
+  destination ticket and measures its destination
+  rectangle. Translation, size, and rotation effects are canceled during cleanup,
+  and destination visibility is restored. Ticket position reflow uses Motion with
+  natural-height lane bodies, without shared cross-lane layout projection.
+- Reduced motion disables position travel and the custom drop animation. Move
+  announcements and focus restoration are implemented; pointer, keyboard, and mobile
+  results have not been observed in a rendered browser during this task.
+- Success feedback appears below the board so it does not shift the board before
+  the drop settles. Offline feedback stays above it through
+  `FloorPreviewNotice showFeedback={false}`. The additive prop defaults to `true`,
+  preserving other callers' feedback behavior.
+- Fixtures remain under `data/static`, commands remain preview-only, and existing
+  online, cancellation, and valid-next-stage guards remain in place. This does not
+  connect real operations or change kitchen, cashier, or visit ownership.
 
-- Natural-height tickets use shared card radii, semantic card/border/text tokens,
-  existing title/heading/body/caption sizes, and tabular numerals. Lanes have no
-  enclosing border or surface; status icons and drag-only feedback retain semantic
-  colors. Notes use inline text rather than inset boxes.
-- Shared Button, Input, Badge, Skeleton, and FloorPreviewNotice components retain their
-  established states. Search uses a 48 px control; quiet link actions, drag handles,
-  and mobile filters use 44 px controls. FloorCount uses SlidingNumber with a static
-  screen-reader value.
-- At a content-container width of 52 rem, three lanes and drag handles appear. Below
-  that width, status filters expose one full-width queue and explicit advance actions.
-  Search supports table, order, and item lookup, with matching/total lane counts.
-  Desktop lanes stretch to the tallest queue so a low ticket can move horizontally
-  into an empty neighboring lane; individual ticket heights remain natural.
-- `@dnd-kit/react` permits only Ready → Picked up → Served. Drag and button actions
-  share the preview command, preserve oldest-ready-first ordering, announce the move,
-  and restore focus. Offline, canceled, backward, and skipped-stage drops do not advance.
-  Lift/drop feedback and position motion respect reduced motion.
-- Static lane descriptions and empty states live under `data/static`; content-shaped
-  loading reuses the same responsive board structure. Kitchen preparation remains
-  outside floor-staff delivery ownership; all mutations remain preview-only.
+## System consistency
 
-Preexisting component drift: shared Badge uses Tailwind emerald/amber/sky ramps for
-success/warning/info rather than the restaurant semantic ramps described in DESIGN.md.
-This surface reuses those incumbent variants; it does not redefine or repair them.
+No durable visual-system modifications are warranted. `PRODUCT.md` and `DESIGN.md`
+remain the governing product and visual contracts; this task changes neither and
+does not generate or change a `.impeccable/design.json` sidecar. Surface composition
+and drag behavior stay in this brief rather than becoming global design rules.
+No shipping raster requires provenance.
 
 ## Finish and verification evidence
 
-Independent finish review: **SHIP at source-only scope**; no material code findings,
-with the installed dnd-kit API checked against usage. Reported validation passed:
-TypeScript typecheck, targeted lint and formatting, mechanical design detector (`[]`),
-and HTTP 200 responses for the route and its generated CSS.
-Focused follow-up review identified short empty-lane drop areas beside long queues;
-the board now uses `align-items: stretch`. Formatting passed again and HTTP 200 compiled
-CSS confirmed that rule. The independent reviewer scored this fix **resolved at source
-scope** and returned **SHIP at source-level scope**.
+Final independent reviewer verdict: **SHIP at source-only scope**. All three findings
+from the preceding source review were resolved, including animation-effect cleanup;
+no blockers remain within the reviewed source scope.
 
-Browser surfaces were unavailable during this session. Rendered desktop/mobile layout,
-pointer/touch dragging, keyboard interaction, focus behavior, contrast, and reduced-motion
-appearance remain unverified in a browser. The source review and HTTP checks do not
-establish those interaction or visual results.
+Reported validation on the final implementation passed: web `tsc --noEmit`, targeted
+ESLint for the board, loading component, and shared service component with zero
+warnings, and Prettier for all four implementation files. The ready-to-serve route
+returned HTTP 200 and contained Delivery board and fixture order R-188.
+The mechanical design detector returned `[]` once on the original three board target
+files before the final review fixes. It was not rerun after those fixes and does
+not cover the later shared-notice edit.
 
-## Screenshot-directed refinement
-
-The user verified the working delivery flow and supplied dark-theme screenshots
-identifying the nested lane/card boxes as the remaining design problem. Floor Service
-table cards and its Ready to serve queue are the visual references for this refinement.
-Removed permanent lane boundaries and fills, icon backplates, inset note surfaces,
-item-list divider rules, and solid action buttons. Tickets retain one outline and
-use the reference card's full-width footer divider, total hierarchy, and quiet action.
-The loading layout follows the same open-column structure. Drag behavior, stretched
-drop areas, responsive selection, counts, and guards are preserved.
-
-Repeat TypeScript, targeted lint, formatting, route HTTP 200, and mechanical detector
-checks passed (`[]`). The supplied screenshots establish the before/reference views;
-an updated browser capture was unavailable in this session.
-Fresh independent review returned **SHIP at source-only scope**, with no material
-findings. Visual acceptance remains subject to the updated rendered view.
+Browser inventory was empty and in-app browser creation was unavailable. Rendered
+desktop/mobile layout, pointer/touch dragging, keyboard interaction, focus behavior,
+contrast, scroll behavior, and reduced-motion appearance remain unverified in a
+browser. Source review and route availability do not establish visual acceptance.
