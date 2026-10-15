@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 
 import { Badge } from "@workspace/ui/components/badge";
-import { Button } from "@workspace/ui/components/button";
+import { Button, buttonVariants } from "@workspace/ui/components/button";
 import {
   Card,
   CardContent,
@@ -100,13 +100,25 @@ export function FloorStaffTables() {
           <Link
             key={table.number}
             href={`/floor-staff/tables/${table.number}`}
-            className="group @container flex h-full flex-col rounded-card border border-border bg-card p-5 outline-none hover:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring"
+            className="group flex h-full flex-col overflow-hidden rounded-card border border-border bg-card outline-none hover:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-lg font-bold">Table {table.number}</h3>
+            <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-5">
+              <div className="flex items-center gap-3">
+                <span
+                  aria-hidden="true"
+                  className="grid size-11 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground"
+                >
+                  <TableProperties className="size-5" strokeWidth={1.75} />
+                </span>
+                <div>
+                  <h3 className="text-xl font-bold tracking-tight">Table {table.number}</h3>
+                  <p className="mt-0.5 text-xs/5 text-muted-foreground">Floor A</p>
+                </div>
+              </div>
               <Badge
                 variant={!table.visitId ? "neutral" : table.bill === "open" ? "info" : "warning"}
               >
+                <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
                 {!table.visitId
                   ? "Free"
                   : table.bill === "settling"
@@ -116,29 +128,23 @@ export function FloorStaffTables() {
                       : "Active visit"}
               </Badge>
             </div>
-            <dl className="my-5 grid grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,0.65fr)] gap-x-3 text-sm">
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-5 px-5 py-6 text-sm">
               <div>
                 <dt className="flex items-center gap-2 text-xs/5 text-muted-foreground">
-                  <Users
-                    aria-hidden="true"
-                    className="hidden size-3.5 shrink-0 @min-[25rem]:block"
-                  />
-                  {table.visitId ? "Guests" : "Seats"}
+                  <Users aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.75} />
+                  {table.visitId ? "Guests" : "Table capacity"}
                 </dt>
-                <dd className="mt-1.5 font-semibold tabular-nums">
+                <dd className="mt-1 pl-6 text-base font-semibold tabular-nums">
                   <FloorCount value={table.visitId ? table.guests : table.seats} />
                   {!table.visitId && " seats"}
                 </dd>
               </div>
               <div>
                 <dt className="flex items-center gap-2 text-xs/5 text-muted-foreground">
-                  <Clock3
-                    aria-hidden="true"
-                    className="hidden size-3.5 shrink-0 @min-[25rem]:block"
-                  />
-                  {table.visitId ? "Time at table" : "Status"}
+                  <Clock3 aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.75} />
+                  {table.visitId ? "Time at table" : "Availability"}
                 </dt>
-                <dd className="mt-1.5 font-semibold tabular-nums">
+                <dd className="mt-1 pl-6 text-base font-semibold tabular-nums">
                   {table.visitId ? (
                     table.minutes === 0 ? (
                       "Just seated"
@@ -154,14 +160,11 @@ export function FloorStaffTables() {
               </div>
               <div>
                 <dt className="flex items-center gap-2 text-xs/5 text-muted-foreground">
-                  <Hash
-                    aria-hidden="true"
-                    className="hidden size-3.5 shrink-0 @min-[25rem]:block"
-                  />
+                  <Hash aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.75} />
                   Visit ID
                 </dt>
                 <dd
-                  className={`mt-1.5 wrap-anywhere ${table.visitId ? "font-semibold tabular-nums" : "text-muted-foreground"}`}
+                  className={`mt-1 pl-6 text-base wrap-anywhere ${table.visitId ? "font-semibold tabular-nums" : "text-muted-foreground"}`}
                 >
                   {table.visitId ?? "No active visit"}
                 </dd>
@@ -170,23 +173,24 @@ export function FloorStaffTables() {
                 <dt className="flex items-center gap-2 text-xs/5 text-muted-foreground">
                   <ClipboardList
                     aria-hidden="true"
-                    className="hidden size-3.5 shrink-0 @min-[25rem]:block"
+                    className="size-4 shrink-0"
+                    strokeWidth={1.75}
                   />
                   Orders
                 </dt>
-                <dd className="mt-1.5 font-semibold tabular-nums">
+                <dd className="mt-1 pl-6 text-base font-semibold tabular-nums">
                   <FloorCount
                     value={orders.filter((order) => order.table === table.number).length}
                   />
                 </dd>
               </div>
             </dl>
-            <div className="mt-auto flex flex-wrap items-center justify-between gap-4 border-t border-border pt-4">
+            <div className="mt-auto flex min-h-24 flex-wrap items-center justify-between gap-4 border-t border-border bg-muted/35 px-5 py-4">
               {table.visitId ? (
                 <>
                   <div>
                     <p className="text-xs/5 text-muted-foreground">Running bill</p>
-                    <p className="mt-1 text-lg font-bold tabular-nums">
+                    <p className="mt-1 text-2xl font-bold tracking-tight tabular-nums">
                       {formatFloorMoney(
                         orders
                           .filter((order) => order.table === table.number)
@@ -194,14 +198,28 @@ export function FloorStaffTables() {
                       )}
                     </p>
                   </div>
-                  <span className="flex items-center gap-2 text-sm font-semibold">
+                  <span
+                    className={buttonVariants({
+                      variant: "outline",
+                      size: "sm",
+                      className: "group-hover:border-primary/40 group-hover:bg-accent",
+                    })}
+                  >
                     View visit <ArrowRight aria-hidden="true" className="size-4" />
                   </span>
                 </>
               ) : (
                 <>
-                  <span className="text-sm font-semibold">Start a visit</span>
-                  <ArrowRight aria-hidden="true" className="size-4" />
+                  <p className="text-sm text-muted-foreground">Ready for guests</p>
+                  <span
+                    className={buttonVariants({
+                      variant: "outline",
+                      size: "sm",
+                      className: "group-hover:border-primary/40 group-hover:bg-accent",
+                    })}
+                  >
+                    Start a visit <ArrowRight aria-hidden="true" className="size-4" />
+                  </span>
                 </>
               )}
             </div>
