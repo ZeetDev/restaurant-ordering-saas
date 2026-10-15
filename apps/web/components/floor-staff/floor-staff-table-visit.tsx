@@ -33,7 +33,6 @@ import {
   LockKeyhole,
   Plus,
   ReceiptText,
-  Search,
   StickyNote,
   TableProperties,
   Users,
@@ -49,86 +48,6 @@ import {
   FloorPreviewNotice,
   formatFloorMoney,
 } from "./floor-staff-service-shared";
-import { FloorStaffTableCard } from "./floor-staff-table-card";
-
-export function FloorStaffTables() {
-  const { tables, orders } = useFloorStaffPreview();
-  const [search, setSearch] = useState("");
-  const query = search
-    .trim()
-    .toLowerCase()
-    .replace(/^table\s*/, "");
-  const visible = tables.filter(
-    (table) =>
-      !query ||
-      String(table.number).includes(query) ||
-      table.visitId?.toLowerCase().includes(query),
-  );
-  return (
-    <div className="space-y-6 p-5 sm:p-6 lg:p-8">
-      <FloorPreviewNotice />
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h2 className="text-title font-bold">Tables & visits</h2>
-          <p className="mt-1 text-sm/6 text-muted-foreground">
-            Open a table to review its orders, guest requests, and running bill.
-          </p>
-        </div>
-        <div className="relative sm:w-72">
-          <label className="sr-only" htmlFor="floor-table-search">
-            Find table or visit
-          </label>
-          <Search
-            aria-hidden="true"
-            className="absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground"
-          />
-          <Input
-            id="floor-table-search"
-            className="pl-11"
-            placeholder="Find table or visit…"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
-        </div>
-      </div>
-      <div role="status" className="text-sm text-muted-foreground">
-        <FloorCount value={visible.length} /> tables · Floor A
-      </div>
-      <div className="grid gap-(--space-xl) sm:grid-cols-2 2xl:grid-cols-3">
-        {visible.map((table) => {
-          const tableOrders = orders.filter((order) => order.table === table.number);
-          return (
-            <FloorStaffTableCard
-              key={table.number}
-              table={table}
-              orderCount={tableOrders.length}
-              total={tableOrders.reduce((sum, order) => sum + order.total, 0)}
-              status={
-                !table.visitId
-                  ? "Free"
-                  : table.bill === "settling"
-                    ? "With cashier"
-                    : table.bill === "requested"
-                      ? "Bill requested"
-                      : "Active visit"
-              }
-              tone={!table.visitId ? "neutral" : table.bill === "open" ? "info" : "warning"}
-              href={`/floor-staff/tables/${table.number}`}
-            />
-          );
-        })}
-      </div>
-      {!visible.length && (
-        <FloorEmpty title="No tables found">
-          Try a different table number or visit ID.
-          <Button variant="outline" className="mt-4" onClick={() => setSearch("")}>
-            Clear search
-          </Button>
-        </FloorEmpty>
-      )}
-    </div>
-  );
-}
 
 export function FloorStaffTableVisit({ tableNumber }: { tableNumber: number }) {
   const { tables } = useFloorStaffPreview();
@@ -136,15 +55,15 @@ export function FloorStaffTableVisit({ tableNumber }: { tableNumber: number }) {
   if (!table)
     return (
       <FloorEmpty title="Table not found">
-        Return to Tables & visits to select a table.
+        Return to the dashboard to select a table.
         <Button
-          render={<Link href="/floor-staff/tables" />}
+          render={<Link href="/floor-staff" />}
           nativeButton={false}
           role="link"
           variant="outline"
           className="mt-4"
         >
-          View tables
+          View dashboard
         </Button>
       </FloorEmpty>
     );
@@ -180,7 +99,7 @@ function TableVisit({ table }: { table: FloorTable }) {
   return (
     <div className="space-y-6 p-5 sm:p-6 lg:p-8">
       <Button
-        render={<Link href="/floor-staff/tables" />}
+        render={<Link href="/floor-staff" />}
         nativeButton={false}
         role="link"
         variant="ghost"
@@ -188,7 +107,7 @@ function TableVisit({ table }: { table: FloorTable }) {
         className="-ml-3"
       >
         <ArrowLeft aria-hidden="true" />
-        Tables & visits
+        Floor service
       </Button>
       <FloorPreviewNotice />
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">

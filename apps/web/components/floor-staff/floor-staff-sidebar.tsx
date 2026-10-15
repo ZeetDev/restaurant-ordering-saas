@@ -2,30 +2,14 @@
 
 import Link from "next/link";
 
-import { Badge } from "@workspace/ui/components/badge";
-import { SlidingNumber } from "@workspace/ui/components/sliding-number";
 import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
-import {
-  BellRing,
-  CheckCheck,
-  History,
-  LayoutDashboard,
-  MapPin,
-  Plus,
-  TableProperties,
-  UtensilsCrossed,
-} from "lucide-react";
+import { History, LayoutDashboard, MapPin, Plus, UtensilsCrossed } from "lucide-react";
 import type { CSSProperties } from "react";
-
-import { useFloorStaffPreview } from "@/components/floor-staff/floor-staff-preview-provider";
 
 import { floorStaffHeaderPreview, floorStaffNavigation } from "@/data/static/floor-staff";
 
 const navigationIcons = {
   dashboard: LayoutDashboard,
-  tables: TableProperties,
-  ready: CheckCheck,
-  requests: BellRing,
   order: Plus,
   history: History,
 };
@@ -39,7 +23,6 @@ export function FloorStaffSidebar({
   onNavigate?: () => void;
   mobile?: boolean;
 }) {
-  const counts = useFloorStaffPreview();
   const activeItem = floorStaffNavigation.find((item) => {
     const href = `/floor-staff${item.segment ? `/${item.segment}` : ""}`;
     return pathname === href || (item.segment && pathname.startsWith(`${href}/`));
@@ -64,7 +47,7 @@ export function FloorStaffSidebar({
       <Link
         href="/floor-staff"
         onClick={onNavigate}
-        aria-label={`${floorStaffHeaderPreview.restaurantName} floor dashboard`}
+        aria-label={`${floorStaffHeaderPreview.restaurantName} floor service`}
         className={`flex flex-wrap items-center gap-3 rounded-control p-1 outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring ${mobile ? "pr-12" : ""}`}
       >
         <span
@@ -124,8 +107,6 @@ export function FloorStaffSidebar({
                 ? pathname === href || pathname.startsWith(`${href}/`)
                 : pathname === href;
               const Icon = navigationIcons[item.icon];
-              const countKey = "count" in item ? item.count : undefined;
-              const count = countKey ? counts[countKey] : undefined;
               return (
                 <TabsTrigger
                   key={href}
@@ -148,20 +129,6 @@ export function FloorStaffSidebar({
                 >
                   <Icon aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.75} />
                   <span className="min-w-0 flex-1 wrap-anywhere">{item.label}</span>
-                  {count !== undefined ? (
-                    <>
-                      <Badge
-                        variant={countKey === "readyCount" ? "success" : "warning"}
-                        aria-hidden="true"
-                        className="min-h-6 min-w-6 px-1.5 tabular-nums"
-                      >
-                        <SlidingNumber value={count} />
-                      </Badge>
-                      <span className="sr-only">
-                        {count} {countKey === "readyCount" ? "orders ready" : "open requests"}
-                      </span>
-                    </>
-                  ) : null}
                 </TabsTrigger>
               );
             })}

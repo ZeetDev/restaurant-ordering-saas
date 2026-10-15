@@ -3,7 +3,7 @@ import { Skeleton } from "@workspace/ui/components/skeleton";
 
 export default function FloorStaffLoading() {
   return (
-    <div className="space-y-6 p-5 sm:p-6 lg:p-8" role="status" aria-label="Loading floor dashboard">
+    <div className="space-y-6 p-5 sm:p-6 lg:p-8" role="status" aria-label="Loading floor service">
       <span className="sr-only">Loading tables and service tasks…</span>
       <div aria-hidden="true" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {Array.from({ length: 4 }, (_, index) => (
