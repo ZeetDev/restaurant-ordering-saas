@@ -21,7 +21,6 @@ export function FloorStaffReadyBoardLoading() {
           {[0, 1, 2].map((column) => (
             <div key={column} className={styles.lane} data-selected={column === 0}>
               <div className={styles.laneHeader}>
-                <Skeleton className="size-5 rounded-sm" />
                 <div className="space-y-2">
                   <Skeleton className="h-5 w-24" />
                   <Skeleton className="h-3 w-36" />
@@ -29,8 +28,8 @@ export function FloorStaffReadyBoardLoading() {
               </div>
               <div className={styles.laneBody}>
                 <div className={styles.ticketStack}>
-                  <Skeleton className="h-60 rounded-card" />
-                  {column !== 1 ? <Skeleton className="h-52 rounded-card" /> : null}
+                  <Skeleton className="h-56 rounded-card" />
+                  {column !== 1 ? <Skeleton className="h-44 rounded-card" /> : null}
                 </div>
               </div>
             </div>

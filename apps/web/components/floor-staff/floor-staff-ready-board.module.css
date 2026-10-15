@@ -112,16 +112,17 @@
   gap: 0.75rem;
 }
 
+.laneFooter {
+  margin: var(--space-xl) calc(-1 * var(--space-xl)) calc(-1 * var(--space-xl));
+  border-top: 1px solid var(--border);
+  padding: var(--space-sm) var(--space-xl);
+}
+
 .ticketPosition {
   position: relative;
 }
 
-.laneIcon {
-  color: var(--lane-color);
-}
-
-.dragHint,
-.dragHandle {
+.dragHint {
   display: none;
 }
 
@@ -130,7 +131,7 @@
   overflow-wrap: anywhere;
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
-  background: var(--card);
+  background: color-mix(in srgb, var(--background) 40%, var(--card));
   transition:
     opacity var(--duration-quick) var(--ease-smooth-out),
     border-color var(--duration-quick) var(--ease-smooth-out);
@@ -138,6 +139,20 @@
 
 .ticket:hover {
   border-color: color-mix(in srgb, var(--foreground) 24%, var(--border));
+}
+
+.ticket[data-draggable="true"] {
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.ticket[data-draggable="true"]:active {
+  cursor: grabbing;
+}
+
+.ticket a,
+.ticket button {
+  cursor: pointer;
 }
 
 .ticket[data-dragging="true"] {
@@ -211,8 +226,7 @@
     display: none;
   }
 
-  .dragHint,
-  .dragHandle {
+  .dragHint {
     display: inline-flex;
   }
 }

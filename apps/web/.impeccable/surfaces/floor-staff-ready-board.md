@@ -34,9 +34,13 @@ Each of the three lane sections, including its header, reuses the Tables & visit
 panel's card background, border, 24 px padding, and 20 px corner radius. The outer
 board wrapper is unboxed. Loading uses the same lane containers.
 Each lane pairs its title with an adjacent count and short stage description. Compact,
-natural-height tickets lead with the table, followed by order identity, stage context,
-item quantities, and inline kitchen notes. A divided footer pairs the amount with a
-ghost advance button. Lane bodies share their section's background. On desktop, lane
+natural-height tickets lead with the table. The card background is the drag surface;
+links and action buttons retain their normal activation. Delivery status aligns
+beside the table title, with the order ID below. Item names align left and readable
+quantity pills align right, using the card width instead of stacking everything on
+the left. Kitchen notes follow a light dashed divider. A divided footer pairs a
+labeled total with a link-variant advance button. Tickets use a subtle mix of existing
+background/card tokens for distinction from the lane. Lane bodies share their section's background. On desktop, lane
 bodies grow to fit their tickets and use the page's main scroll; mobile exposes one selected stage.
 FORM: Lift a ticket, retain a source ghost, highlight only its eligible next lane,
 preview its sorted destination slot, and settle the overlay onto the live destination.
@@ -48,7 +52,7 @@ desktop/mobile layout and interaction acceptance require browser verification.
 
 ## Implementation evidence
 
-- At a content-container width of 52 rem, three lanes and drag handles appear. The
+- At a content-container width of 52 rem, three lanes appear. The
   board grows to its full content height, with no fixed height or nested lane scrollbars.
   Lane drop regions stretch together to the longest queue. Below that width, stage controls
   expose a single full-width queue; advance actions select the destination stage.
@@ -56,6 +60,10 @@ desktop/mobile layout and interaction acceptance require browser verification.
   during search. `FloorCount` uses SlidingNumber alongside a static screen-reader value.
   Shared Button, Input, Skeleton, and Notice primitives retain established states;
   controls and table links retain at least 44 px touch targets.
+- Each stage initially renders six orders. A full-width link footer with a divider,
+  downward arrow, and animated remaining count reveals six more per click, disappearing
+  once all matching orders are shown. Counts continue to represent the full queue.
+  A moved order's destination batch is automatically revealed for focus and drop settling.
 - Tickets use existing card, border, text, radius, and typography tokens. Lane ground
   and drag feedback derive from existing semantic tokens; there are no new colors,
   fonts, raster assets, or visual-system rules. Loading follows the board structure.

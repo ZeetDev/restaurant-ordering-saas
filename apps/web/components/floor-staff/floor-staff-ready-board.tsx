@@ -1,13 +1,15 @@
 "use client";
 
-import { type ReactNode, useId, useState } from "react";
+import { useId, useState } from "react";
 import Link from "next/link";
 
 import { DragDropProvider, DragOverlay, useDraggable, useDroppable } from "@dnd-kit/react";
+import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import { Input } from "@workspace/ui/components/input";
 import { Notice } from "@workspace/ui/components/notice";
 import {
+  ArrowDown,
   ArrowDownWideNarrow,
   ArrowRight,
   ArrowUpRight,
@@ -26,7 +28,11 @@ import { motion, useReducedMotion } from "motion/react";
 import { flushSync } from "react-dom";
 
 import type { FloorOrder } from "@/data/static/floor-staff-dashboard";
-import { type DeliveryStatus, floorDeliveryLanes } from "@/data/static/floor-staff-ready";
+import {
+  type DeliveryStatus,
+  floorDeliveryLanes,
+  floorDeliveryPageSize,
+} from "@/data/static/floor-staff-ready";
 
 import { useFloorStaffPreview } from "./floor-staff-preview-provider";
 import styles from "./floor-staff-ready-board.module.css";
@@ -35,65 +41,60 @@ import { FloorCount, FloorPreviewNotice, formatFloorMoney } from "./floor-staff-
 const laneIcons = { Ready: HandPlatter, "Picked up": Truck, Served: CheckCheck };
 type Lane = (typeof floorDeliveryLanes)[number];
 
-function TicketContent({
-  order,
-  handle,
-  onAdvance,
-}: {
-  order: FloorOrder;
-  handle?: ReactNode;
-  onAdvance?: () => void;
-}) {
+function TicketContent({ order, onAdvance }: { order: FloorOrder; onAdvance?: () => void }) {
   const { online } = useFloorStaffPreview();
   const isReady = order.status === "Ready";
   const isServed = order.status === "Served";
 
   return (
     <>
-      <div className="flex items-start justify-between gap-2 px-4 pt-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-4 pt-2">
         <div className="min-w-0">
           <Link
             href={`/floor-staff/tables/${order.table}`}
-            className="inline-flex min-h-11 items-center gap-2 rounded-sm text-lg font-bold tracking-tight underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-sm text-base font-bold tracking-tight underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
           >
             Table {order.table}
             <ArrowUpRight aria-hidden="true" className="size-4 text-muted-foreground" />
           </Link>
-          <p className="text-xs/5 text-muted-foreground tabular-nums">Order #{order.id}</p>
         </div>
-        {handle}
+        {isReady ? (
+          <span className="flex items-center gap-1.5 text-xs/5 text-muted-foreground">
+            <Clock3 aria-hidden="true" className="size-3.5" />
+            Ready {order.readyMinutes} min ago
+          </span>
+        ) : (
+          <span className="flex items-center gap-1.5 text-xs/5 text-muted-foreground">
+            {isServed ? (
+              <CheckCheck aria-hidden="true" className="size-3.5" />
+            ) : (
+              <Truck aria-hidden="true" className="size-3.5" />
+            )}
+            {isServed ? "Delivered to table" : "On the way"}
+          </span>
+        )}
       </div>
 
-      <div className="px-4 pt-3 pb-4">
-        <div className="flex flex-wrap items-center gap-2">
-          {isReady ? (
-            <span className="flex items-center gap-1.5 text-xs/5 text-muted-foreground">
-              <Clock3 aria-hidden="true" className="size-3.5" />
-              Ready {order.readyMinutes} min ago
-            </span>
-          ) : (
-            <span className="flex items-center gap-1.5 text-xs/5 text-muted-foreground">
-              {isServed ? (
-                <CheckCheck aria-hidden="true" className="size-3.5" />
-              ) : (
-                <Truck aria-hidden="true" className="size-3.5" />
-              )}
-              {isServed ? "Delivered to table" : "On the way to the table"}
-            </span>
-          )}
-        </div>
-        <ul aria-label="Order items" className="mt-3 space-y-1">
+      <div className="px-4 pb-4">
+        <p className="text-xs/5 text-muted-foreground tabular-nums">Order #{order.id}</p>
+        <ul aria-label="Order items" className="mt-3 space-y-2">
           {order.items.split(" · ").map((item, index) => {
             const match = item.match(/^(\d+)\s*×\s*(.+)$/);
             return (
-              <li key={`${index}-${item}`} className="flex items-start gap-3 text-sm/6">
+              <li
+                key={`${index}-${item}`}
+                className="flex items-start justify-between gap-4 text-sm/6"
+              >
                 {match ? (
                   <>
-                    <span className="min-w-6 shrink-0 font-bold text-muted-foreground tabular-nums">
-                      {match[1]}
-                      <span className="ml-0.5 font-normal">×</span>
-                    </span>
-                    <span className="font-semibold">{match[2]}</span>
+                    <span className="min-w-0 font-semibold">{match[2]}</span>
+                    <Badge
+                      variant="neutral"
+                      className="shrink-0 bg-muted text-xs text-foreground tabular-nums dark:bg-muted dark:text-foreground"
+                    >
+                      <span aria-hidden="true">× {match[1]}</span>
+                      <span className="sr-only">Quantity {match[1]}</span>
+                    </Badge>
                   </>
                 ) : (
                   <span className="font-semibold">{item}</span>
@@ -103,7 +104,7 @@ function TicketContent({
           })}
         </ul>
         {order.note ? (
-          <div className="mt-3 flex items-start gap-2 text-xs/5 text-muted-foreground">
+          <div className="mt-3 flex items-start gap-2 border-t border-dashed border-border pt-3 text-xs/5 text-muted-foreground">
             <Info aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
             <p>
               <span className="font-semibold">Kitchen note: </span>
@@ -112,16 +113,20 @@ function TicketContent({
           </div>
         ) : null}
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-border px-4 py-2">
-        <div aria-label={`Order total ${formatFloorMoney(order.total)}`}>
-          <span className="text-sm font-semibold tabular-nums">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-border px-4 py-3">
+        <div
+          className="flex min-h-11 flex-col justify-center"
+          aria-label={`Order total ${formatFloorMoney(order.total)}`}
+        >
+          <span className="text-xs/4 text-muted-foreground">Total</span>
+          <span className="text-base/6 font-bold tabular-nums">
             {formatFloorMoney(order.total)}
           </span>
         </div>
         {!isServed ? (
           <Button
-            className="gap-2 px-3"
-            variant="ghost"
+            className="gap-2 px-0"
+            variant="link"
             size="sm"
             disabled={!online}
             onClick={onAdvance}
@@ -151,12 +156,12 @@ function OrderTicket({
 }) {
   const { online } = useFloorStaffPreview();
   const reducedMotion = useReducedMotion();
-  const { ref, handleRef, isDragSource } = useDraggable({
+  const { ref, isDragSource } = useDraggable({
     id: order.id,
     type: order.status,
     disabled: !online || order.status === "Served",
   });
-  const nextStatus = order.status === "Ready" ? "Picked up" : "Served";
+  const draggable = online && order.status !== "Served";
 
   return (
     <motion.div
@@ -168,31 +173,14 @@ function OrderTicket({
       <article
         ref={ref}
         id={`${boardId}-${order.id}`}
-        tabIndex={-1}
+        tabIndex={draggable ? 0 : -1}
+        aria-describedby={draggable ? `${boardId}-instructions` : undefined}
         aria-label={`Order ${order.id}, Table ${order.table}, ${order.status}`}
         className={styles.ticket}
         data-dragging={isDragSource || undefined}
+        data-draggable={draggable || undefined}
       >
-        <TicketContent
-          order={order}
-          onAdvance={onAdvance}
-          handle={
-            order.status !== "Served" ? (
-              <Button
-                ref={handleRef}
-                size="icon-sm"
-                variant="ghost"
-                disabled={!online}
-                className={`${styles.dragHandle} -mr-2 cursor-grab touch-none text-muted-foreground active:cursor-grabbing`}
-                aria-label={`Drag order ${order.id} for Table ${order.table} to ${nextStatus}`}
-                aria-describedby={`${boardId}-instructions`}
-                title={`Drag to ${nextStatus}`}
-              >
-                <GripVertical aria-hidden="true" className="size-5" />
-              </Button>
-            ) : null
-          }
-        />
+        <TicketContent order={order} onAdvance={onAdvance} />
       </article>
     </motion.div>
   );
@@ -208,6 +196,8 @@ function DeliveryLane({
   searching,
   boardId,
   onAdvance,
+  limit,
+  onLoadMore,
 }: {
   lane: Lane;
   orders: FloorOrder[];
@@ -218,6 +208,8 @@ function DeliveryLane({
   searching: boolean;
   boardId: string;
   onAdvance: (order: FloorOrder) => void;
+  limit: number;
+  onLoadMore: () => void;
 }) {
   const { online } = useFloorStaffPreview();
   const reducedMotion = useReducedMotion();
@@ -229,10 +221,12 @@ function DeliveryLane({
   const eligible = online && dragging?.status === lane.accepts;
   const Icon = laneIcons[lane.status];
   const headingId = `${boardId}-${lane.status.replaceAll(" ", "-")}-heading`;
+  const visible = orders.slice(0, limit);
+  const remaining = Math.max(0, orders.length - visible.length);
   const tickets =
     eligible && isDropTarget && dragging
-      ? [...orders, dragging].sort((a, b) => b.readyMinutes - a.readyMinutes)
-      : orders;
+      ? [...visible, dragging].sort((a, b) => b.readyMinutes - a.readyMinutes)
+      : visible;
 
   return (
     <section
@@ -245,9 +239,6 @@ function DeliveryLane({
       data-over={isDropTarget || undefined}
     >
       <div className={styles.laneHeader}>
-        <span className={`${styles.laneIcon} inline-flex size-5 shrink-0`}>
-          <Icon aria-hidden="true" className="size-4.5" />
-        </span>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2.5">
             <h3 id={headingId} className="text-sm font-bold">
@@ -269,7 +260,12 @@ function DeliveryLane({
           <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
         ) : null}
       </div>
-      <div className={styles.laneBody} role="region" aria-label={`${lane.status} orders`}>
+      <div
+        id={`${headingId}-orders`}
+        className={styles.laneBody}
+        role="region"
+        aria-label={`${lane.status} orders`}
+      >
         <div className={styles.ticketStack}>
           {tickets.map((order) =>
             eligible && isDropTarget && order.id === dragging?.id ? (
@@ -308,6 +304,27 @@ function DeliveryLane({
           </div>
         ) : null}
       </div>
+      {remaining > 0 ? (
+        <div className={styles.laneFooter}>
+          <Button
+            variant="link"
+            size="sm"
+            className="w-full gap-2"
+            onClick={onLoadMore}
+            aria-controls={`${headingId}-orders`}
+            aria-label={`Load more ${lane.status.toLowerCase()} orders, ${remaining} remaining`}
+          >
+            Load more
+            <ArrowDown aria-hidden="true" className="size-4" />
+            <Badge
+              variant="neutral"
+              className="ml-1 bg-muted text-foreground dark:bg-muted dark:text-foreground"
+            >
+              <FloorCount value={remaining} />
+            </Badge>
+          </Button>
+        </div>
+      ) : null}
     </section>
   );
 }
@@ -319,6 +336,11 @@ export function FloorStaffReadyQueue() {
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const [draggingHeight, setDraggingHeight] = useState<number>();
+  const [limits, setLimits] = useState<Record<DeliveryStatus, number>>({
+    Ready: floorDeliveryPageSize,
+    "Picked up": floorDeliveryPageSize,
+    Served: floorDeliveryPageSize,
+  });
   const reducedMotion = useReducedMotion();
   const boardId = useId();
   const query = search
@@ -339,7 +361,20 @@ export function FloorStaffReadyQueue() {
     if (!online || (order.status !== "Ready" && order.status !== "Picked up")) return;
     const next = order.status === "Ready" ? "Picked up" : "Served";
     // Commit before dnd-kit's drop animation measures the destination ticket.
-    flushSync(() => advanceOrder(order.id));
+    const destinationIndex = [...visibleOrders.filter((item) => item.status === next), order]
+      .sort((a, b) => b.readyMinutes - a.readyMinutes)
+      .findIndex((item) => item.id === order.id);
+    flushSync(() => {
+      // Keep the destination mounted for drop animation and focus, even beyond a loaded batch.
+      setLimits((current) => ({
+        ...current,
+        [next]: Math.max(
+          current[next],
+          Math.ceil((destinationIndex + 1) / floorDeliveryPageSize) * floorDeliveryPageSize,
+        ),
+      }));
+      advanceOrder(order.id);
+    });
     setSelected(next);
     setAnnouncement(`Order ${order.id} for Table ${order.table} moved to ${next}.`);
     requestAnimationFrame(() => {
@@ -413,9 +448,10 @@ export function FloorStaffReadyQueue() {
         </div>
 
         <p id={`${boardId}-instructions`} className="sr-only">
-          Use the drag handle to move an order to the next delivery stage. Press Space or Enter to
-          lift, arrow keys to move, Space or Enter to drop, and Escape to cancel. You can also use
-          the action button on each order.
+          Drag the card background to move an order to the next delivery stage. Links and action
+          buttons remain clickable. Focus the card and press Space or Enter to lift, arrow keys to
+          move, Space or Enter to drop, and Escape to cancel. You can also use the action button on
+          each order.
         </p>
         <p role="status" aria-atomic="true" className="sr-only">
           {announcement}
@@ -461,6 +497,13 @@ export function FloorStaffReadyQueue() {
                 searching={Boolean(query)}
                 boardId={boardId}
                 onAdvance={(order) => moveOrder(order)}
+                limit={limits[lane.status]}
+                onLoadMore={() =>
+                  setLimits((current) => ({
+                    ...current,
+                    [lane.status]: current[lane.status] + floorDeliveryPageSize,
+                  }))
+                }
               />
             ))}
           </div>
