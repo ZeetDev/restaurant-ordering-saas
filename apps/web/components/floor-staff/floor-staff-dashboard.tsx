@@ -30,20 +30,19 @@ import {
   BellRing,
   Check,
   CheckCheck,
-  ClipboardList,
   Clock3,
   Info,
   LockKeyhole,
   ReceiptText,
   Search,
   TableProperties,
-  Users,
   UtensilsCrossed,
   WifiOff,
   X,
 } from "lucide-react";
 
 import { useFloorStaffPreview } from "@/components/floor-staff/floor-staff-preview-provider";
+import { FloorStaffTableCard } from "@/components/floor-staff/floor-staff-table-card";
 
 import type { FloorTable } from "@/data/static/floor-staff-dashboard";
 
@@ -590,7 +589,7 @@ export function FloorStaffDashboard() {
           </Button>
         </div>
       ) : (
-        <div className="grid gap-3 min-[1600px]:grid-cols-3 sm:grid-cols-2">
+        <div className="grid gap-(--space-xl) min-[1600px]:grid-cols-3 sm:grid-cols-2">
           {visibleTables.map((table) => {
             const tableOrders = orders.filter((order) => order.table === table.number);
             const total = tableOrders.reduce((sum, order) => sum + order.total, 0);
@@ -618,78 +617,16 @@ export function FloorStaffDashboard() {
                   ? "success"
                   : "info";
             return (
-              <Button
+              <FloorStaffTableCard
                 key={table.number}
-                variant="outline"
-                onClick={() => openTable(table.number)}
-                aria-label={`Open Table ${table.number}, ${status}`}
-                className="group h-auto min-h-44 w-full flex-col items-stretch justify-start gap-0 rounded-inset p-0 text-left font-normal whitespace-normal hover:border-primary/50 hover:bg-accent/30"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-4 pb-3">
-                  <h3 className="text-lg font-bold tracking-tight">Table {table.number}</h3>
-                  <TableStatus label={status} tone={tone} />
-                </div>
-                {table.visitId ? (
-                  <>
-                    <div className="grid flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-5 px-4 py-3">
-                      <div>
-                        <p className="flex items-center gap-1.5 text-xs/5 font-medium text-muted-foreground">
-                          <ReceiptText aria-hidden="true" className="size-3.5" />
-                          Running bill
-                        </p>
-                        <p className="mt-1 text-2xl font-bold tracking-tight tabular-nums">
-                          {rupees(total)}
-                        </p>
-                      </div>
-                      <div className="space-y-2 text-xs text-muted-foreground">
-                        <p className="flex items-center gap-2">
-                          <ClipboardList aria-hidden="true" className="size-3.5 shrink-0" />
-                          <span className="tabular-nums">
-                            {tableOrders.length} {tableOrders.length === 1 ? "order" : "orders"}
-                          </span>
-                        </p>
-                        <p className="flex items-center gap-2">
-                          <Users aria-hidden="true" className="size-3.5 shrink-0" />
-                          <span className="tabular-nums">
-                            {table.guests} {table.guests === 1 ? "guest" : "guests"}
-                          </span>
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex min-h-12 items-center justify-between gap-3 border-t border-border px-4 text-xs">
-                      <span className="flex items-center gap-1.5 text-muted-foreground">
-                        <Clock3 aria-hidden="true" className="size-3.5" />
-                        {table.minutes === 0 ? "Just opened" : `${table.minutes} min`}
-                      </span>
-                      <span className="flex items-center gap-2 font-semibold text-foreground">
-                        View visit
-                        <ArrowRight
-                          aria-hidden="true"
-                          className="size-3.5 transition-transform group-hover:translate-x-0.5"
-                        />
-                      </span>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <div className="flex flex-1 items-center gap-3 px-4 py-3 text-sm text-muted-foreground">
-                      <Users aria-hidden="true" className="size-5 shrink-0" />
-                      <p>
-                        <span className="font-semibold text-foreground">{table.seats} seats</span>
-                        <br />
-                        Ready for the next group
-                      </p>
-                    </div>
-                    <span className="flex min-h-12 items-center justify-between border-t border-border px-4 text-xs font-semibold">
-                      Start a visit
-                      <ArrowRight
-                        aria-hidden="true"
-                        className="size-3.5 transition-transform group-hover:translate-x-0.5"
-                      />
-                    </span>
-                  </>
-                )}
-              </Button>
+                table={table}
+                orderCount={tableOrders.length}
+                total={total}
+                status={status}
+                tone={tone}
+                href={table.visitId ? `/floor-staff/tables/${table.number}` : undefined}
+                onClick={table.visitId ? undefined : () => openTable(table.number)}
+              />
             );
           })}
         </div>
