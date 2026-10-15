@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode } from "react";
+import Image from "next/image";
 import Link from "next/link";
 
 import { Badge } from "@workspace/ui/components/badge";
@@ -19,6 +20,7 @@ import {
 } from "lucide-react";
 
 import type { FloorOrder } from "@/data/static/floor-staff-dashboard";
+import { floorDeliveryItemImages } from "@/data/static/floor-staff-ready";
 
 import { useFloorStaffPreview } from "./floor-staff-preview-provider";
 
@@ -28,6 +30,48 @@ export const formatFloorMoney = (value: number) =>
     currency: "INR",
     maximumFractionDigits: 0,
   }).format(value);
+
+export function FloorOrderItems({ items, className = "" }: { items: string; className?: string }) {
+  return (
+    <ul aria-label="Order items" className={`space-y-2 ${className}`}>
+      {items.split(" · ").map((item, index) => {
+        const match = item.match(/^(\d+)\s*×\s*(.+)$/);
+        const name = match?.[2] ?? item;
+        const image = floorDeliveryItemImages[name];
+        return (
+          <li
+            key={`${index}-${item}`}
+            className="flex items-center justify-between gap-3 text-sm/6"
+          >
+            <span className="flex min-w-0 flex-1 items-center gap-2.5">
+              {image ? (
+                <Image
+                  src={image}
+                  alt=""
+                  width={36}
+                  height={36}
+                  sizes="36px"
+                  draggable={false}
+                  className="pointer-events-none size-9 shrink-0 object-contain select-none"
+                />
+              ) : null}
+              <span className="min-w-0 font-semibold">{name}</span>
+            </span>
+            {match ? (
+              <Badge
+                variant="neutral"
+                className="shrink-0 bg-muted text-xs text-foreground tabular-nums dark:bg-muted dark:text-foreground"
+              >
+                <span aria-hidden="true">× {match[1]}</span>
+                <span className="sr-only">Quantity {match[1]}</span>
+              </Badge>
+            ) : null}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
 
 export function FloorCount({ value }: { value: number }) {
   return (

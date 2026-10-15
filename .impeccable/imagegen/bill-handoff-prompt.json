@@ -1,0 +1,7 @@
+{
+  "tool": "built-in image_gen",
+  "file": "apps/web/public/images/service/bill-handoff.png",
+  "source": "C:\\Users\\ZEET\\.codex\\generated_images\\01a140af-88b9-72f2-9e62-a5f1b2ea06da\\exec-92917142-720b-42f9-972f-002b784b708f.png",
+  "transparent_background": true,
+  "prompt": "Create a single square transparent PNG cutout for a restaurant staff UI bill-handoff thumbnail. Subject: one small realistic white thermal restaurant receipt with a softly curled bottom edge and a few understated gray printed lines, no legible text or amounts. Slight three-quarter angle, complete silhouette centered with generous clear padding. Clean polished studio object photography, warm soft light, restrained natural colors. Easily recognizable at 36 pixels on a dark interface. Genuine alpha transparency, no background, no tabletop, no hands, no logos, no watermark, no extra objects. Save for use as a local website asset."
+}

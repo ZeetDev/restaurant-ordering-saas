@@ -4,6 +4,23 @@ export type DeliveryStatus = Exclude<FloorOrder["status"], "Preparing">;
 
 export const floorDeliveryPageSize = 6;
 
+// Local transparent PNGs for the illustrative staff delivery orders.
+export const floorDeliveryItemImages: Record<string, string> = {
+  "Club Sandwich": "/images/floor-delivery/club-sandwich.png",
+  "Cold Coffee": "/images/floor-delivery/cold-coffee.png",
+  "Veg Frankie": "/images/floor-delivery/veg-frankie.png",
+  "Paneer Pizza": "/images/floor-delivery/paneer-pizza.png",
+  "Lime Soda": "/images/floor-delivery/lime-soda.png",
+  "Masala Dosa": "/images/floor-delivery/masala-dosa.png",
+  "Filter Coffee": "/images/floor-delivery/filter-coffee.png",
+  Lassi: "/images/floor-delivery/lassi.png",
+  "Garlic Bread": "/images/floor-delivery/garlic-bread.png",
+  "Tomato Soup": "/images/floor-delivery/tomato-soup.png",
+  "Veg Pizza": "/images/floor-delivery/veg-pizza.png",
+  "Manchow Soup": "/images/floor-delivery/manchow-soup.png",
+  "Veg Noodles": "/images/floor-delivery/veg-noodles.png",
+};
+
 export const floorDeliveryLanes = [
   {
     status: "Ready",

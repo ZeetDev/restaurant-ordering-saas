@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 
 import { Badge } from "@workspace/ui/components/badge";
@@ -42,8 +43,10 @@ import {
 } from "lucide-react";
 
 import { useFloorStaffPreview } from "@/components/floor-staff/floor-staff-preview-provider";
+import { FloorOrderItems } from "@/components/floor-staff/floor-staff-service-shared";
 import { FloorStaffTableCard } from "@/components/floor-staff/floor-staff-table-card";
 
+import { floorBillHandoffImage } from "@/data/static/floor-staff";
 import type { FloorTable } from "@/data/static/floor-staff-dashboard";
 
 const rupees = (value: number) =>
@@ -336,7 +339,7 @@ function VisitDetail({ table }: { table: FloorTable }) {
                         {order.status}
                       </Badge>
                     </div>
-                    <p className="text-sm/6">{order.items}</p>
+                    <FloorOrderItems items={order.items} />
                     {order.note && (
                       <p className="text-xs/5 text-muted-foreground">Note: {order.note}</p>
                     )}
@@ -367,7 +370,18 @@ function VisitDetail({ table }: { table: FloorTable }) {
                     key={request.id}
                     className="flex flex-wrap items-center justify-between gap-3 py-3"
                   >
-                    <p className="text-sm">{request.label}</p>
+                    <div className="flex items-center gap-2.5">
+                      <Image
+                        src={request.image}
+                        alt=""
+                        width={36}
+                        height={36}
+                        sizes="36px"
+                        draggable={false}
+                        className="size-9 shrink-0 object-contain"
+                      />
+                      <p className="min-w-0 text-sm">{request.label}</p>
+                    </div>
                     <Button
                       variant="outline"
                       size="sm"
@@ -870,7 +884,7 @@ export function FloorStaffDashboard() {
                       </Button>
                       <span className="text-xs font-semibold tabular-nums">#{order.id}</span>
                     </div>
-                    <p className="mt-2 text-sm font-semibold">{order.items}</p>
+                    <FloorOrderItems items={order.items} className="mt-2" />
                     {order.note && (
                       <p className="mt-1 text-xs/5 text-muted-foreground">Note: {order.note}</p>
                     )}
@@ -928,8 +942,21 @@ export function FloorStaffDashboard() {
                         {request.minutes} min
                       </span>
                     </div>
-                    <p className="mt-2 text-sm font-semibold">{request.label}</p>
-                    <p className="mt-1 text-xs/5 text-muted-foreground">{request.message}</p>
+                    <div className="mt-2 flex items-center gap-2.5">
+                      <Image
+                        src={request.image}
+                        alt=""
+                        width={36}
+                        height={36}
+                        sizes="36px"
+                        draggable={false}
+                        className="size-9 shrink-0 object-contain"
+                      />
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold">{request.label}</p>
+                        <p className="mt-1 text-xs/5 text-muted-foreground">{request.message}</p>
+                      </div>
+                    </div>
                     <Button
                       variant="outline"
                       size="sm"
@@ -963,14 +990,27 @@ export function FloorStaffDashboard() {
               <ul className="divide-y divide-border [&>li]:py-5 [&>li:first-child]:pt-0 [&>li:last-child]:pb-0">
                 {bills.map((table) => (
                   <li key={table.number}>
-                    <p className="text-sm font-semibold">Table {table.number}</p>
-                    <p className="mt-1 text-xs text-muted-foreground tabular-nums">
-                      {rupees(
-                        orders
-                          .filter((order) => order.table === table.number)
-                          .reduce((sum, order) => sum + order.total, 0),
-                      )}
-                    </p>
+                    <div className="flex items-center gap-2.5">
+                      <Image
+                        src={floorBillHandoffImage}
+                        alt=""
+                        width={36}
+                        height={36}
+                        sizes="36px"
+                        draggable={false}
+                        className="size-9 shrink-0 object-contain"
+                      />
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold">Table {table.number}</p>
+                        <p className="mt-1 text-xs text-muted-foreground tabular-nums">
+                          {rupees(
+                            orders
+                              .filter((order) => order.table === table.number)
+                              .reduce((sum, order) => sum + order.total, 0),
+                          )}
+                        </p>
+                      </div>
+                    </div>
                     <Button
                       variant="outline"
                       size="sm"

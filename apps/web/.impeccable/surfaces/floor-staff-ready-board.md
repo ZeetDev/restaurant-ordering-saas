@@ -57,7 +57,8 @@ desktop/mobile layout and interaction acceptance require browser verification.
 
 - At a content-container width of 52 rem, three lanes appear. The
   board grows to its full content height, with no fixed height or nested lane scrollbars.
-  Lane drop regions stretch together to the longest queue. Below that width, stage controls
+  Each lane grows independently with its content and keeps a 28 rem minimum height,
+  instead of stretching to match the longest queue. Below that width, stage controls
   expose a single full-width queue; advance actions select the destination stage.
 - Search matches table, order, and item text. Lane counts show matching/total values
   during search. `FloorCount` uses SlidingNumber alongside a static screen-reader value.
@@ -69,7 +70,7 @@ desktop/mobile layout and interaction acceptance require browser verification.
   A moved order's destination batch is automatically revealed for focus and drop settling.
 - Tickets use existing card, border, text, radius, and typography tokens. Lane ground
   and drag feedback derive from existing semantic tokens; there are no new colors,
-  fonts, raster assets, or visual-system rules. Loading follows the board structure.
+  fonts or visual-system rules. Food thumbnails are documented below. Loading follows the board structure.
 - `@dnd-kit/react` allows only Ready → Picked up → Served. The source remains as a
   faded ghost. Only the eligible next lane is highlighted; hovering it inserts a
   placeholder at the oldest-first sorted position with the measured ticket height
@@ -96,7 +97,12 @@ No durable visual-system modifications are warranted. `PRODUCT.md` and `DESIGN.m
 remain the governing product and visual contracts; this task changes neither and
 does not generate or change a `.impeccable/design.json` sidecar. Surface composition
 and drag behavior stay in this brief rather than becoming global design rules.
-No shipping raster requires provenance.
+Item names have 36 px local transparent PNG thumbnails using next/image, with empty
+alt text beside the visible item name and native image dragging disabled. The static
+image mapping lives in data/static/floor-staff-ready.ts. Thirteen matching food/drink
+cutouts were generated with built-in image_gen, including a transparent lime soda
+replacement for the previous rectangular menu photo. Generation prompts and original paths are recorded in
+.impeccable/imagegen/floor-delivery-prompts.json at the repository root.
 
 ## Finish and verification evidence
 

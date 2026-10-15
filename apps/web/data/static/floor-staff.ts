@@ -1,4 +1,6 @@
 // Design fixtures only. Replace with restaurant/floor-scoped server data for live service.
+export const floorBillHandoffImage = "/images/service/bill-handoff.png";
+
 export const floorStaffHeaderPreview = {
   title: "Floor Service",
   description: "Keep tables moving and guests looked after.",

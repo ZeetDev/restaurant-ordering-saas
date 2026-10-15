@@ -35,7 +35,12 @@ import {
 
 import { useFloorStaffPreview } from "./floor-staff-preview-provider";
 import styles from "./floor-staff-ready-board.module.css";
-import { FloorCount, FloorPreviewNotice, formatFloorMoney } from "./floor-staff-service-shared";
+import {
+  FloorCount,
+  FloorOrderItems,
+  FloorPreviewNotice,
+  formatFloorMoney,
+} from "./floor-staff-service-shared";
 
 const laneIcons = { Ready: HandPlatter, "Picked up": Truck, Served: CheckCheck };
 type Lane = (typeof floorDeliveryLanes)[number];
@@ -76,32 +81,7 @@ function TicketContent({ order, onAdvance }: { order: FloorOrder; onAdvance?: ()
 
       <div className="px-4 pb-4">
         <p className="text-xs/5 text-muted-foreground tabular-nums">Order #{order.id}</p>
-        <ul aria-label="Order items" className="mt-3 space-y-2">
-          {order.items.split(" · ").map((item, index) => {
-            const match = item.match(/^(\d+)\s*×\s*(.+)$/);
-            return (
-              <li
-                key={`${index}-${item}`}
-                className="flex items-start justify-between gap-4 text-sm/6"
-              >
-                {match ? (
-                  <>
-                    <span className="min-w-0 font-semibold">{match[2]}</span>
-                    <Badge
-                      variant="neutral"
-                      className="shrink-0 bg-muted text-xs text-foreground tabular-nums dark:bg-muted dark:text-foreground"
-                    >
-                      <span aria-hidden="true">× {match[1]}</span>
-                      <span className="sr-only">Quantity {match[1]}</span>
-                    </Badge>
-                  </>
-                ) : (
-                  <span className="font-semibold">{item}</span>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+        <FloorOrderItems items={order.items} className="mt-3" />
         {order.note ? (
           <div className="mt-3 flex items-start gap-2 border-t border-dashed border-border pt-3 text-xs/5 text-muted-foreground">
             <Info aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />

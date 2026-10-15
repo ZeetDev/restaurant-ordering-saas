@@ -35,7 +35,7 @@
 
 .board {
   display: grid;
-  align-items: stretch;
+  align-items: start;
   gap: 1rem;
 }
 
@@ -43,6 +43,8 @@
   --lane-color: var(--restaurant-color-success-ink);
   display: flex;
   min-width: 0;
+  height: auto;
+  min-height: 28rem;
   flex-direction: column;
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
@@ -213,7 +215,6 @@
   .lane,
   .lane[data-selected="false"] {
     display: flex;
-    min-height: 0;
   }
 
   .mobileFilters {

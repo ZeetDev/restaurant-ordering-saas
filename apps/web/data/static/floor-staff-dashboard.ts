@@ -24,6 +24,7 @@ export type FloorRequest = {
   id: string;
   table: number;
   label: string;
+  image: string;
   message: string;
   minutes: number;
   completed: boolean;
@@ -312,6 +313,7 @@ export const floorDashboardRequests: FloorRequest[] = [
     id: "S-31",
     table: 12,
     label: "2 extra spoons",
+    image: "/images/service/cutlery.png",
     message: "Guest requested cutlery",
     minutes: 4,
     completed: false,
@@ -320,6 +322,7 @@ export const floorDashboardRequests: FloorRequest[] = [
     id: "S-32",
     table: 3,
     label: "Call staff",
+    image: "/images/service/staff.png",
     message: "Need help with a menu question",
     minutes: 3,
     completed: false,
@@ -328,6 +331,7 @@ export const floorDashboardRequests: FloorRequest[] = [
     id: "S-33",
     table: 7,
     label: "Clean table",
+    image: "/images/service/clean.png",
     message: "Please clean before dessert",
     minutes: 2,
     completed: false,
