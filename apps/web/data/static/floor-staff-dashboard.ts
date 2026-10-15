@@ -6,6 +6,7 @@ export type FloorTable = {
   minutes: number;
   visitId: string | null;
   bill: "open" | "requested" | "settling";
+  billRequestedMinutes?: number;
   note: string;
 };
 
@@ -39,6 +40,7 @@ export const floorDashboardTables: FloorTable[] = [
     minutes: 64,
     visitId: "V-00124",
     bill: "requested",
+    billRequestedMinutes: 7,
     note: "Guest asked for the bill.",
   },
   { number: 5, seats: 2, guests: 2, minutes: 18, visitId: "V-00125", bill: "open", note: "" },
@@ -52,7 +54,16 @@ export const floorDashboardTables: FloorTable[] = [
     bill: "open",
     note: "Less spicy food. One extra plate requested.",
   },
-  { number: 8, seats: 2, guests: 2, minutes: 74, visitId: "V-00128", bill: "requested", note: "" },
+  {
+    number: 8,
+    seats: 2,
+    guests: 2,
+    minutes: 74,
+    visitId: "V-00128",
+    bill: "requested",
+    billRequestedMinutes: 3,
+    note: "",
+  },
   { number: 9, seats: 4, guests: 0, minutes: 0, visitId: null, bill: "open", note: "" },
   { number: 10, seats: 4, guests: 2, minutes: 41, visitId: "V-00130", bill: "open", note: "" },
   { number: 11, seats: 6, guests: 0, minutes: 0, visitId: null, bill: "open", note: "" },

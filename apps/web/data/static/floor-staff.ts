@@ -16,6 +16,27 @@ export const floorStaffNavigation = [
     description: floorStaffHeaderPreview.description,
   },
   {
+    segment: "ready-to-serve",
+    label: "Ready to Serve",
+    icon: "ready",
+    description: "Pick up ready orders and deliver them to the right table.",
+    count: "readyCount",
+  },
+  {
+    segment: "service-requests",
+    label: "Service Requests",
+    icon: "requests",
+    description: "See what guests need and complete their requests.",
+    count: "requestCount",
+  },
+  {
+    segment: "bill-handoff",
+    label: "Bill Handoff",
+    icon: "bills",
+    description: "Review requested bills and hand them to cashier.",
+    count: "billCount",
+  },
+  {
     segment: "manual-order",
     label: "Manual Order",
     icon: "order",

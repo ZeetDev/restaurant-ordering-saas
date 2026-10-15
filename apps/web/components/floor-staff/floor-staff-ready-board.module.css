@@ -1,0 +1,115 @@
+.surface {
+  container-type: inline-size;
+}
+
+.surface > :first-child:empty {
+  display: none;
+}
+
+.board {
+  display: grid;
+  align-items: stretch;
+  gap: 1.25rem;
+}
+
+.lane {
+  --lane-color: var(--restaurant-color-success-ink);
+  min-width: 0;
+  transition:
+    background-color var(--duration-quick) var(--ease-smooth-out),
+    outline-color var(--duration-quick) var(--ease-smooth-out);
+}
+
+.lane[data-status="Picked up"] {
+  --lane-color: var(--restaurant-color-info);
+}
+
+.lane[data-status="Served"] {
+  --lane-color: var(--muted-foreground);
+}
+
+.lane[data-selected="false"] {
+  display: none;
+}
+
+.lane[data-eligible="true"] {
+  outline: 1px dashed var(--primary);
+  outline-offset: 8px;
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--secondary) 35%, transparent);
+}
+
+.lane[data-over="true"] {
+  outline-style: solid;
+  background: color-mix(in srgb, var(--secondary) 65%, transparent);
+}
+
+.laneIcon {
+  color: var(--lane-color);
+}
+
+.dragHint,
+.dragHandle {
+  display: none;
+}
+
+.ticket {
+  position: relative;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  transition:
+    opacity var(--duration-quick) var(--ease-smooth-out),
+    border-color var(--duration-quick) var(--ease-smooth-out);
+}
+
+.ticket[data-dragging="true"] {
+  opacity: 0.3;
+  border-style: dashed;
+  border-color: var(--primary);
+}
+
+.ticket:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.overlay {
+  pointer-events: none;
+  cursor: grabbing;
+  border-radius: var(--radius-card);
+  box-shadow: 0 16px 40px color-mix(in srgb, var(--foreground) 16%, transparent);
+}
+
+.overlay .ticket {
+  border-color: var(--primary);
+}
+
+@container (min-width: 52rem) {
+  .board {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .lane,
+  .lane[data-selected="false"] {
+    display: block;
+    min-height: 25rem;
+  }
+
+  .mobileFilters {
+    display: none;
+  }
+
+  .dragHint,
+  .dragHandle {
+    display: inline-flex;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lane,
+  .ticket {
+    transition: none;
+  }
+}

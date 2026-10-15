@@ -2,14 +2,30 @@
 
 import Link from "next/link";
 
+import { Badge } from "@workspace/ui/components/badge";
+import { SlidingNumber } from "@workspace/ui/components/sliding-number";
 import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
-import { History, LayoutDashboard, MapPin, Plus, UtensilsCrossed } from "lucide-react";
+import {
+  BellRing,
+  HandPlatter,
+  History,
+  LayoutDashboard,
+  MapPin,
+  Plus,
+  ReceiptText,
+  UtensilsCrossed,
+} from "lucide-react";
 import type { CSSProperties } from "react";
+
+import { useFloorStaffPreview } from "@/components/floor-staff/floor-staff-preview-provider";
 
 import { floorStaffHeaderPreview, floorStaffNavigation } from "@/data/static/floor-staff";
 
 const navigationIcons = {
   dashboard: LayoutDashboard,
+  ready: HandPlatter,
+  requests: BellRing,
+  bills: ReceiptText,
   order: Plus,
   history: History,
 };
@@ -23,6 +39,7 @@ export function FloorStaffSidebar({
   onNavigate?: () => void;
   mobile?: boolean;
 }) {
+  const counts = useFloorStaffPreview();
   const activeItem = floorStaffNavigation.find((item) => {
     const href = `/floor-staff${item.segment ? `/${item.segment}` : ""}`;
     return pathname === href || (item.segment && pathname.startsWith(`${href}/`));
@@ -107,6 +124,8 @@ export function FloorStaffSidebar({
                 ? pathname === href || pathname.startsWith(`${href}/`)
                 : pathname === href;
               const Icon = navigationIcons[item.icon];
+              const countKey = "count" in item ? item.count : undefined;
+              const count = countKey ? counts[countKey] : undefined;
               return (
                 <TabsTrigger
                   key={href}
@@ -129,6 +148,31 @@ export function FloorStaffSidebar({
                 >
                   <Icon aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.75} />
                   <span className="min-w-0 flex-1 wrap-anywhere">{item.label}</span>
+                  {count !== undefined ? (
+                    <>
+                      <Badge
+                        variant={
+                          countKey === "readyCount"
+                            ? "success"
+                            : countKey === "requestCount"
+                              ? "warning"
+                              : "info"
+                        }
+                        aria-hidden="true"
+                        className="min-h-6 min-w-6 px-1.5 tabular-nums"
+                      >
+                        <SlidingNumber value={count} />
+                      </Badge>
+                      <span className="sr-only">
+                        {count}{" "}
+                        {countKey === "readyCount"
+                          ? "orders ready"
+                          : countKey === "requestCount"
+                            ? "open requests"
+                            : "bills waiting"}
+                      </span>
+                    </>
+                  ) : null}
                 </TabsTrigger>
               );
             })}

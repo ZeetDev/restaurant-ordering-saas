@@ -18,6 +18,7 @@ type FloorPreview = {
   online: boolean;
   readyCount: number;
   requestCount: number;
+  billCount: number;
   feedback: { message: string; table: number } | null;
   advanceOrder: (id: string) => void;
   completeRequest: (id: string) => void;
@@ -62,6 +63,7 @@ export function FloorStaffPreviewProvider({ children }: { children: ReactNode })
         },
         readyCount: orders.filter((o) => o.status === "Ready").length,
         requestCount: requests.filter((r) => !r.completed).length,
+        billCount: tables.filter((table) => table.bill === "requested").length,
         advanceOrder(id) {
           const order = orders.find((o) => o.id === id);
           if (!online || !order || !["Ready", "Picked up"].includes(order.status)) return;

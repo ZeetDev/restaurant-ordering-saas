@@ -134,6 +134,7 @@ function PriorityQueueCard({
           </div>
         ) : (
           <div
+            id={`${titleId}-items`}
             role="region"
             aria-label={`${title} items`}
             className={expanded ? undefined : "[&>ul>li:nth-child(n+2)]:hidden"}
@@ -153,15 +154,11 @@ function PriorityQueueCard({
               size="sm"
               className="w-full"
               aria-expanded={expanded}
+              aria-controls={`${titleId}-items`}
               onClick={() => setExpanded((current) => !current)}
             >
-              <span>{expanded ? "Show less" : viewAllLabel}</span>
-              <ArrowRight
-                aria-hidden="true"
-                className={
-                  expanded ? "-rotate-90 transition-transform" : "rotate-90 transition-transform"
-                }
-              />
+              <span>{expanded ? "Hide all" : viewAllLabel}</span>
+              <ArrowRight aria-hidden="true" className={expanded ? "-rotate-90" : "rotate-90"} />
               {!expanded && (
                 <Badge
                   variant={viewAllBadgeVariant}
@@ -463,8 +460,6 @@ export function FloorStaffDashboard() {
   }>({ column: null, top: 120 });
   const tablesRef = useRef<HTMLElement>(null);
   const priorityRef = useRef<HTMLElement>(null);
-  const readyRef = useRef<HTMLElement>(null);
-  const requestsRef = useRef<HTMLElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   const openTable = (number: number) => {
     if (tables.some((table) => table.number === number && table.visitId)) {
@@ -476,7 +471,9 @@ export function FloorStaffDashboard() {
   };
   const active = tables.filter((table) => table.visitId).length;
   const free = tables.length - active;
-  const bills = tables.filter((table) => table.bill === "requested");
+  const bills = tables
+    .filter((table) => table.bill === "requested")
+    .sort((a, b) => (b.billRequestedMinutes ?? 0) - (a.billRequestedMinutes ?? 0));
   const readyOrders = orders
     .filter((order) => order.status === "Ready" || order.status === "Picked up")
     .sort((a, b) => b.readyMinutes - a.readyMinutes);
@@ -714,9 +711,9 @@ export function FloorStaffDashboard() {
             key={metric.label}
             variant="outline"
             onClick={() => {
-              if (metric.target === "ready") readyRef.current?.scrollIntoView({ block: "start" });
-              else if (metric.target === "requests")
-                requestsRef.current?.scrollIntoView({ block: "start" });
+              if (metric.target === "ready") router.push("/floor-staff/ready-to-serve");
+              else if (metric.target === "requests") router.push("/floor-staff/service-requests");
+              else if (metric.target === "bills") router.push("/floor-staff/bill-handoff");
               else goToTables(metric.target as TableFilter);
             }}
             className={`h-auto min-h-28 items-center justify-start gap-4 rounded-card p-4 text-left whitespace-normal sm:p-5 ${metric.surface}`}
@@ -844,18 +841,14 @@ export function FloorStaffDashboard() {
               : undefined
           }
         >
-          <section
-            ref={readyRef}
-            className="scroll-mt-56 xl:scroll-mt-36"
-            aria-labelledby="floor-ready-title"
-          >
+          <section className="scroll-mt-56 xl:scroll-mt-36" aria-labelledby="floor-ready-title">
             <PriorityQueueCard
               titleId="floor-ready-title"
               title="Ready to serve"
               description="Oldest first. Pick up, deliver, then mark served."
               itemCount={readyOrders.length}
               emptyMessage="All ready orders have been served. New pickups will appear here."
-              viewAllLabel="View all ready orders"
+              viewAllLabel="Show all ready orders"
               viewAllBadgeVariant="success"
               badge={
                 <Badge variant="success" size="lg">
@@ -903,18 +896,14 @@ export function FloorStaffDashboard() {
               </ul>
             </PriorityQueueCard>
           </section>
-          <section
-            ref={requestsRef}
-            className="scroll-mt-56 xl:scroll-mt-36"
-            aria-labelledby="floor-requests-title"
-          >
+          <section className="scroll-mt-56 xl:scroll-mt-36" aria-labelledby="floor-requests-title">
             <PriorityQueueCard
               titleId="floor-requests-title"
               title="Service requests"
               description="Complete once the guest has what they need."
               itemCount={openRequests.length}
               emptyMessage="All guest requests are complete. New requests will appear here."
-              viewAllLabel="View all requests"
+              viewAllLabel="Show all requests"
               viewAllBadgeVariant="warning"
               badge={
                 <Badge variant="warning" size="lg">
@@ -963,7 +952,7 @@ export function FloorStaffDashboard() {
               description="Confirm with the guest, then send to cashier."
               itemCount={bills.length}
               emptyMessage="No bills waiting for handoff."
-              viewAllLabel="View all bills"
+              viewAllLabel="Show all bills"
               viewAllBadgeVariant="warning"
               badge={
                 <Badge variant="warning" size="lg">
