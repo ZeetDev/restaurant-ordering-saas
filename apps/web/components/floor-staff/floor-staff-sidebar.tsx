@@ -47,7 +47,20 @@ export function FloorStaffSidebar({
   const activeHref = `/floor-staff${activeItem?.segment ? `/${activeItem.segment}` : ""}`;
 
   return (
-    <div className="flex min-h-full flex-col gap-6 p-4 pt-[calc(1.5rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))]">
+    <div
+      className="flex min-h-full flex-col gap-6 p-4 pt-[calc(1.5rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))]"
+      style={
+        !mobile
+          ? ({
+              "--sidebar-foreground": "var(--foreground)",
+              "--sidebar-accent-foreground": "var(--foreground)",
+              "--sidebar-accent": "var(--muted)",
+              "--sidebar-border": "var(--border)",
+              color: "var(--foreground)",
+            } as CSSProperties)
+          : undefined
+      }
+    >
       <Link
         href="/floor-staff"
         onClick={onNavigate}
@@ -71,8 +84,7 @@ export function FloorStaffSidebar({
       <div
         className="rounded-card border border-border px-4 py-3"
         style={{
-          backgroundColor:
-            "color-mix(in oklch, var(--restaurant-color-primary) 10%, var(--card))",
+          backgroundColor: "color-mix(in oklch, var(--restaurant-color-primary) 10%, var(--card))",
         }}
       >
         <p className="flex items-center gap-2 text-sm font-semibold">

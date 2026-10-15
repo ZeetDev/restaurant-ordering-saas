@@ -21,7 +21,9 @@ type FloorPreview = {
   feedback: { message: string; table: number } | null;
   advanceOrder: (id: string) => void;
   completeRequest: (id: string) => void;
-  handoffBill: (table: number) => void;
+  handoffBill: (table: number) => boolean;
+  noteDrafts: Record<number, string>;
+  setNoteDraft: (table: number, note: string) => void;
   saveNote: (table: number, note: string) => void;
   startVisit: (table: number, guests: number) => void;
 };
@@ -33,6 +35,7 @@ export function FloorStaffPreviewProvider({ children }: { children: ReactNode })
   const [requests, setRequests] = useState(floorDashboardRequests);
   const [online, setOnline] = useState(true);
   const [feedback, setFeedback] = useState<FloorPreview["feedback"]>(null);
+  const [noteDrafts, setNoteDrafts] = useState<Record<number, string>>({});
   useEffect(() => {
     const update = () => setOnline(navigator.onLine);
     const initial = window.setTimeout(update, 0);
@@ -53,6 +56,10 @@ export function FloorStaffPreviewProvider({ children }: { children: ReactNode })
         requests,
         online,
         feedback,
+        noteDrafts,
+        setNoteDraft(number, note) {
+          setNoteDrafts((current) => ({ ...current, [number]: note }));
+        },
         readyCount: orders.filter((o) => o.status === "Ready").length,
         requestCount: requests.filter((r) => !r.completed).length,
         advanceOrder(id) {
@@ -84,9 +91,10 @@ export function FloorStaffPreviewProvider({ children }: { children: ReactNode })
             !online ||
             !table?.visitId ||
             table.bill === "settling" ||
+            !orders.some((o) => o.table === number) ||
             orders.some((o) => o.table === number && o.status !== "Served")
           )
-            return;
+            return false;
           setTables((current) =>
             current.map((t) => (t.number === number ? { ...t, bill: "settling" } : t)),
           );
@@ -94,10 +102,12 @@ export function FloorStaffPreviewProvider({ children }: { children: ReactNode })
             message: `Preview: Table ${number} bill handed to cashier. New ordering is locked.`,
             table: number,
           });
+          return true;
         },
         saveNote(number, note) {
           if (!online) return;
           setTables((current) => current.map((t) => (t.number === number ? { ...t, note } : t)));
+          setNoteDrafts((current) => ({ ...current, [number]: note }));
           setFeedback({ message: `Preview: Table ${number} visit note saved.`, table: number });
         },
         startVisit(number, guests) {

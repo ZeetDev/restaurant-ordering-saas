@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
@@ -147,7 +148,7 @@ function PriorityQueueCard({
           </div>
         )}
         {itemCount > 1 && (
-          <div className="border-border border-t px-(--card-spacing) py-(--space-sm)">
+          <div className="border-t border-border px-(--card-spacing) py-(--space-sm)">
             <Button
               variant="link"
               size="sm"
@@ -442,6 +443,7 @@ function VisitDetail({ table }: { table: FloorTable }) {
 }
 
 export function FloorStaffDashboard() {
+  const router = useRouter();
   const {
     tables,
     orders,
@@ -466,6 +468,10 @@ export function FloorStaffDashboard() {
   const requestsRef = useRef<HTMLElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   const openTable = (number: number) => {
+    if (tables.some((table) => table.number === number && table.visitId)) {
+      router.push(`/floor-staff/tables/${number}`);
+      return;
+    }
     returnFocus.current = document.activeElement as HTMLElement;
     setSelected(number);
   };
@@ -791,7 +797,7 @@ export function FloorStaffDashboard() {
                 {metric.detail}
               </span>
             </div>
-            <span className={`text-title shrink-0 font-bold tabular-nums ${metric.countStyle}`}>
+            <span className={`shrink-0 text-title font-bold tabular-nums ${metric.countStyle}`}>
               <Count value={metric.count} />
             </span>
           </Button>
@@ -809,10 +815,7 @@ export function FloorStaffDashboard() {
           }
           aria-labelledby="floor-tables-title"
         >
-          <Card
-            className="rounded-card ring-border"
-            style={{ borderRadius: "var(--radius-card)" }}
-          >
+          <Card className="rounded-card ring-border" style={{ borderRadius: "var(--radius-card)" }}>
             <CardHeader>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <CardTitle>
@@ -923,7 +926,7 @@ export function FloorStaffDashboard() {
                 </Badge>
               }
             >
-              <ul className="divide-border divide-y [&>li]:py-5 [&>li:first-child]:pt-0 [&>li:last-child]:pb-0">
+              <ul className="divide-y divide-border [&>li]:py-5 [&>li:first-child]:pt-0 [&>li:last-child]:pb-0">
                 {readyOrders.map((order) => (
                   <li key={order.id}>
                     <div className="flex items-center justify-between gap-2">
@@ -982,7 +985,7 @@ export function FloorStaffDashboard() {
                 </Badge>
               }
             >
-              <ul className="divide-border divide-y [&>li]:py-5 [&>li:first-child]:pt-0 [&>li:last-child]:pb-0">
+              <ul className="divide-y divide-border [&>li]:py-5 [&>li:first-child]:pt-0 [&>li:last-child]:pb-0">
                 {openRequests.map((request) => (
                   <li key={request.id}>
                     <div className="flex items-center justify-between gap-2">
@@ -1031,7 +1034,7 @@ export function FloorStaffDashboard() {
                 </Badge>
               }
             >
-              <ul className="divide-border divide-y [&>li]:py-5 [&>li:first-child]:pt-0 [&>li:last-child]:pb-0">
+              <ul className="divide-y divide-border [&>li]:py-5 [&>li:first-child]:pt-0 [&>li:last-child]:pb-0">
                 {bills.map((table) => (
                   <li key={table.number}>
                     <p className="text-sm font-semibold">Table {table.number}</p>
@@ -1061,10 +1064,6 @@ export function FloorStaffDashboard() {
           </section>
         </aside>
       </div>
-      <p className="flex items-center gap-2 text-xs/5 text-muted-foreground">
-        <ClipboardList aria-hidden="true" className="size-4 shrink-0" />
-        Preview changes last until this page is reloaded.
-      </p>
       <Dialog
         open={selected !== null}
         onOpenChange={(open) => {

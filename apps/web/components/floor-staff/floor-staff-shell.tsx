@@ -3,6 +3,7 @@
 import { type ReactNode, useEffect, useId, useState } from "react";
 import { usePathname } from "next/navigation";
 
+import { AppFooter } from "@workspace/ui/components/app-footer";
 import { StaffAppShell } from "@workspace/ui/components/app-shell";
 import { Button } from "@workspace/ui/components/button";
 import {
@@ -10,7 +11,7 @@ import {
   NavigationDrawerPanel,
   NavigationDrawerTrigger,
 } from "@workspace/ui/components/navigation-drawer";
-import { Menu, PanelLeftClose, PanelRightClose,   X } from "lucide-react";
+import { Menu, PanelLeftClose, PanelRightClose, X } from "lucide-react";
 
 import { FloorStaffHeader } from "@/components/floor-staff/floor-staff-header";
 import {
@@ -35,9 +36,10 @@ function FloorStaffShellContent({ children }: { children: ReactNode }) {
   const [navigationOpen, setNavigationOpen] = useState(false);
   const [sidebarExpanded, setSidebarExpanded] = useState(true);
   const sidebarId = useId();
-  const currentPage = floorStaffNavigation.find(
-    (item) => pathname === `/floor-staff${item.segment ? `/${item.segment}` : ""}`,
-  );
+  const currentPage = floorStaffNavigation.find((item) => {
+    const href = `/floor-staff${item.segment ? `/${item.segment}` : ""}`;
+    return pathname === href || (item.segment && pathname.startsWith(`${href}/`));
+  });
 
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 1024px)");
@@ -60,7 +62,11 @@ function FloorStaffShellContent({ children }: { children: ReactNode }) {
             {...floorStaffHeaderPreview}
             readyCount={readyCount}
             requestCount={requestCount}
-            title={currentPage?.label ?? floorStaffHeaderPreview.title}
+            title={
+              pathname.startsWith("/floor-staff/tables/")
+                ? "Table Visit Detail"
+                : (currentPage?.label ?? floorStaffHeaderPreview.title)
+            }
             description={currentPage?.description ?? floorStaffHeaderPreview.description}
             navigationTrigger={
               <>
@@ -75,9 +81,9 @@ function FloorStaffShellContent({ children }: { children: ReactNode }) {
                   onClick={() => setSidebarExpanded((expanded) => !expanded)}
                 >
                   {sidebarExpanded ? (
-                    <PanelLeftClose  aria-hidden="true" className="size-5" />
+                    <PanelLeftClose aria-hidden="true" className="size-5" />
                   ) : (
-                      <PanelRightClose  aria-hidden="true" className="size-5" />
+                    <PanelRightClose aria-hidden="true" className="size-5" />
                   )}
                 </Button>
                 <NavigationDrawerTrigger>
@@ -86,6 +92,11 @@ function FloorStaffShellContent({ children }: { children: ReactNode }) {
               </>
             }
           />
+        }
+        footer={
+          <AppFooter secondary="Restaurant operations workspace">
+            © 2026 {floorStaffHeaderPreview.restaurantName}
+          </AppFooter>
         }
       >
         {children}

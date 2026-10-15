@@ -4,6 +4,7 @@ import type { ComponentProps, ReactNode } from "react";
 type StaffAppShellProps = ComponentProps<"div"> & {
   sidebar: ReactNode;
   header?: ReactNode;
+  footer?: ReactNode;
   children: ReactNode;
   sidebarExpanded?: boolean;
   sidebarId?: string;
@@ -12,6 +13,7 @@ type StaffAppShellProps = ComponentProps<"div"> & {
 function StaffAppShell({
   children,
   className,
+  footer,
   header,
   sidebar,
   sidebarExpanded = true,
@@ -41,9 +43,10 @@ function StaffAppShell({
           {sidebar}
         </div>
       </aside>
-      <div className="min-w-0 flex-1">
+      <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
         {header ? <div className="sticky top-0 z-30">{header}</div> : null}
-        <main>{children}</main>
+        <main className="flex-1">{children}</main>
+        {footer}
       </div>
     </div>
   );
