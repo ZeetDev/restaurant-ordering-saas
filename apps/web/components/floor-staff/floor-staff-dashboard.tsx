@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
@@ -456,7 +456,12 @@ export function FloorStaffDashboard() {
   const [filter, setFilter] = useState<TableFilter>("all");
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<number | null>(null);
+  const [stickyColumn, setStickyColumn] = useState<{
+    column: "tables" | "tasks" | null;
+    top: number;
+  }>({ column: null, top: 120 });
   const tablesRef = useRef<HTMLElement>(null);
+  const priorityRef = useRef<HTMLElement>(null);
   const readyRef = useRef<HTMLElement>(null);
   const requestsRef = useRef<HTMLElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
@@ -495,6 +500,52 @@ export function FloorStaffDashboard() {
         String(table.number).includes(normalizedSearch) ||
         table.visitId?.toLowerCase().includes(normalizedSearch)),
   );
+
+  useEffect(() => {
+    const tablesColumn = tablesRef.current;
+    const tasksColumn = priorityRef.current;
+    if (!tablesColumn || !tasksColumn) return;
+
+    let animationFrame = 0;
+    const updateStickyColumn = () => {
+      window.cancelAnimationFrame(animationFrame);
+      animationFrame = window.requestAnimationFrame(() => {
+        if (!window.matchMedia("(min-width: 1280px)").matches) {
+          setStickyColumn((current) =>
+            current.column === null ? current : { column: null, top: 120 },
+          );
+          return;
+        }
+
+        const tablesHeight = tablesColumn.offsetHeight;
+        const tasksHeight = tasksColumn.offsetHeight;
+        const column =
+          Math.abs(tablesHeight - tasksHeight) < 24
+            ? null
+            : tablesHeight < tasksHeight
+              ? "tables"
+              : "tasks";
+        const top = 120;
+
+        setStickyColumn((current) =>
+          current.column === column && current.top === top ? current : { column, top },
+        );
+      });
+    };
+
+    const resizeObserver = new ResizeObserver(updateStickyColumn);
+    resizeObserver.observe(tablesColumn);
+    resizeObserver.observe(tasksColumn);
+    window.addEventListener("resize", updateStickyColumn);
+    updateStickyColumn();
+
+    return () => {
+      window.cancelAnimationFrame(animationFrame);
+      resizeObserver.disconnect();
+      window.removeEventListener("resize", updateStickyColumn);
+    };
+  }, []);
+
   const goToTables = (value: TableFilter) => {
     setFilter(value);
     setSearch("");
@@ -751,6 +802,11 @@ export function FloorStaffDashboard() {
           ref={tablesRef}
           tabIndex={-1}
           className="order-2 min-w-0 scroll-mt-56 xl:order-1 xl:col-span-3 xl:scroll-mt-36"
+          style={
+            stickyColumn.column === "tables"
+              ? { position: "sticky", top: stickyColumn.top }
+              : undefined
+          }
           aria-labelledby="floor-tables-title"
         >
           <Card
@@ -839,8 +895,14 @@ export function FloorStaffDashboard() {
           </Card>
         </section>
         <aside
+          ref={priorityRef}
           aria-label="Priority tasks"
           className="order-1 min-w-0 space-y-(--space-xl) xl:order-2 xl:col-span-1"
+          style={
+            stickyColumn.column === "tasks"
+              ? { position: "sticky", top: stickyColumn.top }
+              : undefined
+          }
         >
           <section
             ref={readyRef}
