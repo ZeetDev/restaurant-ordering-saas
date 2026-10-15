@@ -676,7 +676,9 @@ export function FloorStaffDashboard() {
             detail: `${tables.length} tables on this floor`,
             icon: TableProperties,
             target: "all",
-            color: "text-foreground",
+            surface: "border-border bg-muted/45 hover:bg-muted/65",
+            iconStyle: "bg-background text-foreground ring-border",
+            countStyle: "text-foreground",
           },
           {
             label: "Ready to serve",
@@ -684,7 +686,11 @@ export function FloorStaffDashboard() {
             detail: "Waiting for pickup",
             icon: UtensilsCrossed,
             target: "ready",
-            color: "text-restaurant-success-ink",
+            surface:
+              "border-restaurant-success-ink/20 bg-restaurant-success-soft/55 hover:bg-restaurant-success-soft/75",
+            iconStyle:
+              "bg-restaurant-success-soft text-restaurant-success-ink ring-restaurant-success-ink/20",
+            countStyle: "text-restaurant-success-ink",
           },
           {
             label: "Service requests",
@@ -692,7 +698,11 @@ export function FloorStaffDashboard() {
             detail: "Guests waiting for help",
             icon: BellRing,
             target: "requests",
-            color: "text-restaurant-warning-ink",
+            surface:
+              "border-restaurant-warning-ink/20 bg-restaurant-warning-soft/55 hover:bg-restaurant-warning-soft/75",
+            iconStyle:
+              "bg-restaurant-warning-soft text-restaurant-warning-ink ring-restaurant-warning-ink/20",
+            countStyle: "text-restaurant-warning-ink",
           },
           {
             label: "Bills requested",
@@ -700,7 +710,10 @@ export function FloorStaffDashboard() {
             detail: "Hand off to cashier",
             icon: ReceiptText,
             target: "bills",
-            color: "text-restaurant-info",
+            surface:
+              "border-restaurant-info/20 bg-restaurant-info-soft/55 hover:bg-restaurant-info-soft/75",
+            iconStyle: "bg-restaurant-info-soft text-restaurant-info ring-restaurant-info/20",
+            countStyle: "text-restaurant-info",
           },
         ].map((metric) => (
           <Button
@@ -712,19 +725,24 @@ export function FloorStaffDashboard() {
                 requestsRef.current?.scrollIntoView({ block: "start" });
               else goToTables(metric.target as TableFilter);
             }}
-            className="h-auto min-h-32 flex-col items-stretch gap-2 rounded-card p-4 text-left whitespace-normal sm:p-5"
+            className={`h-auto min-h-28 items-center justify-start gap-4 rounded-card p-4 text-left whitespace-normal sm:p-5 ${metric.surface}`}
             style={{ borderRadius: "var(--radius-card)" }}
           >
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-muted-foreground sm:text-sm">
-                {metric.label}
+            <span
+              aria-hidden="true"
+              className={`grid size-11 shrink-0 place-items-center rounded-inset ring-1 ${metric.iconStyle}`}
+            >
+              <metric.icon className="size-5" strokeWidth={1.8} />
+            </span>
+            <div className="min-w-0 flex-1">
+              <span className="block text-sm font-semibold text-foreground">{metric.label}</span>
+              <span className="mt-1 block text-xs font-normal text-muted-foreground">
+                {metric.detail}
               </span>
-              <metric.icon aria-hidden="true" className={`size-4 shrink-0 ${metric.color}`} />
             </div>
-            <span className="text-title font-bold tabular-nums">
+            <span className={`text-title shrink-0 font-bold tabular-nums ${metric.countStyle}`}>
               <Count value={metric.count} />
             </span>
-            <span className="text-xs font-normal text-muted-foreground">{metric.detail}</span>
           </Button>
         ))}
       </section>
