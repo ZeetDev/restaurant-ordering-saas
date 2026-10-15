@@ -29,7 +29,9 @@ import {
   ArrowRight,
   BellRing,
   Check,
+  ClipboardList,
   Clock3,
+  Hash,
   LockKeyhole,
   Plus,
   ReceiptText,
@@ -98,7 +100,7 @@ export function FloorStaffTables() {
           <Link
             key={table.number}
             href={`/floor-staff/tables/${table.number}`}
-            className="group rounded-card border border-border bg-card p-5 outline-none hover:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring"
+            className="group @container flex h-full flex-col rounded-card border border-border bg-card p-5 outline-none hover:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-lg font-bold">Table {table.number}</h3>
@@ -114,22 +116,94 @@ export function FloorStaffTables() {
                       : "Active visit"}
               </Badge>
             </div>
-            <p className="mt-4 text-sm text-muted-foreground">
-              {table.visitId
-                ? `${table.guests} guests · ${table.minutes} min · ${table.visitId}`
-                : `${table.seats} seats · Ready for guests`}
-            </p>
-            <div className="mt-5 flex items-center justify-between border-t border-border pt-4">
-              <span className="text-lg font-bold tabular-nums">
-                {table.visitId
-                  ? formatFloorMoney(
-                      orders
-                        .filter((order) => order.table === table.number)
-                        .reduce((sum, order) => sum + order.total, 0),
+            <dl className="my-5 grid grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,0.65fr)] gap-x-3 text-sm">
+              <div>
+                <dt className="flex items-center gap-2 text-xs/5 text-muted-foreground">
+                  <Users
+                    aria-hidden="true"
+                    className="hidden size-3.5 shrink-0 @min-[25rem]:block"
+                  />
+                  {table.visitId ? "Guests" : "Seats"}
+                </dt>
+                <dd className="mt-1.5 font-semibold tabular-nums">
+                  <FloorCount value={table.visitId ? table.guests : table.seats} />
+                  {!table.visitId && " seats"}
+                </dd>
+              </div>
+              <div>
+                <dt className="flex items-center gap-2 text-xs/5 text-muted-foreground">
+                  <Clock3
+                    aria-hidden="true"
+                    className="hidden size-3.5 shrink-0 @min-[25rem]:block"
+                  />
+                  {table.visitId ? "Time at table" : "Status"}
+                </dt>
+                <dd className="mt-1.5 font-semibold tabular-nums">
+                  {table.visitId ? (
+                    table.minutes === 0 ? (
+                      "Just seated"
+                    ) : (
+                      <>
+                        <FloorCount value={table.minutes} /> min
+                      </>
                     )
-                  : "Start a visit"}
-              </span>
-              <ArrowRight aria-hidden="true" className="size-4" />
+                  ) : (
+                    "Ready to seat"
+                  )}
+                </dd>
+              </div>
+              <div>
+                <dt className="flex items-center gap-2 text-xs/5 text-muted-foreground">
+                  <Hash
+                    aria-hidden="true"
+                    className="hidden size-3.5 shrink-0 @min-[25rem]:block"
+                  />
+                  Visit ID
+                </dt>
+                <dd
+                  className={`mt-1.5 wrap-anywhere ${table.visitId ? "font-semibold tabular-nums" : "text-muted-foreground"}`}
+                >
+                  {table.visitId ?? "No active visit"}
+                </dd>
+              </div>
+              <div>
+                <dt className="flex items-center gap-2 text-xs/5 text-muted-foreground">
+                  <ClipboardList
+                    aria-hidden="true"
+                    className="hidden size-3.5 shrink-0 @min-[25rem]:block"
+                  />
+                  Orders
+                </dt>
+                <dd className="mt-1.5 font-semibold tabular-nums">
+                  <FloorCount
+                    value={orders.filter((order) => order.table === table.number).length}
+                  />
+                </dd>
+              </div>
+            </dl>
+            <div className="mt-auto flex flex-wrap items-center justify-between gap-4 border-t border-border pt-4">
+              {table.visitId ? (
+                <>
+                  <div>
+                    <p className="text-xs/5 text-muted-foreground">Running bill</p>
+                    <p className="mt-1 text-lg font-bold tabular-nums">
+                      {formatFloorMoney(
+                        orders
+                          .filter((order) => order.table === table.number)
+                          .reduce((sum, order) => sum + order.total, 0),
+                      )}
+                    </p>
+                  </div>
+                  <span className="flex items-center gap-2 text-sm font-semibold">
+                    View visit <ArrowRight aria-hidden="true" className="size-4" />
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span className="text-sm font-semibold">Start a visit</span>
+                  <ArrowRight aria-hidden="true" className="size-4" />
+                </>
+              )}
             </div>
           </Link>
         ))}
