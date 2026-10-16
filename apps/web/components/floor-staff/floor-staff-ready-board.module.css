@@ -5,234 +5,227 @@
   flex-direction: column;
   gap: 1.25rem;
 }
-
-.surface > :first-child:empty {
+.surface > div:empty {
   display: none;
 }
-
 .toolbar {
   display: grid;
   align-items: center;
   gap: 1rem 1.5rem;
   border-bottom: 1px solid var(--border);
-  padding-bottom: var(--space-xl);
+  padding-bottom: 1.25rem;
 }
-
 .search {
   position: relative;
+  min-width: 0;
   width: 100%;
 }
-
-.sortLabel {
+.tabCount {
+  font-variant-numeric: tabular-nums;
+}
+.queueContext {
   display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 0.375rem;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
   color: var(--muted-foreground);
   font-size: 0.75rem;
   line-height: 1.25rem;
 }
-
-.board {
-  display: grid;
-  align-items: start;
-  gap: 1rem;
-}
-
-.lane {
-  --lane-color: var(--restaurant-color-success-ink);
-  display: flex;
+.queue {
   min-width: 0;
-  height: auto;
-  min-height: 28rem;
-  flex-direction: column;
+  overflow: hidden;
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
   background: var(--card);
-  padding: var(--space-xl);
 }
-
-.lane[data-status="Picked up"] {
-  --lane-color: var(--restaurant-color-info);
-}
-
-.lane[data-status="Served"] {
-  --lane-color: var(--muted-foreground);
-}
-
-.lane[data-selected="false"] {
+.columnLabels {
   display: none;
 }
-
-.laneHeader {
-  display: flex;
-  min-height: 4.5rem;
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 0.625rem;
-  padding-bottom: 0.75rem;
+  gap: 1.25rem;
+  padding: 1.5rem 1.25rem;
 }
-
-.laneCount {
-  display: inline-flex;
-  min-width: 1.5rem;
-  align-items: center;
-  justify-content: center;
-  gap: 0.125rem;
-  border-radius: var(--radius-control);
-  background: var(--muted);
-  padding: 0.125rem 0.375rem;
-  color: var(--muted-foreground);
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 1.25rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.laneBody {
-  flex: 1;
-  min-height: 20rem;
-  border-radius: var(--radius-card);
-  outline: 1px solid transparent;
-  outline-offset: -1px;
-  transition:
-    background-color var(--duration-quick) var(--ease-smooth-out),
-    outline-color var(--duration-quick) var(--ease-smooth-out);
-}
-
-.lane[data-eligible="true"] .laneBody {
-  outline: 1px dashed var(--primary);
-}
-
-.lane[data-over="true"] .laneBody {
-  outline-style: solid;
-  background: color-mix(in srgb, var(--secondary) 55%, transparent);
-}
-
-.ticketStack {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.laneFooter {
-  margin: var(--space-xl) calc(-1 * var(--space-xl)) calc(-1 * var(--space-xl));
-  border-top: 1px solid var(--border);
-  padding: var(--space-sm) var(--space-xl);
-}
-
-.ticketPosition {
-  position: relative;
-}
-
-.dragHint {
-  display: none;
-}
-
-.ticket {
-  position: relative;
-  overflow-wrap: anywhere;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  background: color-mix(in srgb, var(--background) 40%, var(--card));
-  transition:
-    opacity var(--duration-quick) var(--ease-smooth-out),
-    border-color var(--duration-quick) var(--ease-smooth-out);
-}
-
-.ticket:hover {
-  border-color: color-mix(in srgb, var(--foreground) 24%, var(--border));
-}
-
-.ticket[data-draggable="true"] {
-  cursor: grab;
-  touch-action: pan-y;
-}
-
-.ticket[data-draggable="true"]:active {
-  cursor: grabbing;
-}
-
-.ticket a,
-.ticket button {
-  cursor: pointer;
-}
-
-.ticket[data-dragging="true"] {
-  opacity: 0.2;
-  border-style: dashed;
-  border-color: var(--primary);
-}
-
-.ticket:focus-visible {
+.row:focus-visible,
+.receipt:focus-visible {
   outline: 2px solid var(--ring);
-  outline-offset: 3px;
+  outline-offset: -3px;
 }
-
-.emptyLane,
-.dropSlot {
-  display: flex;
-  min-height: 12rem;
-  flex-direction: column;
+.table {
+  min-width: 0;
+}
+.tableLink {
+  display: inline-flex;
+  min-height: 2.75rem;
   align-items: center;
-  justify-content: center;
-  padding: 1.5rem 1rem;
-  text-align: center;
+  gap: 0.375rem;
+  border-radius: 0.25rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-underline-offset: 0.25rem;
+  white-space: nowrap;
 }
-
-.dropSlot {
+.tableLink:hover {
+  text-decoration: underline;
+}
+.tableLink:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+}
+.items {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  min-width: 0;
+}
+.timing {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+}
+.timing > p {
+  max-width: 8rem;
+}
+.actions {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-top: 1px solid var(--border);
+  padding-top: 1rem;
+}
+.actions > button {
+  width: auto;
+  flex: 1 0 auto;
+  max-width: 12rem;
+}
+.amount {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.note {
+  display: flex;
+  align-items: flex-start;
   gap: 0.5rem;
-  border: 1px dashed var(--primary);
-  border-radius: var(--radius-card);
-  background: color-mix(in srgb, var(--primary) 6%, var(--card));
-  color: var(--foreground);
+  margin-top: 1rem;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+}
+.served {
+  display: flex;
+  min-height: 3rem;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--restaurant-color-success-ink);
   font-size: 0.875rem;
   font-weight: 600;
 }
-
-.overlay {
-  pointer-events: none;
-  cursor: grabbing;
-  border-radius: var(--radius-card);
-  box-shadow: 0 18px 44px color-mix(in srgb, var(--foreground) 20%, transparent);
+.receipt {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  min-height: 11rem;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem 1.25rem;
+  background: color-mix(in oklch, var(--restaurant-color-success-soft) 45%, var(--card));
+}
+.receipt > button {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+.receiptIcon,
+.emptyIcon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--muted);
+  color: var(--restaurant-color-success-ink);
+}
+.empty {
+  display: flex;
+  min-height: 22rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2.5rem 1.25rem;
+  text-align: center;
+}
+.emptyIcon {
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-bottom: 1rem;
+  color: var(--muted-foreground);
+}
+.loadMore {
+  display: flex;
+  justify-content: center;
+  border-top: 1px solid var(--border);
+  padding: 1.25rem;
 }
 
-.overlay .ticket {
-  border-color: var(--primary);
-  rotate: -2deg;
-}
-
-@container (min-width: 36rem) {
-  .toolbar {
-    grid-template-columns: minmax(0, 1fr) minmax(15rem, 23rem);
-  }
-}
-
-@container (min-width: 52rem) {
-  .board {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .lane,
-  .lane[data-selected="false"] {
+@container (min-width: 40rem) {
+  .receipt {
     display: flex;
   }
-
-  .mobileFilters {
-    display: none;
-  }
-
-  .dragHint {
-    display: inline-flex;
+}
+@container (min-width: 54rem) {
+  .toolbar {
+    grid-template-columns: minmax(0, 1fr) minmax(15rem, 20rem);
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .laneBody,
-  .ticket {
-    transition: none;
+@container (min-width: 58rem) {
+  .columnLabels,
+  .row {
+    grid-template-columns: 8rem minmax(0, 1fr) 10rem 10.5rem;
+    column-gap: 2rem;
   }
-
-  .overlay .ticket {
-    rotate: none;
+  .columnLabels {
+    display: grid;
+    border-bottom: 1px solid var(--border);
+    background: var(--muted);
+    padding: 1rem 1.5rem;
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+  }
+  .row {
+    min-height: 11rem;
+    padding: 1.5rem;
+  }
+  .items,
+  .timing,
+  .actions {
+    grid-column: auto;
+    grid-row: auto;
+  }
+  .timing {
+    justify-self: start;
+  }
+  .actions {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 0.75rem;
+    border-top: 0;
+    padding-top: 0;
+  }
+  .actions > button {
+    width: 100%;
+    max-width: none;
+  }
+  .served {
+    min-height: auto;
+  }
+  .receipt {
+    padding: 1.5rem;
   }
 }

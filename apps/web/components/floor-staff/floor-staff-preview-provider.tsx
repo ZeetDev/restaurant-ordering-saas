@@ -81,8 +81,19 @@ export function FloorStaffPreviewProvider({ children }: { children: ReactNode })
             const order = orders.find((o) => o.id === id);
             if (!online || !order || !["Ready", "Picked up"].includes(order.status)) return;
             const status = order.status === "Ready" ? "Picked up" : "Served";
+            const updatedAt = Date.now();
             setOrders((current) =>
-              current.map((o) => (o.id === id && o.status === order.status ? { ...o, status } : o)),
+              current.map((o) =>
+                o.id === id && o.status === order.status
+                  ? {
+                      ...o,
+                      status,
+                      ...(status === "Picked up"
+                        ? { pickedUpAt: updatedAt }
+                        : { servedAt: updatedAt }),
+                    }
+                  : o,
+              ),
             );
             setFeedback({
               message: `Preview: ${id} for Table ${order.table} marked ${status.toLowerCase()}.`,
