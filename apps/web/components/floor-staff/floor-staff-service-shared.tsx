@@ -216,7 +216,7 @@ export function FloorOrderRecord({
             {order.status === "Picked up" && (
               <p className="text-xs/5 text-muted-foreground">On the way to the table</p>
             )}
-            {order.status === "Preparing" && (
+            {(order.status === "Accepted" || order.status === "Preparing") && (
               <p className="text-xs/5 text-muted-foreground">Waiting for kitchen</p>
             )}
           </div>

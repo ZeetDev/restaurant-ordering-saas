@@ -16,7 +16,7 @@ export type FloorOrder = {
   table: number;
   items: string;
   total: number;
-  status: "Preparing" | "Ready" | "Picked up" | "Served";
+  status: "Accepted" | "Preparing" | "Ready" | "Picked up" | "Served";
   readyMinutes: number;
   pickedUpAt?: number;
   servedAt?: number;

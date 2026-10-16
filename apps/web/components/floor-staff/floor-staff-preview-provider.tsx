@@ -4,6 +4,11 @@ import { createContext, type ReactNode, useContext, useEffect, useMemo, useState
 
 import { ActivityProvider } from "@workspace/ui/components/activity";
 
+import {
+  createManualOrderSubmitter,
+  type ManualOrderDraft,
+  type ManualOrderResult,
+} from "@/lib/floor-manual-order";
 import { floorStaffActivity } from "@/lib/floor-staff-activity";
 
 import {
@@ -14,6 +19,7 @@ import {
   type FloorRequest,
   type FloorTable,
 } from "@/data/static/floor-staff-dashboard";
+import { floorStaffMenu } from "@/data/static/floor-staff-menu";
 
 type FloorPreview = {
   tables: FloorTable[];
@@ -32,6 +38,11 @@ type FloorPreview = {
   setNoteDraft: (table: number, note: string) => void;
   saveNote: (table: number, note: string) => void;
   startVisit: (table: number, guests: number) => void;
+  manualOrderTable: number | null;
+  setManualOrderTable: (table: number | null) => void;
+  manualOrderDrafts: Record<string, ManualOrderDraft>;
+  setManualOrderDraft: (draft: ManualOrderDraft) => void;
+  submitManualOrder: (draft: ManualOrderDraft) => ManualOrderResult;
 };
 const FloorPreviewContext = createContext<FloorPreview | null>(null);
 
@@ -42,6 +53,9 @@ export function FloorStaffPreviewProvider({ children }: { children: ReactNode })
   const [online, setOnline] = useState(true);
   const [feedback, setFeedback] = useState<FloorPreview["feedback"]>(null);
   const [noteDrafts, setNoteDrafts] = useState<Record<number, string>>({});
+  const [manualOrderTable, setManualOrderTable] = useState<number | null>(null);
+  const [manualOrderDrafts, setManualOrderDrafts] = useState<Record<string, ManualOrderDraft>>({});
+  const [prepareManualOrder] = useState(createManualOrderSubmitter);
   const activities = useMemo(
     () => floorStaffActivity(tables, orders, requests),
     [tables, orders, requests],
@@ -71,6 +85,31 @@ export function FloorStaffPreviewProvider({ children }: { children: ReactNode })
           online,
           feedback,
           noteDrafts,
+          manualOrderTable,
+          setManualOrderTable,
+          manualOrderDrafts,
+          setManualOrderDraft(draft) {
+            setManualOrderDrafts((current) => ({ ...current, [draft.visitId]: draft }));
+          },
+          submitManualOrder(draft) {
+            const table = tables.find((entry) => entry.visitId === draft.visitId);
+            const result = prepareManualOrder(draft, table, floorStaffMenu, online);
+            if (!result.ok) return result;
+            setOrders((current) =>
+              current.some((order) => order.id === result.order.id)
+                ? current
+                : [...current, result.order],
+            );
+            setManualOrderDrafts((current) => ({
+              ...current,
+              [draft.visitId]: { visitId: draft.visitId, key: "", lines: [], note: "" },
+            }));
+            setFeedback({
+              message: `Preview: ${result.order.id} accepted for Table ${result.order.table}.`,
+              table: result.order.table,
+            });
+            return result;
+          },
           setNoteDraft(number, note) {
             setNoteDrafts((current) => ({ ...current, [number]: note }));
           },

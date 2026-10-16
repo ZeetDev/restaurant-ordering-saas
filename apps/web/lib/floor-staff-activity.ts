@@ -28,7 +28,7 @@ export function floorStaffActivity(
         `table-orders:${order.table}`,
         "orders",
         `delivery:${order.status}`,
-        ...(order.status === "Preparing" ? [] : ["ready-to-serve"]),
+        ...(["Accepted", "Preparing"].includes(order.status) ? [] : ["ready-to-serve"]),
       ],
     })),
     ...requests.map((request) => ({

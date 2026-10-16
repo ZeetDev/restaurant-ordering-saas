@@ -13,6 +13,7 @@
     "knip": "knip",
     "typecheck": "turbo typecheck",
     "test:activity": "node --test apps/web/lib/floor-staff-activity.test.mjs packages/ui/src/lib/activity-store.test.mjs packages/ui/src/lib/activity-view.test.mjs",
+    "test:floor-orders": "node --test apps/web/lib/floor-manual-order.test.mjs",
     "tree": "folder-tree",
     "tree:save": "folder-tree --output TREE.md"
   },
