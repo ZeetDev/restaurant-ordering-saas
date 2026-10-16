@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 
+import { useActivity } from "@workspace/ui/components/activity";
 import { Badge } from "@workspace/ui/components/badge";
 import { buttonVariants } from "@workspace/ui/components/button";
 import { ArrowRight } from "lucide-react";
@@ -7,6 +10,7 @@ import type { MouseEventHandler } from "react";
 
 import type { FloorTable } from "@/data/static/floor-staff-dashboard";
 
+import { FloorActivityBadge } from "./floor-staff-activity";
 import { FloorCount, formatFloorMoney } from "./floor-staff-service-shared";
 
 type TableCardTone = "neutral" | "success" | "warning" | "info";
@@ -30,13 +34,19 @@ export function FloorStaffTableCard({
   href,
   onClick,
 }: FloorStaffTableCardProps) {
+  const { unseen } = useActivity();
+  const hasNew = unseen.some((event) => event.groups.includes(`table:${table.number}`));
+  const label = `Open Table ${table.number}, ${status}${hasNew ? ", new activity" : ""}`;
   const className =
     "group flex size-full min-w-0 flex-col overflow-hidden rounded-card border border-border bg-card text-left font-normal text-card-foreground outline-none hover:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
   const content = (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4 sm:px-5 sm:pt-5">
         <div className="min-w-0">
-          <h3 className="text-lg font-bold tracking-tight">Table {table.number}</h3>
+          <h3 className="flex flex-wrap items-center gap-2 text-lg font-bold tracking-tight">
+            Table {table.number}
+            <FloorActivityBadge group={`table:${table.number}`} />
+          </h3>
           <p className="flex flex-wrap items-center gap-x-1.5 text-xs/5 text-muted-foreground">
             <span>Floor A</span>
             <span aria-hidden="true">·</span>
@@ -113,19 +123,14 @@ export function FloorStaffTableCard({
 
   if (href) {
     return (
-      <Link href={href} className={className} aria-label={`Open Table ${table.number}, ${status}`}>
+      <Link href={href} className={className} aria-label={label}>
         {content}
       </Link>
     );
   }
 
   return (
-    <button
-      type="button"
-      className={className}
-      onClick={onClick}
-      aria-label={`Open Table ${table.number}, ${status}`}
-    >
+    <button type="button" className={className} onClick={onClick} aria-label={label}>
       {content}
     </button>
   );

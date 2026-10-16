@@ -7,6 +7,8 @@ import { SlidingNumber } from "@workspace/ui/components/sliding-number";
 import { StaffHeader } from "@workspace/ui/components/staff-header";
 import { BellRing, CheckCheck, Clock3 } from "lucide-react";
 
+import { FloorActivityBadge } from "./floor-staff-activity";
+
 type FloorStaffHeaderProps = {
   title: string;
   description?: string;
@@ -67,6 +69,7 @@ export function FloorStaffHeader({
               className="min-h-(--height-sm) gap-2 px-4 text-sm"
             >
               <CheckCheck aria-hidden="true" className="size-4" />
+              <FloorActivityBadge group="delivery:Ready" interactive />
               <span aria-hidden="true" className="inline-flex items-center gap-1.5">
                 <SlidingNumber value={readyCount} /> ready
               </span>
@@ -79,6 +82,7 @@ export function FloorStaffHeader({
               className="min-h-(--height-sm) gap-2 px-4 text-sm"
             >
               <BellRing aria-hidden="true" className="size-4" />
+              <FloorActivityBadge group="requests:open" interactive />
               <span aria-hidden="true" className="inline-flex items-center gap-1.5">
                 <SlidingNumber value={requestCount} /> {requestCount === 1 ? "request" : "requests"}
               </span>

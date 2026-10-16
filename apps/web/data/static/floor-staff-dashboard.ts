@@ -7,6 +7,7 @@ export type FloorTable = {
   visitId: string | null;
   bill: "open" | "requested" | "settling";
   billRequestedMinutes?: number;
+  billHandedOffAt?: number;
   note: string;
 };
 
@@ -28,6 +29,8 @@ export type FloorRequest = {
   message: string;
   minutes: number;
   completed: boolean;
+  completedAt?: number;
+  revision?: number;
 };
 
 export const floorDashboardTables: FloorTable[] = [

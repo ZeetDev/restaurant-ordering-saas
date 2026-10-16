@@ -1,9 +1,14 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import Link from "next/link";
 
 import { DragDropProvider, DragOverlay, useDraggable, useDroppable } from "@dnd-kit/react";
+import {
+  useActivity,
+  useActivityAcknowledgement,
+  useActivityOpened,
+} from "@workspace/ui/components/activity";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import { Input } from "@workspace/ui/components/input";
@@ -33,6 +38,7 @@ import {
   floorDeliveryPageSize,
 } from "@/data/static/floor-staff-ready";
 
+import { FloorActivityBadge } from "./floor-staff-activity";
 import { useFloorStaffPreview } from "./floor-staff-preview-provider";
 import styles from "./floor-staff-ready-board.module.css";
 import {
@@ -80,7 +86,10 @@ function TicketContent({ order, onAdvance }: { order: FloorOrder; onAdvance?: ()
       </div>
 
       <div className="px-4 pb-4">
-        <p className="text-xs/5 text-muted-foreground tabular-nums">Order #{order.id}</p>
+        <p className="flex flex-wrap items-center gap-2 text-xs/5 text-muted-foreground tabular-nums">
+          Order #{order.id}{" "}
+          <FloorActivityBadge id={`order:${order.id}`} interactive={Boolean(onAdvance)} />
+        </p>
         <FloorOrderItems items={order.items} className="mt-3" />
         {order.note ? (
           <div className="mt-3 flex items-start gap-2 border-t border-dashed border-border pt-3 text-xs/5 text-muted-foreground">
@@ -141,6 +150,8 @@ function OrderTicket({
     disabled: !online || order.status === "Served",
   });
   const draggable = online && order.status !== "Served";
+  const viewedRef = useRef<HTMLElement>(null);
+  useActivityAcknowledgement(viewedRef, [`order:${order.id}`]);
 
   return (
     <motion.div
@@ -150,7 +161,10 @@ function OrderTicket({
       className={styles.ticketPosition}
     >
       <article
-        ref={ref}
+        ref={(element) => {
+          ref(element);
+          viewedRef.current = element;
+        }}
         id={`${boardId}-${order.id}`}
         tabIndex={draggable ? 0 : -1}
         aria-describedby={draggable ? `${boardId}-instructions` : undefined}
@@ -223,6 +237,7 @@ function DeliveryLane({
             <h3 id={headingId} className="text-sm font-bold">
               {lane.status}
             </h3>
+            <FloorActivityBadge group={`delivery:${lane.status}`} count interactive />
             <span className={styles.laneCount}>
               <FloorCount value={orders.length} />
               {searching ? (
@@ -309,6 +324,7 @@ function DeliveryLane({
 }
 
 export function FloorStaffReadyQueue() {
+  const { acknowledge } = useActivity();
   const { orders, online, advanceOrder, feedback } = useFloorStaffPreview();
   const [selected, setSelected] = useState<DeliveryStatus>("Ready");
   const [search, setSearch] = useState("");
@@ -336,8 +352,18 @@ export function FloorStaffReadyQueue() {
       order.items.toLowerCase().includes(query),
   );
 
+  useActivityOpened(
+    visibleOrders
+      .filter((order) => order.status === selected)
+      .sort((a, b) => b.readyMinutes - a.readyMinutes)
+      .slice(0, limits[selected])
+      .map((order) => `order:${order.id}`),
+    `${selected}:${limits[selected]}`,
+  );
+
   function moveOrder(order: FloorOrder) {
     if (!online || (order.status !== "Ready" && order.status !== "Picked up")) return;
+    acknowledge([`order:${order.id}`]);
     const next = order.status === "Ready" ? "Picked up" : "Served";
     // Commit before dnd-kit's drop animation measures the destination ticket.
     const destinationIndex = [...visibleOrders.filter((item) => item.status === next), order]
@@ -415,10 +441,20 @@ export function FloorStaffReadyQueue() {
                 size="sm"
                 variant={selected === lane.status ? "default" : "outline"}
                 aria-pressed={selected === lane.status}
-                onClick={() => setSelected(lane.status)}
+                onClick={() => {
+                  acknowledge(
+                    visibleOrders
+                      .filter((order) => order.status === lane.status)
+                      .sort((a, b) => b.readyMinutes - a.readyMinutes)
+                      .slice(0, limits[lane.status])
+                      .map((order) => `order:${order.id}`),
+                  );
+                  setSelected(lane.status);
+                }}
                 className="gap-2"
               >
                 {lane.status}
+                <FloorActivityBadge group={`delivery:${lane.status}`} />
                 <FloorCount value={orders.filter((order) => order.status === lane.status).length} />
               </Button>
             ))}

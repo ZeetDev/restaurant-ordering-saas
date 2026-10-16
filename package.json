@@ -12,6 +12,7 @@
     "format:check": "prettier --check .",
     "knip": "knip",
     "typecheck": "turbo typecheck",
+    "test:activity": "node --test apps/web/lib/floor-staff-activity.test.mjs packages/ui/src/lib/activity-store.test.mjs packages/ui/src/lib/activity-view.test.mjs",
     "tree": "folder-tree",
     "tree:save": "folder-tree --output TREE.md"
   },

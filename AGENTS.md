@@ -128,6 +128,57 @@ consistent across the shell and screens. Use static fixtures for design previews
 connecting real operations, use server-authorized state and commands for transitions,
 locks, and success, with duplicate-action protection and recovery that preserves work.
 
+## Unseen activity badges (all pages and roles)
+
+Use the shared red activity badge convention whenever new or changed information needs a
+user's attention. Apply it consistently as pages and roles are implemented. A red badge
+means **unseen information**, independently of workflow status or outstanding work.
+Checking an item clears its badge, not its Ready/Open/Completed status or workload count.
+
+- Reuse `ActivityProvider`, `ActivityBadge`, `ActivityRecord`, `useActivity`, and
+  `useActivityAcknowledgement` and `useActivityOpened` from `@workspace/ui/components/activity`, with event types and
+  persistence from `@workspace/ui/lib/activity-store`. Do not create page-local unread
+  flags or separate badge storage systems.
+- Supply stable event/resource IDs and meaningful revisions. New orders, requests,
+  status/content updates, completion results, and bill handoffs can create unseen
+  activity. Prefer authoritative event IDs or server revision numbers in real
+  operations. Elapsed time, sorting, filtering, polling, and ordinary rerenders must
+  never create a new revision. Deduplicate reconnects and repeated events.
+- Aggregate unseen items into the relevant desktop/mobile navigation, tabs, dashboard
+  summaries, and table/group markers. Mark the corresponding record too. Existing
+  operational counts remain separate; never use outstanding totals as unread counts.
+- Acknowledge only on an explicit click/tap (including keyboard activation) of the
+  badge/item, or when the user opens its page, details, tab, or loaded batch. Never clear
+  badges on hover, focus alone, scrolling, viewport visibility, elapsed time, or merely
+  receiving an update while the page is open. `useActivityOpened` acknowledges only the
+  current snapshot for an explicit opening key; later arrivals stay unread until another
+  click or opening. Keep hidden tabs, filtered records, unloaded batches, and drag
+  overlays unread. Actions can acknowledge their previous revision with
+  `useActivity().acknowledge`; new resulting revisions need a click or explicit opening.
+- Keep acknowledgements across navigation, refreshes, and browser tabs. Every provider
+  scope must identify environment (preview/live), restaurant, authenticated user, role,
+  and any required floor/visit boundary. Never share one live user's read state with
+  another user, restaurant, or role. The floor preview uses an explicitly separate demo
+  scope. Blocked/full storage must not break the workflow; session-only reads may be
+  used as a fallback. Cross-device reads require server persistence when live data is
+  implemented; localStorage is only browser persistence, never operational truth.
+- Use a red dot plus the visible `New` label on ordinary markers and readable
+  screen-reader text. A compact dot is permitted on constrained icon controls with an
+  accessible label. Never convey unread state by color alone. Numeric unseen badges
+  use `SlidingNumber` with a static screen-reader value. Standalone dismissible badges
+  use `ActivityBadge.onAcknowledge` (or `FloorActivityBadge interactive`) with a keyboard
+  accessible 44-pixel target. Inside existing links/buttons, keep the badge a span and
+  let the parent open/acknowledge the item; never nest buttons. Avoid blinking/pulsing alerts.
+- Keep preview events derived from fixtures under `apps/web/data/static/` and preview
+  actions. Do not invent live arrivals, simulate server success, send real operations,
+  or mistake seeing an activity for accepting/completing an order, request, or payment.
+
+The floor staff adapter is `apps/web/lib/floor-staff-activity.ts`; its group/record
+markers are in `apps/web/components/floor-staff/floor-staff-activity.tsx`. Use this
+pattern when wiring other roles to their own authorized data and audience scope.
+Run `pnpm test:activity` on Node 22.18+ to check persistence, audience isolation,
+view acknowledgement, and the floor event adapter.
+
 ## Static UI data and shared implementation
 
 - Store reusable static or mock application data under `apps/web/data/static/`. Keep it

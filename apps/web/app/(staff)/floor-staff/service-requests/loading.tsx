@@ -1,5 +1,5 @@
-import { FloorStaffQueueLoading } from "@/components/floor-staff/floor-staff-queue-loading";
+import { FloorStaffRequestsLoading } from "@/components/floor-staff/floor-staff-requests-loading";
 
 export default function ServiceRequestsLoading() {
-  return <FloorStaffQueueLoading label="Loading service requests" />;
+  return <FloorStaffRequestsLoading />;
 }

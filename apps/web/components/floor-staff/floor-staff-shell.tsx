@@ -3,6 +3,7 @@
 import { type ReactNode, useEffect, useId, useState } from "react";
 import { usePathname } from "next/navigation";
 
+import { useActivity } from "@workspace/ui/components/activity";
 import { AppFooter } from "@workspace/ui/components/app-footer";
 import { StaffAppShell } from "@workspace/ui/components/app-shell";
 import { Button } from "@workspace/ui/components/button";
@@ -22,6 +23,8 @@ import { FloorStaffSidebar } from "@/components/floor-staff/floor-staff-sidebar"
 
 import { floorStaffHeaderPreview, floorStaffNavigation } from "@/data/static/floor-staff";
 
+import { FloorActivityBadge } from "./floor-staff-activity";
+
 export function FloorStaffShell({ children }: { children: ReactNode }) {
   return (
     <FloorStaffPreviewProvider>
@@ -31,6 +34,7 @@ export function FloorStaffShell({ children }: { children: ReactNode }) {
 }
 
 function FloorStaffShellContent({ children }: { children: ReactNode }) {
+  const { unseen } = useActivity();
   const { readyCount, requestCount } = useFloorStaffPreview();
   const pathname = usePathname();
   const [navigationOpen, setNavigationOpen] = useState(false);
@@ -74,20 +78,42 @@ function FloorStaffShellContent({ children }: { children: ReactNode }) {
                   variant="outline"
                   size="icon-sm"
                   className="hidden lg:inline-flex"
-                  aria-label={sidebarExpanded ? "Hide sidebar" : "Show sidebar"}
+                  aria-label={
+                    sidebarExpanded
+                      ? "Hide sidebar"
+                      : unseen.length
+                        ? "Show sidebar, new activity"
+                        : "Show sidebar"
+                  }
                   title={sidebarExpanded ? "Hide sidebar" : "Show sidebar"}
                   aria-expanded={sidebarExpanded}
                   aria-controls={sidebarId}
                   onClick={() => setSidebarExpanded((expanded) => !expanded)}
                 >
-                  {sidebarExpanded ? (
-                    <PanelLeftClose aria-hidden="true" className="size-5" />
-                  ) : (
-                    <PanelRightClose aria-hidden="true" className="size-5" />
-                  )}
+                  <span className="relative">
+                    {sidebarExpanded ? (
+                      <PanelLeftClose aria-hidden="true" className="size-5" />
+                    ) : (
+                      <PanelRightClose aria-hidden="true" className="size-5" />
+                    )}
+                    {!sidebarExpanded && (
+                      <span className="absolute -top-1 -right-1 flex">
+                        <FloorActivityBadge group="dashboard" compact />
+                      </span>
+                    )}
+                  </span>
                 </Button>
-                <NavigationDrawerTrigger>
-                  <Menu aria-hidden="true" className="size-5" />
+                <NavigationDrawerTrigger
+                  label={
+                    unseen.length ? "Open floor navigation, new activity" : "Open floor navigation"
+                  }
+                >
+                  <span className="relative">
+                    <Menu aria-hidden="true" className="size-5" />
+                    <span className="absolute -top-1 -right-1 flex">
+                      <FloorActivityBadge group="dashboard" compact />
+                    </span>
+                  </span>
                 </NavigationDrawerTrigger>
               </>
             }

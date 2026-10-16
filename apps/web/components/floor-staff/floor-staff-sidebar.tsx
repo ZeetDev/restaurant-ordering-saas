@@ -21,6 +21,8 @@ import { useFloorStaffPreview } from "@/components/floor-staff/floor-staff-previ
 
 import { floorStaffHeaderPreview, floorStaffNavigation } from "@/data/static/floor-staff";
 
+import { FloorActivityBadge } from "./floor-staff-activity";
+
 const navigationIcons = {
   dashboard: LayoutDashboard,
   ready: HandPlatter,
@@ -148,6 +150,7 @@ export function FloorStaffSidebar({
                 >
                   <Icon aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.75} />
                   <span className="min-w-0 flex-1 wrap-anywhere">{item.label}</span>
+                  <FloorActivityBadge group={item.segment || "dashboard"} />
                   {count !== undefined ? (
                     <>
                       <Badge

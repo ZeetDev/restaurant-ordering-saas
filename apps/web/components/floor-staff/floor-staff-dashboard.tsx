@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 
+import { useActivity } from "@workspace/ui/components/activity";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import {
@@ -48,6 +49,8 @@ import { FloorStaffTableCard } from "@/components/floor-staff/floor-staff-table-
 
 import { floorBillHandoffImage } from "@/data/static/floor-staff";
 import type { FloorTable } from "@/data/static/floor-staff-dashboard";
+
+import { FloorActivityBadge } from "./floor-staff-activity";
 
 const rupees = (value: number) =>
   new Intl.NumberFormat("en-IN", {
@@ -180,6 +183,7 @@ function PriorityQueueCard({
 }
 
 function VisitDetail({ table }: { table: FloorTable }) {
+  const { acknowledge } = useActivity();
   const {
     orders,
     requests,
@@ -348,7 +352,14 @@ function VisitDetail({ table }: { table: FloorTable }) {
                         {rupees(order.total)}
                       </span>
                       {["Ready", "Picked up"].includes(order.status) && (
-                        <Button size="sm" disabled={!online} onClick={() => advanceOrder(order.id)}>
+                        <Button
+                          size="sm"
+                          disabled={!online}
+                          onClick={() => {
+                            acknowledge([`order:${order.id}`]);
+                            advanceOrder(order.id);
+                          }}
+                        >
                           {order.status === "Ready" ? "Pick up" : "Mark served"}
                           <Check aria-hidden="true" />
                         </Button>
@@ -386,7 +397,10 @@ function VisitDetail({ table }: { table: FloorTable }) {
                       variant="outline"
                       size="sm"
                       disabled={!online}
-                      onClick={() => completeRequest(request.id)}
+                      onClick={() => {
+                        acknowledge([`request:${request.id}`]);
+                        completeRequest(request.id);
+                      }}
                     >
                       Complete <Check aria-hidden="true" />
                     </Button>
@@ -453,6 +467,7 @@ function VisitDetail({ table }: { table: FloorTable }) {
 }
 
 export function FloorStaffDashboard() {
+  const { acknowledge } = useActivity();
   const router = useRouter();
   const {
     tables,
@@ -740,7 +755,20 @@ export function FloorStaffDashboard() {
               <metric.icon className="size-5" strokeWidth={1.8} />
             </span>
             <div className="min-w-0 flex-1">
-              <span className="block text-sm font-semibold text-foreground">{metric.label}</span>
+              <span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-foreground">
+                {metric.label}
+                <FloorActivityBadge
+                  group={
+                    metric.target === "ready"
+                      ? "ready-to-serve"
+                      : metric.target === "requests"
+                        ? "service-requests"
+                        : metric.target === "bills"
+                          ? "bill-handoff"
+                          : "dashboard"
+                  }
+                />
+              </span>
               <span className="mt-1 block text-xs font-normal text-muted-foreground">
                 {metric.detail}
               </span>
@@ -883,6 +911,7 @@ export function FloorStaffDashboard() {
                         Table {order.table}
                       </Button>
                       <span className="text-xs font-semibold tabular-nums">#{order.id}</span>
+                      <FloorActivityBadge id={`order:${order.id}`} interactive />
                     </div>
                     <FloorOrderItems items={order.items} className="mt-2" />
                     {order.note && (
@@ -900,7 +929,10 @@ export function FloorStaffDashboard() {
                       className="mt-3 w-full"
                       disabled={!online}
                       aria-label={`${order.status === "Ready" ? "Pick up" : "Mark served"} order ${order.id} for Table ${order.table}`}
-                      onClick={() => advanceOrder(order.id)}
+                      onClick={() => {
+                        acknowledge([`order:${order.id}`]);
+                        advanceOrder(order.id);
+                      }}
                     >
                       {order.status === "Ready" ? "Pick up" : "Mark served"}
                       <Check aria-hidden="true" />
@@ -953,7 +985,10 @@ export function FloorStaffDashboard() {
                         className="size-9 shrink-0 object-contain"
                       />
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold">{request.label}</p>
+                        <p className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+                          {request.label}{" "}
+                          <FloorActivityBadge id={`request:${request.id}`} interactive />
+                        </p>
                         <p className="mt-1 text-xs/5 text-muted-foreground">{request.message}</p>
                       </div>
                     </div>
@@ -963,7 +998,10 @@ export function FloorStaffDashboard() {
                       className="mt-3 w-full"
                       disabled={!online}
                       aria-label={`Complete ${request.label} for Table ${request.table}`}
-                      onClick={() => completeRequest(request.id)}
+                      onClick={() => {
+                        acknowledge([`request:${request.id}`]);
+                        completeRequest(request.id);
+                      }}
                     >
                       Complete request <Check aria-hidden="true" />
                     </Button>
@@ -1001,7 +1039,10 @@ export function FloorStaffDashboard() {
                         className="size-9 shrink-0 object-contain"
                       />
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold">Table {table.number}</p>
+                        <p className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+                          Table {table.number}{" "}
+                          <FloorActivityBadge id={`bill:${table.number}`} interactive />
+                        </p>
                         <p className="mt-1 text-xs text-muted-foreground tabular-nums">
                           {rupees(
                             orders

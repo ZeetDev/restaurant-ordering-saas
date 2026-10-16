@@ -20,11 +20,17 @@ function NavigationDrawer({
   );
 }
 
-function NavigationDrawerTrigger({ children }: { children: ReactNode }) {
+function NavigationDrawerTrigger({
+  children,
+  label = "Open floor navigation",
+}: {
+  children: ReactNode;
+  label?: string;
+}) {
   return (
     <Dialog.Trigger
       render={<Button variant="outline" size="icon-sm" className="lg:hidden" />}
-      aria-label="Open floor navigation"
+      aria-label={label}
     >
       {children}
     </Dialog.Trigger>
