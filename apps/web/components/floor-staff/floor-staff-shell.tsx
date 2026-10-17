@@ -67,9 +67,11 @@ function FloorStaffShellContent({ children }: { children: ReactNode }) {
             readyCount={readyCount}
             requestCount={requestCount}
             title={
-              pathname.startsWith("/floor-staff/tables/")
-                ? "Table Visit Detail"
-                : (currentPage?.label ?? floorStaffHeaderPreview.title)
+              pathname === "/floor-staff/design-states"
+                ? "Design States"
+                : pathname.startsWith("/floor-staff/tables/")
+                  ? "Table Visit Detail"
+                  : (currentPage?.label ?? floorStaffHeaderPreview.title)
             }
             description={currentPage?.description ?? floorStaffHeaderPreview.description}
             navigationTrigger={
@@ -98,7 +100,7 @@ function FloorStaffShellContent({ children }: { children: ReactNode }) {
                     )}
                     {!sidebarExpanded && (
                       <span className="absolute -top-1 -right-1 flex">
-                        <FloorActivityBadge group="dashboard" compact />
+                        <FloorActivityBadge compact />
                       </span>
                     )}
                   </span>
@@ -111,7 +113,7 @@ function FloorStaffShellContent({ children }: { children: ReactNode }) {
                   <span className="relative">
                     <Menu aria-hidden="true" className="size-5" />
                     <span className="absolute -top-1 -right-1 flex">
-                      <FloorActivityBadge group="dashboard" compact />
+                      <FloorActivityBadge compact />
                     </span>
                   </span>
                 </NavigationDrawerTrigger>

@@ -183,6 +183,7 @@ function PriorityQueueCard({
 }
 
 function VisitDetail({ table }: { table: FloorTable }) {
+  const router = useRouter();
   const { acknowledge } = useActivity();
   const {
     orders,
@@ -194,9 +195,12 @@ function VisitDetail({ table }: { table: FloorTable }) {
     handoffBill,
     saveNote,
     startVisit,
+    noteDrafts,
+    setNoteDraft,
   } = useFloorStaffPreview();
   const [confirmBill, setConfirmBill] = useState(false);
-  const [note, setNote] = useState(table.note);
+  const [handoffError, setHandoffError] = useState("");
+  const note = noteDrafts[table.number] ?? table.note;
   const [guests, setGuests] = useState("2");
   const tableOrders = orders.filter((order) => order.table === table.number);
   const tableRequests = requests.filter(
@@ -245,15 +249,25 @@ function VisitDetail({ table }: { table: FloorTable }) {
           <p className="text-sm/6 text-muted-foreground">
             Design preview: this changes sample visit state only.
           </p>
+          {handoffError && (
+            <Notice tone="error" role="alert">
+              {handoffError}
+            </Notice>
+          )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setConfirmBill(false)}>
               Go back
             </Button>
             <Button
-              disabled={!online}
+              disabled={
+                !online || unserved || tableOrders.length === 0 || table.bill === "settling"
+              }
               onClick={() => {
-                handoffBill(table.number);
-                setConfirmBill(false);
+                if (handoffBill(table.number)) setConfirmBill(false);
+                else
+                  setHandoffError(
+                    "This bill could not be handed off. Check your connection and serve outstanding orders, then try again.",
+                  );
               }}
             >
               Confirm handoff <ArrowRight aria-hidden="true" />
@@ -290,7 +304,10 @@ function VisitDetail({ table }: { table: FloorTable }) {
           </div>
           <Button
             disabled={!online || invalidGuests}
-            onClick={() => startVisit(table.number, guestCount)}
+            onClick={() => {
+              if (startVisit(table.number, guestCount))
+                router.push(`/floor-staff/tables/${table.number}`);
+            }}
           >
             Start preview visit <ArrowRight aria-hidden="true" />
           </Button>
@@ -416,7 +433,7 @@ function VisitDetail({ table }: { table: FloorTable }) {
             <Textarea
               id="floor-visit-note"
               value={note}
-              onChange={(event) => setNote(event.target.value)}
+              onChange={(event) => setNoteDraft(table.number, event.target.value)}
               maxLength={500}
               placeholder="Details to help the floor team…"
               className="mt-2 min-h-24"
@@ -450,9 +467,12 @@ function VisitDetail({ table }: { table: FloorTable }) {
               <Button
                 className="w-full"
                 variant="outline"
-                disabled={!online || unserved}
+                disabled={!online || unserved || tableOrders.length === 0}
                 aria-describedby={unserved ? "handoff-help" : undefined}
-                onClick={() => setConfirmBill(true)}
+                onClick={() => {
+                  setHandoffError("");
+                  setConfirmBill(true);
+                }}
               >
                 <ReceiptText aria-hidden="true" />
                 {table.bill === "requested" ? "Hand bill to cashier" : "Request bill handoff"}
@@ -886,16 +906,21 @@ export function FloorStaffDashboard() {
           <section className="scroll-mt-56 xl:scroll-mt-36" aria-labelledby="floor-ready-title">
             <PriorityQueueCard
               titleId="floor-ready-title"
-              title="Ready to serve"
+              title="Food delivery"
               description="Oldest first. Pick up, deliver, then mark served."
               itemCount={readyOrders.length}
-              emptyMessage="All ready orders have been served. New pickups will appear here."
-              viewAllLabel="Show all ready orders"
+              emptyMessage="All food has been delivered. New pickups will appear here."
+              viewAllLabel="Show all delivery orders"
               viewAllBadgeVariant="success"
               badge={
-                <Badge variant="success" size="lg">
-                  <Count value={readyCount} /> ready
-                </Badge>
+                <div className="flex flex-wrap gap-2">
+                  <Badge variant="success" size="lg">
+                    <Count value={readyCount} /> ready
+                  </Badge>
+                  <Badge variant="info" size="lg">
+                    <Count value={readyOrders.length - readyCount} /> in delivery
+                  </Badge>
+                </div>
               }
             >
               <ul className="divide-y divide-border [&>li]:py-5 [&>li:first-child]:pt-0 [&>li:last-child]:pb-0">

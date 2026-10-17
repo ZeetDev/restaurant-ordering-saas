@@ -1,0 +1,309 @@
+.surface {
+  container-type: inline-size;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+.surface > div:empty {
+  display: none;
+}
+.back {
+  align-self: flex-start;
+  margin-left: -0.75rem;
+  margin-bottom: -0.75rem;
+}
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+.identity {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 1rem;
+}
+.tableNumber {
+  display: grid;
+  width: 3.5rem;
+  height: 3.5rem;
+  flex-shrink: 0;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-inset);
+  background: var(--muted);
+  color: var(--foreground);
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.metadata {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-top: 0.625rem;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+.metadata > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  border-block: 1px solid var(--border);
+  padding-block: 1rem;
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+}
+.summaryMain,
+.summaryCounts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+}
+.summaryMain {
+  gap: 0.625rem;
+  font-weight: 600;
+}
+.summaryCounts {
+  color: var(--muted-foreground);
+}
+.summaryCounts > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+.layout {
+  display: grid;
+  min-width: 0;
+  align-items: start;
+  gap: 1.5rem;
+}
+.ledger {
+  min-width: 0;
+}
+.tabs {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 1rem;
+}
+.ledgerContext {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding-block: 1rem;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+}
+.records {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--card);
+}
+.records > li + li {
+  border-top: 1px solid var(--border);
+}
+.order {
+  display: grid;
+  min-width: 0;
+  gap: 1rem;
+  padding: 1.25rem;
+}
+.orderHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.orderItems {
+  min-width: 0;
+}
+.kitchenNote {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+  overflow-wrap: anywhere;
+}
+.orderFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-top: 1px solid var(--border);
+  padding-top: 1rem;
+}
+.amount {
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.orderTiming {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: 0.375rem;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+}
+.served {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--restaurant-color-success-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.sidebar {
+  display: grid;
+  min-width: 0;
+  gap: 1.5rem;
+}
+.bill,
+.note {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 1.25rem;
+  background: var(--card);
+}
+.billHeading {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 1.25rem;
+}
+.billLines {
+  display: grid;
+  gap: 1rem;
+  padding-block: 1.25rem;
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+}
+.billLine {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  border-top: 1px dashed var(--border);
+  padding-top: 1.25rem;
+}
+.totalAmount {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+}
+.handoff {
+  margin-top: 1.25rem;
+  border-top: 1px solid var(--border);
+  padding-top: 1.25rem;
+}
+.roleNote {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+}
+.noteFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+.request {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem;
+}
+.requestMessage {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+  overflow-wrap: anywhere;
+}
+@container (max-width: 30rem) {
+  .identity {
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+  .tableNumber {
+    width: 2.75rem;
+    height: 2.75rem;
+    font-size: 1.125rem;
+  }
+  .heading > button,
+  .heading > a {
+    width: 100%;
+  }
+  .orderFooter > button,
+  .request button {
+    width: 100%;
+  }
+}
+@container (min-width: 58rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 21rem;
+  }
+  .order {
+    grid-template-columns: minmax(0, 1fr) 11rem;
+    gap: 1.25rem 2rem;
+    padding: 1.5rem;
+  }
+  .orderHeader {
+    grid-column: 1 / -1;
+  }
+  .orderFooter {
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: space-between;
+    border-top: 0;
+    border-left: 1px solid var(--border);
+    padding: 0 0 0 1.25rem;
+    text-align: right;
+  }
+  .orderTiming {
+    justify-content: flex-end;
+  }
+  .sidebar {
+    position: sticky;
+    top: 7rem;
+  }
+  .bill,
+  .note,
+  .request {
+    padding: 1.5rem;
+  }
+}

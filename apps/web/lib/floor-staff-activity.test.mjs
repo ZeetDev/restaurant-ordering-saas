@@ -8,6 +8,26 @@ import {
 } from "../data/static/floor-staff-dashboard.ts";
 
 import { floorStaffActivity } from "./floor-staff-activity.ts";
+import { floorHistoryRecords } from "../data/static/floor-staff-history.ts";
+
+test("history activity stays separate from workload and renews only for meaningful changes", () => {
+  const record = floorHistoryRecords[0];
+  const eventFor = (entry) => floorStaffActivity([], [], [], [entry])[0];
+  const original = eventFor(record);
+  assert.equal(original.id, `history:${record.id}`);
+  assert.deepEqual(original.groups, ["history"]);
+  assert.equal(
+    eventFor({ ...record, occurredAt: "2026-10-17T15:00:00+05:30" }).revision,
+    original.revision,
+  );
+  for (const change of [
+    { amount: record.amount + 1 },
+    { title: "Corrected service record" },
+    { resultLabel: "Corrected" },
+  ]) {
+    assert.notEqual(eventFor({ ...record, ...change }).revision, original.revision);
+  }
+});
 
 const build = (
   tables = floorDashboardTables,

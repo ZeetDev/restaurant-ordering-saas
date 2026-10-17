@@ -436,7 +436,7 @@ export function CustomerCartScreen({
                     Special instructions
                   </label>
                   <Textarea
-                    className="mt-2 rounded-inset"
+                    className="mt-2"
                     id="order-notes"
                     maxLength={customerCartPricing.instructionLimit}
                     onChange={(event) => setCheckoutDetails({ instructions: event.target.value })}

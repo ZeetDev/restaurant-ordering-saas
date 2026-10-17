@@ -286,7 +286,7 @@ export function FloorStaffManualOrder() {
                 </SelectContent>
               </Select>
             </Field>
-            <div className="min-w-0 flex-1">
+            <div className={styles.tableHelp}>
               <p id="manual-table-help" className="text-sm/6 text-muted-foreground">
                 {table?.visitId ? (
                   <>
@@ -306,10 +306,16 @@ export function FloorStaffManualOrder() {
               )}
             </div>
             {table?.visitId && (
-              <Badge variant={canOrder ? "success" : "warning"} size="lg">
-                {canOrder ? <CheckCheck aria-hidden="true" /> : <LockKeyhole aria-hidden="true" />}
-                {canOrder ? "Active visit" : "Ordering locked"}
-              </Badge>
+              <div className={styles.tableStatus}>
+                <Badge variant={canOrder ? "success" : "warning"} size="lg">
+                  {canOrder ? (
+                    <CheckCheck aria-hidden="true" />
+                  ) : (
+                    <LockKeyhole aria-hidden="true" />
+                  )}
+                  {canOrder ? "Active visit" : "Ordering locked"}
+                </Badge>
+              </div>
             )}
           </section>
           {table && !canOrder && (
@@ -525,7 +531,16 @@ export function FloorStaffManualOrder() {
                     <ul className={styles.draftLines}>
                       {lines.map((line) => (
                         <li key={line.itemId}>
-                          <div className="flex items-start justify-between gap-3">
+                          <div className={styles.draftLineHeader}>
+                            <Image
+                              src={line.item.image}
+                              alt=""
+                              width={48}
+                              height={48}
+                              sizes="48px"
+                              draggable={false}
+                              className={styles.draftLineImage}
+                            />
                             <h3 className="min-w-0 text-sm/6 font-semibold wrap-anywhere">
                               {line.item.name}
                             </h3>
@@ -561,7 +576,7 @@ export function FloorStaffManualOrder() {
                                       ? floorManualOrderLimits.quantity
                                       : line.quantity
                                   }
-                                  size="md"
+                                  size="sm"
                                 />
                                 <Button
                                   variant="ghost"

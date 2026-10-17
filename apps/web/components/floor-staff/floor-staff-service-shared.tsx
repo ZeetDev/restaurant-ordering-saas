@@ -17,6 +17,7 @@ import {
   Clock3,
   HandPlatter,
   Info,
+  Truck,
   WifiOff,
 } from "lucide-react";
 
@@ -150,7 +151,9 @@ export function FloorOrderStatus({ status }: { status: FloorOrder["status"] }) {
         ? HandPlatter
         : status === "Served"
           ? CheckCheck
-          : Check;
+          : status === "Picked up"
+            ? Truck
+            : Check;
   return (
     <Badge
       size="lg"

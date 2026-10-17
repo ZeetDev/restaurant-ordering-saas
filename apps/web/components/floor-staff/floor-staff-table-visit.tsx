@@ -30,7 +30,10 @@ import {
   ArrowRight,
   BellRing,
   Check,
+  CheckCheck,
   Clock3,
+  HandPlatter,
+  Info,
   LockKeyhole,
   Plus,
   ReceiptText,
@@ -39,17 +42,93 @@ import {
   Users,
 } from "lucide-react";
 
-import type { FloorTable } from "@/data/static/floor-staff-dashboard";
+import type { FloorOrder, FloorTable } from "@/data/static/floor-staff-dashboard";
 
 import { FloorActivityBadge } from "./floor-staff-activity";
 import { useFloorStaffPreview } from "./floor-staff-preview-provider";
+import { FloorStaffRequestComposer } from "./floor-staff-request-composer";
 import {
   FloorCount,
   FloorEmpty,
-  FloorOrderRecord,
+  FloorMoney,
+  FloorOrderItems,
+  FloorOrderStatus,
   FloorPreviewNotice,
-  formatFloorMoney,
 } from "./floor-staff-service-shared";
+import styles from "./floor-staff-table-visit.module.css";
+
+function VisitOrder({ order }: { order: FloorOrder }) {
+  const { advanceOrder, online } = useFloorStaffPreview();
+  const { acknowledge } = useActivity();
+  const actionable = order.status === "Ready" || order.status === "Picked up";
+  return (
+    <ActivityRecord ids={[`order:${order.id}`]}>
+      <article className={styles.order} aria-label={`Order ${order.id}`}>
+        <div className={styles.orderHeader}>
+          <h3 className="flex flex-wrap items-center gap-2 text-base font-bold tabular-nums">
+            #{order.id}
+            <FloorActivityBadge id={`order:${order.id}`} interactive />
+          </h3>
+          <FloorOrderStatus status={order.status} />
+        </div>
+        <div className={styles.orderItems}>
+          <FloorOrderItems items={order.items} />
+          {order.note && (
+            <p className={styles.kitchenNote}>
+              <Info aria-hidden="true" className="mt-1 size-4 shrink-0" />
+              <span>
+                <span className="font-semibold">Kitchen note: </span>
+                {order.note}
+              </span>
+            </p>
+          )}
+        </div>
+        <div className={styles.orderFooter}>
+          <div>
+            <p className={styles.amount}>
+              <FloorMoney value={order.total} />
+            </p>
+            <p className={styles.orderTiming}>
+              {order.status === "Ready" && (
+                <Clock3 aria-hidden="true" className="size-3.5 shrink-0" />
+              )}
+              {order.status === "Ready"
+                ? `Ready ${order.readyMinutes} min ago`
+                : order.status === "Picked up"
+                  ? "On the way to the table"
+                  : order.status === "Served"
+                    ? "Delivered to table"
+                    : "Waiting for kitchen"}
+            </p>
+          </div>
+          {actionable ? (
+            <Button
+              variant="outline"
+              disabled={!online}
+              onClick={() => {
+                acknowledge([`order:${order.id}`]);
+                advanceOrder(order.id);
+              }}
+              aria-label={`${order.status === "Ready" ? "Pick up" : "Mark served"} order ${order.id}`}
+            >
+              {order.status === "Ready" ? (
+                <HandPlatter aria-hidden="true" />
+              ) : (
+                <CheckCheck aria-hidden="true" />
+              )}
+              {order.status === "Ready" ? "Pick up order" : "Mark served"}
+            </Button>
+          ) : order.status === "Served" ? (
+            <span className={styles.served}>
+              <CheckCheck aria-hidden="true" className="size-4" />
+              Served
+            </span>
+          ) : null}
+        </div>
+      </article>
+    </ActivityRecord>
+  );
+}
 
 export function FloorStaffTableVisit({ tableNumber }: { tableNumber: number }) {
   const { tables } = useFloorStaffPreview();
@@ -84,6 +163,7 @@ function TableVisit({ table }: { table: FloorTable }) {
     handoffBill,
     noteDrafts,
     setNoteDraft,
+    setManualOrderTable,
   } = useFloorStaffPreview();
   const [tab, setTab] = useState("orders");
   const [confirmBill, setConfirmBill] = useState(false);
@@ -95,6 +175,8 @@ function TableVisit({ table }: { table: FloorTable }) {
   const openRequests = tableRequests.filter((request) => !request.completed);
   const total = tableOrders.reduce((sum, order) => sum + order.total, 0);
   const unserved = tableOrders.filter((order) => order.status !== "Served").length;
+  const ready = tableOrders.filter((order) => order.status === "Ready").length;
+  const served = tableOrders.length - unserved;
   const invalidGuests =
     !Number.isInteger(Number(guests)) || Number(guests) < 1 || Number(guests) > table.seats;
   const locked = table.bill === "settling";
@@ -112,76 +194,89 @@ function TableVisit({ table }: { table: FloorTable }) {
   );
 
   return (
-    <div className="space-y-6 p-5 sm:p-6 lg:p-8">
+    <div className={`${styles.surface} p-5 sm:p-6 lg:p-8`}>
       <Button
         render={<Link href="/floor-staff" />}
         nativeButton={false}
         role="link"
         variant="ghost"
         size="sm"
-        className="-ml-3"
+        className={styles.back}
       >
         <ArrowLeft aria-hidden="true" />
         Floor service
       </Button>
       <FloorPreviewNotice />
       <ActivityRecord ids={[`visit:${table.number}`]}>
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <div className="flex flex-wrap items-center gap-3">
-              <h2 className="text-title font-bold">Table {table.number}</h2>
-              <FloorActivityBadge id={`visit:${table.number}`} interactive />
-              <Badge
-                size="lg"
-                variant={
-                  !table.visitId
-                    ? "neutral"
-                    : locked || table.bill === "requested"
-                      ? "warning"
-                      : "info"
-                }
-              >
-                <TableProperties aria-hidden="true" className="size-3.5" />
-                {!table.visitId
-                  ? "Free table"
-                  : locked
-                    ? "With cashier"
-                    : table.bill === "requested"
-                      ? "Bill requested"
-                      : "Active visit"}
-              </Badge>
-            </div>
-            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
-              <span>Floor A</span>
-              <span className="flex items-center gap-1.5">
-                <Users aria-hidden="true" className="size-4" />
-                {table.visitId ? `${table.guests} guests` : `${table.seats} seats`}
-              </span>
-              {table.visitId && (
-                <>
-                  <span className="flex items-center gap-1.5">
-                    <Clock3 aria-hidden="true" className="size-4" />
-                    {table.minutes === 0 ? "Just opened" : `${table.minutes} min`}
-                  </span>
-                  <span className="tabular-nums">{table.visitId}</span>
-                </>
-              )}
+        <div className={styles.heading}>
+          <div className={styles.identity}>
+            <span className={styles.tableNumber} aria-hidden="true">
+              {table.number}
+            </span>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-3">
+                <h2 className="text-title font-bold">Table {table.number}</h2>
+                <FloorActivityBadge id={`visit:${table.number}`} interactive />
+                <Badge
+                  size="lg"
+                  variant={
+                    !table.visitId
+                      ? "neutral"
+                      : locked || table.bill === "requested"
+                        ? "warning"
+                        : "info"
+                  }
+                >
+                  <TableProperties aria-hidden="true" className="size-3.5" />
+                  {!table.visitId
+                    ? "Free table"
+                    : locked
+                      ? "With cashier"
+                      : table.bill === "requested"
+                        ? "Bill requested"
+                        : "Active visit"}
+                </Badge>
+              </div>
+              <div className={styles.metadata}>
+                <span>Floor A</span>
+                <span className="flex items-center gap-1.5">
+                  <Users aria-hidden="true" className="size-4" />
+                  {table.visitId ? `${table.guests} guests` : `${table.seats} seats`}
+                </span>
+                {table.visitId && (
+                  <>
+                    <span className="flex items-center gap-1.5">
+                      <Clock3 aria-hidden="true" className="size-4" />
+                      {table.minutes === 0 ? "Just opened" : `${table.minutes} min`}
+                    </span>
+                    <span className="tabular-nums">{table.visitId}</span>
+                  </>
+                )}
+              </div>
             </div>
           </div>
-          {table.visitId && (
-            <Button
-              variant="outline"
-              disabled
-              title={
-                locked
-                  ? "Ordering is locked while cashier settles the bill"
-                  : "Manual Order is the next screen to be designed"
-              }
-            >
-              <Plus aria-hidden="true" />
-              Add manual order
-            </Button>
-          )}
+          {table.visitId &&
+            (locked ? (
+              <Button
+                variant="outline"
+                disabled
+                title="Ordering is locked while cashier settles the bill"
+              >
+                <LockKeyhole aria-hidden="true" />
+                Ordering locked
+              </Button>
+            ) : (
+              <Button
+                render={<Link href="/floor-staff/manual-order" />}
+                nativeButton={false}
+                role="link"
+                variant="outline"
+                onClick={() => setManualOrderTable(table.number)}
+              >
+                <Plus aria-hidden="true" />
+                Add manual order
+              </Button>
+            ))}
         </div>
       </ActivityRecord>
       {!table.visitId ? (
@@ -233,6 +328,41 @@ function TableVisit({ table }: { table: FloorTable }) {
         </Card>
       ) : (
         <>
+          <div className={styles.summary}>
+            <p className={styles.summaryMain}>
+              {locked ? (
+                <LockKeyhole aria-hidden="true" className="size-4 text-muted-foreground" />
+              ) : ready > 0 ? (
+                <HandPlatter aria-hidden="true" className="size-4 text-restaurant-success-ink" />
+              ) : (
+                <CheckCheck aria-hidden="true" className="size-4 text-primary" />
+              )}
+              {locked ? (
+                "Bill handed to cashier"
+              ) : ready > 0 ? (
+                <>
+                  <FloorCount value={ready} /> {ready === 1 ? "order ready" : "orders ready"} to
+                  pick up
+                </>
+              ) : unserved > 0 ? (
+                "Service in progress"
+              ) : tableOrders.length ? (
+                "All orders served"
+              ) : (
+                "Ready for the first order"
+              )}
+            </p>
+            <div className={styles.summaryCounts}>
+              <span>
+                <FloorCount value={served} /> of <FloorCount value={tableOrders.length} /> orders
+                served
+              </span>
+              <span>
+                <BellRing aria-hidden="true" className="size-4" />
+                <FloorCount value={openRequests.length} /> open requests
+              </span>
+            </div>
+          </div>
           {locked && (
             <Notice
               tone="info"
@@ -243,220 +373,265 @@ function TableVisit({ table }: { table: FloorTable }) {
               completed.
             </Notice>
           )}
-          <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_21rem]">
-            <div className="min-w-0 space-y-6">
-              <Card className="gap-0 rounded-card ring-border">
-                <CardHeader className="pb-5">
-                  <CardTitle>
-                    <h3 className="text-heading font-bold">This visit</h3>
-                  </CardTitle>
-                  <CardDescription>
-                    Everything ordered and requested at Table {table.number}.
-                  </CardDescription>
-                </CardHeader>
-                <Tabs value={tab} onValueChange={setTab} className="gap-0">
-                  <div className="px-5 sm:px-6">
-                    <TabsList variant="line" aria-label="Visit details" className="max-w-full">
-                      <TabsTrigger value="orders" className="gap-2">
-                        Orders
-                        <FloorCount value={tableOrders.length} />
-                        <FloorActivityBadge group={`table-orders:${table.number}`} />
-                      </TabsTrigger>
-                      <TabsTrigger value="requests" className="gap-2">
-                        Guest requests
-                        <FloorCount value={openRequests.length} />
-                        <FloorActivityBadge group={`table-requests:${table.number}`} />
-                      </TabsTrigger>
-                    </TabsList>
+          <div className={styles.layout}>
+            <div className={styles.ledger}>
+              <Tabs value={tab} onValueChange={setTab} className="gap-0">
+                <div className={styles.tabs}>
+                  <TabsList variant="tonal" aria-label="Visit details" className="max-w-full">
+                    <TabsTrigger value="orders" className="gap-2">
+                      <ReceiptText aria-hidden="true" />
+                      Orders
+                      <FloorCount value={tableOrders.length} />
+                      <FloorActivityBadge group={`table-orders:${table.number}`} />
+                    </TabsTrigger>
+                    <TabsTrigger value="requests" className="gap-2">
+                      <BellRing aria-hidden="true" />
+                      Guest requests
+                      <FloorCount value={openRequests.length} />
+                      <FloorActivityBadge group={`table-requests:${table.number}`} />
+                    </TabsTrigger>
+                  </TabsList>
+                </div>
+                <TabsContent value="orders">
+                  <div className={styles.ledgerContext}>
+                    <span>Orders in this visit</span>
+                    <span>Kitchen → table service</span>
                   </div>
-                  <TabsContent value="orders" className="border-t border-border">
-                    {tableOrders.length ? (
-                      <div className="divide-y divide-border">
-                        {tableOrders.map((order) => (
-                          <FloorOrderRecord key={order.id} order={order} />
-                        ))}
-                      </div>
-                    ) : (
+                  {tableOrders.length ? (
+                    <ul className={styles.records} aria-label="Visit orders">
+                      {tableOrders.map((order) => (
+                        <li key={order.id}>
+                          <VisitOrder order={order} />
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <div className={styles.records}>
                       <FloorEmpty title="No orders in this visit">
                         Orders will appear here when guests place them. This table is ready for
                         guest ordering.
                       </FloorEmpty>
-                    )}
-                  </TabsContent>
-                  <TabsContent value="requests" className="border-t border-border">
-                    {tableRequests.length ? (
-                      <ul className="divide-y divide-border">
-                        {tableRequests.map((request) => (
-                          <li key={request.id}>
-                            <ActivityRecord ids={[`request:${request.id}`]}>
-                              <div className="space-y-3 p-5 sm:p-6">
-                                <div className="flex flex-wrap items-center justify-between gap-3">
-                                  <h4 className="flex items-center gap-2 text-sm font-semibold">
-                                    <BellRing aria-hidden="true" className="size-4" />
-                                    {request.label}
-                                    <FloorActivityBadge id={`request:${request.id}`} interactive />
-                                  </h4>
-                                  <Badge variant={request.completed ? "success" : "warning"}>
-                                    {request.completed ? "Completed" : "Open"}
-                                  </Badge>
-                                </div>
-                                <p className="text-sm/6 text-muted-foreground">{request.message}</p>
-                                <div className="flex flex-wrap items-center justify-between gap-3">
-                                  <span className="text-xs text-muted-foreground">
-                                    {request.id} · Requested {request.minutes} min ago
-                                  </span>
-                                  {!request.completed && (
-                                    <Button
-                                      size="sm"
-                                      variant="outline"
-                                      disabled={!online}
-                                      onClick={() => completeRequest(request.id)}
-                                      aria-label={`Complete request: ${request.label}`}
-                                    >
-                                      <Check aria-hidden="true" />
-                                      Complete request
-                                    </Button>
+                    </div>
+                  )}
+                </TabsContent>
+                <TabsContent value="requests">
+                  <div className="pt-4">
+                    <FloorStaffRequestComposer tableNumber={table.number} />
+                  </div>
+                  <div className={styles.ledgerContext}>
+                    <span>Guest service · separate from food orders</span>
+                    <span>Open & completed</span>
+                  </div>
+                  {tableRequests.length ? (
+                    <ul className={styles.records} aria-label="Visit guest requests">
+                      {tableRequests.map((request) => (
+                        <li key={request.id}>
+                          <ActivityRecord ids={[`request:${request.id}`]}>
+                            <div className={styles.request}>
+                              <div className="flex flex-wrap items-center justify-between gap-3">
+                                <h4 className="flex items-center gap-2 text-sm font-semibold">
+                                  <BellRing aria-hidden="true" className="size-4" />
+                                  {request.label}
+                                  <FloorActivityBadge id={`request:${request.id}`} interactive />
+                                </h4>
+                                <Badge variant={request.completed ? "success" : "warning"}>
+                                  {request.completed ? (
+                                    <Check aria-hidden="true" className="size-3.5" />
+                                  ) : (
+                                    <BellRing aria-hidden="true" className="size-3.5" />
                                   )}
-                                </div>
+                                  {request.completed ? "Completed" : "Open"}
+                                </Badge>
                               </div>
-                            </ActivityRecord>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
+                              <p className={styles.requestMessage}>{request.message}</p>
+                              <div className="flex flex-wrap items-center justify-between gap-3">
+                                <span className="text-xs text-muted-foreground">
+                                  {request.id} · Requested {request.minutes} min ago
+                                </span>
+                                {!request.completed && (
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    disabled={!online}
+                                    onClick={() => {
+                                      acknowledge([`request:${request.id}`]);
+                                      completeRequest(request.id);
+                                    }}
+                                    aria-label={`Complete request: ${request.label}`}
+                                  >
+                                    <Check aria-hidden="true" />
+                                    Complete request
+                                  </Button>
+                                )}
+                              </div>
+                            </div>
+                          </ActivityRecord>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <div className={styles.records}>
                       <FloorEmpty title="No guest requests">
                         Requests for help, cutlery, or table service will appear here separately
                         from food orders.
                       </FloorEmpty>
-                    )}
-                  </TabsContent>
-                </Tabs>
-              </Card>
-              <ActivityRecord ids={[`note:${table.number}`]}>
-                <Card className="rounded-card ring-border">
-                  <CardHeader>
-                    <CardTitle>
-                      <h3 className="flex items-center gap-2 text-heading font-bold">
-                        <StickyNote aria-hidden="true" className="size-5 text-muted-foreground" />
-                        Visit note
-                        <FloorActivityBadge id={`note:${table.number}`} interactive />
-                      </h3>
-                    </CardTitle>
-                    <CardDescription>
-                      Keep the next person looking after this table informed.
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <label htmlFor="table-visit-note" className="sr-only">
-                      Visit note for Table {table.number}
-                    </label>
-                    <Textarea
-                      id="table-visit-note"
-                      value={note}
-                      onChange={(event) => setNoteDraft(table.number, event.target.value)}
-                      maxLength={500}
-                      className="min-h-28"
-                      placeholder="Guest preferences, allergies, or a service handoff…"
-                      aria-describedby="table-note-help"
-                    />
-                    <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                      <p id="table-note-help" className="text-xs/5 text-muted-foreground">
-                        For the floor team · <FloorCount value={note.length} />
-                        /500 characters
-                      </p>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        disabled={!online || note.trim() === table.note}
-                        onClick={() => saveNote(table.number, note.trim())}
-                      >
-                        Save note
-                        <Check aria-hidden="true" />
-                      </Button>
                     </div>
-                  </CardContent>
-                </Card>
-              </ActivityRecord>
+                  )}
+                </TabsContent>
+              </Tabs>
             </div>
-            <aside aria-label="Visit bill summary" className="space-y-4 xl:sticky xl:top-32">
-              <Card className="rounded-card ring-border">
+            <aside aria-label="Visit bill and note" className={styles.sidebar}>
+              <section className={styles.bill} aria-labelledby="running-bill-heading">
                 <ActivityRecord ids={[`bill:${table.number}`]}>
-                  <CardHeader>
-                    <CardTitle>
-                      <h3 className="flex items-center gap-2 text-heading font-bold">
-                        <ReceiptText aria-hidden="true" className="size-5 text-muted-foreground" />
-                        Running bill
-                        <FloorActivityBadge id={`bill:${table.number}`} interactive />
-                      </h3>
-                    </CardTitle>
-                    <CardDescription>
+                  <div className={styles.billHeading}>
+                    <h3
+                      id="running-bill-heading"
+                      className="flex flex-wrap items-center gap-2 text-heading font-bold"
+                    >
+                      <ReceiptText aria-hidden="true" className="size-5 text-muted-foreground" />
+                      Running bill
+                      <FloorActivityBadge id={`bill:${table.number}`} interactive />
+                    </h3>
+                    <p className="mt-2 text-sm/6 text-muted-foreground">
                       {locked
                         ? "With cashier. Ordering is locked."
                         : table.bill === "requested"
                           ? "Guest requested the bill."
                           : "All accepted orders in this visit."}
-                    </CardDescription>
-                  </CardHeader>
-                </ActivityRecord>
-                <CardContent>
-                  <dl className="space-y-4 text-sm">
-                    {tableOrders.map((order) => (
-                      <div key={order.id} className="flex justify-between gap-3">
-                        <dt className="text-muted-foreground">#{order.id}</dt>
-                        <dd className="font-semibold tabular-nums">
-                          {formatFloorMoney(order.total)}
-                        </dd>
-                      </div>
-                    ))}
-                    <div className="flex items-center justify-between gap-3 border-t border-border pt-5">
-                      <dt className="font-semibold">Visit total</dt>
-                      <dd className="text-2xl font-bold tabular-nums">{formatFloorMoney(total)}</dd>
-                    </div>
-                  </dl>
-                  <p className="mt-3 text-xs/5 text-muted-foreground">
-                    Sample bill totals for this design preview.
-                  </p>
-                  <div className="mt-6 border-t border-border pt-5">
-                    {locked ? (
-                      <p className="flex items-center gap-2 text-sm font-semibold">
-                        <LockKeyhole aria-hidden="true" className="size-4" />
-                        Handed to cashier
-                      </p>
-                    ) : (
-                      <>
-                        <Button
-                          className="w-full"
-                          disabled={!online || unserved > 0 || tableOrders.length === 0}
-                          aria-describedby="bill-handoff-help"
-                          onClick={() => {
-                            acknowledge([`bill:${table.number}`]);
-                            setHandoffError("");
-                            setConfirmBill(true);
-                          }}
-                        >
-                          Hand bill to cashier
-                          <ArrowRight aria-hidden="true" />
-                        </Button>
-                        <p id="bill-handoff-help" className="mt-3 text-sm/6 text-muted-foreground">
-                          {unserved > 0
-                            ? "Serve all outstanding orders before handing off the bill."
-                            : !tableOrders.length
-                              ? "A bill can be handed off after this visit has orders."
-                              : "Confirm with the guest before handing off. New ordering will be locked."}
-                        </p>
-                      </>
-                    )}
+                    </p>
                   </div>
-                </CardContent>
-              </Card>
-              <p className="flex gap-2 px-1 text-xs/5 text-muted-foreground">
-                <LockKeyhole aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-                Cashier owns payment and visit closure. Floor staff handle the handoff.
-              </p>
+                </ActivityRecord>
+                <dl className={styles.billLines}>
+                  {tableOrders.map((order) => (
+                    <div key={order.id} className={styles.billLine}>
+                      <dt className="text-muted-foreground">#{order.id}</dt>
+                      <dd className="font-semibold tabular-nums">
+                        <FloorMoney value={order.total} />
+                      </dd>
+                    </div>
+                  ))}
+                  {!tableOrders.length && (
+                    <div className={styles.billLine}>
+                      <dt className="text-muted-foreground">No orders yet</dt>
+                      <dd>—</dd>
+                    </div>
+                  )}
+                  <div className={styles.total}>
+                    <dt className="font-semibold">Visit total</dt>
+                    <dd className={styles.totalAmount}>
+                      <FloorMoney value={total} />
+                    </dd>
+                  </div>
+                </dl>
+                <p className="text-xs/5 text-muted-foreground">
+                  Sample bill totals · design preview
+                </p>
+                <div className={styles.handoff}>
+                  {locked ? (
+                    <p className="flex items-center gap-2 text-sm font-semibold">
+                      <LockKeyhole aria-hidden="true" className="size-4" />
+                      Handed to cashier
+                    </p>
+                  ) : (
+                    <>
+                      <Button
+                        className="w-full"
+                        disabled={!online || unserved > 0 || tableOrders.length === 0}
+                        aria-describedby="bill-handoff-help"
+                        onClick={() => {
+                          acknowledge([`bill:${table.number}`]);
+                          setHandoffError("");
+                          setConfirmBill(true);
+                        }}
+                      >
+                        Hand bill to cashier
+                        <ArrowRight aria-hidden="true" />
+                      </Button>
+                      <p id="bill-handoff-help" className="mt-3 text-sm/6 text-muted-foreground">
+                        {!online ? (
+                          "Reconnect before handing off the bill."
+                        ) : unserved > 0 ? (
+                          <>
+                            <FloorCount value={unserved} />{" "}
+                            {unserved === 1 ? "order still needs" : "orders still need"} to be
+                            served before handoff.
+                          </>
+                        ) : !tableOrders.length ? (
+                          "A bill can be handed off after this visit has orders."
+                        ) : (
+                          "Confirm with the guest before handing off. New ordering will be locked."
+                        )}
+                      </p>
+                    </>
+                  )}
+                </div>
+                <p className={styles.roleNote}>
+                  <LockKeyhole aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                  Cashier handles payment and closes the visit.
+                </p>
+              </section>
+              <ActivityRecord ids={[`note:${table.number}`]}>
+                <section className={styles.note} aria-labelledby="visit-note-heading">
+                  <h3
+                    id="visit-note-heading"
+                    className="flex flex-wrap items-center gap-2 text-base font-bold"
+                  >
+                    <StickyNote aria-hidden="true" className="size-5 text-muted-foreground" />
+                    Visit note
+                    <FloorActivityBadge id={`note:${table.number}`} interactive />
+                  </h3>
+                  <p className="mt-2 mb-4 text-sm/6 text-muted-foreground">
+                    Keep the next person looking after this table informed.
+                  </p>
+                  <label htmlFor="table-visit-note" className="sr-only">
+                    Visit note for Table {table.number}
+                  </label>
+                  <Textarea
+                    id="table-visit-note"
+                    value={note}
+                    onChange={(event) => setNoteDraft(table.number, event.target.value)}
+                    maxLength={500}
+                    className="min-h-28"
+                    placeholder="Guest preferences, allergies, or a service handoff…"
+                    aria-describedby="table-note-help"
+                  />
+                  <div className={styles.noteFooter}>
+                    <p id="table-note-help" className="text-xs/5 text-muted-foreground">
+                      For the floor team · <FloorCount value={note.length} />
+                      /500 characters
+                    </p>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={!online || note.trim() === table.note}
+                      onClick={() => {
+                        acknowledge([`note:${table.number}`]);
+                        saveNote(table.number, note.trim());
+                      }}
+                    >
+                      Save note
+                      <Check aria-hidden="true" />
+                    </Button>
+                  </div>
+                </section>
+              </ActivityRecord>
             </aside>
           </div>
         </>
       )}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 text-xs text-muted-foreground">
+        <span>Design preview · sample visits and actions</span>
+        <Button
+          render={<Link href={`/floor-staff/design-states?table=${table.number}`} />}
+          nativeButton={false}
+          role="link"
+          variant="link"
+          size="sm"
+        >
+          Preview other order outcomes
+          <ArrowRight aria-hidden="true" />
+        </Button>
+      </div>
       <Dialog open={confirmBill} onOpenChange={setConfirmBill}>
         <DialogContent className="max-w-md">
           <DialogHeader>
@@ -468,7 +643,9 @@ function TableVisit({ table }: { table: FloorTable }) {
           <div className="rounded-inset bg-muted p-4">
             <div className="flex items-center justify-between gap-3">
               <span className="text-sm">Visit total</span>
-              <span className="text-title font-bold tabular-nums">{formatFloorMoney(total)}</span>
+              <span className="text-title font-bold tabular-nums">
+                <FloorMoney value={total} />
+              </span>
             </div>
             <p className="mt-4 flex gap-2 text-sm/6 text-muted-foreground">
               <LockKeyhole aria-hidden="true" className="mt-1 size-4 shrink-0" />

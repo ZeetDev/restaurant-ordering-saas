@@ -24,6 +24,7 @@ import {
 
 import { FloorActivityBadge } from "./floor-staff-activity";
 import { useFloorStaffPreview } from "./floor-staff-preview-provider";
+import { FloorStaffRequestComposer } from "./floor-staff-request-composer";
 import styles from "./floor-staff-requests-queue.module.css";
 import { FloorCount, FloorPreviewNotice } from "./floor-staff-service-shared";
 
@@ -85,6 +86,12 @@ export function FloorStaffRequestsQueue() {
           {announcement}
         </span>
         <FloorPreviewNotice showFeedback={false} />
+        <FloorStaffRequestComposer
+          onCreated={() => {
+            changeStatus("open");
+            setSearch("");
+          }}
+        />
         <Tabs value={status} onValueChange={changeStatus} className="gap-5">
           <div className={styles.toolbar}>
             <TabsList variant="tonal" aria-label="Service request status" className="self-start">

@@ -1,0 +1,209 @@
+"use client";
+
+import { useId, useRef, useState } from "react";
+import Link from "next/link";
+
+import { Button } from "@workspace/ui/components/button";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@workspace/ui/components/collapsible";
+import { Notice } from "@workspace/ui/components/notice";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@workspace/ui/components/select";
+import { TextareaField } from "@workspace/ui/components/textarea-field";
+import { BellRing, Check, Plus } from "lucide-react";
+
+import {
+  floorRequestMessageLimit,
+  floorStaffRequestTypes,
+} from "@/data/static/floor-staff-requests";
+
+import { useFloorStaffPreview } from "./floor-staff-preview-provider";
+
+export function FloorStaffRequestComposer({
+  tableNumber,
+  onCreated,
+}: {
+  tableNumber?: number;
+  onCreated?: () => void;
+}) {
+  const { tables, online, requestDrafts, setRequestDraft, addRequest } = useFloorStaffPreview();
+  const [selectedTable, setSelectedTable] = useState<number | null>(null);
+  const table = tables.find((entry) => entry.number === (tableNumber ?? selectedTable));
+  const [open, setOpen] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState(false);
+  const inputId = useId();
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  if (tableNumber !== undefined && !table?.visitId) return null;
+  const visitId = table?.visitId ?? "";
+  const draft = requestDrafts[visitId] ?? { typeId: "staff", message: "" };
+  function closeForm() {
+    setOpen(false);
+    triggerRef.current?.focus();
+  }
+  return (
+    <Collapsible open={open} onOpenChange={setOpen} className="mb-4">
+      <CollapsibleTrigger ref={triggerRef} render={<Button variant="outline" />}>
+        <Plus aria-hidden="true" />
+        Add service request
+      </CollapsibleTrigger>
+      <CollapsibleContent className="pt-4">
+        <form
+          className="space-y-4 rounded-inset border border-border bg-card p-5"
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && !event.defaultPrevented) {
+              event.stopPropagation();
+              closeForm();
+            }
+          }}
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (!table?.visitId) {
+              setError("Choose an active table visit first.");
+              return;
+            }
+            const result = addRequest(table.number, draft);
+            if (!result.ok) {
+              setError(result.message);
+              return;
+            }
+            setError("");
+            setSuccess(true);
+            onCreated?.();
+          }}
+        >
+          <h3 className="flex items-center gap-2 text-base font-bold">
+            <BellRing aria-hidden="true" className="size-4" />
+            {table ? `Help for Table ${table.number}` : "New service request"}
+          </h3>
+          <p className="text-sm/6 text-muted-foreground">
+            Record what the guest needs. Service requests stay separate from kitchen orders.
+          </p>
+          {tableNumber === undefined && (
+            <div>
+              <label htmlFor={`${inputId}-table`} className="mb-2 block text-sm font-semibold">
+                Table visit
+              </label>
+              <Select
+                value={selectedTable === null ? null : String(selectedTable)}
+                onValueChange={(value) => {
+                  setSelectedTable(value ? Number(value) : null);
+                  setError("");
+                  setSuccess(false);
+                }}
+              >
+                <SelectTrigger id={`${inputId}-table`} className="w-full">
+                  <SelectValue placeholder="Choose an active table">
+                    {table ? `Table ${table.number} · ${table.visitId}` : undefined}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {tables
+                    .filter((entry) => entry.visitId)
+                    .map((entry) => (
+                      <SelectItem key={entry.number} value={String(entry.number)}>
+                        Table {entry.number} · {entry.visitId}
+                        {entry.bill === "settling" ? " · With cashier" : ""}
+                      </SelectItem>
+                    ))}
+                  {!tables.some((entry) => entry.visitId) && (
+                    <p className="p-3 text-sm text-muted-foreground">No active table visits</p>
+                  )}
+                </SelectContent>
+              </Select>
+              {!tables.some((entry) => entry.visitId) && (
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Start a visit in{" "}
+                  <Link
+                    href="/floor-staff"
+                    className="underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring"
+                  >
+                    Floor Service
+                  </Link>{" "}
+                  first.
+                </p>
+              )}
+            </div>
+          )}
+          {success && (
+            <Notice
+              tone="success"
+              role="status"
+              icon={<Check aria-hidden="true" className="size-4" />}
+            >
+              Preview request added to this visit and Service Requests. No real request was sent.
+            </Notice>
+          )}
+          <div>
+            <label htmlFor={inputId} className="mb-2 block text-sm font-semibold">
+              Request type
+            </label>
+            <Select
+              disabled={!visitId}
+              value={draft.typeId}
+              onValueChange={(value) => {
+                if (value) setRequestDraft(visitId, { ...draft, typeId: value });
+                setSuccess(false);
+                setError("");
+              }}
+            >
+              <SelectTrigger id={inputId} className="w-full">
+                <SelectValue>
+                  {floorStaffRequestTypes.find((type) => type.id === draft.typeId)?.label}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {floorStaffRequestTypes.map((type) => (
+                  <SelectItem key={type.id} value={type.id}>
+                    {type.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <TextareaField
+            disabled={!visitId}
+            label="Guest request"
+            value={draft.message}
+            maxLength={floorRequestMessageLimit}
+            placeholder="For example, two spoons and an extra plate"
+            aria-invalid={Boolean(error)}
+            aria-describedby={error ? `${inputId}-error` : undefined}
+            onChange={(event) => {
+              setRequestDraft(visitId, { ...draft, message: event.target.value });
+              setSuccess(false);
+              setError("");
+            }}
+          />
+          {error && (
+            <p id={`${inputId}-error`} role="alert" className="text-sm text-restaurant-error-ink">
+              {error}
+            </p>
+          )}
+          {!online && (
+            <p className="text-sm/6 text-muted-foreground">
+              Reconnect to add this request. Your draft is preserved.
+            </p>
+          )}
+          <div className="flex flex-wrap gap-3">
+            <Button variant="outline" type="button" onClick={closeForm}>
+              Close
+            </Button>
+            <Button type="submit" disabled={!online || !visitId || !draft.message.trim()}>
+              <Plus aria-hidden="true" />
+              Add preview request
+            </Button>
+          </div>
+        </form>
+      </CollapsibleContent>
+    </Collapsible>
+  );
+}

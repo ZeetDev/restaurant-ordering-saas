@@ -1,6 +1,7 @@
 import type { ActivityEvent } from "@workspace/ui/lib/activity-store";
 
 import type { FloorOrder, FloorRequest, FloorTable } from "@/data/static/floor-staff-dashboard";
+import type { FloorHistoryRecord } from "@/data/static/floor-staff-history";
 
 // Preview records have no server revision. Keep content out of persistence keys.
 function revision(values: readonly unknown[]) {
@@ -16,9 +17,27 @@ export function floorStaffActivity(
   tables: readonly FloorTable[],
   orders: readonly FloorOrder[],
   requests: readonly FloorRequest[],
+  history: readonly FloorHistoryRecord[] = [],
 ): ActivityEvent[] {
   const visit = (number: number) => tables.find((table) => table.number === number)?.visitId;
   return [
+    ...history.map((record) => ({
+      id: `history:${record.id}`,
+      revision: revision([
+        record.result,
+        record.resultLabel,
+        record.title,
+        record.description,
+        record.context,
+        record.details,
+        record.amount,
+        record.actor,
+        record.tableNumber,
+        record.visitId,
+        record.referenceId,
+      ]),
+      groups: ["history"],
+    })),
     ...orders.map((order) => ({
       id: `order:${order.id}`,
       revision: revision([visit(order.table), order.status, order.items, order.note, order.total]),

@@ -23,7 +23,7 @@ export function FloorActivityBadge({
 }) {
   const { unseen, markSeen } = useActivity();
   const matching = unseen.filter((event) =>
-    id ? event.id === id : event.groups.includes(group ?? ""),
+    id ? event.id === id : group ? event.groups.includes(group) : true,
   );
   const ref = useRef<HTMLSpanElement>(null);
   useActivityAcknowledgement(

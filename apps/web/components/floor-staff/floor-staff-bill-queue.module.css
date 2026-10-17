@@ -121,6 +121,10 @@
 }
 .orders {
   min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-inset, 14px);
+  padding: 1.25rem;
+  background: color-mix(in oklch, var(--muted) 38%, var(--card));
 }
 .visitNote {
   margin-top: 1.5rem;
@@ -285,5 +289,137 @@
   .reviewBody,
   .receipt {
     padding: 1.5rem;
+  }
+}
+
+/* Expanded bill content; the queue above retains its original layout. */
+.review {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  background: color-mix(in oklch, var(--muted) 12%, var(--card));
+}
+.reviewHeader {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  padding: 0 0 0.25rem;
+}
+.reviewHeaderActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+.ordersHeading,
+.orderHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.ordersHeading {
+  margin-bottom: 1rem;
+}
+.orderList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.order + .order {
+  margin: 1rem -1.25rem 0;
+  border-top: 1px solid var(--border);
+  padding: 1rem 1.25rem 0;
+}
+.order {
+  padding: 0;
+}
+.orderHeader {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.reviewItems {
+  margin-top: 0.625rem;
+}
+.reviewItems > li > span:last-child {
+  min-width: 3rem;
+  justify-content: center;
+}
+.order:first-child {
+  padding-top: 0;
+}
+.order:last-child {
+  padding-bottom: 0;
+}
+.visitNote {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin: 1rem -1.25rem -0.5rem;
+  border-top: 1px solid var(--border);
+  padding: 0.75rem 1.25rem 0;
+}
+.confirmation {
+  gap: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-inset, 14px);
+  padding: 1.25rem;
+  background: color-mix(in oklch, var(--muted) 65%, var(--card));
+}
+.total {
+  gap: 0.75rem;
+  padding-bottom: 1.25rem;
+}
+.totalAmount {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+}
+.lockExplanation {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+}
+.guestConfirmation {
+  gap: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-inset, 14px);
+  padding: 1rem;
+  background: var(--card);
+}
+.guestConfirmation[data-checked="true"] {
+  border-color: var(--primary);
+  background: color-mix(in oklch, var(--muted) 75%, var(--card));
+}
+.guestConfirmation input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.125rem;
+}
+.reviewActions {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.5rem;
+}
+.reviewActions > button {
+  width: 100%;
+}
+.review .recoveryLink {
+  font-size: 0.875rem;
+}
+@container (min-width: 44rem) {
+  .review {
+    grid-template-columns: minmax(0, 1.25fr) minmax(19rem, 0.65fr);
+    gap: 0.75rem 1rem;
+    padding: 1.5rem;
+  }
+  .reviewHeader {
+    grid-column: 1 / -1;
   }
 }

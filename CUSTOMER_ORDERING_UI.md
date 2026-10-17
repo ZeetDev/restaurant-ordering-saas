@@ -69,9 +69,9 @@ full-screen content merely because a large viewport is available.
   Do not apply the same padding to every element.
 - Touch targets must be at least 44 x 44 px. Standard buttons are at least 48 px high;
   checkout and primary submit actions may be 56 px high.
-- Use the app's fully rounded pill style for controls and navigation selections, with
+- Use the app's fully rounded pill style for single-line controls and navigation selections, with
   the shared 9999 px control radius. Keep the 20 px card radius and 14 px photo/inset
-  radius. Use cards only when
+  radius. Multiline textareas use square corners (0 radius). Use cards only when
   their boundary communicates a useful grouping. Never place cards inside cards.
 - Align text, imagery, prices, and actions to a consistent grid. Avoid isolated offsets
   that make the screen feel assembled from unrelated parts.

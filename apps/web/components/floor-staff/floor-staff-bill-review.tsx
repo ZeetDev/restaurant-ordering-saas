@@ -4,9 +4,19 @@ import { useState } from "react";
 import Link from "next/link";
 
 import { ActivityRecord, useActivity, useActivityOpened } from "@workspace/ui/components/activity";
+import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import { Notice } from "@workspace/ui/components/notice";
-import { ArrowRight, ArrowUpRight, Info, LockKeyhole, X } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  CheckCheck,
+  Clock3,
+  Info,
+  LockKeyhole,
+  MessageSquare,
+  X,
+} from "lucide-react";
 
 import type { FloorOrder, FloorTable } from "@/data/static/floor-staff-dashboard";
 
@@ -57,7 +67,7 @@ export function FloorStaffBillReview({
         }
       }}
     >
-      <div className={styles.reviewHeader}>
+      <header className={styles.reviewHeader}>
         <div>
           <h3 id={`bill-review-title-${table.number}`} className="text-heading font-bold">
             {locked ? "Bill details" : "Review before handoff"}
@@ -66,124 +76,155 @@ export function FloorStaffBillReview({
             Table {table.number} · {table.visitId}
           </p>
         </div>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label={`Close bill review for Table ${table.number}`}
-          onClick={onClose}
-        >
-          <X aria-hidden="true" />
-        </Button>
-      </div>
-      <div className={styles.reviewBody}>
-        <div className={styles.orders}>
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <h4 className="text-sm font-semibold">Orders in this visit</h4>
-            <span className="text-xs text-muted-foreground">
-              <FloorCount value={orders.length} /> {orders.length === 1 ? "order" : "orders"}
-            </span>
-          </div>
-          {orders.length ? (
-            <ul className="divide-y divide-border">
-              {orders.map((order) => (
-                <li key={order.id} className="py-4 first:pt-0 last:pb-0">
-                  <ActivityRecord ids={[`order:${order.id}`]}>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-                        #{order.id}
-                        <FloorOrderStatus status={order.status} />
-                        <FloorActivityBadge id={`order:${order.id}`} interactive />
-                      </span>
-                      <span className="text-sm font-semibold tabular-nums">
-                        <FloorMoney value={order.total} />
-                      </span>
+        <div className={styles.reviewHeaderActions}>
+          <Badge size="lg" variant={locked ? "info" : canHandoff ? "success" : "warning"}>
+            {locked ? (
+              <LockKeyhole aria-hidden="true" />
+            ) : canHandoff ? (
+              <CheckCheck aria-hidden="true" />
+            ) : (
+              <Clock3 aria-hidden="true" />
+            )}
+            {locked ? "With cashier" : canHandoff ? "Ready for handoff" : "Needs attention"}
+          </Badge>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={`Close bill review for Table ${table.number}`}
+            onClick={onClose}
+          >
+            <X aria-hidden="true" />
+          </Button>
+        </div>
+      </header>
+      <div className={styles.orders}>
+        <div className={styles.ordersHeading}>
+          <h4 className="text-base font-bold">Orders in this visit</h4>
+          <span className="text-xs/5 text-muted-foreground">
+            <FloorCount value={orders.length} /> {orders.length === 1 ? "order" : "orders"}
+          </span>
+        </div>
+        {orders.length ? (
+          <ul className={styles.orderList}>
+            {orders.map((order) => (
+              <li key={order.id} className={styles.order}>
+                <ActivityRecord ids={[`order:${order.id}`]}>
+                  <div className={styles.orderHeader}>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-sm font-bold">#{order.id}</span>
+                      <FloorOrderStatus status={order.status} />
+                      <FloorActivityBadge id={`order:${order.id}`} interactive />
                     </div>
-                    <FloorOrderItems items={order.items} className="mt-3" />
-                  </ActivityRecord>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-sm/6 text-muted-foreground">
-              There are no food orders in this visit yet.
-            </p>
-          )}
-          {table.note && (
-            <div className={styles.visitNote}>
-              <span className="text-xs font-semibold">Visit note</span>
+                    <span className="text-sm font-semibold tabular-nums">
+                      <span className="sr-only">Order total </span>
+                      <FloorMoney value={order.total} />
+                    </span>
+                  </div>
+                  <FloorOrderItems items={order.items} className={styles.reviewItems} />
+                  {order.note && (
+                    <p className="mt-3 text-sm/6 wrap-anywhere text-muted-foreground">
+                      <span className="font-semibold">Order note: </span>
+                      {order.note}
+                    </p>
+                  )}
+                </ActivityRecord>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="py-5 text-sm/6 text-muted-foreground">
+            There are no food orders in this visit yet.
+          </p>
+        )}
+        {table.note && (
+          <div className={styles.visitNote}>
+            <MessageSquare
+              aria-hidden="true"
+              className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+            />
+            <div>
+              <p className="text-xs font-semibold">Visit note</p>
               <p className="mt-1 text-sm/6 wrap-anywhere text-muted-foreground">{table.note}</p>
             </div>
-          )}
-        </div>
-        <div className={styles.confirmation}>
-          <div className={styles.total}>
-            <span className="text-sm font-semibold">Visit total</span>
-            <span className="text-title font-bold tabular-nums">
-              <FloorMoney value={total} />
-            </span>
           </div>
-          {locked ? (
-            <div className="space-y-3">
-              <p className="flex items-center gap-2 text-sm font-semibold text-restaurant-info">
-                <LockKeyhole aria-hidden="true" className="size-4" />
-                Ordering locked
-              </p>
-              <p className="text-sm/6 text-muted-foreground">
-                This bill is with cashier for payment and visit closure. Guest service can continue.
-              </p>
-            </div>
-          ) : (
-            <>
-              <p
-                id={`bill-lock-help-${table.number}`}
-                className="flex items-start gap-2 text-sm/6 text-muted-foreground"
-              >
-                <LockKeyhole aria-hidden="true" className="mt-1 size-4 shrink-0" />
-                <span>
-                  Sending this bill locks new food orders. Cashier takes payment and closes the
-                  visit.
+        )}
+      </div>
+      <footer className={styles.confirmation}>
+        <div className={styles.total}>
+          <div>
+            <h4 className="text-base font-bold">Visit total</h4>
+            <p className="mt-1 text-xs/5 text-muted-foreground">Across all orders in this visit</p>
+          </div>
+          <span className={styles.totalAmount}>
+            <FloorMoney value={total} />
+          </span>
+        </div>
+        {locked ? (
+          <Notice
+            tone="info"
+            icon={<LockKeyhole aria-hidden="true" className="size-4" />}
+            title="With cashier for settlement"
+          >
+            New food ordering is locked. Cashier handles payment and visit closure; guest service
+            can continue.
+          </Notice>
+        ) : (
+          <>
+            <p id={`bill-lock-help-${table.number}`} className={styles.lockExplanation}>
+              <LockKeyhole aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+              <span>
+                Handoff locks new food orders. Cashier takes payment and closes the visit.
+              </span>
+            </p>
+            {!canHandoff && (
+              <Notice tone="warning" icon={<Info aria-hidden="true" className="size-4" />}>
+                {unserved > 0 ? (
+                  <>
+                    Serve <FloorCount value={unserved} /> outstanding{" "}
+                    {unserved === 1 ? "order" : "orders"} before handoff.
+                  </>
+                ) : (
+                  "A bill can be handed off after this visit has food orders."
+                )}
+                <Link href={`/floor-staff/tables/${table.number}`} className={styles.recoveryLink}>
+                  Open table <ArrowUpRight aria-hidden="true" className="size-4" />
+                </Link>
+              </Notice>
+            )}
+            <label className={styles.guestConfirmation} data-checked={guestReady}>
+              <input
+                type="checkbox"
+                checked={guestReady}
+                disabled={!canHandoff}
+                onChange={(event) => {
+                  setGuestReady(event.target.checked);
+                  setError("");
+                }}
+                aria-describedby={`bill-lock-help-${table.number}`}
+              />
+              <span>
+                <span className="block font-semibold">The guest is ready to settle</span>
+                <span className="mt-1 block text-xs/5 text-muted-foreground">
+                  Confirm before sending this bill to cashier.
                 </span>
+              </span>
+            </label>
+            {!online && (
+              <p role="status" className="text-sm/6 text-muted-foreground">
+                Reconnect to send the bill. Your review is preserved.
               </p>
-              {!canHandoff && (
-                <Notice tone="warning" icon={<Info aria-hidden="true" className="size-4" />}>
-                  {unserved > 0 ? (
-                    <>
-                      Serve <FloorCount value={unserved} /> outstanding{" "}
-                      {unserved === 1 ? "order" : "orders"} before handoff.
-                    </>
-                  ) : (
-                    "A bill can be handed off after this visit has food orders."
-                  )}
-                  <Link
-                    href={`/floor-staff/tables/${table.number}`}
-                    className={styles.recoveryLink}
-                  >
-                    Open table <ArrowUpRight aria-hidden="true" className="size-3.5" />
-                  </Link>
-                </Notice>
-              )}
-              <label className={styles.guestConfirmation}>
-                <input
-                  type="checkbox"
-                  checked={guestReady}
-                  disabled={!canHandoff}
-                  onChange={(event) => setGuestReady(event.target.checked)}
-                  aria-describedby={`bill-lock-help-${table.number}`}
-                />
-                <span>The guest is ready to settle this bill</span>
-              </label>
-              {!online && (
-                <p role="status" className="text-sm/6 text-muted-foreground">
-                  Reconnect to send the bill. Your review is preserved.
-                </p>
-              )}
-              {error && (
-                <Notice tone="error" role="alert">
-                  {error}
-                </Notice>
-              )}
+            )}
+            {error && (
+              <Notice tone="error" role="alert">
+                {error}
+              </Notice>
+            )}
+            <div className={styles.reviewActions}>
+              <Button variant="link" onClick={onClose}>
+                Keep visit open
+              </Button>
               <Button
-                className="w-full"
+                size="lg"
                 disabled={!online || !canHandoff || !guestReady}
                 aria-describedby={`bill-lock-help-${table.number}`}
                 onClick={() => {
@@ -197,13 +238,10 @@ export function FloorStaffBillReview({
               >
                 Send to cashier <ArrowRight aria-hidden="true" />
               </Button>
-              <Button variant="ghost" className="w-full" onClick={onClose}>
-                Keep visit open
-              </Button>
-            </>
-          )}
-        </div>
-      </div>
+            </div>
+          </>
+        )}
+      </footer>
     </section>
   );
 }
