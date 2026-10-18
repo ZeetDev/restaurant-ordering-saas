@@ -9,6 +9,7 @@ export type FloorTable = {
   billRequestedMinutes?: number;
   billHandedOffAt?: number;
   note: string;
+  noteRevision?: number;
 };
 
 export type FloorOrder = {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 
 import { ActivityRecord, useActivity, useActivityOpened } from "@workspace/ui/components/activity";
@@ -58,12 +58,18 @@ import {
 import styles from "./floor-staff-table-visit.module.css";
 
 function VisitOrder({ order }: { order: FloorOrder }) {
-  const { advanceOrder, online } = useFloorStaffPreview();
+  const { advanceOrder, previewKitchenStep, online } = useFloorStaffPreview();
   const { acknowledge } = useActivity();
+  const orderRef = useRef<HTMLElement>(null);
   const actionable = order.status === "Ready" || order.status === "Picked up";
   return (
     <ActivityRecord ids={[`order:${order.id}`]}>
-      <article className={styles.order} aria-label={`Order ${order.id}`}>
+      <article
+        ref={orderRef}
+        tabIndex={-1}
+        className={`${styles.order} focus-visible:outline-2 focus-visible:outline-ring`}
+        aria-label={`Order ${order.id}`}
+      >
         <div className={styles.orderHeader}>
           <h3 className="flex flex-wrap items-center gap-2 text-base font-bold tabular-nums">
             #{order.id}
@@ -126,6 +132,27 @@ function VisitOrder({ order }: { order: FloorOrder }) {
           ) : null}
         </div>
       </article>
+      {["Accepted", "Preparing"].includes(order.status) && (
+        <div className="mx-5 mb-5 flex flex-wrap items-center justify-between gap-3 rounded-inset bg-muted p-4">
+          <p className="min-w-0 flex-1 text-xs/5 text-muted-foreground">
+            Design preview only · Step through Kitchen’s update to continue this sample visit.
+          </p>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={!online}
+            aria-label={`Preview kitchen ${order.status === "Accepted" ? "preparation" : "ready"} for order ${order.id}`}
+            onClick={() => {
+              previewKitchenStep(order.id);
+              if (order.status === "Preparing")
+                requestAnimationFrame(() => orderRef.current?.focus({ preventScroll: true }));
+            }}
+          >
+            {order.status === "Accepted" ? "Preview preparation" : "Preview ready for pickup"}
+            <ArrowRight aria-hidden="true" />
+          </Button>
+        </div>
+      )}
     </ActivityRecord>
   );
 }

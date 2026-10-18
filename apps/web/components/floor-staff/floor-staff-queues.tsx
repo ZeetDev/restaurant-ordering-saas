@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
-import { ActivityRecord, useActivityOpened } from "@workspace/ui/components/activity";
+import { ActivityRecord, useActivity, useActivityOpened } from "@workspace/ui/components/activity";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import { Input } from "@workspace/ui/components/input";
@@ -35,6 +35,7 @@ import { useFloorStaffPreview } from "./floor-staff-preview-provider";
 import { FloorCount, FloorMoney, FloorPreviewNotice } from "./floor-staff-service-shared";
 
 export function FloorStaffBillQueue() {
+  const { acknowledge } = useActivity();
   const { tables, orders, billCount } = useFloorStaffPreview();
   const [status, setStatus] = useState("requested");
   const [search, setSearch] = useState("");
@@ -85,7 +86,13 @@ export function FloorStaffBillQueue() {
         <Tabs value={status} onValueChange={changeStatus} className="gap-5">
           <div className={styles.toolbar}>
             <TabsList variant="tonal" aria-label="Bill handoff status" className="self-start">
-              <TabsTrigger value="requested">
+              <TabsTrigger
+                value="requested"
+                onClick={() => {
+                  if (status === "requested")
+                    acknowledge(visible.map((table) => `bill:${table.number}`));
+                }}
+              >
                 <ReceiptText aria-hidden="true" />
                 Waiting{" "}
                 <span className={styles.tabCount}>
@@ -93,7 +100,13 @@ export function FloorStaffBillQueue() {
                 </span>
                 <FloorActivityBadge group="bills:requested" />
               </TabsTrigger>
-              <TabsTrigger value="settling">
+              <TabsTrigger
+                value="settling"
+                onClick={() => {
+                  if (status === "settling")
+                    acknowledge(visible.map((table) => `bill:${table.number}`));
+                }}
+              >
                 <HandCoins aria-hidden="true" />
                 With cashier{" "}
                 <span className={styles.tabCount}>

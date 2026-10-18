@@ -1,5 +1,22 @@
 # Floor staff table visit
 
+## Prototype behavior fixes · 18 Oct 2026
+
+Accepted and Preparing sample orders now have a separately labeled design-preview
+control to step through Kitchen's preparation and ready updates. This allows a
+manual-order walkthrough to reach pickup, serving, and bill handoff without adding
+live operations or changing floor-staff ownership. When the ready-preview control
+disappears, keyboard focus returns to the order. Clearing or restoring a visit
+note creates a fresh unseen update; clicking the active requests or bills tab
+acknowledges only its currently filtered records. Existing shared controls,
+semantic tokens, and wrapping layouts are preserved.
+
+In-thread source review found no further blockers in these changes. All 19 activity
+and manual-order tests, web TypeScript checks, scoped ESLint, formatting, and the
+design detector passed. Browser access remains unavailable, so desktop/mobile
+rendering and live keyboard/touch interaction are not visually verified. No backend,
+payment integration, global design-system changes, or new raster assets were added.
+
 Primary target: apps/web/components/floor-staff/floor-staff-table-visit.tsx
 Related target: apps/web/components/floor-staff/floor-staff-table-visit.module.css
 Mode: Operate. Staff scan a visit, deliver orders, complete service requests, retain notes, and hand the bill to cashier.

@@ -106,3 +106,17 @@ test("undo and repeated completion create distinct request revisions", () => {
   assert.ok(revisions[2].groups.includes("requests:open"));
   assert.ok(revisions[3].groups.includes("requests:completed"));
 });
+
+test("clearing and restoring a visit note remain new activity without flagging untouched empty notes", () => {
+  const table = floorDashboardTables.find((entry) => entry.note);
+  const noteEvent = (entry) =>
+    build([entry], [], []).find((event) => event.id === `note:${entry.number}`);
+  const original = noteEvent(table);
+  const cleared = noteEvent({ ...table, note: "", noteRevision: 1 });
+  const restored = noteEvent({ ...table, noteRevision: 2 });
+
+  assert.ok(cleared, "Clearing a saved note must leave an update to acknowledge");
+  assert.equal(new Set([original.revision, cleared.revision, restored.revision]).size, 3);
+  assert.ok(cleared.groups.includes(`table:${table.number}`));
+  assert.equal(noteEvent({ ...table, note: "" }), undefined);
+});

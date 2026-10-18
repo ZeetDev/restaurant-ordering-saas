@@ -89,10 +89,10 @@ export function floorStaffActivity(
         groups: ["dashboard", `table:${table.number}`],
       })),
     ...tables
-      .filter((table) => table.visitId && table.note.trim())
+      .filter((table) => table.visitId && (table.note.trim() || table.noteRevision))
       .map((table) => ({
         id: `note:${table.number}`,
-        revision: revision([table.visitId, table.note]),
+        revision: revision([table.visitId, table.note, table.noteRevision ?? 0]),
         groups: ["dashboard", `table:${table.number}`],
       })),
   ];

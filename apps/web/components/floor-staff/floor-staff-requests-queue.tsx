@@ -95,14 +95,26 @@ export function FloorStaffRequestsQueue() {
         <Tabs value={status} onValueChange={changeStatus} className="gap-5">
           <div className={styles.toolbar}>
             <TabsList variant="tonal" aria-label="Service request status" className="self-start">
-              <TabsTrigger value="open">
+              <TabsTrigger
+                value="open"
+                onClick={() => {
+                  if (status === "open")
+                    acknowledge(visible.map((request) => `request:${request.id}`));
+                }}
+              >
                 <BellRing aria-hidden="true" /> Open
                 <span className={styles.tabCount}>
                   <FloorCount value={requestCount} />
                 </span>
                 <FloorActivityBadge group="requests:open" />
               </TabsTrigger>
-              <TabsTrigger value="completed">
+              <TabsTrigger
+                value="completed"
+                onClick={() => {
+                  if (status === "completed")
+                    acknowledge(visible.map((request) => `request:${request.id}`));
+                }}
+              >
                 <CheckCheck aria-hidden="true" /> Completed
                 <span className={styles.tabCount}>
                   <FloorCount value={completedCount} />

@@ -56,6 +56,7 @@ type FloorPreview = {
   billCount: number;
   feedback: { message: string; table: number } | null;
   advanceOrder: (id: string) => void;
+  previewKitchenStep: (id: string) => void;
   completeRequest: (id: string) => void;
   reopenRequest: (id: string) => void;
   handoffBill: (table: number) => boolean;
@@ -225,6 +226,23 @@ export function FloorStaffPreviewProvider({ children }: { children: ReactNode })
           readyCount: orders.filter((o) => o.status === "Ready").length,
           requestCount: requests.filter((r) => !r.completed).length,
           billCount: tables.filter((table) => table.bill === "requested").length,
+          // Design controls only; floor staff never own kitchen transitions in live operations.
+          previewKitchenStep(id) {
+            const order = orders.find((entry) => entry.id === id);
+            if (!online || !order || !["Accepted", "Preparing"].includes(order.status)) return;
+            const status = order.status === "Accepted" ? "Preparing" : "Ready";
+            setOrders((current) =>
+              current.map((entry) =>
+                entry.id === id && entry.status === order.status
+                  ? { ...entry, status, readyMinutes: 0 }
+                  : entry,
+              ),
+            );
+            setFeedback({
+              message: `Design preview: Kitchen marked ${id} ${status.toLowerCase()}. No real kitchen update was sent.`,
+              table: order.table,
+            });
+          },
           advanceOrder(id) {
             const order = orders.find((o) => o.id === id);
             if (!online || !order || !["Ready", "Picked up"].includes(order.status)) return;
@@ -392,7 +410,11 @@ export function FloorStaffPreviewProvider({ children }: { children: ReactNode })
               context: "Floor team handoff context in the design preview.",
               details: [note || "No visit note"],
             });
-            setTables((current) => current.map((t) => (t.number === number ? { ...t, note } : t)));
+            setTables((current) =>
+              current.map((t) =>
+                t.number === number ? { ...t, note, noteRevision: (t.noteRevision ?? 0) + 1 } : t,
+              ),
+            );
             setNoteDrafts((current) => ({ ...current, [number]: note }));
             setFeedback({ message: `Preview: Table ${number} visit note saved.`, table: number });
           },
