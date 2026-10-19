@@ -1,0 +1,131 @@
+"use client";
+
+import { type ReactNode, useEffect, useId, useState } from "react";
+import { usePathname } from "next/navigation";
+
+import { useActivity } from "@workspace/ui/components/activity";
+import { StaffAppShell } from "@workspace/ui/components/app-shell";
+import { Button } from "@workspace/ui/components/button";
+import {
+  NavigationDrawer,
+  NavigationDrawerPanel,
+  NavigationDrawerTrigger,
+} from "@workspace/ui/components/navigation-drawer";
+import { Menu, PanelLeftClose, PanelRightClose, X } from "lucide-react";
+
+import {
+  CashierActivityBadge,
+  CashierActivityProvider,
+} from "@/components/cashier/cashier-activity";
+import { CashierFooter } from "@/components/cashier/cashier-footer";
+import { CashierHeader } from "@/components/cashier/cashier-header";
+import { CashierSidebar } from "@/components/cashier/cashier-sidebar";
+
+import { cashierNavigation, getCashierPage } from "@/data/static/cashier";
+
+export function CashierShell({ children }: { children: ReactNode }) {
+  return (
+    <CashierActivityProvider>
+      <CashierShellContent>{children}</CashierShellContent>
+    </CashierActivityProvider>
+  );
+}
+
+function CashierShellContent({ children }: { children: ReactNode }) {
+  const { unseen } = useActivity();
+  const pathname = usePathname();
+  const page = getCashierPage(pathname) ?? cashierNavigation[0];
+  const [navigationOpen, setNavigationOpen] = useState(false);
+  const [sidebarExpanded, setSidebarExpanded] = useState(true);
+  const sidebarId = useId();
+
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const closeOnDesktop = () => {
+      if (desktop.matches) setNavigationOpen(false);
+    };
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, []);
+
+  return (
+    <NavigationDrawer open={navigationOpen} onOpenChange={setNavigationOpen}>
+      <a
+        href="#cashier-content"
+        className="sr-only fixed top-3 left-3 z-50 rounded-control bg-primary px-5 py-3 text-primary-foreground focus:not-sr-only"
+      >
+        Skip to content
+      </a>
+      <StaffAppShell
+        className="[--staff-sidebar-width:17.5rem]"
+        sidebarExpanded={sidebarExpanded}
+        sidebarId={sidebarId}
+        sidebar={<CashierSidebar pathname={pathname} />}
+        header={
+          <CashierHeader
+            title={page.label}
+            description={page.description}
+            navigationTrigger={
+              <>
+                <Button
+                  variant="outline"
+                  size="icon-sm"
+                  className="hidden lg:inline-flex"
+                  aria-label={
+                    sidebarExpanded
+                      ? "Hide cashier sidebar"
+                      : unseen.length
+                        ? "Show cashier sidebar, new activity"
+                        : "Show cashier sidebar"
+                  }
+                  aria-controls={sidebarId}
+                  aria-expanded={sidebarExpanded}
+                  onClick={() => setSidebarExpanded((value) => !value)}
+                >
+                  <span className="relative">
+                    {sidebarExpanded ? (
+                      <PanelLeftClose aria-hidden="true" className="size-5" />
+                    ) : (
+                      <PanelRightClose aria-hidden="true" className="size-5" />
+                    )}
+                    {!sidebarExpanded && (
+                      <span className="absolute -top-1 -right-1 flex">
+                        <CashierActivityBadge compact />
+                      </span>
+                    )}
+                  </span>
+                </Button>
+                <NavigationDrawerTrigger
+                  label={
+                    unseen.length
+                      ? "Open cashier navigation, new activity"
+                      : "Open cashier navigation"
+                  }
+                >
+                  <span className="relative">
+                    <Menu aria-hidden="true" className="size-5" />
+                    <span className="absolute -top-1 -right-1 flex">
+                      <CashierActivityBadge compact />
+                    </span>
+                  </span>
+                </NavigationDrawerTrigger>
+              </>
+            }
+          />
+        }
+        footer={<CashierFooter />}
+      >
+        <div id="cashier-content" tabIndex={-1} className="outline-none">
+          {children}
+        </div>
+      </StaffAppShell>
+      <NavigationDrawerPanel
+        title="Cashier navigation"
+        closeLabel="Close cashier navigation"
+        closeIcon={<X aria-hidden="true" className="size-5" />}
+      >
+        <CashierSidebar pathname={pathname} mobile onNavigate={() => setNavigationOpen(false)} />
+      </NavigationDrawerPanel>
+    </NavigationDrawer>
+  );
+}

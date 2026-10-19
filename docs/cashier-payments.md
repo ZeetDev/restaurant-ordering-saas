@@ -1,0 +1,149 @@
+# Cashier & Payments design reference
+
+Reviewed against all six boards in Penpot's `03 · Cashier & Payments` on
+2026-10-18. These boards supply the intended content and workflow. Use
+`PRODUCT.md`, `DESIGN.md`, and `@workspace/ui` for implementation quality,
+accessibility, and consistency with the existing staff modules.
+
+The shared workspace shell is implemented at `/cashier`: sidebar, page-aware
+header, footer, desktop collapse, and mobile navigation drawer. Navigation links
+open scaffold pages for the other sections. The dashboard includes bill review,
+counter-token and unpaid-visit details, and a payment-method chart. Header and
+sidebar workload counts derive from the same dashboard fixtures. Unseen markers
+use the shared activity store with an isolated cashier preview audience; reviewing
+a record or explicitly dismissing a group's New badge acknowledges its current
+revision without changing workload or payment status. Other operational screen
+content has not been implemented.
+
+The dashboard uses a fixed 12:24 PM sample snapshot. Wait times do not imply live
+tracking. Its read-only detail dialogs do not record payments, send kitchen orders,
+or close visits. Collections derive from five completed sample receipts totaling
+Rs 12,840; the chart uses the same rows. Check fixture reconciliation and queue
+ordering with `node --test apps/web/lib/cashier-dashboard.test.mjs`.
+
+Cashier inherits the current Floor Staff implementation's theme-aware desktop
+sidebar, shared vertical Tabs navigation pills, 44px header badges, tinted summary
+buttons, shadcn Card surfaces, and shared spacing tokens. Bill activity uses info
+styling, counter tokens use warning, and completed collections use success.
+The mobile drawer retains the same sidebar theme as Floor Staff. Older screenshots
+show a dark desktop sidebar; current source styling is the reference for alignment.
+
+Dashboard card rows stretch to a common bottom edge with the standard 24px gap;
+queue controls use an 80px minimum row height while growing for wrapped content.
+The payment breakdown groups each method, amount, percentage, and bar in a single
+row, avoiding a separate chart/legend pair and its excess vertical space.
+
+## Screen coverage
+
+- **C1 · Cashier Dashboard:** prioritize bill requests, then waiting counter
+  tokens and unpaid visits. Show collected payments and a compact payment-method
+  breakdown without displacing settlement work.
+- **C2 · Bill Settlement:** show the table and visit, accepted billable orders,
+  subtotal, charges, previous payments, and balance due. Verify receipt, record
+  payment with its method and reference, then offer a separate visit closure and
+  table reset confirmation. Keep food ordering locked during settlement.
+- **C3 · Counter Tokens:** searchable waiting, paid/sent, and review queues with
+  token details, editable items, quantities, availability checks, and final total.
+  A token is not a kitchen order. Confirming payment and creating the final order
+  must have clear feedback and duplicate-action protection.
+- **C4 · Unpaid Visits:** search by table or visit, filter unpaid and bill-requested
+  visits, and prioritize the oldest. Offer review and settlement entry points.
+  Elapsed time alone must never mark a visit paid or close it.
+- **C5 · Payment History:** read-only receipts with table, visit, time, method,
+  amount, status, and cashier. Include date/method/cashier filters, receipt details,
+  pagination, CSV export, and a clearly defined collections breakdown. Corrections
+  and refunds require the authorized supervisor/admin workflow and an audit reason.
+- **C6 · Cashier Settings:** station preferences, device health, receipts, alerts,
+  and security/shift actions. Preferences apply to the station. Payment safeguards
+  remain mandatory regardless of optional confirmation preferences.
+
+The navigation also includes **Bill Requests**. Provide a dedicated queue and
+settlement entry point even though Penpot has no separate board for that list.
+
+## Shared component preparation
+
+Already present: Chart with Recharts, Table, Tabs, Select, Dialog, Radio Group,
+Input, Field, Textarea Field, Skeleton, Notice, Status Badge, staff header,
+navigation drawer, activity primitives, and SlidingNumber.
+
+Added from the official shadcn `base-maia` registry:
+
+- `calendar` and `popover` for payment-history date/range selection.
+- `checkbox` for explicit payment/item verification.
+- `alert-dialog` for recording payment and closing/resetting a visit.
+- `dropdown-menu` for receipt and record actions.
+- `pagination` for payment history.
+- `switch` for station preferences.
+- `progress` for a labeled payment-method breakdown.
+
+Keep the existing customized Button component. Calendar uses the shared 44px
+minimum cell size and forwards its focus ref for keyboard day navigation.
+Compose a date picker from Calendar and Popover; shadcn does not provide a
+separate DatePicker root. Prefer the existing Table until real sorting,
+selection, and pagination requirements justify a table engine.
+
+## Charts and payment totals
+
+Use charts for payment-method comparison and, when supported by actual data,
+collections over a selected period. Show readable amounts and labels alongside
+every chart; provide accessible descriptions and reduced-motion behavior.
+Keep transaction lists available for inspecting the underlying records.
+
+Define whether each total is gross receipts, refunds, or net collections. Derive
+summary amounts, method shares, charts, and exports from the same fixture/data
+set and filter scope. Do not treat failed, pending, canceled, or refunded payments
+as successful collections. Never show a reconciliation-success notice unless
+the underlying records support it.
+
+## Reference issues to resolve in implementation
+
+- The token queue says oldest first but lists 2, 4, then 7 minute waits. Sort by
+  creation time consistently; the A104 item count is also 2 on the dashboard
+  versus 3 in token detail, and its displayed age conflicts with the header time.
+- Table 10 is V-2026-00127 on the dashboard but V-00124 in Unpaid Visits. Use
+  stable visit IDs across screens and distinguish historical visits explicitly.
+- C5's headline says 28 transactions and collected total is Rs 12,840, but only
+  six records are shown and one is refunded. Clarify pagination and collection
+  semantics rather than implying those visible records reconcile the total.
+- Several wireframe labels and controls are too small, and settings content
+  overlaps the device-test button. Preserve the workflow while fixing layout.
+- A fully settled counter order must not be charged again when settling the
+  table visit. Distinguish order totals, paid amounts, and outstanding balances.
+
+## Interaction and responsive requirements
+
+Use the established dark staff sidebar and warm sage interface. Collapse staff
+navigation below 1024px; stack list/detail views on mobile and open the selected
+record deliberately. Use readable text, visible focus, labeled fields, and 44px
+minimum action targets. Checkbox and switch rows need associated clickable
+labels with sufficient spacing and touch area. Verify desktop and mobile.
+
+Design loading, empty, no-search-results, validation, submission, payment pending,
+payment failure/uncertainty, already-settled, changed-total, unavailable-item,
+connection recovery, receipt-print failure, payment-recorded, and visit-reset
+states. Preserve selection and entered work on recoverable failures. Do not retry
+an uncertain payment by creating a new payment blindly.
+
+Use shared ActivityProvider/ActivityBadge and stable event revisions for unseen
+bill requests, tokens, and changed payment outcomes. Workload counts remain
+separate from unseen badges. Acknowledgement does not record a payment or change
+workflow status. Scope preview activity separately from real users and roles.
+
+## Design preview and live integration boundary
+
+Build a static clickable prototype first, with reusable fixtures under
+`apps/web/data/static/`. Label simulated payment, printer, connection, security,
+and reset results. Preview actions must not send real payments, kitchen orders,
+device commands, or visit closures.
+
+For live operations, require restaurant/visit-scoped server authorization,
+authoritative prices, availability, enabled methods, settlement locks, payment
+confirmation, audit metadata, idempotency, and recovery after uncertain outcomes.
+Counter payment/order creation must avoid a paid token without its order or a
+duplicate order. Close/reset only after authoritative settlement, preserving
+visit privacy and preventing stale clients from altering the next visit.
+
+Cashier owns payment recording and settlement/closure. Kitchen owns preparation;
+floor staff own service and bill handoff. Cashier must not change kitchen status.
+
+Official component reference: https://ui.shadcn.com/docs/components/base/date-picker

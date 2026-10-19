@@ -40,9 +40,13 @@ function NavigationDrawerTrigger({
 function NavigationDrawerPanel({
   children,
   closeIcon,
+  title = "Floor navigation",
+  closeLabel = "Close floor navigation",
 }: {
   children: ReactNode;
   closeIcon: ReactNode;
+  title?: string;
+  closeLabel?: string;
 }) {
   return (
     <Dialog.Portal>
@@ -57,7 +61,7 @@ function NavigationDrawerPanel({
           }`
         }
       >
-        <Dialog.Title className="sr-only">Floor navigation</Dialog.Title>
+        <Dialog.Title className="sr-only">{title}</Dialog.Title>
         <Dialog.Close
           render={
             <Button
@@ -66,7 +70,7 @@ function NavigationDrawerPanel({
               className="absolute top-4 right-3 z-10 text-sidebar-foreground hover:bg-sidebar-accent"
             />
           }
-          aria-label="Close floor navigation"
+          aria-label={closeLabel}
         >
           {closeIcon}
         </Dialog.Close>

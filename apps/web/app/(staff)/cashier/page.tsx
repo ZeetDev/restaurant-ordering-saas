@@ -1,3 +1,5 @@
+import { CashierDashboard } from "@/components/cashier/cashier-dashboard";
+
 export default function CashierPage() {
-  return <h1>Cashier</h1>;
+  return <CashierDashboard />;
 }
