@@ -5,11 +5,18 @@ import type { ReactNode } from "react";
 
 import { cashierPreviewActivity } from "@/data/static/cashier-dashboard";
 
+import { useCashierPreview } from "./cashier-preview-provider";
+
 export function CashierActivityProvider({ children }: { children: ReactNode }) {
+  const { revisions } = useCashierPreview();
+  const events = cashierPreviewActivity.map((event) => {
+    const revision = revisions[event.id];
+    return revision ? { ...event, revision: `${event.revision}:preview:${revision}` } : event;
+  });
   return (
     <ActivityProvider
       scope="preview:spice-garden:demo-amit:cashier:main-outlet:counter-1"
-      events={cashierPreviewActivity}
+      events={events}
     >
       {children}
     </ActivityProvider>

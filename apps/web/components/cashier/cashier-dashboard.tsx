@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 
 import { useActivity } from "@workspace/ui/components/activity";
 import { AmountBreakdownChart } from "@workspace/ui/components/amount-breakdown-chart";
@@ -20,23 +21,40 @@ import { Notice } from "@workspace/ui/components/notice";
 import { ArrowRight, Banknote, Clock3, Info, LockKeyhole, ReceiptText, Ticket } from "lucide-react";
 
 import {
-  cashierBillRequests,
-  cashierCollected,
+  cashierBillRequests as initialBillRequests,
   cashierCounterTokens,
   cashierMoney,
-  cashierPaymentMix,
   type CashierPreviewRecord,
-  cashierReceipts,
+  cashierReceipts as initialReceipts,
   cashierRecordTotal,
   cashierSnapshotLabel,
   cashierUnpaidVisits,
 } from "@/data/static/cashier-dashboard";
 
 import { CashierActivityBadge } from "./cashier-activity";
+import { useCashierPreview } from "./cashier-preview-provider";
+import { CashierValue } from "./cashier-value";
 
 export function CashierDashboard() {
   const [selected, setSelected] = useState<CashierPreviewRecord | null>(null);
   const { acknowledge } = useActivity();
+  const { settlements, billCount } = useCashierPreview();
+  const cashierBillRequests = initialBillRequests.filter(
+    (bill) => settlements[bill.id]?.status !== "closed",
+  );
+  const cashierReceipts = [
+    ...initialReceipts,
+    ...Object.values(settlements)
+      .filter((entry) => entry.status === "paid" || entry.status === "closed")
+      .flatMap((entry) => (entry.payment ? [entry.payment] : [])),
+  ];
+  const cashierCollected = cashierReceipts.reduce((sum, receipt) => sum + receipt.amount, 0);
+  const cashierPaymentMix = ["UPI", "Cash", "Other"].map((method) => ({
+    label: method,
+    amount: cashierReceipts
+      .filter((row) => row.method === method)
+      .reduce((sum, row) => sum + row.amount, 0),
+  }));
   function openRecord(record: CashierPreviewRecord) {
     acknowledge([record.id]);
     setSelected(record);
@@ -45,8 +63,8 @@ export function CashierDashboard() {
   const metrics = [
     {
       label: "Bill requests",
-      value: cashierBillRequests.length.toString(),
-      detail: "Waiting to settle",
+      value: billCount,
+      detail: "Visits awaiting closure",
       icon: ReceiptText,
       href: "#bill-requests",
       group: "bill-requests",
@@ -57,7 +75,7 @@ export function CashierDashboard() {
     },
     {
       label: "Counter tokens",
-      value: cashierCounterTokens.length.toString(),
+      value: cashierCounterTokens.length,
       detail: "Payment not confirmed",
       icon: Ticket,
       href: "#counter-tokens",
@@ -70,7 +88,7 @@ export function CashierDashboard() {
     },
     {
       label: "Open unpaid",
-      value: cashierUnpaidVisits.length.toString(),
+      value: cashierUnpaidVisits.length,
       detail: "No bill requested",
       icon: Clock3,
       href: "#unpaid-visits",
@@ -81,7 +99,8 @@ export function CashierDashboard() {
     },
     {
       label: "Collected today",
-      value: cashierMoney(cashierCollected),
+      value: cashierCollected,
+      money: true,
       detail: `${cashierReceipts.length} sample payments`,
       icon: Banknote,
       href: "#payment-mix",
@@ -132,7 +151,7 @@ export function CashierDashboard() {
               </span>
             </span>
             <span className={`shrink-0 text-title font-bold tabular-nums ${metric.countStyle}`}>
-              {metric.value}
+              <CashierValue value={metric.value} money={metric.money} />
             </span>
           </Button>
         ))}
@@ -179,7 +198,11 @@ export function CashierDashboard() {
                       <div className="space-y-2">
                         <Badge variant="warning">
                           <ReceiptText aria-hidden="true" className="size-3.5" />
-                          Bill requested
+                          {settlements[bill.id]?.status === "paid"
+                            ? "Paid · Visit open"
+                            : settlements[bill.id]?.status === "pending"
+                              ? "Check payment"
+                              : "Bill requested"}
                         </Badge>
                         <p className="flex items-center gap-1.5 text-caption text-muted-foreground">
                           <Clock3 aria-hidden="true" className="size-3.5" />
@@ -189,7 +212,12 @@ export function CashierDashboard() {
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => openRecord(bill)}
+                        nativeButton={false}
+                        render={
+                          <Link
+                            href={`/cashier/bill-requests?bill=${encodeURIComponent(bill.id)}`}
+                          />
+                        }
                         aria-label={`Review bill for Table ${bill.table}`}
                         className="w-full sm:w-auto"
                       >
@@ -199,6 +227,11 @@ export function CashierDashboard() {
                     </div>
                   </article>
                 ))}
+                {!cashierBillRequests.length && (
+                  <p className="py-5 text-sm/6 text-muted-foreground">
+                    All requested preview visits have been settled and closed.
+                  </p>
+                )}
               </div>
               <p className="mt-5 flex items-start gap-2 text-caption text-muted-foreground">
                 <LockKeyhole aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
@@ -228,7 +261,7 @@ export function CashierDashboard() {
               </p>
               <ul className="mt-4 divide-y divide-border">
                 {cashierCounterTokens.map((token) => (
-                  <li key={token.id}>
+                  <li key={token.id} className="py-2">
                     <button
                       type="button"
                       onClick={() => openRecord(token)}
@@ -336,7 +369,7 @@ export function CashierDashboard() {
               <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4 text-sm">
                 <span className="font-semibold">Total collected</span>
                 <span className="text-heading font-bold tabular-nums">
-                  {cashierMoney(cashierCollected)}
+                  <CashierValue value={cashierCollected} money />
                 </span>
               </div>
             </section>

@@ -26,6 +26,7 @@ import {
 } from "@/data/static/cashier";
 
 import { CashierActivityBadge } from "./cashier-activity";
+import { useCashierPreview } from "./cashier-preview-provider";
 
 const icons = {
   dashboard: LayoutDashboard,
@@ -47,6 +48,7 @@ export function CashierSidebar({
 }) {
   const activePage = getCashierPage(pathname);
   const station = cashierStationPreview;
+  const { billCount } = useCashierPreview();
   return (
     <div
       className="flex min-h-full flex-col gap-6 p-4 pt-[calc(1.5rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))]"
@@ -127,7 +129,12 @@ export function CashierSidebar({
             {cashierNavigation.map((item) => {
               const active = item === activePage;
               const Icon = icons[item.icon];
-              const count = "count" in item ? station[item.count] : undefined;
+              const count =
+                "count" in item
+                  ? item.count === "billRequests"
+                    ? billCount
+                    : station[item.count]
+                  : undefined;
               return (
                 <TabsTrigger
                   key={item.segment}

@@ -12,6 +12,7 @@ import type { ReactNode } from "react";
 import { cashierStationPreview } from "@/data/static/cashier";
 
 import { CashierActivityBadge } from "./cashier-activity";
+import { useCashierPreview } from "./cashier-preview-provider";
 
 export function CashierHeader({
   title,
@@ -22,6 +23,7 @@ export function CashierHeader({
   description?: string;
   navigationTrigger: ReactNode;
 }) {
+  const { billCount } = useCashierPreview();
   return (
     <StaffHeader
       title={title}
@@ -38,11 +40,9 @@ export function CashierHeader({
               <ReceiptText aria-hidden="true" className="size-4" />
               <CashierActivityBadge group="bill-requests" />
               <span aria-hidden="true" className="inline-flex items-center gap-1.5">
-                <SlidingNumber value={cashierStationPreview.billRequests} /> bill requests
+                <SlidingNumber value={billCount} /> bill requests
               </span>
-              <span className="sr-only">
-                {cashierStationPreview.billRequests} sample bill requests
-              </span>
+              <span className="sr-only">{billCount} sample bill requests</span>
             </Badge>
             <Badge
               variant="warning"

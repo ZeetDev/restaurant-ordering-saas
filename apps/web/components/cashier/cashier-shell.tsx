@@ -19,15 +19,18 @@ import {
 } from "@/components/cashier/cashier-activity";
 import { CashierFooter } from "@/components/cashier/cashier-footer";
 import { CashierHeader } from "@/components/cashier/cashier-header";
+import { CashierPreviewProvider } from "@/components/cashier/cashier-preview-provider";
 import { CashierSidebar } from "@/components/cashier/cashier-sidebar";
 
 import { cashierNavigation, getCashierPage } from "@/data/static/cashier";
 
 export function CashierShell({ children }: { children: ReactNode }) {
   return (
-    <CashierActivityProvider>
-      <CashierShellContent>{children}</CashierShellContent>
-    </CashierActivityProvider>
+    <CashierPreviewProvider>
+      <CashierActivityProvider>
+        <CashierShellContent>{children}</CashierShellContent>
+      </CashierActivityProvider>
+    </CashierPreviewProvider>
   );
 }
 

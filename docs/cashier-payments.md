@@ -12,14 +12,40 @@ counter-token and unpaid-visit details, and a payment-method chart. Header and
 sidebar workload counts derive from the same dashboard fixtures. Unseen markers
 use the shared activity store with an isolated cashier preview audience; reviewing
 a record or explicitly dismissing a group's New badge acknowledges its current
-revision without changing workload or payment status. Other operational screen
-content has not been implemented.
+revision without changing workload or payment status. Bill Requests now provides
+a dedicated queue and clickable settlement preview at `/cashier/bill-requests`.
+Counter Tokens, Unpaid Visits, Payment History, and Settings still have scaffold pages.
 
 The dashboard uses a fixed 12:24 PM sample snapshot. Wait times do not imply live
 tracking. Its read-only detail dialogs do not record payments, send kitchen orders,
 or close visits. Collections derive from five completed sample receipts totaling
-Rs 12,840; the chart uses the same rows. Check fixture reconciliation and queue
-ordering with `node --test apps/web/lib/cashier-dashboard.test.mjs`.
+Rs 12,840; preview payments recorded through Bill Requests are added to both the
+collection total and chart. Check fixtures and protected payment transitions with
+`pnpm test:cashier`.
+
+## Bill Requests implementation
+
+The queue supports table/visit/requester search, source filtering, oldest/newest
+and balance sorting, and To settle / Paid / Completed views. Reviewing a row opens
+its accepted-order bill, charges, recorded payments, and remaining balance.
+On mobile the queue gives way to the selected detail, with an explicit back action.
+
+Cash, UPI and Other use the shared form controls. Cash requires counted cash in
+whole rupees and shows change; UPI requires a reference. Amount and receipt checks
+are mandatory. Recording payment uses a confirmation, and visit closure/reset has
+its own confirmation after Paid. Receipts can be viewed and downloaded as clearly
+labeled preview text, without invoking a printer or device command.
+
+Preview controls expose failed and uncertain outcomes and connection loss. An
+uncertain outcome blocks another payment and visit closure until the existing
+receipt is checked. Recoverable errors preserve entered details. The provider is
+mounted in the cashier layout, so work and results survive navigation within the
+workspace and reset on refresh. Restore sample bills restarts the prototype.
+
+Dashboard, header and sidebar derive open bill workload from that provider; paid
+visits remain work until closed. New markers use distinct revisions for each
+preview outcome. Queue openings acknowledge only the current visible batch;
+later results and hidden tabs remain unseen until explicitly opened.
 
 Cashier inherits the current Floor Staff implementation's theme-aware desktop
 sidebar, shared vertical Tabs navigation pills, 44px header badges, tinted summary
