@@ -2,10 +2,16 @@
 
 import Link from "next/link";
 
+import {
+  IconArrowLeft,
+  IconCircleOff,
+  IconClockHour3,
+  IconInfoCircle,
+  IconX,
+} from "@tabler/icons-react";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import { Notice } from "@workspace/ui/components/notice";
-import { ArrowLeft, CircleSlash2, Clock3, Info, X } from "lucide-react";
 
 import { floorOrderOutcomePreviews } from "@/data/static/floor-staff-order-outcomes";
 
@@ -20,7 +26,7 @@ export function FloorStaffOrderOutcomes({ returnTable }: { returnTable?: number 
         role="link"
         variant="ghost"
       >
-        <ArrowLeft aria-hidden="true" />
+        <IconArrowLeft aria-hidden="true" />
         {returnTable ? `Back to Table ${returnTable}` : "Floor service"}
       </Button>
       <div>
@@ -32,14 +38,18 @@ export function FloorStaffOrderOutcomes({ returnTable }: { returnTable?: number 
           visits, counts, or bill totals.
         </p>
       </div>
-      <Notice tone="info" icon={<Info aria-hidden="true" className="size-4" />}>
+      <Notice tone="info" icon={<IconInfoCircle aria-hidden="true" className="size-4" />}>
         Kitchen and managers own acceptance and cancellation. Floor staff see the result and help
         the guest. These previews send no real operations.
       </Notice>
       <ul className="grid items-start gap-6 xl:grid-cols-3">
         {floorOrderOutcomePreviews.map((order) => {
           const Icon =
-            order.tone === "warning" ? Clock3 : order.tone === "error" ? X : CircleSlash2;
+            order.tone === "warning"
+              ? IconClockHour3
+              : order.tone === "error"
+                ? IconX
+                : IconCircleOff;
           return (
             <li
               key={order.id}

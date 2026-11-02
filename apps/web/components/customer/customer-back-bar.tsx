@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+import { IconBell, IconChevronLeft, IconSearch, IconShare } from "@tabler/icons-react";
 import { Button } from "@workspace/ui/components/button";
-import { Bell, ChevronLeft, Search, Share2 } from "lucide-react";
 import type { ReactNode } from "react";
 
 type CustomerBackBarProps = {
@@ -86,7 +86,7 @@ export function CustomerBackBar({
           type="button"
           variant="outline"
         >
-          <ChevronLeft aria-hidden="true" className="size-5" />
+          <IconChevronLeft aria-hidden="true" className="size-5" />
         </Button>
         <p className="min-w-[7ch] flex-1 text-heading font-semibold wrap-break-word">{pageTitle}</p>
         <div className="ml-auto flex shrink-0 items-center gap-2">
@@ -100,7 +100,7 @@ export function CustomerBackBar({
               render={<Link href={searchHref} />}
               nativeButton={false}
             >
-              <Search aria-hidden="true" className="size-5" />
+              <IconSearch aria-hidden="true" className="size-5" />
             </Button>
           ) : null}
           {serviceHref ? (
@@ -112,7 +112,7 @@ export function CustomerBackBar({
               render={<Link href={serviceHref} />}
               nativeButton={false}
             >
-              <Bell aria-hidden="true" className="size-5" />
+              <IconBell aria-hidden="true" className="size-5" />
             </Button>
           ) : null}
           {share ? (
@@ -125,7 +125,7 @@ export function CustomerBackBar({
               disabled={isSharing}
               onClick={sharePage}
             >
-              <Share2 aria-hidden="true" className="size-5" />
+              <IconShare aria-hidden="true" className="size-5" />
             </Button>
           ) : null}
         </div>

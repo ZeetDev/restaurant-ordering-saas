@@ -1,14 +1,14 @@
-import type { ReactNode } from "react";
-import { Check, ChefHat, ClipboardList } from "lucide-react";
-
-import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
+import { IconCheck, IconChefHat, IconClipboardList } from "@tabler/icons-react";
 import { StatusBadge } from "@workspace/ui/components/status-badge";
+import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
+import type { ReactNode } from "react";
 
-import { DesignSystemNav } from "@/components/design-system-nav";
 import { AnimatedTabsContent as TabsContent } from "@/components/design-system/animated-tabs-content";
+import { DesignSystemNav } from "@/components/design-system-nav";
+
 import { orderTabExamples, tabSizeExamples } from "@/data/static/design-system-tabs";
 
-const tabIcons = { new: ClipboardList, preparing: ChefHat, served: Check };
+const tabIcons = { new: IconClipboardList, preparing: IconChefHat, served: IconCheck };
 
 function OrderPanels() {
   return orderTabExamples.map((tab) => (

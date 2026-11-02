@@ -4,6 +4,15 @@ import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
+import {
+  IconLayoutGrid,
+  IconList,
+  IconPhotoOff,
+  IconPlus,
+  IconSearch,
+  IconX,
+  IconZoomCancel,
+} from "@tabler/icons-react";
 import { CustomerAppShell } from "@workspace/ui/components/app-shell";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
@@ -12,7 +21,6 @@ import { QuantityControl } from "@workspace/ui/components/quantity-control";
 import { SlidingNumber } from "@workspace/ui/components/sliding-number";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 import { Description, Text } from "@workspace/ui/components/typography";
-import { ImageOff, LayoutGrid, List, Plus, Search, SearchX, X } from "lucide-react";
 
 import { useCustomerCart } from "@/lib/customer-cart";
 
@@ -96,7 +104,7 @@ function MenuItemCard({
       ) : (
         <div className="grid size-full place-items-center text-center text-muted-foreground">
           <span className="grid justify-items-center gap-1 text-caption font-semibold">
-            <ImageOff aria-hidden="true" className="size-5" />
+            <IconPhotoOff aria-hidden="true" className="size-5" />
             Image unavailable
           </span>
         </div>
@@ -116,7 +124,7 @@ function MenuItemCard({
       type="button"
       title={`Add ${item.name}`}
     >
-      <Plus aria-hidden="true" />
+      <IconPlus aria-hidden="true" />
     </Button>
   ) : (
     <QuantityControl
@@ -229,7 +237,7 @@ function EmptyResults({ onClear }: { onClear: () => void }) {
     <div className="col-span-full grid min-h-72 place-items-center rounded-card border border-dashed border-border bg-card px-6 py-12 text-center">
       <div className="grid justify-items-center">
         <span className="grid size-14 place-items-center rounded-full bg-secondary text-secondary-foreground">
-          <SearchX aria-hidden="true" className="size-6" />
+          <IconZoomCancel aria-hidden="true" className="size-6" />
         </span>
         <Text as="h3" variant="heading" className="mt-5">
           No dishes found
@@ -354,7 +362,7 @@ export function CustomerMenuScreen({ data, restaurantSlug }: CustomerMenuScreenP
               Search the menu
             </label>
             <div className="relative mt-4">
-              <Search
+              <IconSearch
                 aria-hidden="true"
                 className="pointer-events-none absolute top-1/2 left-4 z-10 size-5 -translate-y-1/2 text-muted-foreground"
               />
@@ -376,7 +384,7 @@ export function CustomerMenuScreen({ data, restaurantSlug }: CustomerMenuScreenP
                   type="button"
                   variant="ghost"
                 >
-                  <X aria-hidden="true" />
+                  <IconX aria-hidden="true" />
                 </Button>
               ) : null}
             </div>
@@ -454,7 +462,7 @@ export function CustomerMenuScreen({ data, restaurantSlug }: CustomerMenuScreenP
                       type="button"
                       variant="ghost"
                     >
-                      <LayoutGrid aria-hidden="true" />
+                      <IconLayoutGrid aria-hidden="true" />
                     </Button>
                     <Button
                       aria-label="List view"
@@ -470,7 +478,7 @@ export function CustomerMenuScreen({ data, restaurantSlug }: CustomerMenuScreenP
                       type="button"
                       variant="ghost"
                     >
-                      <List aria-hidden="true" />
+                      <IconList aria-hidden="true" />
                     </Button>
                   </div>
                 </div>

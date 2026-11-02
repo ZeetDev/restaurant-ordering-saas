@@ -5,6 +5,18 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+import {
+  IconArrowRight,
+  IconCheck,
+  IconChefHat,
+  IconClockHour3,
+  IconPhotoOff,
+  IconRefresh,
+  IconShoppingBag,
+  IconToolsKitchen2,
+  IconTrash,
+  IconWifiOff,
+} from "@tabler/icons-react";
 import { CustomerAppShell } from "@workspace/ui/components/app-shell";
 import { Badge } from "@workspace/ui/components/badge";
 import { BottomActionBar } from "@workspace/ui/components/bottom-action-bar";
@@ -15,18 +27,6 @@ import { SlidingNumber } from "@workspace/ui/components/sliding-number";
 import { Surface } from "@workspace/ui/components/surface";
 import { Textarea } from "@workspace/ui/components/textarea";
 import { Description, Text } from "@workspace/ui/components/typography";
-import {
-  ArrowRight,
-  Check,
-  ChefHat,
-  Clock3,
-  ImageOff,
-  RefreshCw,
-  ShoppingBag,
-  Trash2,
-  Utensils,
-  WifiOff,
-} from "lucide-react";
 
 import { useCustomerCart, useCustomerCheckout } from "@/lib/customer-cart";
 import { getCustomerCartSummary } from "@/lib/customer-cart-summary";
@@ -86,7 +86,7 @@ function CartItemRow({
           />
         ) : (
           <span className="grid size-full place-items-center text-muted-foreground">
-            <ImageOff aria-hidden="true" className="size-5" />
+            <IconPhotoOff aria-hidden="true" className="size-5" />
             <span className="sr-only">Image unavailable</span>
           </span>
         )}
@@ -150,7 +150,7 @@ function CartItemRow({
             type="button"
             variant="ghost"
           >
-            <Trash2 aria-hidden="true" />
+            <IconTrash aria-hidden="true" />
             Remove
           </Button>
         </div>
@@ -164,7 +164,7 @@ function EmptyCart({ restaurantSlug }: { restaurantSlug: string }) {
     <section className="grid min-h-[calc(100dvh-5rem-env(safe-area-inset-top))] place-items-center px-5 py-12 text-center sm:px-6">
       <div className="grid max-w-sm justify-items-center">
         <span className="grid size-20 place-items-center rounded-full bg-secondary text-primary">
-          <ShoppingBag aria-hidden="true" className="size-8" strokeWidth={1.75} />
+          <IconShoppingBag aria-hidden="true" className="size-8" stroke={1.75} />
         </span>
         <Text as="h1" variant="title" className="mt-6">
           Your cart is waiting
@@ -180,7 +180,7 @@ function EmptyCart({ restaurantSlug }: { restaurantSlug: string }) {
           size="lg"
         >
           Explore the menu
-          <ArrowRight aria-hidden="true" />
+          <IconArrowRight aria-hidden="true" />
         </Button>
       </div>
     </section>
@@ -325,7 +325,7 @@ export function CustomerCartScreen({
                 variant="flat"
               >
                 <span className="grid size-9 shrink-0 place-items-center rounded-full bg-secondary text-primary">
-                  <Trash2 aria-hidden="true" className="size-4.5" />
+                  <IconTrash aria-hidden="true" className="size-4.5" />
                 </span>
                 <div className="min-w-0">
                   <Text as="h2" id="clear-cart-title" variant="label" weight="bold">
@@ -354,7 +354,7 @@ export function CustomerCartScreen({
             {!isOnline ? (
               <Notice
                 className="mt-5"
-                icon={<WifiOff className="size-5" />}
+                icon={<IconWifiOff className="size-5" />}
                 role="status"
                 title="You are offline"
                 tone="error"
@@ -398,7 +398,7 @@ export function CustomerCartScreen({
                       variant="link"
                       className="px-0 text-restaurant-error-ink hover:text-restaurant-error-ink"
                     >
-                      <Trash2 aria-hidden="true" />
+                      <IconTrash aria-hidden="true" />
                       Clear cart
                     </Button>
                   </div>
@@ -462,14 +462,14 @@ export function CustomerCartScreen({
                 <Surface padding="default" variant="flat">
                   <div className="flex items-center gap-3">
                     <span className="grid size-10 place-items-center rounded-full bg-secondary text-primary">
-                      <ChefHat aria-hidden="true" className="size-5" />
+                      <IconChefHat aria-hidden="true" className="size-5" />
                     </span>
                     <div>
                       <Text as="h2" variant="heading">
                         Order summary
                       </Text>
                       <Description size="caption" className="mt-0.5 flex items-center gap-1.5">
-                        <Clock3 aria-hidden="true" className="size-3.5" />
+                        <IconClockHour3 aria-hidden="true" className="size-3.5" />
                         Ready in about {customerCartPricing.estimatedPrepTime}
                       </Description>
                     </div>
@@ -522,7 +522,7 @@ export function CustomerCartScreen({
                     type="button"
                   >
                     <span className="grid size-9 shrink-0 place-items-center rounded-full bg-secondary text-primary">
-                      <Utensils aria-hidden="true" className="size-4.5" />
+                      <IconToolsKitchen2 aria-hidden="true" className="size-4.5" />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-label font-semibold">Request cutlery</span>
@@ -538,12 +538,12 @@ export function CustomerCartScreen({
                           : "border-input bg-background text-transparent"
                       }`}
                     >
-                      <Check className="size-3.5" />
+                      <IconCheck className="size-3.5" />
                     </span>
                   </button>
 
                   <p className="mt-5 flex items-start gap-2 rounded-inset bg-secondary p-3 text-caption text-secondary-foreground">
-                    <RefreshCw aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
+                    <IconRefresh aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
                     Review your payment options next. Nothing has been sent to the kitchen yet.
                   </p>
                 </Surface>
@@ -564,7 +564,7 @@ export function CustomerCartScreen({
               type="button"
             >
               Place order
-              <ArrowRight aria-hidden="true" />
+              <IconArrowRight aria-hidden="true" />
             </Button>
           </BottomActionBar>
         ) : null}

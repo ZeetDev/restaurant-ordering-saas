@@ -3,20 +3,20 @@
 import { useState } from "react";
 import Link from "next/link";
 
+import {
+  IconArrowRight,
+  IconArrowUpRight,
+  IconChecks,
+  IconClockHour3,
+  IconInfoCircle,
+  IconLock,
+  IconMessage,
+  IconX,
+} from "@tabler/icons-react";
 import { ActivityRecord, useActivity, useActivityOpened } from "@workspace/ui/components/activity";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import { Notice } from "@workspace/ui/components/notice";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  CheckCheck,
-  Clock3,
-  Info,
-  LockKeyhole,
-  MessageSquare,
-  X,
-} from "lucide-react";
 
 import type { FloorOrder, FloorTable } from "@/data/static/floor-staff-dashboard";
 
@@ -79,11 +79,11 @@ export function FloorStaffBillReview({
         <div className={styles.reviewHeaderActions}>
           <Badge size="lg" variant={locked ? "info" : canHandoff ? "success" : "warning"}>
             {locked ? (
-              <LockKeyhole aria-hidden="true" />
+              <IconLock aria-hidden="true" />
             ) : canHandoff ? (
-              <CheckCheck aria-hidden="true" />
+              <IconChecks aria-hidden="true" />
             ) : (
-              <Clock3 aria-hidden="true" />
+              <IconClockHour3 aria-hidden="true" />
             )}
             {locked ? "With cashier" : canHandoff ? "Ready for handoff" : "Needs attention"}
           </Badge>
@@ -93,7 +93,7 @@ export function FloorStaffBillReview({
             aria-label={`Close bill review for Table ${table.number}`}
             onClick={onClose}
           >
-            <X aria-hidden="true" />
+            <IconX aria-hidden="true" />
           </Button>
         </div>
       </header>
@@ -138,7 +138,7 @@ export function FloorStaffBillReview({
         )}
         {table.note && (
           <div className={styles.visitNote}>
-            <MessageSquare
+            <IconMessage
               aria-hidden="true"
               className="mt-0.5 size-4 shrink-0 text-muted-foreground"
             />
@@ -162,7 +162,7 @@ export function FloorStaffBillReview({
         {locked ? (
           <Notice
             tone="info"
-            icon={<LockKeyhole aria-hidden="true" className="size-4" />}
+            icon={<IconLock aria-hidden="true" className="size-4" />}
             title="With cashier for settlement"
           >
             New food ordering is locked. Cashier handles payment and visit closure; guest service
@@ -171,13 +171,16 @@ export function FloorStaffBillReview({
         ) : (
           <>
             <p id={`bill-lock-help-${table.number}`} className={styles.lockExplanation}>
-              <LockKeyhole aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+              <IconLock aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
               <span>
                 Handoff locks new food orders. Cashier takes payment and closes the visit.
               </span>
             </p>
             {!canHandoff && (
-              <Notice tone="warning" icon={<Info aria-hidden="true" className="size-4" />}>
+              <Notice
+                tone="warning"
+                icon={<IconInfoCircle aria-hidden="true" className="size-4" />}
+              >
                 {unserved > 0 ? (
                   <>
                     Serve <FloorCount value={unserved} /> outstanding{" "}
@@ -187,7 +190,7 @@ export function FloorStaffBillReview({
                   "A bill can be handed off after this visit has food orders."
                 )}
                 <Link href={`/floor-staff/tables/${table.number}`} className={styles.recoveryLink}>
-                  Open table <ArrowUpRight aria-hidden="true" className="size-4" />
+                  Open table <IconArrowUpRight aria-hidden="true" className="size-4" />
                 </Link>
               </Notice>
             )}
@@ -236,7 +239,7 @@ export function FloorStaffBillReview({
                     );
                 }}
               >
-                Send to cashier <ArrowRight aria-hidden="true" />
+                Send to cashier <IconArrowRight aria-hidden="true" />
               </Button>
             </div>
           </>

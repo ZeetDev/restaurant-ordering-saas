@@ -17,7 +17,7 @@ Scope: payment choice after cart review at `/r/[restaurantSlug]/place-order`. Mo
 
 THESIS: Make payment quick to scan: one concise explanation per option and one clear themed send action.
 
-OWN-WORLD: Inherit DM Sans, semantic theme colors in both modes, pill controls, and the shared 820 px customer shell. Use Lucide outline icons like neighboring customer screens.
+OWN-WORLD: Inherit DM Sans, semantic theme colors in both modes, pill controls, and the shared 820 px customer shell. Use Tabler outline icons like neighboring customer screens.
 
 STORY: Review the total, choose Pay at end or Pay at counter, understand that nothing is charged now, and send once. UPI is visibly unavailable in the supplied demo configuration.
 
@@ -49,7 +49,7 @@ established interaction vocabulary. Totals and item counts use `SlidingNumber` b
 static screen-reader values. Selection and disclosure feedback use 200 ms ease-out
 transitions; the existing reduced-motion rule suppresses travel and timing.
 
-No raster assets were added. The original colored SVGs were replaced by Lucide outline icons in the refinement below.
+No raster assets were added. The original colored SVGs were replaced by Tabler outline icons in the refinement below.
 
 ### States and demo boundary
 
@@ -98,7 +98,7 @@ refresh the global design document, generate a sidecar, or change that existing 
 ## Clarity and theme refinement — 2026-10-14
 
 At the user's request, the payment choices now form one compact three-row group.
-ReceiptText, Smartphone, and Store from Lucide match the adjacent customer flows.
+IconReceipt, IconDeviceMobile, and IconBuildingStore from Tabler match the adjacent customer flows.
 The Iconify dependency and bundled payment logos were removed. Each choice has one
 short description; a single inline selection message replaces the large repeated
 notice. Fees and taxes remain available through the bill disclosure, while the
@@ -119,7 +119,7 @@ the independent review in the earlier section refers to the initial implementati
 ## Cart component alignment — 2026-10-14
 
 The user's cart reference now governs the payment details: separate outlined
-14 px option rows, 36 px secondary-colored circles with primary Lucide icons,
+14 px option rows, 36 px secondary-colored circles with primary Tabler icons,
 and a compact tinted reassurance strip. The bill disclosure uses the shared flat
 Surface with the cart's ChefHat icon treatment and Order summary heading. Short
 copy, bill disclosure, radio behavior, and the primary theme action are preserved.

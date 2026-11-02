@@ -4,9 +4,9 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { IconAlertTriangle } from "@tabler/icons-react";
 import { Button } from "@workspace/ui/components/button";
 import { Text } from "@workspace/ui/components/typography";
-import { TriangleAlert } from "lucide-react";
 
 import { CustomerStateScreen } from "@/components/customer/customer-state-screen";
 
@@ -39,7 +39,7 @@ export default function CustomerOrderingError({
         </>
       }
       description="Your saved cart and submitted orders have not been removed. Try loading this screen again."
-      icon={<TriangleAlert className="size-8" />}
+      icon={<IconAlertTriangle className="size-8" />}
       statusLabel="Something went wrong"
       title="We couldn’t load this page"
       tone="error"

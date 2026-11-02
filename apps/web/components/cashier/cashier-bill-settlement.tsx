@@ -2,6 +2,16 @@
 
 import { useEffect, useState } from "react";
 
+import {
+  IconCashBanknote,
+  IconChecks,
+  IconClockHour3,
+  IconDownload,
+  IconLock,
+  IconReceipt,
+  IconShieldCheck,
+  IconWifiOff,
+} from "@tabler/icons-react";
 import { useActivity } from "@workspace/ui/components/activity";
 import {
   AlertDialog,
@@ -27,16 +37,6 @@ import { Field, FieldDescription, FieldError, FieldLabel } from "@workspace/ui/c
 import { Input } from "@workspace/ui/components/input";
 import { Notice } from "@workspace/ui/components/notice";
 import { RadioGroup, RadioGroupItem } from "@workspace/ui/components/radio-group";
-import {
-  Banknote,
-  CheckCheck,
-  Clock3,
-  Download,
-  LockKeyhole,
-  ReceiptText,
-  ShieldCheck,
-  WifiOff,
-} from "lucide-react";
 
 import {
   cashierBalance,
@@ -146,11 +146,11 @@ export function CashierBillSettlement({
           size="lg"
         >
           {paid ? (
-            <CheckCheck aria-hidden="true" />
+            <IconChecks aria-hidden="true" />
           ) : settlement.status === "pending" ? (
-            <Clock3 aria-hidden="true" />
+            <IconClockHour3 aria-hidden="true" />
           ) : (
-            <ReceiptText aria-hidden="true" />
+            <IconReceipt aria-hidden="true" />
           )}
           {closed
             ? "Visit closed"
@@ -161,7 +161,7 @@ export function CashierBillSettlement({
                 : "Bill requested"}
         </Badge>
         <p className="flex basis-full items-start gap-2 text-xs/5 text-muted-foreground">
-          <LockKeyhole aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+          <IconLock aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
           {closed
             ? "Preview visit closed and table reset. The physical QR stays unchanged."
             : "New food ordering is locked while this visit is being settled."}
@@ -171,7 +171,7 @@ export function CashierBillSettlement({
       {!online && (
         <Notice
           tone="warning"
-          icon={<WifiOff aria-hidden="true" className="size-4" />}
+          icon={<IconWifiOff aria-hidden="true" className="size-4" />}
           title={offlinePreview ? "Preview: connection lost" : "Connection lost"}
         >
           Your bill and payment details are preserved. Reconnect before recording payment or closing
@@ -255,7 +255,7 @@ export function CashierBillSettlement({
             <div className="mt-5 space-y-5">
               <Notice
                 tone="success"
-                icon={<CheckCheck aria-hidden="true" className="size-4" />}
+                icon={<IconChecks aria-hidden="true" className="size-4" />}
                 title="Preview payment recorded"
               >
                 {cashierMoney(due)} via {settlement.payment?.method}.{" "}
@@ -287,7 +287,7 @@ export function CashierBillSettlement({
                   setReceiptOpen(true);
                 }}
               >
-                <ReceiptText aria-hidden="true" />
+                <IconReceipt aria-hidden="true" />
                 View preview receipt
               </Button>
             </div>
@@ -295,7 +295,7 @@ export function CashierBillSettlement({
             <div className="mt-5 space-y-5">
               <Notice
                 tone="warning"
-                icon={<Clock3 aria-hidden="true" className="size-4" />}
+                icon={<IconClockHour3 aria-hidden="true" className="size-4" />}
                 title="Preview: verification pending"
               >
                 The payment outcome is uncertain. Check the existing payment before recording
@@ -448,7 +448,7 @@ export function CashierBillSettlement({
               </div>
               {error && <FieldError role="alert">{error}</FieldError>}
               <Button type="submit" size="lg" className="w-full" disabled={!online}>
-                <Banknote aria-hidden="true" />
+                <IconCashBanknote aria-hidden="true" />
                 Review payment
               </Button>
               <p className="text-xs/5 text-muted-foreground">
@@ -464,7 +464,7 @@ export function CashierBillSettlement({
         className="space-y-4 rounded-card border border-border bg-card p-5 sm:p-6"
       >
         <div className="flex items-start gap-3">
-          <ShieldCheck aria-hidden="true" className="mt-1 size-5 shrink-0 text-primary" />
+          <IconShieldCheck aria-hidden="true" className="mt-1 size-5 shrink-0 text-primary" />
           <div>
             <h3 id="close-visit-title" className="text-heading font-bold">
               {closed ? "Visit complete" : "Close visit & reset table"}
@@ -485,7 +485,7 @@ export function CashierBillSettlement({
             onClick={() => setConfirmation("close")}
             className="w-full sm:w-auto"
           >
-            <LockKeyhole aria-hidden="true" />
+            <IconLock aria-hidden="true" />
             Close visit & reset table
           </Button>
         )}
@@ -511,7 +511,7 @@ export function CashierBillSettlement({
             </AlertDialogDescription>
           </AlertDialogHeader>
           {!online && (
-            <Notice tone="warning" icon={<WifiOff aria-hidden="true" className="size-4" />}>
+            <Notice tone="warning" icon={<IconWifiOff aria-hidden="true" className="size-4" />}>
               Reconnect to continue. Your review is preserved.
             </Notice>
           )}
@@ -543,7 +543,7 @@ export function CashierBillSettlement({
           </DialogHeader>
           <Notice
             tone="success"
-            icon={<CheckCheck aria-hidden="true" className="size-4" />}
+            icon={<IconChecks aria-hidden="true" className="size-4" />}
             title="Payment recorded in preview"
           >
             {cashierMoney(due)} · {settlement.payment?.method}
@@ -555,7 +555,7 @@ export function CashierBillSettlement({
             {closed ? "Visit closed in preview" : "Visit remains open"}
           </p>
           <Button variant="outline" onClick={downloadReceipt}>
-            <Download aria-hidden="true" />
+            <IconDownload aria-hidden="true" />
             Download preview receipt
           </Button>
           {downloaded && (

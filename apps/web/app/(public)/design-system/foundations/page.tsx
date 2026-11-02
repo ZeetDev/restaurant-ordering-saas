@@ -1,3 +1,17 @@
+import {
+  IconAlertCircle,
+  IconBell,
+  IconBuildingStore,
+  IconCheck,
+  IconChecklist,
+  IconChevronLeft,
+  IconHome,
+  IconInfoCircle,
+  IconMenu2,
+  IconReceipt,
+  IconSearch,
+  IconToolsKitchen2,
+} from "@tabler/icons-react";
 import { Button } from "@workspace/ui/components/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@workspace/ui/components/field";
 import { Input } from "@workspace/ui/components/input";
@@ -6,20 +20,6 @@ import { Skeleton } from "@workspace/ui/components/skeleton";
 import { StatusBadge } from "@workspace/ui/components/status-badge";
 import { Surface } from "@workspace/ui/components/surface";
 import { Textarea } from "@workspace/ui/components/textarea";
-import {
-  Bell,
-  Check,
-  ChevronLeft,
-  CircleAlert,
-  Home,
-  Info,
-  ListChecks,
-  Menu,
-  ReceiptText,
-  Search,
-  Store,
-  Utensils,
-} from "lucide-react";
 
 import { DesignSystemNav } from "@/components/design-system-nav";
 
@@ -204,11 +204,11 @@ export default function FoundationsPage() {
           <div className="mt-8 flex flex-wrap gap-3">
             <StatusBadge tone="info">New</StatusBadge>
             <StatusBadge tone="warning">Preparing</StatusBadge>
-            <StatusBadge tone="success" icon={<Check className="size-3.5" />}>
+            <StatusBadge tone="success" icon={<IconCheck className="size-3.5" />}>
               Ready
             </StatusBadge>
             <StatusBadge>Served</StatusBadge>
-            <StatusBadge tone="error" icon={<CircleAlert className="size-3.5" />}>
+            <StatusBadge tone="error" icon={<IconAlertCircle className="size-3.5" />}>
               Needs attention
             </StatusBadge>
           </div>
@@ -216,18 +216,22 @@ export default function FoundationsPage() {
             <Notice
               tone="success"
               title="Everything looks good"
-              icon={<Check className="size-4" />}
+              icon={<IconCheck className="size-4" />}
             >
               The kitchen is connected and receiving live orders.
             </Notice>
             <Notice
               tone="warning"
               title="Attention needed"
-              icon={<CircleAlert className="size-4" />}
+              icon={<IconAlertCircle className="size-4" />}
             >
               Two orders are waiting longer than expected.
             </Notice>
-            <Notice tone="info" title="Helpful information" icon={<Info className="size-4" />}>
+            <Notice
+              tone="info"
+              title="Helpful information"
+              icon={<IconInfoCircle className="size-4" />}
+            >
               Only accepted orders join the customer&apos;s table bill.
             </Notice>
           </div>
@@ -244,14 +248,14 @@ export default function FoundationsPage() {
             <div className="mx-auto w-full max-w-92 overflow-hidden rounded-hero border border-border bg-background shadow-[0_20px_60px_color-mix(in_srgb,var(--foreground)_10%,transparent)]">
               <div className="flex h-20 items-center justify-between px-5">
                 <Button size="icon-sm" variant="outline" aria-label="Go back">
-                  <ChevronLeft />
+                  <IconChevronLeft />
                 </Button>
                 <p className="font-bold">Menu</p>
                 <StatusBadge tone="brand">Table 07</StatusBadge>
               </div>
               <div className="space-y-5 px-5 pt-4 pb-7">
                 <div className="relative">
-                  <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
+                  <IconSearch className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
                   <Input aria-label="Search dishes" className="pl-11" placeholder="Search dishes" />
                 </div>
                 <Surface variant="flat" className="flex items-center gap-4">
@@ -268,7 +272,7 @@ export default function FoundationsPage() {
               </div>
               <nav aria-label="Example customer navigation" className="p-5 pt-0">
                 <div className="grid grid-cols-4 rounded-full bg-(--restaurant-color-brand) p-1.5 text-primary-foreground">
-                  {[Home, Utensils, ReceiptText, Bell].map((Icon, index) => (
+                  {[IconHome, IconToolsKitchen2, IconReceipt, IconBell].map((Icon, index) => (
                     <span
                       key={index}
                       className="grid min-h-11 place-items-center rounded-full first:bg-card first:text-foreground"
@@ -297,14 +301,14 @@ export default function FoundationsPage() {
                   </p>
                   <div className="mt-3 grid gap-2 text-sm">
                     <span className="flex min-h-11 items-center gap-3 rounded-control bg-sidebar-accent px-3 font-semibold">
-                      <ListChecks className="size-4" /> Order queue
+                      <IconChecklist className="size-4" /> Order queue
                     </span>
                     <span className="flex min-h-11 items-center gap-3 px-3 text-sidebar-foreground/75">
-                      <Menu className="size-4" /> Menu availability
+                      <IconMenu2 className="size-4" /> Menu availability
                     </span>
                   </div>
                   <div className="mt-auto flex items-center gap-3 border-t border-sidebar-border pt-5">
-                    <Store className="size-4" />
+                    <IconBuildingStore className="size-4" />
                     <span className="text-sm">Kitchen A</span>
                   </div>
                 </aside>

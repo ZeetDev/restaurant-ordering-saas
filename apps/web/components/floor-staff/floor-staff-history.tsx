@@ -2,6 +2,28 @@
 
 import { useMemo, useState } from "react";
 
+import {
+  IconAdjustmentsHorizontal,
+  IconCheck,
+  IconChevronDown,
+  IconChevronLeft,
+  IconChevronRight,
+  IconChevronUp,
+  IconCircleCheck,
+  IconCircleOff,
+  IconDownload,
+  IconFileTime,
+  IconHistory,
+  IconHotelService,
+  IconNotebook,
+  IconReceipt,
+  IconRotate,
+  IconSearch,
+  IconSortDescending,
+  IconToolsKitchen,
+  IconX,
+  IconZoomCancel,
+} from "@tabler/icons-react";
 import { ActivityRecord, useActivityOpened } from "@workspace/ui/components/activity";
 import { Button } from "@workspace/ui/components/button";
 import { Field, FieldError, FieldLabel } from "@workspace/ui/components/field";
@@ -18,28 +40,6 @@ import { SlidingNumber } from "@workspace/ui/components/sliding-number";
 import { StatusBadge, type StatusBadgeProps } from "@workspace/ui/components/status-badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 import { Description, Text } from "@workspace/ui/components/typography";
-import {
-  ArrowDownToLine,
-  ArrowDownWideNarrow,
-  Check,
-  CheckCircle2,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  ChevronUp,
-  CircleSlash2,
-  FileClock,
-  HandPlatter,
-  History,
-  NotebookPen,
-  ReceiptText,
-  RotateCcw,
-  Search,
-  SearchX,
-  SlidersHorizontal,
-  UtensilsCrossed,
-  X,
-} from "lucide-react";
 
 import {
   type FloorHistoryRecord,
@@ -112,21 +112,21 @@ function Count({ value }: { value: number }) {
 }
 
 const typeIcons = {
-  order: UtensilsCrossed,
-  service: HandPlatter,
-  bill: ReceiptText,
-  visit: NotebookPen,
+  order: IconToolsKitchen,
+  service: IconHotelService,
+  bill: IconReceipt,
+  visit: IconNotebook,
 };
 
 const resultConfig: Record<
   FloorHistoryResult,
-  { tone: StatusBadgeProps["tone"]; icon: typeof CheckCircle2 }
+  { tone: StatusBadgeProps["tone"]; icon: typeof IconCircleCheck }
 > = {
-  served: { tone: "success", icon: CheckCircle2 },
-  completed: { tone: "success", icon: Check },
-  "handed-off": { tone: "info", icon: ReceiptText },
-  recorded: { tone: "neutral", icon: FileClock },
-  canceled: { tone: "error", icon: CircleSlash2 },
+  served: { tone: "success", icon: IconCircleCheck },
+  completed: { tone: "success", icon: IconCheck },
+  "handed-off": { tone: "info", icon: IconReceipt },
+  recorded: { tone: "neutral", icon: IconFileTime },
+  canceled: { tone: "error", icon: IconCircleOff },
 };
 
 function TypeMark({ record }: { record: FloorHistoryRecord }) {
@@ -519,7 +519,7 @@ export function FloorStaffHistory() {
             disabled={!filteredRecords.length || invalidDateRange}
             aria-label={`Export all ${filteredRecords.length} matching history records as CSV`}
           >
-            <ArrowDownToLine aria-hidden="true" data-icon="inline-start" />
+            <IconDownload aria-hidden="true" data-icon="inline-start" />
             Export CSV
           </Button>
         </div>
@@ -528,7 +528,7 @@ export function FloorStaffHistory() {
           <Notice
             tone={exportFeedback.error ? "error" : "success"}
             role={exportFeedback.error ? "alert" : "status"}
-            icon={<ArrowDownToLine className="size-4" />}
+            icon={<IconDownload className="size-4" />}
           >
             <div className="flex items-center justify-between gap-4">
               <span>{exportFeedback.message}</span>
@@ -538,7 +538,7 @@ export function FloorStaffHistory() {
                 aria-label="Dismiss export message"
                 onClick={() => setExportFeedback(null)}
               >
-                <X aria-hidden="true" />
+                <IconX aria-hidden="true" />
               </Button>
             </div>
           </Notice>
@@ -560,7 +560,7 @@ export function FloorStaffHistory() {
               className="w-full sm:w-fit"
             >
               {(["all", "order", "service", "bill", "visit"] as const).map((category) => {
-                const Icon = category === "all" ? History : typeIcons[category];
+                const Icon = category === "all" ? IconHistory : typeIcons[category];
                 return (
                   <TabsTrigger key={category} value={category}>
                     <Icon aria-hidden="true" />
@@ -598,7 +598,7 @@ export function FloorStaffHistory() {
                 Search history
               </label>
               <div className="relative mt-2">
-                <Search
+                <IconSearch
                   aria-hidden="true"
                   className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground"
                 />
@@ -624,7 +624,7 @@ export function FloorStaffHistory() {
                       setPage(1);
                     }}
                   >
-                    <X aria-hidden="true" />
+                    <IconX aria-hidden="true" />
                   </Button>
                 )}
               </div>
@@ -650,9 +650,13 @@ export function FloorStaffHistory() {
               aria-controls="history-more-filters"
               onClick={() => setFiltersOpen(!filtersOpen)}
             >
-              <SlidersHorizontal aria-hidden="true" data-icon="inline-start" />
+              <IconAdjustmentsHorizontal aria-hidden="true" data-icon="inline-start" />
               Filters {secondaryFilterCount > 0 && <Count value={secondaryFilterCount} />}
-              {filtersOpen ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
+              {filtersOpen ? (
+                <IconChevronUp aria-hidden="true" />
+              ) : (
+                <IconChevronDown aria-hidden="true" />
+              )}
             </Button>
           </div>
 
@@ -750,7 +754,7 @@ export function FloorStaffHistory() {
                   }}
                 >
                   <span className="truncate">{chip.label}</span>
-                  <X aria-hidden="true" data-icon="inline-end" />
+                  <IconX aria-hidden="true" data-icon="inline-end" />
                 </Button>
               ))}
               <Button variant="ghost" size="sm" onClick={resetFilters}>
@@ -762,7 +766,7 @@ export function FloorStaffHistory() {
           <TabsContent value={type} className="mt-5">
             <div className={styles.context}>
               <p className="flex items-center gap-2">
-                <ArrowDownWideNarrow aria-hidden="true" className="size-4" />
+                <IconSortDescending aria-hidden="true" className="size-4" />
                 {sortLabels[sort]}
               </p>
               <p role="status" aria-atomic="true">
@@ -839,9 +843,9 @@ export function FloorStaffHistory() {
                                 onClick={() => setExpandedRecord(expanded ? null : record.id)}
                               >
                                 {expanded ? (
-                                  <ChevronUp aria-hidden="true" />
+                                  <IconChevronUp aria-hidden="true" />
                                 ) : (
-                                  <ChevronDown aria-hidden="true" />
+                                  <IconChevronDown aria-hidden="true" />
                                 )}
                               </Button>
                             </div>
@@ -870,7 +874,7 @@ export function FloorStaffHistory() {
                         setPage(currentPage - 1);
                       }}
                     >
-                      <ChevronLeft aria-hidden="true" /> Previous
+                      <IconChevronLeft aria-hidden="true" /> Previous
                     </Button>
                     <Button
                       variant="outline"
@@ -881,14 +885,14 @@ export function FloorStaffHistory() {
                         setPage(currentPage + 1);
                       }}
                     >
-                      Next <ChevronRight aria-hidden="true" />
+                      Next <IconChevronRight aria-hidden="true" />
                     </Button>
                   </div>
                 </div>
               </div>
             ) : (
               <div className={styles.empty}>
-                <SearchX aria-hidden="true" className="mb-4 size-8 text-muted-foreground" />
+                <IconZoomCancel aria-hidden="true" className="mb-4 size-8 text-muted-foreground" />
                 <Text as="h3" variant="heading">
                   {activeFilterCount ? "No matching activity" : "Your service history starts here"}
                 </Text>
@@ -901,7 +905,7 @@ export function FloorStaffHistory() {
                 </Description>
                 {activeFilterCount > 0 && (
                   <Button variant="outline" size="sm" className="mt-5" onClick={resetFilters}>
-                    <RotateCcw aria-hidden="true" /> Clear filters
+                    <IconRotate aria-hidden="true" /> Clear filters
                   </Button>
                 )}
               </div>

@@ -4,6 +4,13 @@ import { type ReactNode, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
+import {
+  IconCheck,
+  IconFlask,
+  IconMapPin,
+  IconPhotoOff,
+  IconShoppingBag,
+} from "@tabler/icons-react";
 import { CustomerAppShell } from "@workspace/ui/components/app-shell";
 import { Button } from "@workspace/ui/components/button";
 import { Notice } from "@workspace/ui/components/notice";
@@ -11,7 +18,6 @@ import { Skeleton } from "@workspace/ui/components/skeleton";
 import { SlidingNumber } from "@workspace/ui/components/sliding-number";
 import { Surface } from "@workspace/ui/components/surface";
 import { Description, Text } from "@workspace/ui/components/typography";
-import { Check, FlaskConical, ImageOff, MapPin, ShoppingBag } from "lucide-react";
 
 import type { Checkout, CheckoutLine } from "@/lib/customer-checkout";
 import { checkoutPreview } from "@/lib/customer-checkout-adapter";
@@ -96,7 +102,7 @@ export function MissingCheckout({
   return (
     <section className="mx-auto grid max-w-lg justify-items-center px-5 py-16 text-center sm:px-6">
       <span className="grid size-20 place-items-center rounded-full bg-secondary text-primary">
-        <ShoppingBag aria-hidden="true" className="size-8" />
+        <IconShoppingBag aria-hidden="true" className="size-8" />
       </span>
       <Text as="h1" variant="title" align="center" className="mt-6">
         {title}
@@ -119,7 +125,7 @@ export function MissingCheckout({
 export function CheckoutContext({ checkout }: { checkout: Checkout }) {
   return (
     <p className="mb-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-caption text-muted-foreground">
-      <MapPin aria-hidden="true" className="size-3.5 text-primary" />
+      <IconMapPin aria-hidden="true" className="size-3.5 text-primary" />
       <span className="font-semibold text-foreground">{checkout.tableLabel}</span>
       <span aria-hidden="true">·</span>
       <span>{checkout.restaurantName}</span>
@@ -130,7 +136,7 @@ export function CheckoutContext({ checkout }: { checkout: Checkout }) {
 export function CheckoutPreviewNotice() {
   return checkoutPreview ? (
     <Notice
-      icon={<FlaskConical className="size-4" />}
+      icon={<IconFlask className="size-4" />}
       title="Checkout preview"
       className="mt-6"
       tone="neutral"
@@ -185,7 +191,7 @@ export function CheckoutChoice({
         <span className="mt-1 block text-body text-muted-foreground">{description}</span>
       </span>
       <span aria-hidden="true" className={styles.radioMark}>
-        {checked ? <Check className="size-3.5" /> : null}
+        {checked ? <IconCheck className="size-3.5" /> : null}
       </span>
     </label>
   );
@@ -198,7 +204,7 @@ function CheckoutDish({ line }: { line: CheckoutLine }) {
       <div className="relative size-14 shrink-0 overflow-hidden rounded-inset bg-muted">
         {failed ? (
           <span className="grid size-full place-items-center text-muted-foreground">
-            <ImageOff className="size-4" aria-hidden="true" />
+            <IconPhotoOff className="size-4" aria-hidden="true" />
             <span className="sr-only">Image unavailable</span>
           </span>
         ) : (

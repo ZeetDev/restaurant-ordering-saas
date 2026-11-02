@@ -5,6 +5,18 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import {
+  IconArrowRight,
+  IconCheck,
+  IconChevronRight,
+  IconClockHour3,
+  IconCreditCard,
+  IconLock,
+  IconReceipt,
+  IconRefresh,
+  IconShieldCheck,
+  IconWifiOff,
+} from "@tabler/icons-react";
+import {
   Accordion,
   AccordionContent,
   AccordionItem,
@@ -17,18 +29,6 @@ import { Notice } from "@workspace/ui/components/notice";
 import { StatusBadge } from "@workspace/ui/components/status-badge";
 import { Surface } from "@workspace/ui/components/surface";
 import { Description, Text } from "@workspace/ui/components/typography";
-import {
-  ArrowRight,
-  Check,
-  ChevronRight,
-  Clock3,
-  CreditCard,
-  LockKeyhole,
-  ReceiptText,
-  RefreshCw,
-  ShieldCheck,
-  WifiOff,
-} from "lucide-react";
 
 import { useCustomerCart, useCustomerCheckout } from "@/lib/customer-cart";
 import { cartFingerprint, validateCheckout } from "@/lib/customer-checkout";
@@ -380,7 +380,7 @@ export function CustomerPaymentScreen({
                     ? "Pay first, then send"
                     : "Payment confirmed by the cashier"
               }
-              icon={<ShieldCheck className="size-5" />}
+              icon={<IconShieldCheck className="size-5" />}
             >
               {method.note}
             </Notice>
@@ -515,13 +515,13 @@ export function CustomerPaymentScreen({
                         : "Use an address such as name@bank"}
                     </span>
                   </span>
-                  <ChevronRight aria-hidden="true" className="size-4" />
+                  <IconChevronRight aria-hidden="true" className="size-4" />
                 </Button>
               </>
             )}
             <Notice
               className="mt-6"
-              icon={<LockKeyhole className="size-5" />}
+              icon={<IconLock className="size-5" />}
               title="Your PIN stays private"
             >
               We never ask for your UPI PIN. Your order is sent only after confirmed payment.
@@ -536,7 +536,7 @@ export function CustomerPaymentScreen({
           <>
             <div className="py-3 text-center">
               <span className="mx-auto grid size-20 place-items-center rounded-full bg-secondary text-primary">
-                <ReceiptText aria-hidden="true" className="size-8" />
+                <IconReceipt aria-hidden="true" className="size-8" />
               </span>
               <Text as="h1" id="payment-heading" variant="title" align="center" className="mt-6">
                 {step === "token" ? "Show this at the counter" : "Waiting for the cashier"}
@@ -567,7 +567,7 @@ export function CustomerPaymentScreen({
               className="mt-6"
               tone="warning"
               title="Staff confirms payment"
-              icon={<LockKeyhole className="size-5" />}
+              icon={<IconLock className="size-5" />}
             >
               Tapping “I’m at the counter” doesn’t mark this order as paid. Please wait for the
               cashier’s confirmation.
@@ -583,7 +583,7 @@ export function CustomerPaymentScreen({
           <>
             <div className="py-3 text-center">
               <span className="mx-auto grid size-20 place-items-center rounded-full bg-restaurant-success-soft text-restaurant-success-ink">
-                <Check aria-hidden="true" className="size-9" />
+                <IconCheck aria-hidden="true" className="size-9" />
               </span>
               <Text as="h1" id="payment-heading" variant="title" align="center" className="mt-6">
                 Payment confirmed
@@ -608,7 +608,7 @@ export function CustomerPaymentScreen({
             </Surface>
             <Notice
               className="mt-6"
-              icon={<ShieldCheck className="size-5" />}
+              icon={<IconShieldCheck className="size-5" />}
               title="Next: staff acceptance"
             >
               Payment confirms the money. Your team still confirms the order and table before
@@ -629,7 +629,7 @@ export function CustomerPaymentScreen({
               className="mt-6"
               tone="warning"
               title="Check your UPI app first"
-              icon={<CreditCard className="size-5" />}
+              icon={<IconCreditCard className="size-5" />}
             >
               If your bank shows a debit or a pending payment, ask staff to check the payment before
               trying again.
@@ -639,7 +639,7 @@ export function CustomerPaymentScreen({
           <>
             <div className="py-3 text-center">
               <span className="mx-auto grid size-20 place-items-center rounded-full bg-secondary text-primary">
-                <Clock3 aria-hidden="true" className="size-8" />
+                <IconClockHour3 aria-hidden="true" className="size-8" />
               </span>
               <Text as="h1" id="payment-heading" variant="title" align="center" className="mt-6">
                 {step === "processing"
@@ -669,7 +669,7 @@ export function CustomerPaymentScreen({
               className="mt-6"
               tone="warning"
               title="Please don’t pay twice"
-              icon={<ShieldCheck className="size-5" />}
+              icon={<IconShieldCheck className="size-5" />}
             >
               Wait for a confirmed result before making another payment. This screen checks
               automatically while you’re online.
@@ -682,7 +682,7 @@ export function CustomerPaymentScreen({
             tone="error"
             role="status"
             title="You’re offline"
-            icon={<WifiOff className="size-5" />}
+            icon={<IconWifiOff className="size-5" />}
           >
             Your details are saved. Reconnect to continue or check payment status.
           </Notice>
@@ -727,7 +727,7 @@ export function CustomerPaymentScreen({
           disabled={!isOnline}
         >
           {step === "pending" || step === "processing" || step === "waiting" ? (
-            <RefreshCw aria-hidden="true" className="size-5" />
+            <IconRefresh aria-hidden="true" className="size-5" />
           ) : null}
           {actionLabel}
           {showAmount ? (
@@ -736,7 +736,7 @@ export function CustomerPaymentScreen({
               <CheckoutMoney value={checkout.total} />
             </>
           ) : null}
-          <ArrowRight aria-hidden="true" className="size-5" />
+          <IconArrowRight aria-hidden="true" className="size-5" />
         </Button>
         <p className="mt-2 text-center text-caption text-muted-foreground">
           {locked

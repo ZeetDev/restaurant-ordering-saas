@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 
+import { IconArrowRight } from "@tabler/icons-react";
 import { useActivity } from "@workspace/ui/components/activity";
 import { Badge } from "@workspace/ui/components/badge";
 import { buttonVariants } from "@workspace/ui/components/button";
-import { ArrowRight } from "lucide-react";
 import type { MouseEventHandler } from "react";
 
 import type { FloorTable } from "@/data/static/floor-staff-dashboard";
@@ -115,7 +115,7 @@ export function FloorStaffTableCard({
           })}
         >
           {table.visitId ? "View visit" : "Start a visit"}
-          <ArrowRight aria-hidden="true" className="size-4" />
+          <IconArrowRight aria-hidden="true" className="size-4" />
         </span>
       </div>
     </>

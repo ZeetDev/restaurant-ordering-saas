@@ -3,6 +3,7 @@
 import { useId, useRef, useState } from "react";
 import Link from "next/link";
 
+import { IconBellRinging, IconCheck, IconPlus } from "@tabler/icons-react";
 import { Button } from "@workspace/ui/components/button";
 import {
   Collapsible,
@@ -18,7 +19,6 @@ import {
   SelectValue,
 } from "@workspace/ui/components/select";
 import { TextareaField } from "@workspace/ui/components/textarea-field";
-import { BellRing, Check, Plus } from "lucide-react";
 
 import {
   floorRequestMessageLimit,
@@ -52,7 +52,7 @@ export function FloorStaffRequestComposer({
   return (
     <Collapsible open={open} onOpenChange={setOpen} className="mb-4">
       <CollapsibleTrigger ref={triggerRef} render={<Button variant="outline" />}>
-        <Plus aria-hidden="true" />
+        <IconPlus aria-hidden="true" />
         Add service request
       </CollapsibleTrigger>
       <CollapsibleContent className="pt-4">
@@ -81,7 +81,7 @@ export function FloorStaffRequestComposer({
           }}
         >
           <h3 className="flex items-center gap-2 text-base font-bold">
-            <BellRing aria-hidden="true" className="size-4" />
+            <IconBellRinging aria-hidden="true" className="size-4" />
             {table ? `Help for Table ${table.number}` : "New service request"}
           </h3>
           <p className="text-sm/6 text-muted-foreground">
@@ -137,7 +137,7 @@ export function FloorStaffRequestComposer({
             <Notice
               tone="success"
               role="status"
-              icon={<Check aria-hidden="true" className="size-4" />}
+              icon={<IconCheck aria-hidden="true" className="size-4" />}
             >
               Preview request added to this visit and Service Requests. No real request was sent.
             </Notice>
@@ -198,7 +198,7 @@ export function FloorStaffRequestComposer({
               Close
             </Button>
             <Button type="submit" disabled={!online || !visitId || !draft.message.trim()}>
-              <Plus aria-hidden="true" />
+              <IconPlus aria-hidden="true" />
               Add preview request
             </Button>
           </div>

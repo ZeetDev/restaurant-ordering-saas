@@ -3,6 +3,13 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 
+import {
+  IconCheck,
+  IconClockHour3,
+  IconLock,
+  IconReceipt,
+  IconShieldCheck,
+} from "@tabler/icons-react";
 import { CustomerAppShell } from "@workspace/ui/components/app-shell";
 import { BottomActionBar } from "@workspace/ui/components/bottom-action-bar";
 import { Button } from "@workspace/ui/components/button";
@@ -11,7 +18,6 @@ import { SlidingNumber } from "@workspace/ui/components/sliding-number";
 import { StatusBadge } from "@workspace/ui/components/status-badge";
 import { Surface } from "@workspace/ui/components/surface";
 import { Description, Text } from "@workspace/ui/components/typography";
-import { Check, Clock3, LockKeyhole, ReceiptText, ShieldCheck } from "lucide-react";
 
 import { useCustomerCheckout, useCustomerVisit } from "@/lib/customer-cart";
 import { customerVisitAdapter } from "@/lib/customer-visit-adapter";
@@ -99,7 +105,7 @@ export function CustomerBillScreen({ restaurantSlug }: { restaurantSlug: string 
           </Button>
         }
         description="Accepted dine-in orders will appear here with their fees, taxes, and table total."
-        icon={<ReceiptText className="size-8" />}
+        icon={<IconReceipt className="size-8" />}
         statusLabel="Table bill"
         title="No accepted orders yet"
         tone="neutral"
@@ -130,7 +136,7 @@ export function CustomerBillScreen({ restaurantSlug }: { restaurantSlug: string 
           </>
         }
         description="Your table team has been notified. They’ll review the table total before taking payment."
-        icon={<Check className="size-9" />}
+        icon={<IconCheck className="size-9" />}
         statusLabel="Bill requested"
         title="Your bill is on the way"
         tone="success"
@@ -166,7 +172,7 @@ export function CustomerBillScreen({ restaurantSlug }: { restaurantSlug: string 
           </Button>
         }
         description="Staff are settling this table’s bill. Ordering is locked so the total cannot change."
-        icon={<LockKeyhole className="size-8" />}
+        icon={<IconLock className="size-8" />}
         statusLabel="Bill settlement locked"
         title="Payment is being completed"
         tone="warning"
@@ -206,7 +212,7 @@ export function CustomerBillScreen({ restaurantSlug }: { restaurantSlug: string 
           </>
         }
         description="Staff will review the table total and help you settle it. New orders may be locked once settlement begins."
-        icon={<ReceiptText className="size-8" />}
+        icon={<IconReceipt className="size-8" />}
         statusLabel="Request bill"
         title="Ready to settle your table?"
         tone="brand"
@@ -259,7 +265,7 @@ export function CustomerBillScreen({ restaurantSlug }: { restaurantSlug: string 
                 {billOrders.length === 1 ? "order" : "orders"}.
               </Description>
             </div>
-            <StatusBadge tone="brand" icon={<Clock3 className="size-3.5" />}>
+            <StatusBadge tone="brand" icon={<IconClockHour3 className="size-3.5" />}>
               Open visit
             </StatusBadge>
           </div>
@@ -329,7 +335,7 @@ export function CustomerBillScreen({ restaurantSlug }: { restaurantSlug: string 
 
           <Notice
             className="mt-5"
-            icon={<ShieldCheck className="size-5" />}
+            icon={<IconShieldCheck className="size-5" />}
             title="Staff confirms the final bill"
             tone="neutral"
           >

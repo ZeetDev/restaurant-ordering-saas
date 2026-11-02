@@ -3,6 +3,12 @@
 import { type ReactNode, useEffect, useId, useState } from "react";
 import { usePathname } from "next/navigation";
 
+import {
+  IconLayoutSidebarLeftCollapse,
+  IconLayoutSidebarRightCollapse,
+  IconMenu2,
+  IconX,
+} from "@tabler/icons-react";
 import { useActivity } from "@workspace/ui/components/activity";
 import { StaffAppShell } from "@workspace/ui/components/app-shell";
 import { Button } from "@workspace/ui/components/button";
@@ -11,7 +17,6 @@ import {
   NavigationDrawerPanel,
   NavigationDrawerTrigger,
 } from "@workspace/ui/components/navigation-drawer";
-import { Menu, PanelLeftClose, PanelRightClose, X } from "lucide-react";
 
 import {
   CashierActivityBadge,
@@ -87,9 +92,9 @@ function CashierShellContent({ children }: { children: ReactNode }) {
                 >
                   <span className="relative">
                     {sidebarExpanded ? (
-                      <PanelLeftClose aria-hidden="true" className="size-5" />
+                      <IconLayoutSidebarLeftCollapse aria-hidden="true" className="size-5" />
                     ) : (
-                      <PanelRightClose aria-hidden="true" className="size-5" />
+                      <IconLayoutSidebarRightCollapse aria-hidden="true" className="size-5" />
                     )}
                     {!sidebarExpanded && (
                       <span className="absolute -top-1 -right-1 flex">
@@ -106,7 +111,7 @@ function CashierShellContent({ children }: { children: ReactNode }) {
                   }
                 >
                   <span className="relative">
-                    <Menu aria-hidden="true" className="size-5" />
+                    <IconMenu2 aria-hidden="true" className="size-5" />
                     <span className="absolute -top-1 -right-1 flex">
                       <CashierActivityBadge compact />
                     </span>
@@ -125,7 +130,7 @@ function CashierShellContent({ children }: { children: ReactNode }) {
       <NavigationDrawerPanel
         title="Cashier navigation"
         closeLabel="Close cashier navigation"
-        closeIcon={<X aria-hidden="true" className="size-5" />}
+        closeIcon={<IconX aria-hidden="true" className="size-5" />}
       >
         <CashierSidebar pathname={pathname} mobile onNavigate={() => setNavigationOpen(false)} />
       </NavigationDrawerPanel>

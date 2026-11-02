@@ -4,6 +4,19 @@ import { useId, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
+import {
+  IconArrowLeft,
+  IconArrowRight,
+  IconBell,
+  IconCheck,
+  IconCircleDot,
+  IconDroplet,
+  IconInfoCircle,
+  IconNote,
+  IconReceipt,
+  IconSparkles,
+  IconToolsKitchen2,
+} from "@tabler/icons-react";
 import { CustomerAppShell } from "@workspace/ui/components/app-shell";
 import { Button } from "@workspace/ui/components/button";
 import { Notice } from "@workspace/ui/components/notice";
@@ -11,19 +24,6 @@ import { RadioGroup, RadioGroupItem } from "@workspace/ui/components/radio-group
 import { Surface } from "@workspace/ui/components/surface";
 import { TextareaField } from "@workspace/ui/components/textarea-field";
 import { Description, Text } from "@workspace/ui/components/typography";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Bell,
-  Check,
-  CircleDot,
-  Droplet,
-  Info,
-  ReceiptText,
-  Sparkles,
-  StickyNote,
-  Utensils,
-} from "lucide-react";
 
 import { useCustomerVisit } from "@/lib/customer-cart";
 import { useCustomerServiceDraft } from "@/lib/customer-service";
@@ -40,12 +40,12 @@ import { CustomerStateScreen } from "./customer-state-screen";
 import { CustomerTopBar } from "./customer-top-bar";
 
 const fallbackIcons = {
-  staff: Bell,
-  clean: Sparkles,
-  water: Droplet,
-  plate: CircleDot,
-  cutlery: Utensils,
-  tissues: StickyNote,
+  staff: IconBell,
+  clean: IconSparkles,
+  water: IconDroplet,
+  plate: IconCircleDot,
+  cutlery: IconToolsKitchen2,
+  tissues: IconNote,
 };
 type ServiceOption = (typeof customerServiceOptions)[number];
 
@@ -64,7 +64,7 @@ function ServiceIllustration({
       className={`relative inline-grid shrink-0 place-items-center ${className}`}
     >
       {failed ? (
-        <Fallback className="size-8 text-primary" strokeWidth={1.5} />
+        <Fallback className="size-8 text-primary" stroke={1.5} />
       ) : (
         <Image
           fill
@@ -199,7 +199,7 @@ export function CustomerServiceScreen({
           </>
         }
         description="Your table team has been notified. You can keep browsing while they make their way over."
-        icon={<Check className="size-9" />}
+        icon={<IconCheck className="size-9" />}
         statusLabel="Request sent"
         title={`${request.label} is on the way`}
         tone="success"
@@ -249,13 +249,13 @@ export function CustomerServiceScreen({
                   variant={presenting ? "outline" : "default"}
                   aria-describedby={presenting ? undefined : "service-availability"}
                 >
-                  {presenting ? <ArrowLeft aria-hidden="true" /> : null}
+                  {presenting ? <IconArrowLeft aria-hidden="true" /> : null}
                   {customerDesignPreview
                     ? "Send request"
                     : presenting
                       ? "Change request"
                       : "Show request to staff"}
-                  {!presenting ? <ArrowRight aria-hidden="true" /> : null}
+                  {!presenting ? <IconArrowRight aria-hidden="true" /> : null}
                 </Button>
               </div>
             }
@@ -303,7 +303,7 @@ export function CustomerServiceScreen({
                 render={<Link href={`/r/${restaurantSlug}`} />}
               >
                 Back to the menu
-                <ArrowRight aria-hidden="true" />
+                <IconArrowRight aria-hidden="true" />
               </Button>
             </section>
           ) : (
@@ -326,7 +326,7 @@ export function CustomerServiceScreen({
                 id="service-availability"
                 className="mt-5 flex items-start gap-2 text-caption text-muted-foreground"
               >
-                <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                <IconInfoCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
                 <span>
                   {customerDesignPreview
                     ? "Design preview · No real request will be sent."
@@ -393,7 +393,7 @@ export function CustomerServiceScreen({
             size="sm"
             variant="outline"
           >
-            <ReceiptText aria-hidden="true" className="size-4" />
+            <IconReceipt aria-hidden="true" className="size-4" />
             View bill
           </Button>
         </Surface>

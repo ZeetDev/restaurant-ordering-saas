@@ -2,19 +2,19 @@
 
 import Link from "next/link";
 
+import {
+  IconBellRinging,
+  IconHistory,
+  IconHotelService,
+  IconLayoutDashboard,
+  IconMapPin,
+  IconPlus,
+  IconReceipt,
+  IconToolsKitchen,
+} from "@tabler/icons-react";
 import { Badge } from "@workspace/ui/components/badge";
 import { SlidingNumber } from "@workspace/ui/components/sliding-number";
 import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
-import {
-  BellRing,
-  HandPlatter,
-  History,
-  LayoutDashboard,
-  MapPin,
-  Plus,
-  ReceiptText,
-  UtensilsCrossed,
-} from "lucide-react";
 import type { CSSProperties } from "react";
 
 import { useFloorStaffPreview } from "@/components/floor-staff/floor-staff-preview-provider";
@@ -24,12 +24,12 @@ import { floorStaffHeaderPreview, floorStaffNavigation } from "@/data/static/flo
 import { FloorActivityBadge } from "./floor-staff-activity";
 
 const navigationIcons = {
-  dashboard: LayoutDashboard,
-  ready: HandPlatter,
-  requests: BellRing,
-  bills: ReceiptText,
-  order: Plus,
-  history: History,
+  dashboard: IconLayoutDashboard,
+  ready: IconHotelService,
+  requests: IconBellRinging,
+  bills: IconReceipt,
+  order: IconPlus,
+  history: IconHistory,
 };
 
 export function FloorStaffSidebar({
@@ -73,7 +73,7 @@ export function FloorStaffSidebar({
           aria-hidden="true"
           className="grid size-11 shrink-0 place-items-center rounded-full bg-sidebar-accent text-sidebar-accent-foreground"
         >
-          <UtensilsCrossed className="size-5" strokeWidth={1.75} />
+          <IconToolsKitchen className="size-5" stroke={1.75} />
         </span>
         <div className="min-w-0 flex-[1_1_8rem]">
           <p className="text-base font-bold wrap-anywhere">
@@ -90,7 +90,7 @@ export function FloorStaffSidebar({
         }}
       >
         <p className="flex items-center gap-2 text-sm font-semibold">
-          <MapPin aria-hidden="true" className="size-4" />
+          <IconMapPin aria-hidden="true" className="size-4" />
           {floorStaffHeaderPreview.floorName}
         </p>
         <p className="mt-1 text-caption text-sidebar-foreground/70">Design preview · sample data</p>
@@ -148,7 +148,7 @@ export function FloorStaffSidebar({
                     fontWeight: active ? 600 : 400,
                   }}
                 >
-                  <Icon aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.75} />
+                  <Icon aria-hidden="true" className="size-5 shrink-0" stroke={1.75} />
                   <span className="min-w-0 flex-1 wrap-anywhere">{item.label}</span>
                   <FloorActivityBadge group={item.segment || "dashboard"} />
                   {count !== undefined ? (

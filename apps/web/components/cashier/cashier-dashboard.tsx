@@ -4,6 +4,20 @@ import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
+import {
+  IconArrowDown,
+  IconArrowRight,
+  IconCashBanknote,
+  IconClockHour3,
+  IconDeviceMobile,
+  IconInfoCircle,
+  IconLock,
+  IconReceipt,
+  IconSearch,
+  IconTicket,
+  IconWallet,
+  IconX,
+} from "@tabler/icons-react";
 import { useActivity } from "@workspace/ui/components/activity";
 import { AmountBreakdownChart } from "@workspace/ui/components/amount-breakdown-chart";
 import { Badge } from "@workspace/ui/components/badge";
@@ -22,20 +36,6 @@ import { Input } from "@workspace/ui/components/input";
 import { Notice } from "@workspace/ui/components/notice";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 import { useStickyColumns } from "@workspace/ui/hooks/use-sticky-columns";
-import {
-  ArrowDown,
-  ArrowRight,
-  Banknote,
-  Clock3,
-  Info,
-  LockKeyhole,
-  ReceiptText,
-  Search,
-  Smartphone,
-  Ticket,
-  WalletCards,
-  X,
-} from "lucide-react";
 
 import {
   cashierBillRequests as initialBillRequests,
@@ -122,7 +122,7 @@ export function CashierDashboard() {
             <Badge
               variant={status === "paid" ? "success" : status === "pending" ? "warning" : "info"}
             >
-              <ReceiptText aria-hidden="true" className="size-3.5" />
+              <IconReceipt aria-hidden="true" className="size-3.5" />
               {status === "paid"
                 ? "Paid · Visit open"
                 : status === "pending"
@@ -157,7 +157,7 @@ export function CashierDashboard() {
             </div>
             <span className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold group-hover:underline">
               Review bill
-              <ArrowRight aria-hidden="true" className="size-4" />
+              <IconArrowRight aria-hidden="true" className="size-4" />
             </span>
           </div>
         </Link>
@@ -181,7 +181,7 @@ export function CashierDashboard() {
             <p className="mt-1 text-xs/5 text-muted-foreground">{visit.visit}</p>
           </div>
           <Badge variant="neutral">
-            <Clock3 aria-hidden="true" className="size-3.5" />
+            <IconClockHour3 aria-hidden="true" className="size-3.5" />
             Visit open
           </Badge>
         </div>
@@ -212,7 +212,7 @@ export function CashierDashboard() {
           </div>
           <span className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold group-hover:underline">
             Review visit
-            <ArrowRight aria-hidden="true" className="size-4" />
+            <IconArrowRight aria-hidden="true" className="size-4" />
           </span>
         </div>
       </button>
@@ -223,7 +223,7 @@ export function CashierDashboard() {
       label: "Bill requests",
       value: billCount,
       detail: "Visits awaiting closure",
-      icon: ReceiptText,
+      icon: IconReceipt,
       href: "#tables-bills",
       group: "bill-requests",
       surface:
@@ -235,7 +235,7 @@ export function CashierDashboard() {
       label: "Counter tokens",
       value: cashierCounterTokens.length,
       detail: "Payment not confirmed",
-      icon: Ticket,
+      icon: IconTicket,
       href: "#counter-tokens",
       group: "counter-tokens",
       surface:
@@ -248,7 +248,7 @@ export function CashierDashboard() {
       label: "Open unpaid",
       value: cashierUnpaidVisits.length,
       detail: "No bill requested",
-      icon: Clock3,
+      icon: IconClockHour3,
       href: "#tables-bills",
       group: "unpaid-visits",
       surface: "border-border bg-muted/45 hover:bg-muted/65",
@@ -260,7 +260,7 @@ export function CashierDashboard() {
       value: cashierCollected,
       money: true,
       detail: `${cashierReceipts.length} sample payments`,
-      icon: Banknote,
+      icon: IconCashBanknote,
       href: "#payment-mix",
       group: undefined,
       surface:
@@ -275,7 +275,7 @@ export function CashierDashboard() {
     <div className="mx-auto max-w-400 space-y-(--space-xl) p-5 sm:p-6 lg:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
         <p className="flex items-center gap-2">
-          <Info aria-hidden="true" className="size-4 shrink-0" />
+          <IconInfoCircle aria-hidden="true" className="size-4 shrink-0" />
           Design preview · Sample activity
         </p>
         <p className="text-xs">Snapshot at {cashierSnapshotLabel} · Wait times are fixed</p>
@@ -309,7 +309,7 @@ export function CashierDashboard() {
               aria-hidden="true"
               className={`grid size-11 shrink-0 place-items-center rounded-inset ring-1 ${metric.iconStyle}`}
             >
-              <metric.icon className="size-5" strokeWidth={1.8} />
+              <metric.icon className="size-5" stroke={1.8} />
             </span>
             <span className="min-w-0 flex-1">
               <span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-foreground">
@@ -398,7 +398,7 @@ export function CashierDashboard() {
                     <label className="sr-only" htmlFor="cashier-dashboard-search">
                       Search table or visit
                     </label>
-                    <Search
+                    <IconSearch
                       aria-hidden="true"
                       className="pointer-events-none absolute top-3.5 left-4 size-5 text-muted-foreground"
                     />
@@ -422,7 +422,7 @@ export function CashierDashboard() {
                           setSearch("");
                         }}
                       >
-                        <X aria-hidden="true" className="size-4" />
+                        <IconX aria-hidden="true" className="size-4" />
                       </Button>
                     )}
                   </div>
@@ -465,7 +465,7 @@ export function CashierDashboard() {
 
                     {!filteredBills.length && (
                       <div className="rounded-inset bg-muted p-6 text-center">
-                        <Search
+                        <IconSearch
                           aria-hidden="true"
                           className="mx-auto mb-3 size-6 text-muted-foreground"
                         />
@@ -492,7 +492,7 @@ export function CashierDashboard() {
                     )}
                     {filteredBills.length > 0 && (
                       <p className="mt-5 flex items-start gap-2 text-caption text-muted-foreground">
-                        <LockKeyhole aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
+                        <IconLock aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
                         New food ordering is locked on these visits during settlement.
                       </p>
                     )}
@@ -507,7 +507,7 @@ export function CashierDashboard() {
 
                     {!filteredVisits.length && (
                       <div className="rounded-inset bg-muted p-6 text-center">
-                        <Search
+                        <IconSearch
                           aria-hidden="true"
                           className="mx-auto mb-3 size-6 text-muted-foreground"
                         />
@@ -619,7 +619,7 @@ export function CashierDashboard() {
                         </ul>
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                            <Clock3 aria-hidden="true" className="size-3.5" />
+                            <IconClockHour3 aria-hidden="true" className="size-3.5" />
                             Waiting {token.minutes} min
                           </p>
                           <p className="text-sm font-semibold tabular-nums">
@@ -633,7 +633,7 @@ export function CashierDashboard() {
                           onClick={() => openRecord(token)}
                         >
                           Review token
-                          <ArrowRight aria-hidden="true" className="size-4" />
+                          <IconArrowRight aria-hidden="true" className="size-4" />
                         </Button>
                       </li>
                     ))}
@@ -654,7 +654,7 @@ export function CashierDashboard() {
                   onClick={() => setTokensExpanded((expanded) => !expanded)}
                 >
                   {tokensExpanded ? "Hide" : "Show all tokens"}
-                  <ArrowDown
+                  <IconArrowDown
                     aria-hidden="true"
                     className={tokensExpanded ? "size-4 rotate-180" : "size-4"}
                   />
@@ -692,11 +692,11 @@ export function CashierDashboard() {
                       ...method,
                       icon:
                         method.label === "UPI" ? (
-                          <Smartphone className="size-4" />
+                          <IconDeviceMobile className="size-4" />
                         ) : method.label === "Cash" ? (
-                          <Banknote className="size-4" />
+                          <IconCashBanknote className="size-4" />
                         ) : (
-                          <WalletCards className="size-4" />
+                          <IconWallet className="size-4" />
                         ),
                     }))}
                     variant="radial"
@@ -705,7 +705,7 @@ export function CashierDashboard() {
                 </div>
                 <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4 text-sm">
                   <span className="flex items-center gap-2 text-xs text-muted-foreground">
-                    <ReceiptText aria-hidden="true" className="size-4" />
+                    <IconReceipt aria-hidden="true" className="size-4" />
                     <CashierValue value={cashierReceipts.length} /> completed sample payments
                   </span>
                 </div>
@@ -714,7 +714,7 @@ export function CashierDashboard() {
           </Card>
         </aside>
       </div>
-      <Notice tone="neutral" className="items-center" icon={<Info className="size-4" />}>
+      <Notice tone="neutral" className="items-center" icon={<IconInfoCircle className="size-4" />}>
         Payment status stays separate from kitchen status. Verify receipt before recording any
         payment.
       </Notice>
@@ -741,7 +741,7 @@ export function CashierDashboard() {
             </DialogHeader>
             <Notice
               tone={selected.kind === "bill" ? "warning" : "neutral"}
-              icon={<Info className="size-4" />}
+              icon={<IconInfoCircle className="size-4" />}
             >
               {selected.note}
             </Notice>

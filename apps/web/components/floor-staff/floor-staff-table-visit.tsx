@@ -3,6 +3,22 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 
+import {
+  IconArrowLeft,
+  IconArrowRight,
+  IconBellRinging,
+  IconCheck,
+  IconChecks,
+  IconClockHour3,
+  IconHotelService,
+  IconInfoCircle,
+  IconLock,
+  IconNote,
+  IconPlus,
+  IconReceipt,
+  IconTable,
+  IconUsers,
+} from "@tabler/icons-react";
 import { ActivityRecord, useActivity, useActivityOpened } from "@workspace/ui/components/activity";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
@@ -25,22 +41,6 @@ import { Input } from "@workspace/ui/components/input";
 import { Notice } from "@workspace/ui/components/notice";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 import { Textarea } from "@workspace/ui/components/textarea";
-import {
-  ArrowLeft,
-  ArrowRight,
-  BellRing,
-  Check,
-  CheckCheck,
-  Clock3,
-  HandPlatter,
-  Info,
-  LockKeyhole,
-  Plus,
-  ReceiptText,
-  StickyNote,
-  TableProperties,
-  Users,
-} from "lucide-react";
 
 import type { FloorOrder, FloorTable } from "@/data/static/floor-staff-dashboard";
 
@@ -81,7 +81,7 @@ function VisitOrder({ order }: { order: FloorOrder }) {
           <FloorOrderItems items={order.items} />
           {order.note && (
             <p className={styles.kitchenNote}>
-              <Info aria-hidden="true" className="mt-1 size-4 shrink-0" />
+              <IconInfoCircle aria-hidden="true" className="mt-1 size-4 shrink-0" />
               <span>
                 <span className="font-semibold">Kitchen note: </span>
                 {order.note}
@@ -96,7 +96,7 @@ function VisitOrder({ order }: { order: FloorOrder }) {
             </p>
             <p className={styles.orderTiming}>
               {order.status === "Ready" && (
-                <Clock3 aria-hidden="true" className="size-3.5 shrink-0" />
+                <IconClockHour3 aria-hidden="true" className="size-3.5 shrink-0" />
               )}
               {order.status === "Ready"
                 ? `Ready ${order.readyMinutes} min ago`
@@ -118,15 +118,15 @@ function VisitOrder({ order }: { order: FloorOrder }) {
               aria-label={`${order.status === "Ready" ? "Pick up" : "Mark served"} order ${order.id}`}
             >
               {order.status === "Ready" ? (
-                <HandPlatter aria-hidden="true" />
+                <IconHotelService aria-hidden="true" />
               ) : (
-                <CheckCheck aria-hidden="true" />
+                <IconChecks aria-hidden="true" />
               )}
               {order.status === "Ready" ? "Pick up order" : "Mark served"}
             </Button>
           ) : order.status === "Served" ? (
             <span className={styles.served}>
-              <CheckCheck aria-hidden="true" className="size-4" />
+              <IconChecks aria-hidden="true" className="size-4" />
               Served
             </span>
           ) : null}
@@ -149,7 +149,7 @@ function VisitOrder({ order }: { order: FloorOrder }) {
             }}
           >
             {order.status === "Accepted" ? "Preview preparation" : "Preview ready for pickup"}
-            <ArrowRight aria-hidden="true" />
+            <IconArrowRight aria-hidden="true" />
           </Button>
         </div>
       )}
@@ -230,7 +230,7 @@ function TableVisit({ table }: { table: FloorTable }) {
         size="sm"
         className={styles.back}
       >
-        <ArrowLeft aria-hidden="true" />
+        <IconArrowLeft aria-hidden="true" />
         Floor service
       </Button>
       <FloorPreviewNotice />
@@ -254,7 +254,7 @@ function TableVisit({ table }: { table: FloorTable }) {
                         : "info"
                   }
                 >
-                  <TableProperties aria-hidden="true" className="size-3.5" />
+                  <IconTable aria-hidden="true" className="size-3.5" />
                   {!table.visitId
                     ? "Free table"
                     : locked
@@ -267,13 +267,13 @@ function TableVisit({ table }: { table: FloorTable }) {
               <div className={styles.metadata}>
                 <span>Floor A</span>
                 <span className="flex items-center gap-1.5">
-                  <Users aria-hidden="true" className="size-4" />
+                  <IconUsers aria-hidden="true" className="size-4" />
                   {table.visitId ? `${table.guests} guests` : `${table.seats} seats`}
                 </span>
                 {table.visitId && (
                   <>
                     <span className="flex items-center gap-1.5">
-                      <Clock3 aria-hidden="true" className="size-4" />
+                      <IconClockHour3 aria-hidden="true" className="size-4" />
                       {table.minutes === 0 ? "Just opened" : `${table.minutes} min`}
                     </span>
                     <span className="tabular-nums">{table.visitId}</span>
@@ -289,7 +289,7 @@ function TableVisit({ table }: { table: FloorTable }) {
                 disabled
                 title="Ordering is locked while cashier settles the bill"
               >
-                <LockKeyhole aria-hidden="true" />
+                <IconLock aria-hidden="true" />
                 Ordering locked
               </Button>
             ) : (
@@ -300,7 +300,7 @@ function TableVisit({ table }: { table: FloorTable }) {
                 variant="outline"
                 onClick={() => setManualOrderTable(table.number)}
               >
-                <Plus aria-hidden="true" />
+                <IconPlus aria-hidden="true" />
                 Add manual order
               </Button>
             ))}
@@ -348,7 +348,7 @@ function TableVisit({ table }: { table: FloorTable }) {
               </div>
               <Button type="submit" disabled={!online || invalidGuests}>
                 Start preview visit
-                <ArrowRight aria-hidden="true" />
+                <IconArrowRight aria-hidden="true" />
               </Button>
             </form>
           </CardContent>
@@ -358,11 +358,14 @@ function TableVisit({ table }: { table: FloorTable }) {
           <div className={styles.summary}>
             <p className={styles.summaryMain}>
               {locked ? (
-                <LockKeyhole aria-hidden="true" className="size-4 text-muted-foreground" />
+                <IconLock aria-hidden="true" className="size-4 text-muted-foreground" />
               ) : ready > 0 ? (
-                <HandPlatter aria-hidden="true" className="size-4 text-restaurant-success-ink" />
+                <IconHotelService
+                  aria-hidden="true"
+                  className="size-4 text-restaurant-success-ink"
+                />
               ) : (
-                <CheckCheck aria-hidden="true" className="size-4 text-primary" />
+                <IconChecks aria-hidden="true" className="size-4 text-primary" />
               )}
               {locked ? (
                 "Bill handed to cashier"
@@ -385,7 +388,7 @@ function TableVisit({ table }: { table: FloorTable }) {
                 served
               </span>
               <span>
-                <BellRing aria-hidden="true" className="size-4" />
+                <IconBellRinging aria-hidden="true" className="size-4" />
                 <FloorCount value={openRequests.length} /> open requests
               </span>
             </div>
@@ -393,7 +396,7 @@ function TableVisit({ table }: { table: FloorTable }) {
           {locked && (
             <Notice
               tone="info"
-              icon={<LockKeyhole className="size-4" />}
+              icon={<IconLock className="size-4" />}
               title="Bill with cashier · ordering locked"
             >
               Cashier will settle payment and close this visit. Guest service requests can still be
@@ -406,13 +409,13 @@ function TableVisit({ table }: { table: FloorTable }) {
                 <div className={styles.tabs}>
                   <TabsList variant="tonal" aria-label="Visit details" className="max-w-full">
                     <TabsTrigger value="orders" className="gap-2">
-                      <ReceiptText aria-hidden="true" />
+                      <IconReceipt aria-hidden="true" />
                       Orders
                       <FloorCount value={tableOrders.length} />
                       <FloorActivityBadge group={`table-orders:${table.number}`} />
                     </TabsTrigger>
                     <TabsTrigger value="requests" className="gap-2">
-                      <BellRing aria-hidden="true" />
+                      <IconBellRinging aria-hidden="true" />
                       Guest requests
                       <FloorCount value={openRequests.length} />
                       <FloorActivityBadge group={`table-requests:${table.number}`} />
@@ -457,15 +460,15 @@ function TableVisit({ table }: { table: FloorTable }) {
                             <div className={styles.request}>
                               <div className="flex flex-wrap items-center justify-between gap-3">
                                 <h4 className="flex items-center gap-2 text-sm font-semibold">
-                                  <BellRing aria-hidden="true" className="size-4" />
+                                  <IconBellRinging aria-hidden="true" className="size-4" />
                                   {request.label}
                                   <FloorActivityBadge id={`request:${request.id}`} interactive />
                                 </h4>
                                 <Badge variant={request.completed ? "success" : "warning"}>
                                   {request.completed ? (
-                                    <Check aria-hidden="true" className="size-3.5" />
+                                    <IconCheck aria-hidden="true" className="size-3.5" />
                                   ) : (
-                                    <BellRing aria-hidden="true" className="size-3.5" />
+                                    <IconBellRinging aria-hidden="true" className="size-3.5" />
                                   )}
                                   {request.completed ? "Completed" : "Open"}
                                 </Badge>
@@ -486,7 +489,7 @@ function TableVisit({ table }: { table: FloorTable }) {
                                     }}
                                     aria-label={`Complete request: ${request.label}`}
                                   >
-                                    <Check aria-hidden="true" />
+                                    <IconCheck aria-hidden="true" />
                                     Complete request
                                   </Button>
                                 )}
@@ -515,7 +518,7 @@ function TableVisit({ table }: { table: FloorTable }) {
                       id="running-bill-heading"
                       className="flex flex-wrap items-center gap-2 text-heading font-bold"
                     >
-                      <ReceiptText aria-hidden="true" className="size-5 text-muted-foreground" />
+                      <IconReceipt aria-hidden="true" className="size-5 text-muted-foreground" />
                       Running bill
                       <FloorActivityBadge id={`bill:${table.number}`} interactive />
                     </h3>
@@ -556,7 +559,7 @@ function TableVisit({ table }: { table: FloorTable }) {
                 <div className={styles.handoff}>
                   {locked ? (
                     <p className="flex items-center gap-2 text-sm font-semibold">
-                      <LockKeyhole aria-hidden="true" className="size-4" />
+                      <IconLock aria-hidden="true" className="size-4" />
                       Handed to cashier
                     </p>
                   ) : (
@@ -572,7 +575,7 @@ function TableVisit({ table }: { table: FloorTable }) {
                         }}
                       >
                         Hand bill to cashier
-                        <ArrowRight aria-hidden="true" />
+                        <IconArrowRight aria-hidden="true" />
                       </Button>
                       <p id="bill-handoff-help" className="mt-3 text-sm/6 text-muted-foreground">
                         {!online ? (
@@ -593,7 +596,7 @@ function TableVisit({ table }: { table: FloorTable }) {
                   )}
                 </div>
                 <p className={styles.roleNote}>
-                  <LockKeyhole aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                  <IconLock aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
                   Cashier handles payment and closes the visit.
                 </p>
               </section>
@@ -603,7 +606,7 @@ function TableVisit({ table }: { table: FloorTable }) {
                     id="visit-note-heading"
                     className="flex flex-wrap items-center gap-2 text-base font-bold"
                   >
-                    <StickyNote aria-hidden="true" className="size-5 text-muted-foreground" />
+                    <IconNote aria-hidden="true" className="size-5 text-muted-foreground" />
                     Visit note
                     <FloorActivityBadge id={`note:${table.number}`} interactive />
                   </h3>
@@ -637,7 +640,7 @@ function TableVisit({ table }: { table: FloorTable }) {
                       }}
                     >
                       Save note
-                      <Check aria-hidden="true" />
+                      <IconCheck aria-hidden="true" />
                     </Button>
                   </div>
                 </section>
@@ -656,7 +659,7 @@ function TableVisit({ table }: { table: FloorTable }) {
           size="sm"
         >
           Preview other order outcomes
-          <ArrowRight aria-hidden="true" />
+          <IconArrowRight aria-hidden="true" />
         </Button>
       </div>
       <Dialog open={confirmBill} onOpenChange={setConfirmBill}>
@@ -675,7 +678,7 @@ function TableVisit({ table }: { table: FloorTable }) {
               </span>
             </div>
             <p className="mt-4 flex gap-2 text-sm/6 text-muted-foreground">
-              <LockKeyhole aria-hidden="true" className="mt-1 size-4 shrink-0" />
+              <IconLock aria-hidden="true" className="mt-1 size-4 shrink-0" />
               New food ordering will be locked. Guest service can continue.
             </p>
           </div>
@@ -700,7 +703,7 @@ function TableVisit({ table }: { table: FloorTable }) {
               }}
             >
               Confirm handoff
-              <ArrowRight aria-hidden="true" />
+              <IconArrowRight aria-hidden="true" />
             </Button>
           </DialogFooter>
         </DialogContent>

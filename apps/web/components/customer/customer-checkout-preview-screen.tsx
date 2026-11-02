@@ -4,9 +4,16 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+import {
+  IconAlertCircle,
+  IconCheck,
+  IconReceipt,
+  IconToolsKitchen2,
+  IconWifiOff,
+  IconZoomCancel,
+} from "@tabler/icons-react";
 import { Button } from "@workspace/ui/components/button";
 import { Description, Text } from "@workspace/ui/components/typography";
-import { Check, CircleAlert, ReceiptText, SearchX, Utensils, WifiOff } from "lucide-react";
 
 import {
   clearCustomerDesignCart,
@@ -150,17 +157,17 @@ export function CustomerCheckoutPreviewScreen() {
         statusLabel={feedback.label}
         icon={
           feedback.id === "counter-complete" ? (
-            <Check className="size-8" />
+            <IconCheck className="size-8" />
           ) : feedback.id === "welcome" ? (
-            <Utensils className="size-8" />
+            <IconToolsKitchen2 className="size-8" />
           ) : feedback.id === "connection-lost" ? (
-            <WifiOff className="size-8" />
+            <IconWifiOff className="size-8" />
           ) : feedback.id === "no-results" ? (
-            <SearchX className="size-8" />
+            <IconZoomCancel className="size-8" />
           ) : feedback.id === "request-confirmation" ? (
-            <ReceiptText className="size-8" />
+            <IconReceipt className="size-8" />
           ) : (
-            <CircleAlert className="size-8" />
+            <IconAlertCircle className="size-8" />
           )
         }
         tone={

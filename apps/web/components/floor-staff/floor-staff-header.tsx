@@ -2,10 +2,10 @@
 
 import { type ReactNode, useEffect, useState } from "react";
 
+import { IconBellRinging, IconChecks, IconClockHour3 } from "@tabler/icons-react";
 import { Badge } from "@workspace/ui/components/badge";
 import { SlidingNumber } from "@workspace/ui/components/sliding-number";
 import { StaffHeader } from "@workspace/ui/components/staff-header";
-import { BellRing, CheckCheck, Clock3 } from "lucide-react";
 
 import { FloorActivityBadge } from "./floor-staff-activity";
 
@@ -32,7 +32,7 @@ function FloorClock() {
 
   return (
     <div className="flex min-h-(--height-sm) items-center gap-2 text-body font-semibold tabular-nums">
-      <Clock3 aria-hidden="true" className="size-4 text-muted-foreground" />
+      <IconClockHour3 aria-hidden="true" className="size-4 text-muted-foreground" />
       {now ? (
         <time
           dateTime={now.toISOString()}
@@ -68,7 +68,7 @@ export function FloorStaffHeader({
               variant={readyCount > 0 ? "success" : "neutral"}
               className="min-h-(--height-sm) gap-2 px-4 text-sm"
             >
-              <CheckCheck aria-hidden="true" className="size-4" />
+              <IconChecks aria-hidden="true" className="size-4" />
               <FloorActivityBadge group="delivery:Ready" interactive />
               <span aria-hidden="true" className="inline-flex items-center gap-1.5">
                 <SlidingNumber value={readyCount} /> ready
@@ -81,7 +81,7 @@ export function FloorStaffHeader({
               variant={requestCount > 0 ? "warning" : "neutral"}
               className="min-h-(--height-sm) gap-2 px-4 text-sm"
             >
-              <BellRing aria-hidden="true" className="size-4" />
+              <IconBellRinging aria-hidden="true" className="size-4" />
               <FloorActivityBadge group="requests:open" interactive />
               <span aria-hidden="true" className="inline-flex items-center gap-1.5">
                 <SlidingNumber value={requestCount} /> {requestCount === 1 ? "request" : "requests"}

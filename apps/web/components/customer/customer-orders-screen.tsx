@@ -3,6 +3,17 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 
+import {
+  IconArrowRight,
+  IconBell,
+  IconCheck,
+  IconChefHat,
+  IconChevronRight,
+  IconClockHour3,
+  IconReceipt,
+  IconRefresh,
+  IconShieldCheck,
+} from "@tabler/icons-react";
 import { CustomerAppShell } from "@workspace/ui/components/app-shell";
 import { BottomActionBar } from "@workspace/ui/components/bottom-action-bar";
 import { Button } from "@workspace/ui/components/button";
@@ -10,17 +21,6 @@ import { Notice } from "@workspace/ui/components/notice";
 import { StatusBadge } from "@workspace/ui/components/status-badge";
 import { Surface } from "@workspace/ui/components/surface";
 import { Description, Text } from "@workspace/ui/components/typography";
-import {
-  ArrowRight,
-  Bell,
-  Check,
-  ChefHat,
-  ChevronRight,
-  Clock3,
-  ReceiptText,
-  RefreshCw,
-  ShieldCheck,
-} from "lucide-react";
 
 import { useCustomerCheckout } from "@/lib/customer-cart";
 import type { CustomerOrder } from "@/lib/customer-checkout";
@@ -105,7 +105,7 @@ export function CustomerOrdersScreen({ restaurantSlug }: { restaurantSlug: strin
               <Surface variant="flat" className="mt-6">
                 <div className="flex items-center gap-3">
                   <span className="grid size-11 place-items-center rounded-full bg-secondary text-primary">
-                    <ReceiptText aria-hidden="true" className="size-5" />
+                    <IconReceipt aria-hidden="true" className="size-5" />
                   </span>
                   <div className="min-w-0">
                     <Text variant="label">
@@ -128,7 +128,7 @@ export function CustomerOrdersScreen({ restaurantSlug }: { restaurantSlug: strin
                   render={<Link href={`${base}/payment`} />}
                 >
                   Resume checkout
-                  <ArrowRight aria-hidden="true" className="size-4" />
+                  <IconArrowRight aria-hidden="true" className="size-4" />
                 </Button>
               </Surface>
             ) : null}
@@ -170,7 +170,7 @@ export function CustomerOrdersScreen({ restaurantSlug }: { restaurantSlug: strin
                         <OrderPaymentBadge order={order} />
                         <span className="inline-flex items-center gap-3 text-label font-bold">
                           <CheckoutMoney value={order.total} />
-                          <ChevronRight aria-hidden="true" className="size-4" />
+                          <IconChevronRight aria-hidden="true" className="size-4" />
                         </span>
                       </div>
                     </Link>
@@ -180,7 +180,7 @@ export function CustomerOrdersScreen({ restaurantSlug }: { restaurantSlug: strin
             ) : (
               <div className="py-12 text-center">
                 <span className="mx-auto grid size-16 place-items-center rounded-full bg-secondary text-primary">
-                  <ChefHat aria-hidden="true" className="size-7" />
+                  <IconChefHat aria-hidden="true" className="size-7" />
                 </span>
                 <Text as="h2" variant="heading" align="center" className="mt-5">
                   Your next meal starts here
@@ -217,7 +217,7 @@ export function CustomerOrdersScreen({ restaurantSlug }: { restaurantSlug: strin
                   render={<Link href={`${base}/bill`} />}
                   variant="outline"
                 >
-                  <ReceiptText aria-hidden="true" className="size-4" />
+                  <IconReceipt aria-hidden="true" className="size-4" />
                   View table bill
                 </Button>
               </Surface>
@@ -312,7 +312,7 @@ export function CustomerOrderScreen({
         description={screen.description}
         statusLabel={screen.label}
         tone="success"
-        icon={<Check className="size-8" />}
+        icon={<IconCheck className="size-8" />}
         actions={
           <>
             <Button nativeButton={false} role="link" render={<Link href={base} />}>
@@ -390,9 +390,9 @@ export function CustomerOrderScreen({
             className={`mx-auto grid size-20 place-items-center rounded-full ${rejected ? "bg-restaurant-error-soft text-restaurant-error-ink" : "bg-secondary text-primary"}`}
           >
             {confirmed ? (
-              <Check aria-hidden="true" className="size-9" />
+              <IconCheck aria-hidden="true" className="size-9" />
             ) : (
-              <ChefHat aria-hidden="true" className="size-8" />
+              <IconChefHat aria-hidden="true" className="size-8" />
             )}
           </span>
           <Text as="h1" id="order-heading" variant="title" align="center" balance className="mt-6">
@@ -443,9 +443,9 @@ export function CustomerOrderScreen({
                   className={`relative grid size-10 shrink-0 place-items-center rounded-full ${index <= stage ? "bg-secondary text-primary" : "bg-muted text-muted-foreground"}`}
                 >
                   {index < stage || order.status === "served" ? (
-                    <Check className="size-4" />
+                    <IconCheck className="size-4" />
                   ) : index === stage ? (
-                    <Clock3 className="size-4" />
+                    <IconClockHour3 className="size-4" />
                   ) : (
                     <span className="text-caption font-semibold">{index + 1}</span>
                   )}
@@ -478,7 +478,7 @@ export function CustomerOrderScreen({
                   ? "Settle once after your meal"
                   : "No second payment needed"
           }
-          icon={<ShieldCheck className="size-5" />}
+          icon={<IconShieldCheck className="size-5" />}
           tone={order.refundStatus === "pending" ? "warning" : "neutral"}
         >
           {order.refundStatus === "refunded"
@@ -502,7 +502,7 @@ export function CustomerOrderScreen({
             role="link"
             render={<Link href={`${base}/request-service`} />}
           >
-            <Bell aria-hidden="true" className="size-4" />
+            <IconBell aria-hidden="true" className="size-4" />
             Request service
           </Button>
         </div>
@@ -525,7 +525,7 @@ export function CustomerOrderScreen({
             render={<Link href={`${base}/orders/${order.orderId}`} />}
           >
             View order status
-            <ArrowRight aria-hidden="true" className="size-5" />
+            <IconArrowRight aria-hidden="true" className="size-5" />
           </Button>
         ) : (
           <Button
@@ -536,7 +536,7 @@ export function CustomerOrderScreen({
             isLoading={checking}
             loadingText="Checking status"
           >
-            <RefreshCw aria-hidden="true" className="size-5" />
+            <IconRefresh aria-hidden="true" className="size-5" />
             {order.refundStatus ? "Check refund status" : "Check order status"}
           </Button>
         )}

@@ -4,26 +4,26 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
+import {
+  IconArrowRight,
+  IconArrowUpRight,
+  IconChecks,
+  IconChevronDown,
+  IconChevronUp,
+  IconClockHour3,
+  IconCoins,
+  IconLock,
+  IconReceipt,
+  IconSearch,
+  IconSortDescending,
+  IconUsers,
+  IconX,
+} from "@tabler/icons-react";
 import { ActivityRecord, useActivity, useActivityOpened } from "@workspace/ui/components/activity";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import { Input } from "@workspace/ui/components/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
-import {
-  ArrowDownWideNarrow,
-  ArrowRight,
-  ArrowUpRight,
-  CheckCheck,
-  ChevronDown,
-  ChevronUp,
-  Clock3,
-  HandCoins,
-  LockKeyhole,
-  ReceiptText,
-  Search,
-  Users,
-  X,
-} from "lucide-react";
 
 import { floorBillHandoffImage } from "@/data/static/floor-staff";
 import type { FloorTable } from "@/data/static/floor-staff-dashboard";
@@ -93,7 +93,7 @@ export function FloorStaffBillQueue() {
                     acknowledge(visible.map((table) => `bill:${table.number}`));
                 }}
               >
-                <ReceiptText aria-hidden="true" />
+                <IconReceipt aria-hidden="true" />
                 Waiting{" "}
                 <span className={styles.tabCount}>
                   <FloorCount value={billCount} />
@@ -107,7 +107,7 @@ export function FloorStaffBillQueue() {
                     acknowledge(visible.map((table) => `bill:${table.number}`));
                 }}
               >
-                <HandCoins aria-hidden="true" />
+                <IconCoins aria-hidden="true" />
                 With cashier{" "}
                 <span className={styles.tabCount}>
                   <FloorCount value={cashierCount} />
@@ -119,7 +119,7 @@ export function FloorStaffBillQueue() {
               <label htmlFor="bill-queue-search" className="sr-only">
                 Search table or visit
               </label>
-              <Search
+              <IconSearch
                 aria-hidden="true"
                 className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground"
               />
@@ -139,14 +139,14 @@ export function FloorStaffBillQueue() {
                   className="absolute top-1/2 right-1 -translate-y-1/2"
                   onClick={() => setSearch("")}
                 >
-                  <X aria-hidden="true" />
+                  <IconX aria-hidden="true" />
                 </Button>
               )}
             </div>
           </div>
           <div className={styles.queueContext}>
             <p className="flex items-center gap-2">
-              <ArrowDownWideNarrow aria-hidden="true" className="size-4" />
+              <IconSortDescending aria-hidden="true" className="size-4" />
               {status === "requested" ? "Oldest bill requests first" : "Most recent handoffs first"}
             </p>
             <p role="status" aria-atomic="true">
@@ -165,7 +165,7 @@ export function FloorStaffBillQueue() {
                 {tab === "requested" && receipt && (
                   <div ref={receiptRef} tabIndex={-1} className={styles.receipt}>
                     <span className={styles.receiptIcon}>
-                      <CheckCheck aria-hidden="true" className="size-5" />
+                      <IconChecks aria-hidden="true" className="size-5" />
                     </span>
                     <div className="min-w-0 flex-1" role="status">
                       <p className="text-sm font-semibold">
@@ -176,7 +176,7 @@ export function FloorStaffBillQueue() {
                       </p>
                     </div>
                     <Button variant="outline" size="sm" onClick={() => changeStatus("settling")}>
-                      View with cashier <ArrowRight aria-hidden="true" />
+                      View with cashier <IconArrowRight aria-hidden="true" />
                     </Button>
                   </div>
                 )}
@@ -219,7 +219,7 @@ export function FloorStaffBillQueue() {
                                           className={styles.tableLink}
                                         >
                                           Table {table.number}
-                                          <ArrowUpRight
+                                          <IconArrowUpRight
                                             aria-hidden="true"
                                             className="size-4 text-muted-foreground"
                                           />
@@ -231,7 +231,7 @@ export function FloorStaffBillQueue() {
                                       </p>
                                       <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                                         <span className="inline-flex items-center gap-1">
-                                          <Users aria-hidden="true" className="size-3.5" />
+                                          <IconUsers aria-hidden="true" className="size-3.5" />
                                           <FloorCount value={table.guests} />{" "}
                                           {table.guests === 1 ? "guest" : "guests"}
                                         </span>
@@ -254,11 +254,11 @@ export function FloorStaffBillQueue() {
                                       size="lg"
                                     >
                                       {locked ? (
-                                        <LockKeyhole aria-hidden="true" />
+                                        <IconLock aria-hidden="true" />
                                       ) : unserved || !tableOrders.length ? (
-                                        <Clock3 aria-hidden="true" />
+                                        <IconClockHour3 aria-hidden="true" />
                                       ) : (
-                                        <CheckCheck aria-hidden="true" />
+                                        <IconChecks aria-hidden="true" />
                                       )}
                                       {locked
                                         ? "Ordering locked"
@@ -269,7 +269,10 @@ export function FloorStaffBillQueue() {
                                             : "All orders served"}
                                     </Badge>
                                     <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
-                                      <Clock3 aria-hidden="true" className="size-3.5 shrink-0" />
+                                      <IconClockHour3
+                                        aria-hidden="true"
+                                        className="size-3.5 shrink-0"
+                                      />
                                       {locked ? (
                                         table.billHandedOffAt ? (
                                           <>
@@ -321,9 +324,9 @@ export function FloorStaffBillQueue() {
                                         ? "View bill"
                                         : "Review bill"}
                                     {isExpanded ? (
-                                      <ChevronUp aria-hidden="true" />
+                                      <IconChevronUp aria-hidden="true" />
                                     ) : (
-                                      <ChevronDown aria-hidden="true" />
+                                      <IconChevronDown aria-hidden="true" />
                                     )}
                                   </Button>
                                 </div>
@@ -351,11 +354,11 @@ export function FloorStaffBillQueue() {
                   <div className={styles.empty}>
                     <span className={styles.emptyIcon}>
                       {search ? (
-                        <Search aria-hidden="true" className="size-6" />
+                        <IconSearch aria-hidden="true" className="size-6" />
                       ) : tab === "requested" ? (
-                        <CheckCheck aria-hidden="true" className="size-6" />
+                        <IconChecks aria-hidden="true" className="size-6" />
                       ) : (
-                        <ReceiptText aria-hidden="true" className="size-6" />
+                        <IconReceipt aria-hidden="true" className="size-6" />
                       )}
                     </span>
                     <h2 className="text-heading font-bold">
@@ -384,7 +387,7 @@ export function FloorStaffBillQueue() {
           ))}
         </Tabs>
         <p className="flex items-start gap-2 text-xs/5 text-muted-foreground">
-          <LockKeyhole aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+          <IconLock aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
           <span className="min-w-0">
             Handoff locks new food orders. Cashier handles payment and visit closure; guest service
             can continue.

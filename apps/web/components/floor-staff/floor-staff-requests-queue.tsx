@@ -4,23 +4,23 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
+import {
+  IconArrowBackUp,
+  IconArrowUpRight,
+  IconBellRinging,
+  IconCheck,
+  IconChecks,
+  IconClockHour3,
+  IconInfoCircle,
+  IconSearch,
+  IconSortDescending,
+  IconX,
+} from "@tabler/icons-react";
 import { ActivityRecord, useActivity, useActivityOpened } from "@workspace/ui/components/activity";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import { Input } from "@workspace/ui/components/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
-import {
-  ArrowDownWideNarrow,
-  ArrowUpRight,
-  BellRing,
-  Check,
-  CheckCheck,
-  Clock3,
-  Info,
-  Search,
-  Undo2,
-  X,
-} from "lucide-react";
 
 import { FloorActivityBadge } from "./floor-staff-activity";
 import { useFloorStaffPreview } from "./floor-staff-preview-provider";
@@ -102,7 +102,7 @@ export function FloorStaffRequestsQueue() {
                     acknowledge(visible.map((request) => `request:${request.id}`));
                 }}
               >
-                <BellRing aria-hidden="true" /> Open
+                <IconBellRinging aria-hidden="true" /> Open
                 <span className={styles.tabCount}>
                   <FloorCount value={requestCount} />
                 </span>
@@ -115,7 +115,7 @@ export function FloorStaffRequestsQueue() {
                     acknowledge(visible.map((request) => `request:${request.id}`));
                 }}
               >
-                <CheckCheck aria-hidden="true" /> Completed
+                <IconChecks aria-hidden="true" /> Completed
                 <span className={styles.tabCount}>
                   <FloorCount value={completedCount} />
                 </span>
@@ -126,7 +126,7 @@ export function FloorStaffRequestsQueue() {
               <label htmlFor="service-request-search" className="sr-only">
                 Search requests
               </label>
-              <Search
+              <IconSearch
                 aria-hidden="true"
                 className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground"
               />
@@ -146,14 +146,14 @@ export function FloorStaffRequestsQueue() {
                   className="absolute top-1/2 right-1 -translate-y-1/2"
                   onClick={() => setSearch("")}
                 >
-                  <X aria-hidden="true" />
+                  <IconX aria-hidden="true" />
                 </Button>
               )}
             </div>
           </div>
           <div className={styles.queueContext}>
             <p className="flex items-center gap-2">
-              <ArrowDownWideNarrow aria-hidden="true" className="size-4" />
+              <IconSortDescending aria-hidden="true" className="size-4" />
               {status === "open" ? "Oldest requests first" : "Most recently completed first"}
             </p>
             <p role="status" aria-atomic="true">
@@ -181,7 +181,7 @@ export function FloorStaffRequestsQueue() {
                           {tab === "open" && request.completed ? (
                             <div ref={receiptRef} tabIndex={-1} className={styles.receipt}>
                               <span className={styles.receiptIcon}>
-                                <CheckCheck aria-hidden="true" className="size-5" />
+                                <IconChecks aria-hidden="true" className="size-5" />
                               </span>
                               <div className="min-w-0 flex-1" role="status">
                                 <p className="text-sm font-semibold">
@@ -206,7 +206,7 @@ export function FloorStaffRequestsQueue() {
                                   );
                                 }}
                               >
-                                <Undo2 aria-hidden="true" /> Undo
+                                <IconArrowBackUp aria-hidden="true" /> Undo
                               </Button>
                             </div>
                           ) : (
@@ -221,7 +221,7 @@ export function FloorStaffRequestsQueue() {
                                     className={styles.tableLink}
                                   >
                                     Table {request.table}
-                                    <ArrowUpRight
+                                    <IconArrowUpRight
                                       aria-hidden="true"
                                       className="size-4 text-muted-foreground"
                                     />
@@ -257,7 +257,7 @@ export function FloorStaffRequestsQueue() {
                                   {request.completed ? (
                                     <span className="flex flex-col gap-1 text-sm">
                                       <span className="flex items-center gap-1.5 font-semibold text-restaurant-success-ink">
-                                        <CheckCheck aria-hidden="true" className="size-4" /> Done
+                                        <IconChecks aria-hidden="true" className="size-4" /> Done
                                       </span>
                                       {request.completedAt && (
                                         <time
@@ -273,7 +273,7 @@ export function FloorStaffRequestsQueue() {
                                     </span>
                                   ) : (
                                     <Badge variant="warning" size="lg">
-                                      <Clock3 aria-hidden="true" />
+                                      <IconClockHour3 aria-hidden="true" />
                                       <FloorCount value={request.minutes} /> min
                                       <span className="sr-only"> waiting</span>
                                     </Badge>
@@ -302,7 +302,7 @@ export function FloorStaffRequestsQueue() {
                                         setAnnouncement("");
                                       }}
                                     >
-                                      <Check aria-hidden="true" /> Complete
+                                      <IconCheck aria-hidden="true" /> Complete
                                     </Button>
                                   )}
                                 </div>
@@ -317,11 +317,11 @@ export function FloorStaffRequestsQueue() {
                   <div className={styles.empty}>
                     <span className={styles.emptyIcon}>
                       {search ? (
-                        <Search aria-hidden="true" className="size-6" />
+                        <IconSearch aria-hidden="true" className="size-6" />
                       ) : tab === "open" ? (
-                        <CheckCheck aria-hidden="true" className="size-6" />
+                        <IconChecks aria-hidden="true" className="size-6" />
                       ) : (
-                        <Clock3 aria-hidden="true" className="size-6" />
+                        <IconClockHour3 aria-hidden="true" className="size-6" />
                       )}
                     </span>
                     <h2 className="text-heading font-bold">
@@ -350,7 +350,7 @@ export function FloorStaffRequestsQueue() {
           ))}
         </Tabs>
         <p className="flex items-start gap-2 text-xs/5 text-muted-foreground">
-          <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+          <IconInfoCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
           <span className="min-w-0">
             Complete a request once the guest has what they need. Manage food delivery in Ready to
             Serve.

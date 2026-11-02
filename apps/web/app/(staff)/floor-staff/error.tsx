@@ -2,9 +2,9 @@
 
 import { useEffect } from "react";
 
+import { IconAlertTriangle, IconRefresh } from "@tabler/icons-react";
 import { Button } from "@workspace/ui/components/button";
 import { Notice } from "@workspace/ui/components/notice";
-import { RefreshCw, TriangleAlert } from "lucide-react";
 
 export default function FloorStaffError({
   error,
@@ -20,14 +20,14 @@ export default function FloorStaffError({
     <section className="max-w-2xl space-y-5 p-5 sm:p-6 lg:p-8">
       <Notice
         tone="error"
-        icon={<TriangleAlert className="size-4" />}
+        icon={<IconAlertTriangle className="size-4" />}
         title="Couldn’t load this floor screen"
       >
         Try again to return to your tables. Your preview visit state is retained while this page
         recovers.
       </Notice>
       <Button onClick={retry}>
-        <RefreshCw aria-hidden="true" />
+        <IconRefresh aria-hidden="true" />
         Try again
       </Button>
     </section>

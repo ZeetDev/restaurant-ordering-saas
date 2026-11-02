@@ -4,22 +4,22 @@ import { type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
+import {
+  IconArrowUpRight,
+  IconCheck,
+  IconChecks,
+  IconChefHat,
+  IconClockHour3,
+  IconHotelService,
+  IconInfoCircle,
+  IconTruck,
+  IconWifiOff,
+} from "@tabler/icons-react";
 import { ActivityRecord } from "@workspace/ui/components/activity";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import { Notice } from "@workspace/ui/components/notice";
 import { SlidingNumber } from "@workspace/ui/components/sliding-number";
-import {
-  ArrowUpRight,
-  Check,
-  CheckCheck,
-  ChefHat,
-  Clock3,
-  HandPlatter,
-  Info,
-  Truck,
-  WifiOff,
-} from "lucide-react";
 
 import type { FloorOrder } from "@/data/static/floor-staff-dashboard";
 import { floorDeliveryItemImages } from "@/data/static/floor-staff-ready";
@@ -116,14 +116,14 @@ export function FloorPreviewNotice({ showFeedback = true }: { showFeedback?: boo
         <Notice
           tone="warning"
           role="alert"
-          icon={<WifiOff className="size-4" />}
+          icon={<IconWifiOff className="size-4" />}
           title="Connection lost"
         >
           Your preview work is preserved. Reconnect to update orders, requests, or visits.
         </Notice>
       )}
       {showFeedback && feedback && (
-        <Notice tone="success" role="status" icon={<Check className="size-4" />}>
+        <Notice tone="success" role="status" icon={<IconCheck className="size-4" />}>
           {feedback.message}
         </Notice>
       )}
@@ -135,7 +135,7 @@ export function FloorEmpty({ title, children }: { title: string; children: React
   return (
     <div className="flex flex-col items-center px-5 py-12 text-center">
       <span className="mb-4 grid size-12 place-items-center rounded-full bg-muted">
-        <CheckCheck aria-hidden="true" className="size-6 text-primary" />
+        <IconChecks aria-hidden="true" className="size-6 text-primary" />
       </span>
       <h3 className="text-base font-semibold">{title}</h3>
       <p className="mt-2 max-w-sm text-sm/6 text-muted-foreground">{children}</p>
@@ -146,14 +146,14 @@ export function FloorEmpty({ title, children }: { title: string; children: React
 export function FloorOrderStatus({ status }: { status: FloorOrder["status"] }) {
   const Icon =
     status === "Preparing"
-      ? ChefHat
+      ? IconChefHat
       : status === "Ready"
-        ? HandPlatter
+        ? IconHotelService
         : status === "Served"
-          ? CheckCheck
+          ? IconChecks
           : status === "Picked up"
-            ? Truck
-            : Check;
+            ? IconTruck
+            : IconCheck;
   return (
     <Badge
       size="lg"
@@ -184,7 +184,7 @@ export function FloorOrderRecord({
                 className="mb-1 inline-flex min-h-11 items-center gap-2 text-lg font-bold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
               >
                 Table {order.table}
-                <ArrowUpRight aria-hidden="true" className="size-4" />
+                <IconArrowUpRight aria-hidden="true" className="size-4" />
               </Link>
             )}
             <h3 className="flex items-center gap-2 text-sm font-semibold">
@@ -200,7 +200,7 @@ export function FloorOrderRecord({
         </ul>
         {order.note && (
           <p className="mt-4 flex items-start gap-2 rounded-inset bg-restaurant-warning-soft p-3 text-sm/6 text-restaurant-warning-ink">
-            <Info aria-hidden="true" className="mt-1 size-4 shrink-0" />
+            <IconInfoCircle aria-hidden="true" className="mt-1 size-4 shrink-0" />
             <span>
               <span className="font-semibold">Kitchen note: </span>
               {order.note}
@@ -212,7 +212,7 @@ export function FloorOrderRecord({
             <p className="font-semibold tabular-nums">{formatFloorMoney(order.total)}</p>
             {order.status === "Ready" && (
               <p className="flex items-center gap-1.5 text-xs/5 text-muted-foreground">
-                <Clock3 aria-hidden="true" className="size-3.5" />
+                <IconClockHour3 aria-hidden="true" className="size-3.5" />
                 Ready {order.readyMinutes} min ago
               </p>
             )}
@@ -230,16 +230,16 @@ export function FloorOrderRecord({
               aria-label={`${order.status === "Ready" ? "Pick up" : "Mark served"} order ${order.id} for Table ${order.table}`}
             >
               {order.status === "Ready" ? (
-                <HandPlatter aria-hidden="true" />
+                <IconHotelService aria-hidden="true" />
               ) : (
-                <CheckCheck aria-hidden="true" />
+                <IconChecks aria-hidden="true" />
               )}
               {order.status === "Ready" ? "Pick up order" : "Mark served"}
             </Button>
           )}
           {order.status === "Served" && (
             <span className="flex items-center gap-2 text-sm text-restaurant-success-ink">
-              <CheckCheck aria-hidden="true" className="size-4" />
+              <IconChecks aria-hidden="true" className="size-4" />
               Delivered to table
             </span>
           )}

@@ -2,6 +2,18 @@
 
 import { useRef, useState } from "react";
 
+import {
+  IconArrowLeft,
+  IconArrowRight,
+  IconChecks,
+  IconClockHour3,
+  IconInfoCircle,
+  IconLock,
+  IconReceipt,
+  IconSearch,
+  IconUsers,
+  IconX,
+} from "@tabler/icons-react";
 import { useActivity, useActivityOpened } from "@workspace/ui/components/activity";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
@@ -15,18 +27,6 @@ import {
   SelectValue,
 } from "@workspace/ui/components/select";
 import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
-import {
-  ArrowLeft,
-  ArrowRight,
-  CheckCheck,
-  Clock3,
-  Info,
-  LockKeyhole,
-  ReceiptText,
-  Search,
-  Users,
-  X,
-} from "lucide-react";
 
 import { cashierBalance } from "@/lib/cashier-bills";
 
@@ -110,7 +110,7 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
     <div className="mx-auto max-w-400 space-y-6 p-5 sm:p-6 lg:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
         <p className="flex items-center gap-2">
-          <Info aria-hidden="true" className="size-4" />
+          <IconInfoCircle aria-hidden="true" className="size-4" />
           Design preview · No live payments
         </p>
         <p className="text-xs">Snapshot at {cashierSnapshotLabel} · Wait times are fixed</p>
@@ -119,7 +119,7 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-card border border-border bg-card p-5 sm:p-6">
         <div className="flex items-center gap-4">
           <span className="grid size-12 shrink-0 place-items-center rounded-inset bg-restaurant-info-soft text-restaurant-info">
-            <ReceiptText aria-hidden="true" className="size-6" />
+            <IconReceipt aria-hidden="true" className="size-6" />
           </span>
           <div>
             <h2 className="text-heading font-bold">
@@ -210,7 +210,7 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
                 Requested bills
               </h2>
               <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <Clock3 aria-hidden="true" className="size-3.5" />
+                <IconClockHour3 aria-hidden="true" className="size-3.5" />
                 {sort === "oldest"
                   ? "Oldest first"
                   : sort === "newest"
@@ -259,7 +259,7 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
                 <label htmlFor="bill-search" className="sr-only">
                   Search by table or visit
                 </label>
-                <Search
+                <IconSearch
                   aria-hidden="true"
                   className="pointer-events-none absolute top-4 left-4 size-4 text-muted-foreground"
                 />
@@ -287,7 +287,7 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
                       setOpening((value) => value + 1);
                     }}
                   >
-                    <X aria-hidden="true" />
+                    <IconX aria-hidden="true" />
                   </Button>
                 )}
               </div>
@@ -367,11 +367,11 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
                         </span>
                         <span className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
                           <span className="inline-flex items-center gap-1.5">
-                            <Users aria-hidden="true" className="size-3.5" />
+                            <IconUsers aria-hidden="true" className="size-3.5" />
                             {bill.requestedBy}
                           </span>
                           <span className="inline-flex items-center gap-1.5">
-                            <Clock3 aria-hidden="true" className="size-3.5" />
+                            <IconClockHour3 aria-hidden="true" className="size-3.5" />
                             {bill.minutes} min ago
                           </span>
                         </span>
@@ -398,11 +398,11 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
                             }
                           >
                             {status === "unpaid" ? (
-                              <ReceiptText aria-hidden="true" />
+                              <IconReceipt aria-hidden="true" />
                             ) : status === "pending" ? (
-                              <Clock3 aria-hidden="true" />
+                              <IconClockHour3 aria-hidden="true" />
                             ) : (
-                              <CheckCheck aria-hidden="true" />
+                              <IconChecks aria-hidden="true" />
                             )}
                             {status === "unpaid"
                               ? "Bill requested"
@@ -414,7 +414,7 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
                           </Badge>
                           <span className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
                             {status === "unpaid" ? "Review & settle" : "View details"}
-                            <ArrowRight aria-hidden="true" className="size-4" />
+                            <IconArrowRight aria-hidden="true" className="size-4" />
                           </span>
                         </span>
                       </span>
@@ -425,7 +425,7 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
             </ul>
           ) : (
             <div className="px-5 py-14 text-center">
-              <ReceiptText aria-hidden="true" className="mx-auto size-8 text-muted-foreground" />
+              <IconReceipt aria-hidden="true" className="mx-auto size-8 text-muted-foreground" />
               <h3 className="mt-4 text-base font-bold">
                 {query || source !== "all"
                   ? "No matching requests"
@@ -452,7 +452,7 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
             </div>
           )}
           <p className="flex items-start gap-2 border-t border-border p-5 text-xs/5 text-muted-foreground sm:px-6">
-            <LockKeyhole aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+            <IconLock aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
             Reviewing a request clears its New marker. It does not record payment or close the
             visit.
           </p>
@@ -466,7 +466,7 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
             className="min-w-0 scroll-mt-64 space-y-5 outline-none xl:scroll-mt-36"
           >
             <Button variant="ghost" onClick={closeBill}>
-              <ArrowLeft aria-hidden="true" />
+              <IconArrowLeft aria-hidden="true" />
               Back to requests
             </Button>
             <CashierBillSettlement
@@ -478,7 +478,7 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
           </section>
         )}
       </div>
-      <Notice tone="neutral" icon={<LockKeyhole aria-hidden="true" className="size-4" />}>
+      <Notice tone="neutral" icon={<IconLock aria-hidden="true" className="size-4" />}>
         Only accepted orders belong in a final bill. Counter orders already paid must not be charged
         again. Payment and kitchen status remain separate.
       </Notice>
