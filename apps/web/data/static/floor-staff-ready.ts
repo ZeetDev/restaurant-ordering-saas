@@ -6,6 +6,10 @@ export const floorDeliveryPageSize = 6;
 
 // Local transparent PNGs for the illustrative staff delivery orders.
 export const floorDeliveryItemImages: Record<string, string> = {
+  "Cold Drink": "/images/floor-delivery/cold-drink.png",
+  "Cold drink": "/images/floor-delivery/cold-drink.png",
+  "French Fries": "/images/floor-delivery/french-fries.png",
+  "French fries": "/images/floor-delivery/french-fries.png",
   "Club Sandwich": "/images/floor-delivery/club-sandwich.png",
   "Cold Coffee": "/images/floor-delivery/cold-coffee.png",
   "Veg Frankie": "/images/floor-delivery/veg-frankie.png",

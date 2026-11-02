@@ -3,10 +3,10 @@ import { cashierBillRequests } from "./cashier-dashboard";
 // Design fixtures only. These are the same visits and amounts as the dashboard.
 export const cashierRequestedBills = cashierBillRequests.map((bill, index) => ({
   ...bill,
-  source: index === 0 ? "Guest" : "Floor staff",
-  requestedAt: index === 0 ? "12:19 PM" : "12:22 PM",
-  requestedBy: index === 0 ? "Guest at Table 4" : "Priya · Floor staff",
-  orderIds: index === 0 ? ["R-180", "R-183", "R-187", "R-190"] : ["R-192", "R-194", "R-196"],
+  source: index % 2 === 0 ? "Guest" : "Floor staff",
+  requestedAt: `12:${String(24 - bill.minutes).padStart(2, "0")} PM`,
+  requestedBy: index % 2 === 0 ? `Guest at Table ${bill.table}` : "Priya · Floor staff",
+  orderIds: bill.items.map((_, itemIndex) => `R-${180 + index * 10 + itemIndex}`),
   previousPaid: 0,
 }));
 

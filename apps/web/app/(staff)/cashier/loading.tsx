@@ -12,8 +12,8 @@ export default function CashierLoading() {
           <Skeleton key={key} className="h-32 rounded-card" />
         ))}
       </div>
-      <div className="grid gap-6 xl:grid-cols-[1.45fr_1fr]">
-        <Skeleton className="h-96 rounded-card" />
+      <div className="grid gap-6 xl:grid-cols-4">
+        <Skeleton className="h-96 rounded-card xl:col-span-3" />
         <Skeleton className="h-96 rounded-card" />
       </div>
       <span className="sr-only">Loading cashier dashboard</span>

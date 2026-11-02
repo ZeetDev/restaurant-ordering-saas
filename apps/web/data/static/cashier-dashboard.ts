@@ -48,6 +48,68 @@ export const cashierBillRequests: readonly CashierPreviewRecord[] = [
     ],
     charges: 100,
   },
+  {
+    id: "bill:V-2026-00131",
+    revision: "1",
+    kind: "bill",
+    table: 1,
+    visit: "V-2026-00131",
+    orders: 3,
+    minutes: 1,
+    note: "Floor staff handed over the final bill. New food ordering is locked for settlement.",
+    items: [
+      { name: "Paneer butter masala", quantity: 1, amount: 280 },
+      { name: "Butter naan", quantity: 4, amount: 200 },
+      { name: "Sweet lassi", quantity: 2, amount: 180 },
+    ],
+    charges: 60,
+  },
+  {
+    id: "bill:V-2026-00132",
+    revision: "1",
+    kind: "bill",
+    table: 2,
+    visit: "V-2026-00132",
+    orders: 2,
+    minutes: 1,
+    note: "Floor staff handed over the final bill. New food ordering is locked for settlement.",
+    items: [
+      { name: "Veg biryani", quantity: 2, amount: 480 },
+      { name: "Raita", quantity: 1, amount: 60 },
+    ],
+    charges: 40,
+  },
+  {
+    id: "bill:V-2026-00133",
+    revision: "1",
+    kind: "bill",
+    table: 5,
+    visit: "V-2026-00133",
+    orders: 2,
+    minutes: 0,
+    note: "Floor staff handed over the final bill. New food ordering is locked for settlement.",
+    items: [
+      { name: "Masala dosa", quantity: 2, amount: 280 },
+      { name: "Filter coffee", quantity: 2, amount: 120 },
+    ],
+    charges: 20,
+  },
+  {
+    id: "bill:V-2026-00134",
+    revision: "1",
+    kind: "bill",
+    table: 9,
+    visit: "V-2026-00134",
+    orders: 3,
+    minutes: 0,
+    note: "Floor staff handed over the final bill. New food ordering is locked for settlement.",
+    items: [
+      { name: "Dal tadka", quantity: 1, amount: 220 },
+      { name: "Jeera rice", quantity: 2, amount: 320 },
+      { name: "Gulab jamun", quantity: 2, amount: 160 },
+    ],
+    charges: 50,
+  },
 ];
 
 export const cashierCounterTokens: readonly CashierPreviewRecord[] = [
@@ -99,6 +161,51 @@ export const cashierCounterTokens: readonly CashierPreviewRecord[] = [
     ],
     charges: 0,
   },
+  {
+    id: "A107",
+    revision: "1",
+    kind: "token",
+    table: 11,
+    visit: "V-2026-00151",
+    orders: 0,
+    minutes: 1,
+    note: "Verify the guest and payment before creating a kitchen order.",
+    items: [
+      { name: "Paneer wrap", quantity: 2, amount: 280 },
+      { name: "Lime soda", quantity: 2, amount: 160 },
+    ],
+    charges: 0,
+  },
+  {
+    id: "A108",
+    revision: "1",
+    kind: "token",
+    table: 13,
+    visit: "V-2026-00153",
+    orders: 0,
+    minutes: 1,
+    note: "Verify the guest and payment before creating a kitchen order.",
+    items: [
+      { name: "Veg burger", quantity: 2, amount: 300 },
+      { name: "French fries", quantity: 1, amount: 100 },
+    ],
+    charges: 0,
+  },
+  {
+    id: "A109",
+    revision: "1",
+    kind: "token",
+    table: 14,
+    visit: "V-2026-00154",
+    orders: 0,
+    minutes: 0,
+    note: "Verify the guest and payment before creating a kitchen order.",
+    items: [
+      { name: "Hakka noodles", quantity: 1, amount: 180 },
+      { name: "Cold drink", quantity: 1, amount: 80 },
+    ],
+    charges: 0,
+  },
 ];
 
 export const cashierUnpaidVisits: readonly CashierPreviewRecord[] = [
@@ -129,6 +236,51 @@ export const cashierUnpaidVisits: readonly CashierPreviewRecord[] = [
     items: [{ name: "Manchow soup", quantity: 2, amount: 320 }],
     charges: 0,
   },
+  {
+    id: "visit:V-2026-00135",
+    revision: "1",
+    kind: "unpaid",
+    table: 15,
+    visit: "V-2026-00135",
+    orders: 2,
+    minutes: 35,
+    note: "Guest is still seated. No bill requested; confirm with floor staff before settlement.",
+    items: [
+      { name: "Paneer tikka", quantity: 2, amount: 480 },
+      { name: "Butter naan", quantity: 2, amount: 100 },
+    ],
+    charges: 30,
+  },
+  {
+    id: "visit:V-2026-00136",
+    revision: "1",
+    kind: "unpaid",
+    table: 16,
+    visit: "V-2026-00136",
+    orders: 2,
+    minutes: 28,
+    note: "Guest is still seated. No bill requested; confirm with floor staff before settlement.",
+    items: [
+      { name: "Veg fried rice", quantity: 2, amount: 440 },
+      { name: "Manchow soup", quantity: 2, amount: 320 },
+    ],
+    charges: 40,
+  },
+  {
+    id: "visit:V-2026-00137",
+    revision: "1",
+    kind: "unpaid",
+    table: 17,
+    visit: "V-2026-00137",
+    orders: 2,
+    minutes: 16,
+    note: "Guest is still seated. No bill requested; confirm with floor staff before settlement.",
+    items: [
+      { name: "Veg pizza", quantity: 2, amount: 560 },
+      { name: "Cold drink", quantity: 3, amount: 240 },
+    ],
+    charges: 40,
+  },
 ];
 
 // Completed sample receipts only. Method shares and collected total derive from these rows.
@@ -138,6 +290,11 @@ export const cashierReceipts = [
   { id: "RC-3019", method: "UPI", amount: 6740 },
   { id: "RC-3018", method: "Cash", amount: 3340 },
   { id: "RC-3017", method: "Other", amount: 540 },
+  { id: "RC-3016", method: "UPI", amount: 860 },
+  { id: "RC-3015", method: "Cash", amount: 620 },
+  { id: "RC-3014", method: "UPI", amount: 1480 },
+  { id: "RC-3013", method: "Other", amount: 720 },
+  { id: "RC-3012", method: "Cash", amount: 450 },
 ] as const;
 
 export const cashierCollected = cashierReceipts.reduce((sum, row) => sum + row.amount, 0);
@@ -180,3 +337,18 @@ export function cashierMoney(amount: number) {
     maximumFractionDigits: 0,
   }).format(amount);
 }
+
+// Local cutouts for the cashier token preview. Drinks and fries use standalone
+// transparent PNGs; the sprite is retained only for burger and wrap thumbnails.
+export const cashierTokenFoodImages: Record<string, { src: string; position?: string }> = {
+  "Manchow soup": { src: "/images/floor-delivery/manchow-soup.png" },
+  "French fries": { src: "/images/floor-delivery/french-fries.png" },
+  "Cold drink": { src: "/images/floor-delivery/cold-drink.png" },
+  "Veg pizza": { src: "/images/floor-delivery/veg-pizza.png" },
+  "Personal veg pizza": { src: "/images/floor-delivery/veg-pizza.png" },
+  "Paneer tikka": { src: "/images/menu/illustrated/paneer-tikka.png" },
+  "Paneer wrap": { src: "/images/cashier-token-foods.png", position: "0% 100%" },
+  "Lime soda": { src: "/images/floor-delivery/lime-soda.png" },
+  "Veg burger": { src: "/images/cashier-token-foods.png", position: "100% 0%" },
+  "Hakka noodles": { src: "/images/floor-delivery/veg-noodles.png" },
+};

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 
 import { useActivity } from "@workspace/ui/components/activity";
@@ -17,8 +18,24 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/dialog";
+import { Input } from "@workspace/ui/components/input";
 import { Notice } from "@workspace/ui/components/notice";
-import { ArrowRight, Banknote, Clock3, Info, LockKeyhole, ReceiptText, Ticket } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
+import { useStickyColumns } from "@workspace/ui/hooks/use-sticky-columns";
+import {
+  ArrowDown,
+  ArrowRight,
+  Banknote,
+  Clock3,
+  Info,
+  LockKeyhole,
+  ReceiptText,
+  Search,
+  Smartphone,
+  Ticket,
+  WalletCards,
+  X,
+} from "lucide-react";
 
 import {
   cashierBillRequests as initialBillRequests,
@@ -28,6 +45,7 @@ import {
   cashierReceipts as initialReceipts,
   cashierRecordTotal,
   cashierSnapshotLabel,
+  cashierTokenFoodImages,
   cashierUnpaidVisits,
 } from "@/data/static/cashier-dashboard";
 
@@ -36,12 +54,34 @@ import { useCashierPreview } from "./cashier-preview-provider";
 import { CashierValue } from "./cashier-value";
 
 export function CashierDashboard() {
+  const leftRef = useRef<HTMLDivElement>(null);
+  const rightRef = useRef<HTMLElement>(null);
+  const stickyColumn = useStickyColumns(leftRef, rightRef);
   const [selected, setSelected] = useState<CashierPreviewRecord | null>(null);
+  const [search, setSearch] = useState("");
+  const [activeTab, setActiveTab] = useState("bills");
+  const [tokensExpanded, setTokensExpanded] = useState(false);
   const { acknowledge } = useActivity();
   const { settlements, billCount } = useCashierPreview();
   const cashierBillRequests = initialBillRequests.filter(
     (bill) => settlements[bill.id]?.status !== "closed",
   );
+  const filteredBills = cashierBillRequests.filter((bill) => {
+    const query = search
+      .trim()
+      .toLowerCase()
+      .replace(/^table\s*/, "");
+    return !query || String(bill.table).includes(query) || bill.visit.toLowerCase().includes(query);
+  });
+  const filteredVisits = cashierUnpaidVisits.filter((visit) => {
+    const query = search
+      .trim()
+      .toLowerCase()
+      .replace(/^table\s*/, "");
+    return (
+      !query || String(visit.table).includes(query) || visit.visit.toLowerCase().includes(query)
+    );
+  });
   const cashierReceipts = [
     ...initialReceipts,
     ...Object.values(settlements)
@@ -60,13 +100,131 @@ export function CashierDashboard() {
     setSelected(record);
   }
 
+  const renderBillCards = () =>
+    filteredBills.map((bill) => {
+      const status = settlements[bill.id]?.status ?? "unpaid";
+      return (
+        <Link
+          key={bill.id}
+          href={`/cashier/bill-requests?bill=${encodeURIComponent(bill.id)}`}
+          onClick={() => acknowledge([bill.id])}
+          aria-label={`Review bill for Table ${bill.table}`}
+          className="group flex min-w-0 flex-col overflow-hidden rounded-card border border-border bg-card text-card-foreground outline-none hover:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4 sm:px-5 sm:pt-5">
+            <div className="min-w-0">
+              <h3 className="flex flex-wrap items-center gap-2 text-lg font-bold tracking-tight">
+                Table {bill.table}
+                <CashierActivityBadge id={bill.id} />
+              </h3>
+              <p className="mt-1 text-xs/5 text-muted-foreground">{bill.visit}</p>
+            </div>
+            <Badge
+              variant={status === "paid" ? "success" : status === "pending" ? "warning" : "info"}
+            >
+              <ReceiptText aria-hidden="true" className="size-3.5" />
+              {status === "paid"
+                ? "Paid · Visit open"
+                : status === "pending"
+                  ? "Check payment"
+                  : "Bill requested"}
+            </Badge>
+          </div>
+          <dl className="my-4 grid grid-cols-3 divide-x divide-border px-4 text-sm sm:px-5">
+            <div>
+              <dt className="text-xs/5 text-muted-foreground">Accepted orders</dt>
+              <dd className="mt-1 text-base font-semibold tabular-nums">
+                <CashierValue value={bill.orders} />
+              </dd>
+            </div>
+            <div className="px-3">
+              <dt className="text-xs/5 text-muted-foreground">Requested</dt>
+              <dd className="mt-1 text-base font-semibold tabular-nums">{bill.minutes} min</dd>
+            </div>
+            <div className="pl-3">
+              <dt className="text-xs/5 text-muted-foreground">Items</dt>
+              <dd className="mt-1 text-base font-semibold tabular-nums">
+                {bill.items.reduce((sum, item) => sum + item.quantity, 0)}
+              </dd>
+            </div>
+          </dl>
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3 sm:px-5">
+            <div>
+              <p className="text-xs/5 text-muted-foreground">Balance due</p>
+              <p className="text-xl font-bold tabular-nums">
+                <CashierValue value={status === "paid" ? 0 : cashierRecordTotal(bill)} money />
+              </p>
+            </div>
+            <span className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold group-hover:underline">
+              Review bill
+              <ArrowRight aria-hidden="true" className="size-4" />
+            </span>
+          </div>
+        </Link>
+      );
+    });
+  const renderVisitCards = () =>
+    filteredVisits.map((visit) => (
+      <button
+        key={visit.id}
+        type="button"
+        onClick={() => openRecord(visit)}
+        aria-label={`Review unpaid visit for Table ${visit.table}`}
+        className="group flex size-full min-w-0 flex-col overflow-hidden rounded-card border border-border bg-card text-left font-normal text-card-foreground outline-none hover:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4 sm:px-5 sm:pt-5">
+          <div className="min-w-0">
+            <h3 className="flex flex-wrap items-center gap-2 text-lg font-bold tracking-tight">
+              Table {visit.table}
+              <CashierActivityBadge id={visit.id} />
+            </h3>
+            <p className="mt-1 text-xs/5 text-muted-foreground">{visit.visit}</p>
+          </div>
+          <Badge variant="neutral">
+            <Clock3 aria-hidden="true" className="size-3.5" />
+            Visit open
+          </Badge>
+        </div>
+        <dl className="my-4 grid w-full grid-cols-3 divide-x divide-border px-4 text-sm sm:px-5">
+          <div>
+            <dt className="text-xs/5 text-muted-foreground">Accepted orders</dt>
+            <dd className="mt-1 text-base font-semibold tabular-nums">
+              <CashierValue value={visit.orders} />
+            </dd>
+          </div>
+          <div className="px-3">
+            <dt className="text-xs/5 text-muted-foreground">Open for</dt>
+            <dd className="mt-1 text-base font-semibold tabular-nums">{visit.minutes} min</dd>
+          </div>
+          <div className="pl-3">
+            <dt className="text-xs/5 text-muted-foreground">Items</dt>
+            <dd className="mt-1 text-base font-semibold tabular-nums">
+              {visit.items.reduce((sum, item) => sum + item.quantity, 0)}
+            </dd>
+          </div>
+        </dl>
+        <div className="mt-auto flex w-full flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3 sm:px-5">
+          <div>
+            <p className="text-xs/5 text-muted-foreground">Running bill</p>
+            <p className="text-xl font-bold tabular-nums">
+              <CashierValue value={cashierRecordTotal(visit)} money />
+            </p>
+          </div>
+          <span className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold group-hover:underline">
+            Review visit
+            <ArrowRight aria-hidden="true" className="size-4" />
+          </span>
+        </div>
+      </button>
+    ));
+
   const metrics = [
     {
       label: "Bill requests",
       value: billCount,
       detail: "Visits awaiting closure",
       icon: ReceiptText,
-      href: "#bill-requests",
+      href: "#tables-bills",
       group: "bill-requests",
       surface:
         "border-restaurant-info/20 bg-restaurant-info-soft/55 hover:bg-restaurant-info-soft/75",
@@ -91,7 +249,7 @@ export function CashierDashboard() {
       value: cashierUnpaidVisits.length,
       detail: "No bill requested",
       icon: Clock3,
-      href: "#unpaid-visits",
+      href: "#tables-bills",
       group: "unpaid-visits",
       surface: "border-border bg-muted/45 hover:bg-muted/65",
       iconStyle: "bg-background text-foreground ring-border",
@@ -132,7 +290,19 @@ export function CashierDashboard() {
             variant="outline"
             nativeButton={false}
             render={<a href={metric.href} />}
-            className={`h-auto min-h-28 flex-col items-start justify-start gap-3 rounded-card p-4 text-left whitespace-normal sm:p-5 2xl:flex-row 2xl:items-center ${metric.surface}`}
+            onClick={() => {
+              if (metric.group === "bill-requests" || metric.group === "unpaid-visits") {
+                setActiveTab(metric.group === "bill-requests" ? "bills" : "visits");
+                setSearch("");
+                acknowledge(
+                  (metric.group === "bill-requests"
+                    ? cashierBillRequests
+                    : cashierUnpaidVisits
+                  ).map((record) => record.id),
+                );
+              }
+            }}
+            className={`grid h-auto min-h-28 grid-cols-[auto_minmax(0,1fr)] items-center justify-start gap-x-3 gap-y-2 rounded-card p-4 text-left whitespace-normal sm:p-5 ${metric.surface}`}
             style={{ borderRadius: "var(--radius-card)" }}
           >
             <span
@@ -150,233 +320,401 @@ export function CashierDashboard() {
                 {metric.detail}
               </span>
             </span>
-            <span className={`shrink-0 text-title font-bold tabular-nums ${metric.countStyle}`}>
+            <span className={`col-span-2 text-title font-bold tabular-nums ${metric.countStyle}`}>
               <CashierValue value={metric.value} money={metric.money} />
             </span>
           </Button>
         ))}
       </section>
 
-      <div className="grid items-stretch gap-(--space-xl) xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <Card
-          className="min-w-0 rounded-card ring-border"
-          style={{ borderRadius: "var(--radius-card)" }}
+      <div className="grid items-start gap-(--space-xl) xl:grid-cols-4">
+        <div
+          ref={leftRef}
+          className="min-w-0 space-y-(--space-xl) xl:col-span-3"
+          style={stickyColumn === "left" ? { position: "sticky", top: 120 } : undefined}
         >
-          <CardContent>
-            <section
-              id="bill-requests"
-              aria-labelledby="bill-heading"
-              className="scroll-mt-56 xl:scroll-mt-36"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 id="bill-heading" className="text-heading font-bold">
-                  Bill requests
+          <Card
+            className="min-w-0 rounded-card ring-border"
+            style={{ borderRadius: "var(--radius-card)", gap: 0, paddingBlock: 0 }}
+          >
+            <CardContent className="p-5 sm:p-6">
+              <section
+                id="tables-bills"
+                aria-labelledby="tables-bills-heading"
+                className="scroll-mt-56 xl:scroll-mt-36"
+              >
+                <h2 id="tables-bills-heading" className="text-heading font-bold">
+                  Tables & bills
                 </h2>
-                <CashierActivityBadge group="bill-requests" interactive />
-              </div>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Review the final bill before recording payment.
-              </p>
-              <div className="mt-5 divide-y divide-border">
-                {cashierBillRequests.map((bill) => (
-                  <article key={bill.id} className="py-5 first:pt-0 last:pb-0">
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="text-heading font-bold">Table {bill.table}</h3>
-                          <CashierActivityBadge id={bill.id} />
-                        </div>
-                        <p className="mt-1 text-caption text-muted-foreground">
-                          {bill.orders} accepted orders · {bill.visit}
-                        </p>
-                      </div>
-                      <p className="text-heading font-bold tabular-nums">
-                        {cashierMoney(cashierRecordTotal(bill))}
-                      </p>
-                    </div>
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                      <div className="space-y-2">
-                        <Badge variant="warning">
-                          <ReceiptText aria-hidden="true" className="size-3.5" />
-                          {settlements[bill.id]?.status === "paid"
-                            ? "Paid · Visit open"
-                            : settlements[bill.id]?.status === "pending"
-                              ? "Check payment"
-                              : "Bill requested"}
-                        </Badge>
-                        <p className="flex items-center gap-1.5 text-caption text-muted-foreground">
-                          <Clock3 aria-hidden="true" className="size-3.5" />
-                          Requested {bill.minutes} min ago
-                        </p>
-                      </div>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Settle requested bills or review open table visits.
+                </p>
+                <Tabs
+                  value={activeTab}
+                  onValueChange={(value) => {
+                    setActiveTab(String(value));
+                    acknowledge(
+                      (value === "all"
+                        ? [...filteredBills, ...filteredVisits]
+                        : value === "bills"
+                          ? filteredBills
+                          : filteredVisits
+                      ).map((record) => record.id),
+                    );
+                  }}
+                  className="mt-5 gap-4"
+                >
+                  <TabsList
+                    variant="tonal"
+                    size="sm"
+                    className="w-full"
+                    aria-label="Tables and bills"
+                    activateOnFocus={false}
+                  >
+                    <TabsTrigger value="all">
+                      All tables
+                      <Badge variant="neutral">
+                        <CashierValue
+                          value={cashierBillRequests.length + cashierUnpaidVisits.length}
+                        />
+                      </Badge>
+                    </TabsTrigger>
+                    <TabsTrigger value="bills">
+                      Bill requests
+                      <Badge variant="info">
+                        <CashierValue value={cashierBillRequests.length} />
+                      </Badge>
+                      <CashierActivityBadge group="bill-requests" />
+                    </TabsTrigger>
+                    <TabsTrigger value="visits">
+                      Open visits
+                      <Badge variant="neutral">
+                        <CashierValue value={cashierUnpaidVisits.length} />
+                      </Badge>
+                      <CashierActivityBadge group="unpaid-visits" />
+                    </TabsTrigger>
+                  </TabsList>
+                  <div className="relative">
+                    <label className="sr-only" htmlFor="cashier-dashboard-search">
+                      Search table or visit
+                    </label>
+                    <Search
+                      aria-hidden="true"
+                      className="pointer-events-none absolute top-3.5 left-4 size-5 text-muted-foreground"
+                    />
+                    <Input
+                      id="cashier-dashboard-search"
+                      type="search"
+                      placeholder="Search table or visit…"
+                      value={search}
+                      onChange={(event) => {
+                        setSearch(event.target.value);
+                      }}
+                      className="pr-14 pl-11"
+                    />
+                    {search && (
                       <Button
-                        variant="outline"
-                        size="sm"
-                        nativeButton={false}
-                        render={
-                          <Link
-                            href={`/cashier/bill-requests?bill=${encodeURIComponent(bill.id)}`}
-                          />
-                        }
-                        aria-label={`Review bill for Table ${bill.table}`}
-                        className="w-full sm:w-auto"
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label="Clear bill search"
+                        className="absolute top-0.5 right-1"
+                        onClick={() => {
+                          setSearch("");
+                        }}
                       >
-                        Review bill
-                        <ArrowRight aria-hidden="true" />
+                        <X aria-hidden="true" className="size-4" />
                       </Button>
-                    </div>
-                  </article>
-                ))}
-                {!cashierBillRequests.length && (
-                  <p className="py-5 text-sm/6 text-muted-foreground">
-                    All requested preview visits have been settled and closed.
+                    )}
+                  </div>
+
+                  <p role="status" className="text-xs text-muted-foreground">
+                    <CashierValue
+                      value={
+                        activeTab === "all"
+                          ? filteredBills.length + filteredVisits.length
+                          : activeTab === "bills"
+                            ? filteredBills.length
+                            : filteredVisits.length
+                      }
+                    />{" "}
+                    {activeTab === "all" ? "tables" : activeTab === "bills" ? "bills" : "visits"}{" "}
+                    shown · {activeTab === "all" ? "Bill requests first" : "Oldest first"}
                   </p>
-                )}
-              </div>
-              <p className="mt-5 flex items-start gap-2 text-caption text-muted-foreground">
-                <LockKeyhole aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
-                New food ordering is locked on these visits during settlement.
-              </p>
-            </section>
-          </CardContent>
-        </Card>
-        <Card
-          className="min-w-0 rounded-card ring-border"
-          style={{ borderRadius: "var(--radius-card)" }}
+                  <TabsContent value="all">
+                    <div className="grid gap-5 sm:grid-cols-2">
+                      {renderBillCards()}
+                      {renderVisitCards()}
+                    </div>
+                    {filteredBills.length + filteredVisits.length === 0 && (
+                      <div className="rounded-inset bg-muted p-6 text-center">
+                        <p className="font-semibold">
+                          {search ? "No matching tables or visits" : "No tables to review"}
+                        </p>
+                        {search && (
+                          <Button variant="outline" className="mt-4" onClick={() => setSearch("")}>
+                            Clear search
+                          </Button>
+                        )}
+                      </div>
+                    )}
+                  </TabsContent>
+                  <TabsContent value="bills">
+                    <div id="cashier-dashboard-bills" className="grid gap-5 sm:grid-cols-2">
+                      {renderBillCards()}
+                    </div>
+
+                    {!filteredBills.length && (
+                      <div className="rounded-inset bg-muted p-6 text-center">
+                        <Search
+                          aria-hidden="true"
+                          className="mx-auto mb-3 size-6 text-muted-foreground"
+                        />
+                        <h3 className="font-semibold">
+                          {search
+                            ? "No matching tables or visits"
+                            : activeTab === "bills"
+                              ? "No bills awaiting closure"
+                              : "No open visits to review"}
+                        </h3>
+                        <p className="mt-2 text-sm text-muted-foreground">
+                          {search
+                            ? "Try another table or visit, or clear your search."
+                            : activeTab === "bills"
+                              ? "Requested bills will appear here when ready for settlement."
+                              : "Visits without a bill request will appear here."}
+                        </p>
+                        {search && (
+                          <Button variant="outline" className="mt-4" onClick={() => setSearch("")}>
+                            Clear search
+                          </Button>
+                        )}
+                      </div>
+                    )}
+                    {filteredBills.length > 0 && (
+                      <p className="mt-5 flex items-start gap-2 text-caption text-muted-foreground">
+                        <LockKeyhole aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
+                        New food ordering is locked on these visits during settlement.
+                      </p>
+                    )}
+                  </TabsContent>
+                  <TabsContent value="visits">
+                    <p className="mb-4 text-sm text-muted-foreground">
+                      Open visits without a bill request. Review with floor staff before settlement.
+                    </p>
+                    <div id="cashier-dashboard-unpaid" className="mt-4 grid gap-5 sm:grid-cols-2">
+                      {renderVisitCards()}
+                    </div>
+
+                    {!filteredVisits.length && (
+                      <div className="rounded-inset bg-muted p-6 text-center">
+                        <Search
+                          aria-hidden="true"
+                          className="mx-auto mb-3 size-6 text-muted-foreground"
+                        />
+                        <h3 className="font-semibold">
+                          {search
+                            ? "No matching tables or visits"
+                            : activeTab === "bills"
+                              ? "No bills awaiting closure"
+                              : "No open visits to review"}
+                        </h3>
+                        <p className="mt-2 text-sm text-muted-foreground">
+                          {search
+                            ? "Try another table or visit, or clear your search."
+                            : activeTab === "bills"
+                              ? "Requested bills will appear here when ready for settlement."
+                              : "Visits without a bill request will appear here."}
+                        </p>
+                        {search && (
+                          <Button variant="outline" className="mt-4" onClick={() => setSearch("")}>
+                            Clear search
+                          </Button>
+                        )}
+                      </div>
+                    )}
+                  </TabsContent>
+                </Tabs>
+              </section>
+            </CardContent>
+          </Card>
+        </div>
+        <aside
+          aria-label="Counter tokens and collections"
+          ref={rightRef}
+          className="min-w-0 space-y-(--space-xl) xl:col-span-1"
+          style={stickyColumn === "right" ? { position: "sticky", top: 120 } : undefined}
         >
-          <CardContent>
-            <section
-              id="counter-tokens"
-              aria-labelledby="tokens-heading"
-              className="scroll-mt-56 xl:scroll-mt-36"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 id="tokens-heading" className="text-heading font-bold">
-                  Counter tokens
-                </h2>
-                <CashierActivityBadge group="counter-tokens" interactive />
-              </div>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Waiting for payment verification. Oldest first.
-              </p>
-              <ul className="mt-4 divide-y divide-border">
-                {cashierCounterTokens.map((token) => (
-                  <li key={token.id} className="py-2">
-                    <button
-                      type="button"
-                      onClick={() => openRecord(token)}
-                      aria-label={`Open token ${token.id} for Table ${token.table}`}
-                      className="flex min-h-20 w-full flex-wrap items-center justify-between gap-3 rounded-inset px-2 py-4 text-left outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+          <Card
+            className="min-w-0 rounded-card ring-border"
+            style={{ borderRadius: "var(--radius-card)", gap: 0, paddingBlock: 0 }}
+          >
+            <CardContent className="p-5 sm:p-6">
+              <section
+                id="counter-tokens"
+                aria-labelledby="tokens-heading"
+                className="scroll-mt-56 xl:scroll-mt-36"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 id="tokens-heading" className="text-heading font-bold">
+                    Counter tokens
+                  </h2>
+                  <CashierActivityBadge group="counter-tokens" interactive />
+                </div>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Waiting for payment verification. Oldest first.
+                </p>
+                <ul id="cashier-dashboard-tokens" className="mt-5 divide-y divide-border">
+                  {cashierCounterTokens
+                    .slice(0, tokensExpanded ? cashierCounterTokens.length : 1)
+                    .map((token) => (
+                      <li key={token.id} className="space-y-4 py-5 first:pt-0 last:pb-0">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold">
+                          <span>Table {token.table}</span>
+                          <span className="flex items-center gap-2">
+                            {token.id}
+                            <CashierActivityBadge id={token.id} />
+                          </span>
+                        </div>
+                        <ul className="space-y-3" aria-label={`Items for token ${token.id}`}>
+                          {token.items.map((item) => (
+                            <li
+                              key={item.name}
+                              className="flex items-center justify-between gap-3 text-sm"
+                            >
+                              <span className="flex min-w-0 flex-1 items-center gap-2.5">
+                                {cashierTokenFoodImages[item.name]?.position ? (
+                                  <span
+                                    aria-hidden="true"
+                                    className="size-9 shrink-0 bg-no-repeat"
+                                    style={{
+                                      backgroundImage: `url(${cashierTokenFoodImages[item.name]!.src})`,
+                                      backgroundSize: "200% 200%",
+                                      backgroundPosition:
+                                        cashierTokenFoodImages[item.name]!.position,
+                                    }}
+                                  />
+                                ) : cashierTokenFoodImages[item.name] ? (
+                                  <Image
+                                    src={cashierTokenFoodImages[item.name]!.src}
+                                    alt=""
+                                    width={36}
+                                    height={36}
+                                    sizes="36px"
+                                    draggable={false}
+                                    className="pointer-events-none size-9 shrink-0 object-contain select-none"
+                                  />
+                                ) : null}
+                                <span className="min-w-0 font-semibold wrap-anywhere">
+                                  {item.name}
+                                </span>
+                              </span>
+                              <Badge
+                                variant="neutral"
+                                className="shrink-0 bg-muted text-foreground dark:bg-muted dark:text-foreground"
+                              >
+                                × {item.quantity}
+                              </Badge>
+                            </li>
+                          ))}
+                        </ul>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                            <Clock3 aria-hidden="true" className="size-3.5" />
+                            Waiting {token.minutes} min
+                          </p>
+                          <p className="text-sm font-semibold tabular-nums">
+                            {cashierMoney(cashierRecordTotal(token))}
+                          </p>
+                        </div>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="w-full"
+                          onClick={() => openRecord(token)}
+                        >
+                          Review token
+                          <ArrowRight aria-hidden="true" className="size-4" />
+                        </Button>
+                      </li>
+                    ))}
+                </ul>
+                <p className="mt-3 rounded-inset bg-muted px-3 py-2 text-caption text-muted-foreground">
+                  Tokens are not kitchen orders until payment is confirmed.
+                </p>
+              </section>
+            </CardContent>
+            {cashierCounterTokens.length > 1 && (
+              <div className="border-t border-border px-5 py-3 sm:px-6">
+                <Button
+                  variant="link"
+                  size="sm"
+                  className="w-full"
+                  aria-controls="cashier-dashboard-tokens"
+                  aria-expanded={tokensExpanded}
+                  onClick={() => setTokensExpanded((expanded) => !expanded)}
+                >
+                  {tokensExpanded ? "Hide" : "Show all tokens"}
+                  <ArrowDown
+                    aria-hidden="true"
+                    className={tokensExpanded ? "size-4 rotate-180" : "size-4"}
+                  />
+                  {!tokensExpanded && (
+                    <Badge
+                      variant="warning"
+                      className="bg-muted text-restaurant-warning-ink dark:bg-muted"
                     >
-                      <span>
-                        <span className="flex flex-wrap items-center gap-2">
-                          <span className="text-base font-bold tabular-nums">{token.id}</span>
-                          <CashierActivityBadge id={token.id} />
-                        </span>
-                        <span className="mt-1 block text-caption text-muted-foreground">
-                          Table {token.table} ·{" "}
-                          {token.items.reduce((sum, item) => sum + item.quantity, 0)} items ·{" "}
-                          {token.minutes} min
-                        </span>
-                      </span>
-                      <span className="flex items-center gap-3">
-                        <span className="text-sm font-semibold tabular-nums">
-                          {cashierMoney(cashierRecordTotal(token))}
-                        </span>
-                        <ArrowRight aria-hidden="true" className="size-4 text-primary" />
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-3 rounded-inset bg-muted px-3 py-2 text-caption text-muted-foreground">
-                Tokens are not kitchen orders until payment is confirmed.
-              </p>
-            </section>
-          </CardContent>
-        </Card>
-        <Card
-          className="min-w-0 rounded-card ring-border"
-          style={{ borderRadius: "var(--radius-card)" }}
-        >
-          <CardContent>
-            <section
-              id="unpaid-visits"
-              aria-labelledby="unpaid-heading"
-              className="scroll-mt-56 xl:scroll-mt-36"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 id="unpaid-heading" className="text-heading font-bold">
-                  Unpaid visits to review
+                      <CashierValue value={cashierCounterTokens.length - 1} />
+                    </Badge>
+                  )}
+                </Button>
+              </div>
+            )}
+          </Card>
+          <Card
+            className="min-w-0 rounded-card ring-border"
+            style={{ borderRadius: "var(--radius-card)", gap: 0, paddingBlock: 0 }}
+          >
+            <CardContent className="p-5 sm:p-6">
+              <section
+                id="payment-mix"
+                aria-labelledby="mix-heading"
+                className="scroll-mt-56 xl:scroll-mt-36"
+              >
+                <h2 id="mix-heading" className="text-heading font-bold">
+                  Today’s payment mix
                 </h2>
-                <CashierActivityBadge group="unpaid-visits" interactive />
-              </div>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Open visits without a bill request. Oldest first.
-              </p>
-              <ul className="mt-4 divide-y divide-border">
-                {cashierUnpaidVisits.map((visit) => (
-                  <li key={visit.id}>
-                    <button
-                      type="button"
-                      onClick={() => openRecord(visit)}
-                      aria-label={`Review unpaid visit for Table ${visit.table}`}
-                      className="flex min-h-20 w-full flex-wrap items-center justify-between gap-3 rounded-inset px-2 py-4 text-left outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      <span>
-                        <span className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm font-semibold">Table {visit.table}</span>
-                          <CashierActivityBadge id={visit.id} />
-                        </span>
-                        <span className="mt-1 block text-caption text-muted-foreground">
-                          {visit.orders} accepted {visit.orders === 1 ? "order" : "orders"} · Open{" "}
-                          {visit.minutes} min
-                        </span>
-                      </span>
-                      <span className="flex items-center gap-3">
-                        <span className="text-sm font-semibold tabular-nums">
-                          {cashierMoney(cashierRecordTotal(visit))}
-                        </span>
-                        <ArrowRight aria-hidden="true" className="size-4 text-primary" />
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          </CardContent>
-        </Card>
-        <Card
-          className="min-w-0 rounded-card ring-border"
-          style={{ borderRadius: "var(--radius-card)" }}
-        >
-          <CardContent>
-            <section
-              id="payment-mix"
-              aria-labelledby="mix-heading"
-              className="scroll-mt-56 xl:scroll-mt-36"
-            >
-              <h2 id="mix-heading" className="text-heading font-bold">
-                Today’s payment mix
-              </h2>
-              <p className="mt-1 text-sm text-muted-foreground">Completed sample payments only.</p>
-              <div className="mt-5">
-                <AmountBreakdownChart
-                  data={cashierPaymentMix}
-                  label="Today's collected payments by method"
-                />
-              </div>
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4 text-sm">
-                <span className="font-semibold">Total collected</span>
-                <span className="text-heading font-bold tabular-nums">
-                  <CashierValue value={cashierCollected} money />
-                </span>
-              </div>
-            </section>
-          </CardContent>
-        </Card>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Completed sample payments only.
+                </p>
+                <div className="mt-5">
+                  <AmountBreakdownChart
+                    data={cashierPaymentMix.map((method) => ({
+                      ...method,
+                      icon:
+                        method.label === "UPI" ? (
+                          <Smartphone className="size-4" />
+                        ) : method.label === "Cash" ? (
+                          <Banknote className="size-4" />
+                        ) : (
+                          <WalletCards className="size-4" />
+                        ),
+                    }))}
+                    variant="radial"
+                    label="Today's collected payments by method"
+                  />
+                </div>
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4 text-sm">
+                  <span className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <ReceiptText aria-hidden="true" className="size-4" />
+                    <CashierValue value={cashierReceipts.length} /> completed sample payments
+                  </span>
+                </div>
+              </section>
+            </CardContent>
+          </Card>
+        </aside>
       </div>
-      <Notice tone="neutral" icon={<Info className="size-4" />}>
+      <Notice tone="neutral" className="items-center" icon={<Info className="size-4" />}>
         Payment status stays separate from kitchen status. Verify receipt before recording any
         payment.
       </Notice>
@@ -432,8 +770,8 @@ export function CashierDashboard() {
               </p>
             </div>
             <p className="text-caption text-muted-foreground">
-              Read-only design preview. Payment recording and visit closure will be designed in Bill
-              Settlement.
+              Read-only design preview. Use Bill Requests to record a preview payment and close a
+              visit.
             </p>
             <DialogFooter>
               <DialogClose render={<Button variant="outline" />}>Back to dashboard</DialogClose>

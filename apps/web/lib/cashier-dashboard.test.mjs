@@ -25,10 +25,10 @@ test("dashboard, navigation, and payment mix reconcile to the same fixtures", ()
     cashierPaymentMix.reduce((sum, row) => sum + row.amount, 0),
     cashierCollected,
   );
-  assert.equal(cashierCollected, 12840);
-  assert.deepEqual(cashierBillRequests.map(cashierRecordTotal), [1240, 980]);
-  assert.deepEqual(cashierCounterTokens.map(cashierRecordTotal), [340, 680, 420]);
-  assert.deepEqual(cashierUnpaidVisits.map(cashierRecordTotal), [540, 320]);
+  assert.equal(cashierCollected, 16970);
+  assert.deepEqual(cashierBillRequests.map(cashierRecordTotal), [1240, 980, 720, 580, 420, 750]);
+  assert.deepEqual(cashierCounterTokens.map(cashierRecordTotal), [340, 680, 420, 440, 400, 260]);
+  assert.deepEqual(cashierUnpaidVisits.map(cashierRecordTotal), [540, 320, 610, 800, 840]);
 });
 
 test("waiting queues are oldest first and preview resources have unique identities", () => {

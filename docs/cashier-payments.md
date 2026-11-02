@@ -18,8 +18,8 @@ Counter Tokens, Unpaid Visits, Payment History, and Settings still have scaffold
 
 The dashboard uses a fixed 12:24 PM sample snapshot. Wait times do not imply live
 tracking. Its read-only detail dialogs do not record payments, send kitchen orders,
-or close visits. Collections derive from five completed sample receipts totaling
-Rs 12,840; preview payments recorded through Bill Requests are added to both the
+or close visits. Collections derive from ten completed sample receipts totaling
+Rs 16,970; preview payments recorded through Bill Requests are added to both the
 collection total and chart. Check fixtures and protected payment transitions with
 `pnpm test:cashier`.
 
@@ -54,10 +54,24 @@ styling, counter tokens use warning, and completed collections use success.
 The mobile drawer retains the same sidebar theme as Floor Staff. Older screenshots
 show a dark desktop sidebar; current source styling is the reference for alignment.
 
-Dashboard card rows stretch to a common bottom edge with the standard 24px gap;
-queue controls use an 80px minimum row height while growing for wrapped content.
-The payment breakdown groups each method, amount, percentage, and bar in a single
-row, avoiding a separate chart/legend pair and its excess vertical space.
+The dashboard uses one Tables & bills section with All tables, Bill requests (the default),
+and Open visits tabs, each with workload counts and unseen activity markers.
+All tabs share table/visit search and show all matching records without load-more
+controls. Summary links select the corresponding tab. Cards use a two-column grid
+on desktop and stack on mobile; bill cards link to settlement while open visit
+cards open read-only details. Hidden tabs retain unseen activity until opened.
+The shorter column stays sticky below the desktop header, matching Floor Service.
+Both columns retain natural content height and use the page scroll; loading more
+records recalculates which column sticks. Mobile columns remain in normal flow. Its token preview starts with the oldest token's items,
+wait, total, and review action, then toggles between Show all tokens and Hide in a full-width footer. Food rows
+use local cutout thumbnails, including the cashier sprite documented below. Hidden records
+retain their unseen markers until explicitly opened or acknowledged.
+The payment breakdown uses the shared stacked semicircular radial chart variant, with the collected
+total in its center and a compact legend pairing each method icon, amount, and
+percentage. UPI uses a phone, Cash a banknote, and Other a wallet-card icon.
+Amounts and percentages remain readable without relying on chart colors. Hovering
+the radial chart opens the shared tooltip with all method labels, colored markers,
+and formatted receipt amounts; the tooltip is not clipped by the chart container.
 
 ## Screen coverage
 
@@ -173,3 +187,48 @@ Cashier owns payment recording and settlement/closure. Kitchen owns preparation;
 floor staff own service and bill handoff. Cashier must not change kitchen status.
 
 Official component reference: https://ui.shadcn.com/docs/components/base/date-picker
+
+## Cashier token food imagery
+
+Existing floor-delivery and menu cutouts are reused where the food matches.
+`apps/web/public/images/cashier-token-foods.png` is a transparent 2 × 2 sprite,
+generated with the built-in image generation tool for the missing food thumbnails.
+The image mapping and quadrant positions live in `cashierTokenFoodImages`.
+
+Generation prompt: Create a single square transparent PNG sprite sheet for a
+restaurant staff dashboard, exactly 2 columns by 2 rows of equally sized square
+cells. Four separate appetizing realistic food cutouts, no text, no grid lines,
+no props beyond each food's simple container, all isolated with transparent
+background and generous margin within its own cell. TOP LEFT cell: golden French
+fries in a small red paper carton. TOP RIGHT cell: a vegetable burger with sesame
+bun lettuce tomato and veggie patty. BOTTOM LEFT cell: a paneer wrap cut diagonally
+showing paneer and vegetables, white paper around lower half. BOTTOM RIGHT cell:
+a clear glass of dark cola with ice and a straw. All items centered exactly in
+their own quadrant, no overlap, equal visual scale, overhead three-quarter food
+photography with soft natural light, crisp silhouettes that stay clear at 36px,
+matching small restaurant menu cutouts. Save PNG with actual transparency.
+
+### Standalone drink and fries correction
+
+Cold drink and French fries now use standalone transparent PNGs through Next Image
+with object-contain, replacing cropped CSS sprite tiles. Both cashier and floor
+food mappings use `/images/floor-delivery/cold-drink.png` and
+`/images/floor-delivery/french-fries.png`. Other drink types retain their own images.
+Both assets were generated using the built-in image-generation tool.
+
+Cold-drink prompt: Create one standalone transparent PNG cutout thumbnail for a
+restaurant dashboard: a clear glass of dark cola, ice cubes, short red-and-white
+striped straw. Entire glass and entire straw fully visible, centered with at least
+18 percent transparent padding on ALL four sides. Crisp appetizing food photography
+in three-quarter view, no text, no border, no backdrop, no checkerboard painted
+into image, no detached decorative objects. Output one image containing only this
+single drink. Real alpha transparency, especially outside the glass. Match realistic
+small restaurant food cutouts. The icon must read clearly at 36 pixels.
+
+Fries prompt: Extract only the French fries from the TOP LEFT quadrant of the
+reference sheet into a new standalone square transparent PNG image. Preserve the
+realistic golden fries in red paper carton, exclude the burger, wrap and cola
+completely. Center the entire fries carton and all fries with 18 percent transparent
+margin on all four sides. All food must be fully visible with no clipping. No text,
+no background, no checkerboard painted in image. Real alpha transparency. One single
+fries portion only. This will be used as a 36 pixel restaurant dashboard thumbnail.
