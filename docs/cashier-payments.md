@@ -28,7 +28,17 @@ collection total and chart. Check fixtures and protected payment transitions wit
 The queue supports table/visit/requester search, source filtering, oldest/newest
 and balance sorting, and To settle / Paid / Completed views. Reviewing a row opens
 its accepted-order bill, charges, recorded payments, and remaining balance.
-On mobile the queue gives way to the selected detail, with an explicit back action.
+The queue follows the Ready to Serve layout with tonal status tabs, a compact
+search/filter toolbar, and a column-aligned request list that stacks on mobile.
+Opening a request navigates to its `?bill=` URL and replaces the queue with a
+full-width settlement view on every screen size, with an explicit back link.
+The request queue is never shown beside the settlement panels. Preview controls
+remain available below the active view.
+
+Settlement details include local food thumbnails, quantities and unit prices,
+with a separate emphasized balance. Illustrated Cash, UPI and Other selection
+tiles reuse the payment icons from the dashboard. The progress strip follows
+review, payment recording and visit closure; it does not bypass verification.
 
 Cash, UPI and Other use the shared form controls. Cash requires counted cash in
 whole rupees and shows change; UPI requires a reference. Amount and receipt checks

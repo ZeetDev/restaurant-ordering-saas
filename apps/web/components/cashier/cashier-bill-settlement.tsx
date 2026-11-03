@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 
 import {
   IconCashBanknote,
@@ -37,6 +38,7 @@ import { Field, FieldDescription, FieldError, FieldLabel } from "@workspace/ui/c
 import { Input } from "@workspace/ui/components/input";
 import { Notice } from "@workspace/ui/components/notice";
 import { RadioGroup, RadioGroupItem } from "@workspace/ui/components/radio-group";
+import { useStickyColumns } from "@workspace/ui/hooks/use-sticky-columns";
 
 import {
   cashierBalance,
@@ -46,6 +48,7 @@ import {
 } from "@/lib/cashier-bills";
 
 import {
+  cashierBillFoodImages,
   type CashierPaymentMethod,
   cashierPaymentMethods,
   type CashierRequestedBill,
@@ -53,6 +56,7 @@ import {
 import { cashierMoney, cashierRecordTotal } from "@/data/static/cashier-dashboard";
 
 import { CashierActivityBadge } from "./cashier-activity";
+import styles from "./cashier-bill-settlement.module.css";
 import { useCashierPreview } from "./cashier-preview-provider";
 import { CashierValue } from "./cashier-value";
 
@@ -65,6 +69,9 @@ export function CashierBillSettlement({
   offlinePreview: boolean;
   outcome: "recorded" | "pending" | "failed";
 }) {
+  const leftRef = useRef<HTMLElement>(null);
+  const rightRef = useRef<HTMLDivElement>(null);
+  const stickyColumn = useStickyColumns(leftRef, rightRef);
   const preview = useCashierPreview();
   const { acknowledge } = useActivity();
   const [connected, setConnected] = useState(true);
@@ -130,16 +137,22 @@ export function CashierBillSettlement({
 
   return (
     <>
-      <header className="flex flex-wrap items-start justify-between gap-4 rounded-card border border-border bg-card p-5 sm:p-6">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-title font-bold">Table {bill.table}</h2>
-            <CashierActivityBadge id={bill.id} interactive />
+      <header className={styles.visitHeader}>
+        <div className="flex min-w-0 items-center gap-4">
+          <span className="grid size-14 shrink-0 place-items-center rounded-inset bg-muted text-primary">
+            <IconReceipt aria-hidden="true" className="size-7" />
+          </span>
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-title font-bold">Table {bill.table}</h2>
+              <CashierActivityBadge id={bill.id} interactive />
+            </div>
+            <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground">
+              <span>{bill.visit}</span>
+              <span>{bill.requestedBy}</span>
+              <span>Requested {bill.requestedAt}</span>
+            </p>
           </div>
-          <p className="mt-1 text-sm text-muted-foreground">{bill.visit}</p>
-          <p className="mt-3 text-xs/5 text-muted-foreground">
-            {bill.requestedBy} · Requested {bill.requestedAt}
-          </p>
         </div>
         <Badge
           variant={paid ? "success" : settlement.status === "pending" ? "warning" : "info"}
@@ -160,12 +173,28 @@ export function CashierBillSettlement({
                 ? "Verification pending"
                 : "Bill requested"}
         </Badge>
-        <p className="flex basis-full items-start gap-2 text-xs/5 text-muted-foreground">
-          <IconLock aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-          {closed
-            ? "Preview visit closed and table reset. The physical QR stays unchanged."
-            : "New food ordering is locked while this visit is being settled."}
-        </p>
+        <div className={styles.headerFooter}>
+          <p className={styles.visitNotice}>
+            <IconLock aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+            {closed
+              ? "Preview visit closed and table reset. The physical QR stays unchanged."
+              : "New food ordering is locked while this visit is being settled."}
+          </p>
+          <ol aria-label="Settlement progress" className={styles.progress}>
+            <li data-complete="true">
+              <IconReceipt aria-hidden="true" />
+              Review bill
+            </li>
+            <li aria-current={!paid ? "step" : undefined} data-complete={paid}>
+              <IconCashBanknote aria-hidden="true" />
+              Record payment
+            </li>
+            <li aria-current={paid && !closed ? "step" : undefined} data-complete={closed}>
+              <IconShieldCheck aria-hidden="true" />
+              Close visit
+            </li>
+          </ol>
+        </div>
       </header>
 
       {!online && (
@@ -179,31 +208,55 @@ export function CashierBillSettlement({
         </Notice>
       )}
 
-      <div className="grid items-start gap-5 min-[1400px]:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+      <div className={styles.workspace}>
         <section
+          ref={leftRef}
+          style={stickyColumn === "left" ? { position: "sticky", top: 116 } : undefined}
           aria-labelledby="final-bill-title"
-          className="min-w-0 rounded-card border border-border bg-card p-5 sm:p-6"
+          className={styles.billPanel}
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h3 id="final-bill-title" className="text-heading font-bold">
               Final bill
             </h3>
-            <Badge variant="neutral">{bill.orders} accepted orders</Badge>
+            <Badge variant="neutral">
+              <IconChecks aria-hidden="true" />
+              {bill.orders} accepted orders
+            </Badge>
           </div>
           <p className="mt-2 text-xs/5 text-muted-foreground">
             Rejected and canceled orders are excluded.
           </p>
-          <ul className="mt-5 divide-y divide-border">
+          <div
+            aria-hidden="true"
+            className="mt-6 flex justify-between border-y border-border bg-muted/35 px-1 py-3 text-xs font-semibold text-muted-foreground"
+          >
+            <span>Items ordered</span>
+            <span>Amount</span>
+          </div>
+          <ul className="divide-y divide-border">
             {bill.items.map((item, index) => (
-              <li key={item.name} className="flex justify-between gap-4 py-4">
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold wrap-anywhere">
-                    {item.name}{" "}
-                    <span className="font-normal text-muted-foreground">× {item.quantity}</span>
-                  </p>
+              <li key={item.name} className={styles.foodRow}>
+                <Image
+                  src={cashierBillFoodImages[item.name]!}
+                  alt=""
+                  width={64}
+                  height={64}
+                  sizes="64px"
+                  loading={index === 0 ? "eager" : "lazy"}
+                  className="size-14 shrink-0 object-contain sm:size-16"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold wrap-anywhere sm:text-base">{item.name}</p>
                   <p className="mt-1 text-xs text-muted-foreground">#{bill.orderIds[index]}</p>
+                  <span className="mt-2 inline-flex items-center gap-2 text-xs text-muted-foreground">
+                    <span className="rounded-control bg-muted px-2 py-0.5 font-semibold text-foreground">
+                      Qty {item.quantity}
+                    </span>
+                    {cashierMoney(item.amount / item.quantity)} each
+                  </span>
                 </div>
-                <p className="shrink-0 text-sm font-semibold tabular-nums">
+                <p className="shrink-0 text-sm font-semibold tabular-nums sm:text-base">
                   {cashierMoney(item.amount)}
                 </p>
               </li>
@@ -230,7 +283,7 @@ export function CashierBillSettlement({
                 <CashierValue value={bill.previousPaid + (paid ? due : 0)} money />
               </dd>
             </div>
-            <div className="flex justify-between gap-4 border-t border-border pt-4 text-heading font-bold">
+            <div className={styles.balance}>
               <dt>Balance due</dt>
               <dd className="tabular-nums">
                 <CashierValue value={paid ? 0 : due} money />
@@ -240,256 +293,282 @@ export function CashierBillSettlement({
           <p className="mt-4 text-xs/5 text-muted-foreground">{bill.note}</p>
         </section>
 
-        <section
-          aria-labelledby="record-payment-title"
-          className="min-w-0 rounded-card border border-border bg-card p-5 sm:p-6"
+        <div
+          ref={rightRef}
+          className="min-w-0 space-y-5"
+          style={stickyColumn === "right" ? { position: "sticky", top: 116 } : undefined}
         >
-          <h3 id="record-payment-title" className="text-heading font-bold">
-            {paid
-              ? "Payment recorded"
-              : settlement.status === "pending"
-                ? "Check payment status"
-                : "Record payment"}
-          </h3>
-          {paid ? (
-            <div className="mt-5 space-y-5">
-              <Notice
-                tone="success"
-                icon={<IconChecks aria-hidden="true" className="size-4" />}
-                title="Preview payment recorded"
-              >
-                {cashierMoney(due)} via {settlement.payment?.method}.{" "}
-                {closed
-                  ? "This preview visit is closed."
-                  : "The visit stays open until you close it below."}
-              </Notice>
-              <dl className="space-y-3 text-sm">
-                <div>
-                  <dt className="text-xs text-muted-foreground">Preview receipt</dt>
-                  <dd className="mt-1 wrap-anywhere">{settlement.payment?.id}</dd>
-                </div>
-                {settlement.payment?.reference && (
-                  <div>
-                    <dt className="text-xs text-muted-foreground">Reference / note</dt>
-                    <dd className="mt-1 wrap-anywhere">{settlement.payment.reference}</dd>
-                  </div>
-                )}
-                <div>
-                  <dt className="text-xs text-muted-foreground">Recorded by</dt>
-                  <dd className="mt-1">Amit Sharma · Counter 1 · Design preview</dd>
-                </div>
-              </dl>
-              <Button
-                variant="outline"
-                className="w-full"
-                onClick={() => {
-                  acknowledge([bill.id]);
-                  setReceiptOpen(true);
-                }}
-              >
-                <IconReceipt aria-hidden="true" />
-                View preview receipt
-              </Button>
-            </div>
-          ) : settlement.status === "pending" ? (
-            <div className="mt-5 space-y-5">
-              <Notice
-                tone="warning"
-                icon={<IconClockHour3 aria-hidden="true" className="size-4" />}
-                title="Preview: verification pending"
-              >
-                The payment outcome is uncertain. Check the existing payment before recording
-                another one or closing this visit.
-              </Notice>
-              <p className="text-sm/6 text-muted-foreground">
-                Preview resolution · Choose the outcome of checking the existing payment.
-              </p>
-              <Button
-                disabled={!online}
-                className="w-full"
-                onClick={() => {
-                  acknowledge([bill.id]);
-                  preview.resolvePending(bill.id, true);
-                }}
-              >
-                Preview: receipt confirmed
-              </Button>
-              <Button
-                disabled={!online}
-                variant="outline"
-                className="w-full"
-                onClick={() => {
-                  acknowledge([bill.id]);
-                  preview.resolvePending(bill.id, false);
-                }}
-              >
-                Preview: no payment received
-              </Button>
-            </div>
-          ) : (
-            <form
-              className="mt-5 space-y-5"
-              onSubmit={(event) => {
-                event.preventDefault();
-                if (!online) {
-                  setError("Reconnect before recording this payment.");
-                  return;
-                }
-                const message = validateCashierPayment(bill, draft);
-                if (message) {
-                  setError(message);
-                  return;
-                }
-                setConfirmation("payment");
-              }}
-              noValidate
-            >
-              <p className="text-sm/6 text-muted-foreground">
-                Verify receipt outside the app before recording it here. This preview moves no
-                money.
-              </p>
-              <fieldset>
-                <legend className="mb-3 text-sm font-semibold">Payment method</legend>
-                <RadioGroup
-                  value={draft.method}
-                  onValueChange={(value) =>
-                    update({ method: value as CashierPaymentMethod, receiptVerified: false })
-                  }
-                  className="grid-cols-3 gap-2"
-                  aria-label="Payment method"
-                >
-                  {cashierPaymentMethods.map((method) => (
-                    <label
-                      key={method}
-                      className={`flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-control border px-2 text-sm ${draft.method === method ? "border-primary bg-primary/10 font-semibold text-primary" : "border-border"}`}
-                    >
-                      <RadioGroupItem value={method} />
-                      {method}
-                    </label>
-                  ))}
-                </RadioGroup>
-              </fieldset>
-              {draft.method === "Cash" && (
-                <Field>
-                  <FieldLabel htmlFor="cash-received">Cash received</FieldLabel>
-                  <Input
-                    id="cash-received"
-                    inputMode="numeric"
-                    type="number"
-                    min={due}
-                    step="1"
-                    placeholder={`At least ${cashierMoney(due)}`}
-                    value={draft.cashReceived}
-                    onChange={(event) =>
-                      update({ cashReceived: event.target.value, receiptVerified: false })
-                    }
-                    aria-describedby="cash-help"
-                  />
-                  <FieldDescription id="cash-help">
-                    Full balance: {cashierMoney(due)}. Enter whole rupees.
-                  </FieldDescription>
-                  {Number.isFinite(Number(draft.cashReceived)) &&
-                    Number(draft.cashReceived) >= due &&
-                    draft.cashReceived.trim() && (
-                      <p className="flex justify-between gap-3 text-sm font-semibold">
-                        <span>Change to return</span>
-                        <span className="tabular-nums">
-                          <CashierValue value={Number(draft.cashReceived) - due} money />
-                        </span>
-                      </p>
-                    )}
-                </Field>
-              )}
-              <Field>
-                <FieldLabel htmlFor="payment-reference">
-                  {draft.method === "UPI" ? "UPI reference" : "Reference / note (optional)"}
-                </FieldLabel>
-                <Input
-                  id="payment-reference"
-                  value={draft.reference}
-                  maxLength={180}
-                  onChange={(event) =>
-                    update({ reference: event.target.value, receiptVerified: false })
-                  }
-                  placeholder={
-                    draft.method === "UPI"
-                      ? "Verified transaction reference"
-                      : "Add a short payment note"
-                  }
-                  aria-describedby="reference-help"
-                />
-                <FieldDescription id="reference-help">
-                  {draft.method === "UPI"
-                    ? "Check the received transaction; a guest screenshot alone is not verification."
-                    : "Use a reference that helps identify this receipt."}
-                </FieldDescription>
-              </Field>
-              <div className="space-y-1 rounded-inset bg-muted/60 p-3">
-                <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
-                  <Checkbox
-                    checked={draft.amountVerified}
-                    onCheckedChange={(checked) => update({ amountVerified: checked })}
-                  />
-                  <span>
-                    Amount matches <strong>{cashierMoney(due)}</strong>
-                  </span>
-                </label>
-                <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
-                  <Checkbox
-                    checked={draft.receiptVerified}
-                    onCheckedChange={(checked) => update({ receiptVerified: checked })}
-                  />
-                  <span>
-                    {draft.method === "Cash"
-                      ? "Cash counted and change checked"
-                      : "Payment receipt verified"}
-                  </span>
-                </label>
-              </div>
-              {error && <FieldError role="alert">{error}</FieldError>}
-              <Button type="submit" size="lg" className="w-full" disabled={!online}>
-                <IconCashBanknote aria-hidden="true" />
-                Review payment
-              </Button>
-              <p className="text-xs/5 text-muted-foreground">
-                Recording payment and closing the visit are separate actions.
-              </p>
-            </form>
-          )}
-        </section>
-      </div>
-
-      <section
-        aria-labelledby="close-visit-title"
-        className="space-y-4 rounded-card border border-border bg-card p-5 sm:p-6"
-      >
-        <div className="flex items-start gap-3">
-          <IconShieldCheck aria-hidden="true" className="mt-1 size-5 shrink-0 text-primary" />
-          <div>
-            <h3 id="close-visit-title" className="text-heading font-bold">
-              {closed ? "Visit complete" : "Close visit & reset table"}
+          <section aria-labelledby="record-payment-title" className={styles.paymentPanel}>
+            <h3 id="record-payment-title" className="text-heading font-bold">
+              {paid
+                ? "Payment recorded"
+                : settlement.status === "pending"
+                  ? "Check payment status"
+                  : "Record payment"}
             </h3>
-            <p className="mt-2 text-sm/6 text-muted-foreground">
-              {closed
-                ? "Preview complete. The next guest would receive a new, private table visit."
-                : paid
-                  ? "Payment is recorded. Confirm the guests have finished before making the table available again."
-                  : "This step unlocks only after the full payment is recorded. Never close an unpaid visit as Paid."}
-            </p>
-          </div>
+            <div className={styles.paymentAmount}>
+              <div>
+                <p className="text-sm text-muted-foreground">
+                  {paid ? "Amount recorded" : "Amount to collect"}
+                </p>
+                <p className="mt-1 text-display font-bold tabular-nums">
+                  <CashierValue value={due} money />
+                </p>
+              </div>
+              <span className="grid size-12 shrink-0 place-items-center rounded-full bg-background/70 text-primary">
+                <IconShieldCheck aria-hidden="true" className="size-6" />
+              </span>
+            </div>
+            {paid ? (
+              <div className="mt-5 space-y-5">
+                <Notice
+                  tone="success"
+                  icon={<IconChecks aria-hidden="true" className="size-4" />}
+                  title="Preview payment recorded"
+                >
+                  {cashierMoney(due)} via {settlement.payment?.method}.{" "}
+                  {closed
+                    ? "This preview visit is closed."
+                    : "The visit stays open until you close it below."}
+                </Notice>
+                <dl className="space-y-3 text-sm">
+                  <div>
+                    <dt className="text-xs text-muted-foreground">Preview receipt</dt>
+                    <dd className="mt-1 wrap-anywhere">{settlement.payment?.id}</dd>
+                  </div>
+                  {settlement.payment?.reference && (
+                    <div>
+                      <dt className="text-xs text-muted-foreground">Reference / note</dt>
+                      <dd className="mt-1 wrap-anywhere">{settlement.payment.reference}</dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt className="text-xs text-muted-foreground">Recorded by</dt>
+                    <dd className="mt-1">Amit Sharma · Counter 1 · Design preview</dd>
+                  </div>
+                </dl>
+                <Button
+                  variant="outline"
+                  className="w-full"
+                  onClick={() => {
+                    acknowledge([bill.id]);
+                    setReceiptOpen(true);
+                  }}
+                >
+                  <IconReceipt aria-hidden="true" />
+                  View preview receipt
+                </Button>
+              </div>
+            ) : settlement.status === "pending" ? (
+              <div className="mt-5 space-y-5">
+                <Notice
+                  tone="warning"
+                  icon={<IconClockHour3 aria-hidden="true" className="size-4" />}
+                  title="Preview: verification pending"
+                >
+                  The payment outcome is uncertain. Check the existing payment before recording
+                  another one or closing this visit.
+                </Notice>
+                <p className="text-sm/6 text-muted-foreground">
+                  Preview resolution · Choose the outcome of checking the existing payment.
+                </p>
+                <Button
+                  disabled={!online}
+                  className="w-full"
+                  onClick={() => {
+                    acknowledge([bill.id]);
+                    preview.resolvePending(bill.id, true);
+                  }}
+                >
+                  Preview: receipt confirmed
+                </Button>
+                <Button
+                  disabled={!online}
+                  variant="outline"
+                  className="w-full"
+                  onClick={() => {
+                    acknowledge([bill.id]);
+                    preview.resolvePending(bill.id, false);
+                  }}
+                >
+                  Preview: no payment received
+                </Button>
+              </div>
+            ) : (
+              <form
+                className="mt-5 space-y-5"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  if (!online) {
+                    setError("Reconnect before recording this payment.");
+                    return;
+                  }
+                  const message = validateCashierPayment(bill, draft);
+                  if (message) {
+                    setError(message);
+                    return;
+                  }
+                  setConfirmation("payment");
+                }}
+                noValidate
+              >
+                <p className="text-sm/6 text-muted-foreground">
+                  Verify receipt outside the app before recording it here. This preview moves no
+                  money.
+                </p>
+                <fieldset>
+                  <legend className="mb-3 text-sm font-semibold">Payment method</legend>
+                  <RadioGroup
+                    value={draft.method}
+                    onValueChange={(value) =>
+                      update({ method: value as CashierPaymentMethod, receiptVerified: false })
+                    }
+                    className="grid-cols-3 gap-2"
+                    aria-label="Payment method"
+                  >
+                    {cashierPaymentMethods.map((method) => (
+                      <label
+                        key={method}
+                        data-selected={draft.method === method}
+                        className={styles.methodTile}
+                      >
+                        <RadioGroupItem value={method} className={styles.methodRadio} />
+                        <Image
+                          src={`/images/payments/${method.toLowerCase()}.png`}
+                          alt=""
+                          width={56}
+                          height={56}
+                          sizes="36px"
+                          className="size-9 shrink-0 object-contain"
+                        />
+                        <span className="text-sm font-semibold">{method}</span>
+                      </label>
+                    ))}
+                  </RadioGroup>
+                </fieldset>
+                {draft.method === "Cash" && (
+                  <Field>
+                    <FieldLabel htmlFor="cash-received">Cash received</FieldLabel>
+                    <Input
+                      id="cash-received"
+                      inputMode="numeric"
+                      type="number"
+                      min={due}
+                      step="1"
+                      placeholder={`At least ${cashierMoney(due)}`}
+                      value={draft.cashReceived}
+                      onChange={(event) =>
+                        update({ cashReceived: event.target.value, receiptVerified: false })
+                      }
+                      aria-describedby="cash-help"
+                    />
+                    <FieldDescription id="cash-help">
+                      Full balance: {cashierMoney(due)}. Enter whole rupees.
+                    </FieldDescription>
+                    {Number.isFinite(Number(draft.cashReceived)) &&
+                      Number(draft.cashReceived) >= due &&
+                      draft.cashReceived.trim() && (
+                        <p className="flex justify-between gap-3 text-sm font-semibold">
+                          <span>Change to return</span>
+                          <span className="tabular-nums">
+                            <CashierValue value={Number(draft.cashReceived) - due} money />
+                          </span>
+                        </p>
+                      )}
+                  </Field>
+                )}
+                <Field>
+                  <FieldLabel htmlFor="payment-reference">
+                    {draft.method === "UPI" ? "UPI reference" : "Reference / note (optional)"}
+                  </FieldLabel>
+                  <Input
+                    id="payment-reference"
+                    value={draft.reference}
+                    maxLength={180}
+                    onChange={(event) =>
+                      update({ reference: event.target.value, receiptVerified: false })
+                    }
+                    placeholder={
+                      draft.method === "UPI"
+                        ? "Verified transaction reference"
+                        : "Add a short payment note"
+                    }
+                    aria-describedby="reference-help"
+                  />
+                  <FieldDescription id="reference-help">
+                    {draft.method === "UPI"
+                      ? "Check the received transaction; a guest screenshot alone is not verification."
+                      : "Use a reference that helps identify this receipt."}
+                  </FieldDescription>
+                </Field>
+                <div className="space-y-1 rounded-inset bg-muted/45 p-4">
+                  <p className="mb-2 flex items-center gap-2 text-xs font-semibold text-muted-foreground">
+                    <IconShieldCheck aria-hidden="true" className="size-4" />
+                    Confirm before recording
+                  </p>
+                  <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+                    <Checkbox
+                      checked={draft.amountVerified}
+                      onCheckedChange={(checked) => update({ amountVerified: checked })}
+                    />
+                    <span>
+                      Amount matches <strong>{cashierMoney(due)}</strong>
+                    </span>
+                  </label>
+                  <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+                    <Checkbox
+                      checked={draft.receiptVerified}
+                      onCheckedChange={(checked) => update({ receiptVerified: checked })}
+                    />
+                    <span>
+                      {draft.method === "Cash"
+                        ? "Cash counted and change checked"
+                        : "Payment receipt verified"}
+                    </span>
+                  </label>
+                </div>
+                {error && <FieldError role="alert">{error}</FieldError>}
+                <Button type="submit" size="lg" className="w-full" disabled={!online}>
+                  <IconCashBanknote aria-hidden="true" />
+                  Review payment
+                </Button>
+                <p className="text-xs/5 text-muted-foreground">
+                  Recording payment and closing the visit are separate actions.
+                </p>
+              </form>
+            )}
+          </section>
+
+          <section aria-labelledby="close-visit-title" className={styles.closePanel}>
+            <div className="flex items-start gap-3">
+              <IconShieldCheck aria-hidden="true" className="mt-1 size-5 shrink-0 text-primary" />
+              <div>
+                <h3 id="close-visit-title" className="text-heading font-bold">
+                  {closed ? "Visit complete" : "Close visit & reset table"}
+                </h3>
+                <p className="mt-2 text-sm/6 text-muted-foreground">
+                  {closed
+                    ? "Preview complete. The next guest would receive a new, private table visit."
+                    : paid
+                      ? "Payment is recorded. Confirm the guests have finished before making the table available again."
+                      : "This step unlocks only after the full payment is recorded. Never close an unpaid visit as Paid."}
+                </p>
+              </div>
+            </div>
+            {!closed && (
+              <Button
+                variant={paid ? "default" : "outline"}
+                disabled={!paid || !online}
+                onClick={() => setConfirmation("close")}
+                className="w-full sm:w-auto"
+              >
+                <IconLock aria-hidden="true" />
+                Close visit & reset table
+              </Button>
+            )}
+          </section>
         </div>
-        {!closed && (
-          <Button
-            variant={paid ? "default" : "outline"}
-            disabled={!paid || !online}
-            onClick={() => setConfirmation("close")}
-            className="w-full sm:w-auto"
-          >
-            <IconLock aria-hidden="true" />
-            Close visit & reset table
-          </Button>
-        )}
-      </section>
+      </div>
 
       <AlertDialog
         open={confirmation !== null}

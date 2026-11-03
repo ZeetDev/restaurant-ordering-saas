@@ -1,0 +1,124 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+.filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  width: 100%;
+}
+.filters > div:first-child {
+  grid-column: 1 / -1;
+}
+.columnLabels {
+  display: none;
+}
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.5rem 1.25rem;
+}
+.row:hover {
+  background: var(--muted);
+}
+.row:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -3px;
+}
+.table,
+.requester {
+  min-width: 0;
+}
+.requester {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+.timing {
+  grid-column: 2;
+  grid-row: 1;
+  text-align: right;
+}
+.actions {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-top: 1px solid var(--border);
+  padding-top: 1rem;
+}
+.review {
+  display: inline-flex;
+  min-height: var(--height-md);
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.row:hover .review {
+  background: var(--card);
+}
+@media (min-width: 768px) {
+  .filters {
+    width: auto;
+    grid-template-columns: minmax(12rem, 1fr) auto auto;
+  }
+  .filters > div:first-child {
+    grid-column: auto;
+  }
+}
+@media (min-width: 1280px) {
+  .columnLabels,
+  .row {
+    display: grid;
+    grid-template-columns: minmax(10rem, 1fr) minmax(12rem, 1.4fr) minmax(9rem, 1fr) minmax(
+        12rem,
+        1fr
+      );
+    gap: 1.5rem;
+    padding-right: 1.5rem;
+    padding-left: 1.5rem;
+  }
+  .columnLabels {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--muted);
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .row {
+    min-height: 10rem;
+    padding-top: 1.5rem;
+    padding-bottom: 1.5rem;
+  }
+  .requester,
+  .timing,
+  .actions {
+    grid-column: auto;
+    grid-row: auto;
+  }
+  .timing {
+    text-align: left;
+  }
+  .actions {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.75rem;
+    border-top: 0;
+    padding-top: 0;
+  }
+}

@@ -9,13 +9,11 @@ import {
   IconArrowRight,
   IconCashBanknote,
   IconClockHour3,
-  IconDeviceMobile,
   IconInfoCircle,
   IconLock,
   IconReceipt,
   IconSearch,
   IconTicket,
-  IconWallet,
   IconX,
 } from "@tabler/icons-react";
 import { useActivity } from "@workspace/ui/components/activity";
@@ -690,14 +688,16 @@ export function CashierDashboard() {
                   <AmountBreakdownChart
                     data={cashierPaymentMix.map((method) => ({
                       ...method,
-                      icon:
-                        method.label === "UPI" ? (
-                          <IconDeviceMobile className="size-4" />
-                        ) : method.label === "Cash" ? (
-                          <IconCashBanknote className="size-4" />
-                        ) : (
-                          <IconWallet className="size-4" />
-                        ),
+                      icon: (
+                        <Image
+                          src={`/images/payments/${method.label.toLowerCase()}.png`}
+                          alt=""
+                          width={36}
+                          height={36}
+                          sizes="36px"
+                          className="size-9 object-contain"
+                        />
+                      ),
                     }))}
                     variant="radial"
                     label="Today's collected payments by method"

@@ -11,7 +11,17 @@ OWN-WORLD: Inherit DESIGN.md, DM Sans, sage actions, theme-aware card surfaces, 
 
 STORY: Find a requested bill, inspect accepted orders and balance, verify receipt, record a labeled preview payment, then explicitly close/reset the preview visit.
 
-FIRST VIEWPORT: Preview context and tools above the request queue; generous rows show table, visit, requester, age, amount, status and a review action. A selected request reveals bill and payment panels; mobile opens details deliberately and stacks them.
+SETTLEMENT DETAIL: Group table identity, status, lock context and compact workflow
+steps in one header, with back navigation sharing the preview-context row. The
+receipt lists local food cutouts, quantities, unit prices, order IDs,
+and line totals, followed by charges and an emphasized remaining balance.
+Payment sits alongside the bill on wide screens and stacks below it on mobile.
+Reuse the generated Cash, UPI and Other PNGs in compact horizontal radio controls
+with visible selection and keyboard focus. Place visit closure under payment and
+use the shared shorter-column sticky behavior on desktop. Keep amount verification, receipt checks,
+pending/failure recovery, and separate payment/closure confirmations intact.
+
+FIRST VIEWPORT: Match Ready to Serve with tonal status tabs, compact search and filters, a slim queue context line, and column-aligned rows showing table, visit, requester, age, amount, status and an outlined review action. Rows stack on mobile. Preview tools sit below the active view. A selected request opens a full-width bill and payment view at its own query URL on every screen size, with a back link and no adjacent request queue.
 
 FORM: Existing-world extension of Penpot's list-to-settlement workflow; no concept seed or generated comp required by the pinned implementation reference. Signature interaction: explicit bill review followed by protected payment and closure confirmations.
 
