@@ -227,10 +227,7 @@ export function CashierBillSettlement({
           <p className="mt-2 text-xs/5 text-muted-foreground">
             Rejected and canceled orders are excluded.
           </p>
-          <div
-            aria-hidden="true"
-            className="mt-6 flex justify-between border-y border-border bg-muted/35 px-1 py-3 text-xs font-semibold text-muted-foreground"
-          >
+          <div aria-hidden="true" className={styles.receiptColumns}>
             <span>Items ordered</span>
             <span>Amount</span>
           </div>
@@ -262,7 +259,7 @@ export function CashierBillSettlement({
               </li>
             ))}
           </ul>
-          <dl className="mt-2 space-y-3 border-t border-border pt-5 text-sm">
+          <dl className={styles.receiptTotals}>
             <div className="flex justify-between gap-4 text-muted-foreground">
               <dt>Subtotal</dt>
               <dd className="tabular-nums">
@@ -295,7 +292,7 @@ export function CashierBillSettlement({
 
         <div
           ref={rightRef}
-          className="min-w-0 space-y-5"
+          className="min-w-0 space-y-6"
           style={stickyColumn === "right" ? { position: "sticky", top: 116 } : undefined}
         >
           <section aria-labelledby="record-payment-title" className={styles.paymentPanel}>
@@ -396,7 +393,7 @@ export function CashierBillSettlement({
               </div>
             ) : (
               <form
-                className="mt-5 space-y-5"
+                className={styles.paymentForm}
                 onSubmit={(event) => {
                   event.preventDefault();
                   if (!online) {
@@ -501,7 +498,7 @@ export function CashierBillSettlement({
                       : "Use a reference that helps identify this receipt."}
                   </FieldDescription>
                 </Field>
-                <div className="space-y-1 rounded-inset bg-muted/45 p-4">
+                <div className={styles.verification}>
                   <p className="mb-2 flex items-center gap-2 text-xs font-semibold text-muted-foreground">
                     <IconShieldCheck aria-hidden="true" className="size-4" />
                     Confirm before recording

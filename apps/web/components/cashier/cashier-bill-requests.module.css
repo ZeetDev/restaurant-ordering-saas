@@ -26,18 +26,11 @@
   gap: 1.25rem;
   padding: 1.5rem 1.25rem;
 }
-.row:hover {
-  background: var(--muted);
-}
-.row:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: -3px;
-}
 .table,
-.requester {
+.items {
   min-width: 0;
 }
-.requester {
+.items {
   grid-column: 1 / -1;
   grid-row: 2;
 }
@@ -48,6 +41,7 @@
 }
 .actions {
   display: flex;
+  flex-wrap: wrap;
   grid-column: 1 / -1;
   align-items: center;
   justify-content: space-between;
@@ -55,20 +49,26 @@
   border-top: 1px solid var(--border);
   padding-top: 1rem;
 }
-.review {
+.tableLink {
   display: inline-flex;
-  min-height: var(--height-md);
+  min-height: 2.75rem;
   align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.5rem 1rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  font-size: 0.875rem;
-  font-weight: 600;
+  gap: 0.375rem;
+  border-radius: 0.25rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-underline-offset: 0.25rem;
 }
-.row:hover .review {
-  background: var(--card);
+.tableLink:hover {
+  text-decoration: underline;
+}
+.tableLink:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+}
+.actions > [data-slot="button"] {
+  flex: 1 0 auto;
+  max-width: 12rem;
 }
 @media (min-width: 768px) {
   .filters {
@@ -79,15 +79,12 @@
     grid-column: auto;
   }
 }
-@media (min-width: 1280px) {
+@container (min-width: 58rem) {
   .columnLabels,
   .row {
     display: grid;
-    grid-template-columns: minmax(10rem, 1fr) minmax(12rem, 1.4fr) minmax(9rem, 1fr) minmax(
-        12rem,
-        1fr
-      );
-    gap: 1.5rem;
+    grid-template-columns: 8rem minmax(0, 1fr) 10rem 10.5rem;
+    column-gap: 2rem;
     padding-right: 1.5rem;
     padding-left: 1.5rem;
   }
@@ -101,11 +98,11 @@
     font-weight: 600;
   }
   .row {
-    min-height: 10rem;
+    min-height: 11rem;
     padding-top: 1.5rem;
     padding-bottom: 1.5rem;
   }
-  .requester,
+  .items,
   .timing,
   .actions {
     grid-column: auto;
@@ -115,10 +112,24 @@
     text-align: left;
   }
   .actions {
-    align-items: flex-start;
+    align-items: stretch;
     flex-direction: column;
     gap: 0.75rem;
     border-top: 0;
     padding-top: 0;
+  }
+}
+
+.surface {
+  container-type: inline-size;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+@container (min-width: 58rem) {
+  .actions > [data-slot="button"] {
+    width: 100%;
+    max-width: none;
   }
 }

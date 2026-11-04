@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 
 import {
   IconArrowLeft,
-  IconArrowRight,
+  IconArrowUpRight,
   IconChecks,
   IconClockHour3,
   IconInfoCircle,
@@ -31,6 +32,7 @@ import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 import { cashierBalance } from "@/lib/cashier-bills";
 
 import {
+  cashierBillFoodImages,
   cashierBillPreviewOutcomes,
   cashierRequestedBills,
 } from "@/data/static/cashier-bill-requests";
@@ -96,32 +98,21 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
 
   return (
     <div className="mx-auto max-w-400 space-y-6 p-5 sm:p-6 lg:p-8">
-      <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
-        {selected ? (
+      {selected && (
+        <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
           <Link
             href="/cashier/bill-requests"
-            className="inline-flex min-h-11 items-center gap-2 rounded-control pr-4 text-sm font-semibold text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+            className="inline-flex min-h-11 items-center gap-2 rounded-control border border-border bg-card px-4 text-sm font-semibold text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
           >
             <IconArrowLeft aria-hidden="true" className="size-4" />
             Back to requests
           </Link>
-        ) : (
-          <p className="flex items-center gap-2">
-            <IconInfoCircle aria-hidden="true" className="size-4" />
-            Design preview · No live payments
-          </p>
-        )}
-        <p className="text-xs">
-          {selected ? (
-            "Design preview · No live payments"
-          ) : (
-            <>Snapshot at {cashierSnapshotLabel} · Wait times are fixed</>
-          )}
-        </p>
-      </div>
+          <p className="text-xs">Design preview · No live payments</p>
+        </div>
+      )}
 
       {!selected && (
-        <section aria-labelledby="bill-queue-heading" className="min-w-0 space-y-5">
+        <section aria-labelledby="bill-queue-heading" className={styles.surface}>
           <h2 ref={listHeadingRef} tabIndex={-1} id="bill-queue-heading" className="sr-only">
             Requested bills
           </h2>
@@ -258,9 +249,9 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
           <div className="overflow-hidden rounded-card border border-border bg-card">
             <div aria-hidden="true" className={styles.columnLabels}>
               <span>Table & visit</span>
-              <span>Requested by</span>
+              <span>Items ordered</span>
               <span>Waiting for</span>
-              <span>Balance & action</span>
+              <span />
             </div>
             {visible.length ? (
               <ul className="divide-y divide-border">
@@ -269,16 +260,21 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
                   const paid = status === "paid" || status === "closed";
                   return (
                     <li key={bill.id}>
-                      <Link
-                        href={`/cashier/bill-requests?bill=${encodeURIComponent(bill.id)}`}
-                        onClick={() => acknowledge([bill.id])}
-                        aria-label={`Review bill for Table ${bill.table}`}
-                        className={styles.row}
-                      >
+                      <article className={styles.row} aria-label={`Bill for Table ${bill.table}`}>
                         <span className={styles.table}>
                           <span className="flex flex-wrap items-center gap-2">
-                            <span className="text-heading font-bold">Table {bill.table}</span>
-                            <CashierActivityBadge id={bill.id} />
+                            <Link
+                              href={`/cashier/bill-requests?bill=${encodeURIComponent(bill.id)}`}
+                              onClick={() => acknowledge([bill.id])}
+                              className={styles.tableLink}
+                            >
+                              Table {bill.table}
+                              <IconArrowUpRight
+                                aria-hidden="true"
+                                className="size-4 text-muted-foreground"
+                              />
+                            </Link>
+                            <CashierActivityBadge id={bill.id} interactive />
                           </span>
                           <span className="mt-2 block text-xs text-muted-foreground">
                             {bill.visit}
@@ -287,18 +283,41 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
                             {bill.orders} accepted orders
                           </span>
                         </span>
-                        <span className={styles.requester}>
-                          <span className="flex items-center gap-2 text-sm">
-                            <IconUsers
-                              aria-hidden="true"
-                              className="size-4 shrink-0 text-muted-foreground"
-                            />
-                            {bill.requestedBy}
-                          </span>
-                          <span className="mt-2 block text-xs text-muted-foreground">
-                            Requested {bill.requestedAt}
-                          </span>
-                        </span>
+                        <div className={styles.items}>
+                          <ul className="space-y-2">
+                            {bill.items.map((item) => (
+                              <li key={item.name} className="flex min-w-0 items-center gap-3">
+                                <Image
+                                  src={cashierBillFoodImages[item.name]!}
+                                  alt=""
+                                  width={48}
+                                  height={48}
+                                  sizes="48px"
+                                  draggable={false}
+                                  className="pointer-events-none size-12 shrink-0 object-contain select-none"
+                                />
+                                <span className="min-w-0 flex-1 text-base/6 font-semibold wrap-anywhere">
+                                  {item.name}
+                                </span>
+                                <Badge
+                                  variant="neutral"
+                                  size="lg"
+                                  className="shrink-0 bg-muted text-sm text-foreground tabular-nums dark:bg-muted dark:text-foreground"
+                                >
+                                  <span aria-hidden="true">×</span>
+                                  <span className="sr-only">Quantity </span>
+                                  <CashierValue value={item.quantity} />
+                                </Badge>
+                              </li>
+                            ))}
+                          </ul>
+                          <p className="mt-4 flex items-start gap-2 text-sm/6 text-muted-foreground">
+                            <IconUsers aria-hidden="true" className="mt-1 size-4 shrink-0" />
+                            <span>
+                              {bill.requestedBy} · Requested {bill.requestedAt}
+                            </span>
+                          </p>
+                        </div>
                         <span className={styles.timing}>
                           <Badge
                             variant={paid ? "success" : status === "pending" ? "warning" : "info"}
@@ -334,13 +353,20 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
                               {cashierMoney(cashierBalance(bill))}
                             </span>
                           </span>
-                          <span className={styles.review}>
+                          <Button
+                            variant="outline"
+                            render={
+                              <Link
+                                href={`/cashier/bill-requests?bill=${encodeURIComponent(bill.id)}`}
+                              />
+                            }
+                            onClick={() => acknowledge([bill.id])}
+                          >
                             <IconReceipt aria-hidden="true" className="size-4" />
                             {status === "unpaid" ? "Review & settle" : "View details"}
-                            <IconArrowRight aria-hidden="true" className="size-4" />
-                          </span>
+                          </Button>
                         </span>
-                      </Link>
+                      </article>
                     </li>
                   );
                 })}
@@ -382,7 +408,7 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
           ref={detailRef}
           tabIndex={-1}
           aria-label={`Settlement for Table ${selected.table}`}
-          className="min-w-0 scroll-mt-28 space-y-5 outline-none"
+          className="min-w-0 scroll-mt-28 space-y-6 outline-none"
         >
           <CashierBillSettlement
             key={selected.id}
@@ -391,6 +417,13 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
             outcome={outcome}
           />
         </section>
+      )}
+      {!selected && (
+        <p className="flex flex-wrap items-center gap-2 text-xs/5 text-muted-foreground">
+          <IconInfoCircle aria-hidden="true" className="size-4" />
+          Design preview · No live payments · Snapshot at {cashierSnapshotLabel} · Wait times are
+          fixed
+        </p>
       )}
       <details className="rounded-inset border border-dashed border-border px-4 text-sm text-muted-foreground">
         <summary className="flex min-h-11 cursor-pointer items-center font-semibold">

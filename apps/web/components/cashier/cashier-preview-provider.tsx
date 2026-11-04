@@ -9,16 +9,34 @@ import {
   emptyCashierPaymentDraft,
   settleCashierPreview,
 } from "@/lib/cashier-bills";
+import { completeToken, type TokenDraft, type TokenResult } from "@/lib/cashier-counter-tokens";
 
 import { cashierRequestedBills } from "@/data/static/cashier-bill-requests";
+import { cashierTokenFixtures } from "@/data/static/cashier-counter-tokens";
 
 type PreviewState = {
+  tokenDrafts: Record<string, TokenDraft>;
+  tokenResults: Record<string, TokenResult>;
   settlements: Record<string, CashierBillSettlement>;
   drafts: Record<string, CashierPaymentDraft>;
   revisions: Record<string, number>;
 };
-const initialState: PreviewState = { settlements: {}, drafts: {}, revisions: {} };
+const initialState: PreviewState = {
+  settlements: {},
+  drafts: {},
+  revisions: {},
+  tokenDrafts: {},
+  tokenResults: {},
+};
 type CashierPreview = PreviewState & {
+  tokenCount: number;
+  setTokenDraft: (id: string, draft: TokenDraft) => void;
+  submitToken: (
+    id: string,
+    draft: TokenDraft,
+    outcome: "recorded" | "pending" | "failed",
+  ) => string | null;
+  resolveToken: (id: string, received: boolean) => void;
   billCount: number;
   setDraft: (id: string, draft: CashierPaymentDraft) => void;
   recordPayment: (
@@ -43,6 +61,55 @@ export function CashierPreviewProvider({ children }: { children: ReactNode }) {
     <CashierPreviewContext.Provider
       value={{
         ...state,
+        tokenCount: cashierTokenFixtures.filter(
+          (token) => state.tokenResults[token.id]?.status !== "sent",
+        ).length,
+        setTokenDraft(id, draft) {
+          commit({
+            ...current.current,
+            tokenDrafts: { ...current.current.tokenDrafts, [id]: draft },
+          });
+        },
+        submitToken(id, draft, outcome) {
+          const token = cashierTokenFixtures.find((token) => token.id === id);
+          if (!token) return "Token not found.";
+          const next = completeToken(token, draft, current.current.tokenResults[id], outcome);
+          if (next.error) return next.error;
+          if (!next.result) return "Unable to record token.";
+          commit({
+            ...current.current,
+            tokenDrafts: { ...current.current.tokenDrafts, [id]: draft },
+            tokenResults: { ...current.current.tokenResults, [id]: next.result },
+            revisions: {
+              ...current.current.revisions,
+              [id]: (current.current.revisions[id] ?? 0) + 1,
+            },
+          });
+          return null;
+        },
+        resolveToken(id, received) {
+          const result = current.current.tokenResults[id];
+          if (result?.status !== "pending") return;
+          const tokenResults = { ...current.current.tokenResults };
+          if (received) tokenResults[id] = { ...result, status: "sent" };
+          else delete tokenResults[id];
+          const tokenDrafts = { ...current.current.tokenDrafts };
+          const draft = tokenDrafts[id];
+          if (!received && draft)
+            tokenDrafts[id] = {
+              ...draft,
+              payment: { ...draft.payment, amountVerified: false, receiptVerified: false },
+            };
+          commit({
+            ...current.current,
+            tokenResults,
+            tokenDrafts,
+            revisions: {
+              ...current.current.revisions,
+              [id]: (current.current.revisions[id] ?? 0) + 1,
+            },
+          });
+        },
         billCount: cashierRequestedBills.filter(
           (bill) => state.settlements[bill.id]?.status !== "closed",
         ).length,

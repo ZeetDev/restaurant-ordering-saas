@@ -48,7 +48,7 @@ export function CashierSidebar({
 }) {
   const activePage = getCashierPage(pathname);
   const station = cashierStationPreview;
-  const { billCount } = useCashierPreview();
+  const { billCount, tokenCount } = useCashierPreview();
   return (
     <div
       className="flex min-h-full flex-col gap-6 p-4 pt-[calc(1.5rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))]"
@@ -117,8 +117,7 @@ export function CashierSidebar({
                 borderRadius: 0,
                 overflow: "visible",
                 "--tabs-bar-bg": "transparent",
-                "--tabs-pill-bg":
-                  "color-mix(in oklch, var(--restaurant-color-primary) 10%, var(--card))",
+                "--tabs-pill-bg": "var(--sidebar-accent)",
                 "--tabs-text-muted":
                   "color-mix(in srgb, var(--sidebar-foreground) 80%, transparent)",
                 "--tabs-text-active": "var(--sidebar-accent-foreground)",
@@ -133,7 +132,7 @@ export function CashierSidebar({
                 "count" in item
                   ? item.count === "billRequests"
                     ? billCount
-                    : station[item.count]
+                    : tokenCount
                   : undefined;
               return (
                 <TabsTrigger
@@ -152,6 +151,7 @@ export function CashierSidebar({
                     padding: "0.625rem 0.75rem",
                     whiteSpace: "normal",
                     color: active ? "var(--sidebar-accent-foreground)" : undefined,
+                    backgroundColor: active ? "var(--sidebar-accent)" : undefined,
                     fontWeight: active ? 600 : 400,
                   }}
                 >

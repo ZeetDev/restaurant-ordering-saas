@@ -26,3 +26,12 @@ FIRST VIEWPORT: Match Ready to Serve with tonal status tabs, compact search and 
 FORM: Existing-world extension of Penpot's list-to-settlement workflow; no concept seed or generated comp required by the pinned implementation reference. Signature interaction: explicit bill review followed by protected payment and closure confirmations.
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+
+## Settlement refinement
+
+Use an outlined, padded back control. Receipt column labels are a quiet baseline
+rather than a filled band. Compact food rows lead into a dashed totals separator
+and a large, unboxed balance. Payment uses a subtle theme-aware sage amount surface,
+48px fields, generous form grouping, and a ruled verification section. On phones,
+the settlement steps use equal, stacked icon/label groups. Preserve validation,
+preview-only payments, pending recovery, and separate visit closure.

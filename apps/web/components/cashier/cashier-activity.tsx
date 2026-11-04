@@ -25,18 +25,26 @@ export function CashierActivityProvider({ children }: { children: ReactNode }) {
 
 export function CashierActivityBadge({
   id,
+  ids,
   group,
   compact = false,
   interactive = false,
 }: {
   id?: string;
+  ids?: string[];
   group?: string;
   compact?: boolean;
   interactive?: boolean;
 }) {
   const { unseen, markSeen } = useActivity();
   const matching = unseen.filter((event) =>
-    id ? event.id === id : group ? event.groups.includes(group) : true,
+    id
+      ? event.id === id
+      : ids
+        ? ids.includes(event.id)
+        : group
+          ? event.groups.includes(group)
+          : true,
   );
   return (
     <ActivityBadge

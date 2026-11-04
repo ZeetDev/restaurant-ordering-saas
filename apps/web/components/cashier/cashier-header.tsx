@@ -9,8 +9,6 @@ import { StaffClock } from "@workspace/ui/components/staff-clock";
 import { StaffHeader } from "@workspace/ui/components/staff-header";
 import type { ReactNode } from "react";
 
-import { cashierStationPreview } from "@/data/static/cashier";
-
 import { CashierActivityBadge } from "./cashier-activity";
 import { useCashierPreview } from "./cashier-preview-provider";
 
@@ -23,7 +21,7 @@ export function CashierHeader({
   description?: string;
   navigationTrigger: ReactNode;
 }) {
-  const { billCount } = useCashierPreview();
+  const { billCount, tokenCount } = useCashierPreview();
   return (
     <StaffHeader
       title={title}
@@ -52,11 +50,9 @@ export function CashierHeader({
               <IconTicket aria-hidden="true" className="size-4" />
               <CashierActivityBadge group="counter-tokens" />
               <span aria-hidden="true" className="inline-flex items-center gap-1.5">
-                <SlidingNumber value={cashierStationPreview.counterTokens} /> tokens
+                <SlidingNumber value={tokenCount} /> tokens
               </span>
-              <span className="sr-only">
-                {cashierStationPreview.counterTokens} sample counter tokens
-              </span>
+              <span className="sr-only">{tokenCount} sample counter tokens</span>
             </Badge>
           </div>
           <div className="ml-1 flex min-h-(--height-sm) items-center gap-2 text-body font-semibold sm:ml-2 sm:border-l sm:border-border sm:pl-5">

@@ -37,7 +37,7 @@ import { useStickyColumns } from "@workspace/ui/hooks/use-sticky-columns";
 
 import {
   cashierBillRequests as initialBillRequests,
-  cashierCounterTokens,
+  cashierCounterTokens as initialCounterTokens,
   cashierMoney,
   type CashierPreviewRecord,
   cashierReceipts as initialReceipts,
@@ -60,7 +60,10 @@ export function CashierDashboard() {
   const [activeTab, setActiveTab] = useState("bills");
   const [tokensExpanded, setTokensExpanded] = useState(false);
   const { acknowledge } = useActivity();
-  const { settlements, billCount } = useCashierPreview();
+  const { settlements, billCount, tokenResults } = useCashierPreview();
+  const cashierCounterTokens = initialCounterTokens.filter(
+    (token) => tokenResults[token.id]?.status !== "sent",
+  );
   const cashierBillRequests = initialBillRequests.filter(
     (bill) => settlements[bill.id]?.status !== "closed",
   );
@@ -82,6 +85,7 @@ export function CashierDashboard() {
   });
   const cashierReceipts = [
     ...initialReceipts,
+    ...Object.values(tokenResults).filter((result) => result.status === "sent"),
     ...Object.values(settlements)
       .filter((entry) => entry.status === "paid" || entry.status === "closed")
       .flatMap((entry) => (entry.payment ? [entry.payment] : [])),
@@ -628,7 +632,8 @@ export function CashierDashboard() {
                           variant="outline"
                           size="sm"
                           className="w-full"
-                          onClick={() => openRecord(token)}
+                          render={<Link href={`/cashier/counter-tokens?token=${token.id}`} />}
+                          onClick={() => acknowledge([token.id])}
                         >
                           Review token
                           <IconArrowRight aria-hidden="true" className="size-4" />

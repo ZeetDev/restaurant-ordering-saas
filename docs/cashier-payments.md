@@ -14,7 +14,7 @@ use the shared activity store with an isolated cashier preview audience; reviewi
 a record or explicitly dismissing a group's New badge acknowledges its current
 revision without changing workload or payment status. Bill Requests now provides
 a dedicated queue and clickable settlement preview at `/cashier/bill-requests`.
-Counter Tokens, Unpaid Visits, Payment History, and Settings still have scaffold pages.
+Counter Tokens now has a dedicated queue and review/payment preview. Unpaid Visits, Payment History, and Settings still have scaffold pages.
 
 The dashboard uses a fixed 12:24 PM sample snapshot. Wait times do not imply live
 tracking. Its read-only detail dialogs do not record payments, send kitchen orders,
@@ -242,3 +242,15 @@ completely. Center the entire fries carton and all fries with 18 percent transpa
 margin on all four sides. All food must be fully visible with no clipping. No text,
 no background, no checkerboard painted in image. Real alpha transparency. One single
 fries portion only. This will be used as a 36 pixel restaurant dashboard thumbnail.
+
+## Counter Tokens implementation
+
+`/cashier/counter-tokens` provides searchable oldest-first Waiting, Paid / sent and
+Needs review queues. `?token=A106` opens a full-width review with local thumbnails,
+quantity edits/removal, unavailable-item blocking (A105), kitchen notes, revised totals,
+Cash/UPI/Other verification and protected payment/order confirmation. Only preview
+state changes; no payment or kitchen operation is sent. A completed token is paid once
+and leaves waiting workloads across dashboard/navigation. Its payment joins preview
+collections. The table visit remains open. Uncertain outcomes lock editing and retry
+until explicitly resolved; failures preserve work. Preview controls expose both and
+connection loss. Drafts/results survive cashier navigation and reset on refresh.
