@@ -17,6 +17,7 @@ import {
   IconSparkles,
   IconToolsKitchen2,
 } from "@tabler/icons-react";
+import { useActivityOpened } from "@workspace/ui/components/activity";
 import { CustomerAppShell } from "@workspace/ui/components/app-shell";
 import { Button } from "@workspace/ui/components/button";
 import { Notice } from "@workspace/ui/components/notice";
@@ -28,12 +29,14 @@ import { Description, Text } from "@workspace/ui/components/typography";
 import { useCustomerVisit } from "@/lib/customer-cart";
 import { useCustomerServiceDraft } from "@/lib/customer-service";
 import { customerVisitAdapter } from "@/lib/customer-visit-adapter";
+import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
 
 import { customerDesignPreview } from "@/data/static/customer-design-preview";
 import { customerMenu } from "@/data/static/customer-menu";
 import type { CustomerServiceId } from "@/data/static/customer-service";
 import { customerServiceOptions, customerServiceSettings } from "@/data/static/customer-service";
 
+import { CustomerActivityBadge, useCustomerIdentity } from "./customer-activity";
 import { CustomerBottomBar } from "./customer-bottom-bar";
 import styles from "./customer-service-screen.module.css";
 import { CustomerStateScreen } from "./customer-state-screen";
@@ -141,7 +144,9 @@ export function CustomerServiceScreen({
   const formId = useId();
   const presentationTitle = useRef<HTMLHeadingElement>(null);
   const radioRefs = useRef<Partial<Record<CustomerServiceId, HTMLElement>>>({});
-  const tableLabel = customerMenu.restaurant.tableLabel;
+  const rules = useRestaurantPreview().adminSetupDrafts.rules.value;
+  const requestsEnabled = restaurantSlug === "checkout-preview" || rules.serviceRequests;
+  const { tableLabel } = useCustomerIdentity();
   function showRequest() {
     setPresenting(true);
   }
@@ -151,6 +156,10 @@ export function CustomerServiceScreen({
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { ready, visit, updateVisit } = useCustomerVisit(restaurantSlug);
+  useActivityOpened(
+    ready && visit.lastServiceRequest ? [`request:${visit.lastServiceRequest.id}`] : [],
+    `customer-service:${restaurantSlug}:${visit.lastServiceRequest?.id ?? "form"}`,
+  );
   const selectedOption =
     customerServiceOptions.find((option) => option.id === draft.selected) ??
     customerServiceOptions[0];
@@ -161,6 +170,7 @@ export function CustomerServiceScreen({
     setError("");
     try {
       const request = await customerVisitAdapter.sendServiceRequest({
+        restaurantSlug,
         optionId: selectedOption.id,
         label: selectedOption.label,
         message: draft.message,
@@ -198,15 +208,22 @@ export function CustomerServiceScreen({
             </Button>
           </>
         }
-        description="Your table team has been notified. You can keep browsing while they make their way over."
+        description={
+          request.completed
+            ? "Your table team has completed this request."
+            : "Your table team has been notified. You can keep browsing while they make their way over."
+        }
         icon={<IconCheck className="size-9" />}
-        statusLabel="Request sent"
-        title={`${request.label} is on the way`}
+        statusLabel={request.completed ? "Request completed" : "Request sent"}
+        title={
+          request.completed ? `${request.label} · Completed` : `${request.label} is on the way`
+        }
         tone="success"
       >
         <Text variant="label">{request.label}</Text>
+        <CustomerActivityBadge group="service" interactive />
         <Description size="caption" className="mt-1">
-          {customerMenu.restaurant.tableLabel}
+          {tableLabel}
           {request.message ? ` · “${request.message}”` : ""}
         </Description>
       </CustomerStateScreen>
@@ -244,6 +261,7 @@ export function CustomerServiceScreen({
                         ? editRequest
                         : showRequest
                   }
+                  disabled={!requestsEnabled}
                   isLoading={isSubmitting}
                   loadingText="Sending request"
                   variant={presenting ? "outline" : "default"}
@@ -263,6 +281,12 @@ export function CustomerServiceScreen({
         }
       >
         <div className="mx-auto max-w-xl px-5 pt-6 pb-8 sm:px-6">
+          {!requestsEnabled && (
+            <Notice tone="info" title="Please speak with the table team">
+              Online service requests are disabled for this restaurant.
+            </Notice>
+          )}
+          {rules.message && <p className="mb-4 text-body text-muted-foreground">{rules.message}</p>}
           {presenting ? (
             <section aria-labelledby="service-presentation-title">
               <h1
@@ -413,7 +437,7 @@ export function CustomerServiceScreen({
           {announcement}
         </p>
         <p className="mt-3 text-center text-caption text-muted-foreground">
-          {selectedOption?.label} · {customerMenu.restaurant.tableLabel}
+          {selectedOption?.label} · {tableLabel}
         </p>
       </CustomerAppShell>
     </div>

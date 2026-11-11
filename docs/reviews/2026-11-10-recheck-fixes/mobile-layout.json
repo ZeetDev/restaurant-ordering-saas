@@ -1,0 +1,22 @@
+[
+  {
+    "name": "floor",
+    "geometry": {
+      "width": 390,
+      "scroll": 390,
+      "summaryTop": 408,
+      "summaryHeight": 276
+    },
+    "alertControlsInitiallyHidden": true
+  },
+  {
+    "name": "cashier",
+    "geometry": {
+      "width": 390,
+      "scroll": 390,
+      "summaryTop": 429,
+      "summaryHeight": 280
+    },
+    "alertControlsInitiallyHidden": true
+  }
+]

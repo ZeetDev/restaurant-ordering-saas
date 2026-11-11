@@ -1,0 +1,68 @@
+[
+  {
+    "route": "/admin/menu",
+    "title": "Menu management · Admin · Spice Garden",
+    "width": 390,
+    "scroll": 390,
+    "errors": []
+  },
+  {
+    "route": "/kitchen",
+    "title": "Order queue · Kitchen · Spice Garden",
+    "width": 390,
+    "scroll": 390,
+    "errors": []
+  },
+  {
+    "route": "/kitchen",
+    "zoom": "200%",
+    "width": 390,
+    "scroll": 390,
+    "metrics": [
+      {
+        "w": 350,
+        "right": 370
+      },
+      {
+        "w": 350,
+        "right": 370
+      },
+      {
+        "w": 350,
+        "right": 370
+      },
+      {
+        "w": 350,
+        "right": 370
+      }
+    ]
+  },
+  {
+    "route": "/design-system/colors",
+    "title": "Colors · Design system · Spice Garden",
+    "width": 390,
+    "scroll": 390,
+    "errors": []
+  },
+  {
+    "route": "/r/spice-garden",
+    "title": "Menu · Customer ordering · Spice Garden",
+    "width": 390,
+    "scroll": 390,
+    "errors": []
+  },
+  {
+    "route": "/r/spice-garden/cart",
+    "title": "Your cart · Customer ordering · Spice Garden",
+    "width": 390,
+    "scroll": 390,
+    "errors": []
+  },
+  {
+    "route": "/cashier/bill-requests?bill=bill%3AV-00128",
+    "title": "Bill requests · Cashier · Spice Garden",
+    "width": 390,
+    "scroll": 390,
+    "errors": []
+  }
+]

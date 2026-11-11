@@ -1,11 +1,19 @@
+import type { CustomerOrder } from "../../lib/customer-checkout";
+
 // Illustrative design data only; never use these fixtures as production state.
 export type FloorTable = {
+  name?: string;
+  internalLabel?: string;
+  enabled?: boolean;
+  area?: string;
+  setupRevision?: number;
   number: number;
   seats: number;
   guests: number;
   minutes: number;
   visitId: string | null;
   bill: "open" | "requested" | "settling";
+  billRevision?: number;
   billRequestedMinutes?: number;
   billHandedOffAt?: number;
   note: string;
@@ -13,11 +21,17 @@ export type FloorTable = {
 };
 
 export type FloorOrder = {
+  source?: "Customer QR" | "Floor staff" | "Cashier";
+  revision?: number;
+  rejectionReason?: string;
+  minutes?: number;
+  visitId?: string;
+  customerOrder?: CustomerOrder;
   id: string;
   table: number;
   items: string;
   total: number;
-  status: "Accepted" | "Preparing" | "Ready" | "Picked up" | "Served";
+  status: "New" | "Accepted" | "Preparing" | "Ready" | "Picked up" | "Served" | "Rejected";
   readyMinutes: number;
   pickedUpAt?: number;
   servedAt?: number;
@@ -25,6 +39,8 @@ export type FloorOrder = {
 };
 
 export type FloorRequest = {
+  source?: "Customer QR" | "Floor staff";
+  visitId?: string;
   id: string;
   table: number;
   label: string;

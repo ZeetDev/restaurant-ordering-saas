@@ -1,0 +1,1282 @@
+TAP version 13
+# Subtest: individual staff validation checks names, email/phone, role and outlet
+ok 1 - individual staff validation checks names, email/phone, role and outlet
+  ---
+  duration_ms: 3.1166
+  type: 'test'
+  ...
+# Subtest: staff save rejects duplicate contacts including normalized phone/email
+ok 2 - staff save rejects duplicate contacts including normalized phone/email
+  ---
+  duration_ms: 3.9256
+  type: 'test'
+  ...
+# Subtest: staff saves preserve service data and reject stale or repeated account creation
+ok 3 - staff saves preserve service data and reject stale or repeated account creation
+  ---
+  duration_ms: 1.5527
+  type: 'test'
+  ...
+# Subtest: the current owner cannot deactivate or demote themselves
+ok 4 - the current owner cannot deactivate or demote themselves
+  ---
+  duration_ms: 1.4845
+  type: 'test'
+  ...
+# Subtest: setup requests are preview revisions, blocked when inactive or stale
+ok 5 - setup requests are preview revisions, blocked when inactive or stale
+  ---
+  duration_ms: 1.4041
+  type: 'test'
+  ...
+# Subtest: table rename, labels and disabling keep QR identity and active service intact
+ok 6 - table rename, labels and disabling keep QR identity and active service intact
+  ---
+  duration_ms: 1.4063
+  type: 'test'
+  ...
+# Subtest: disabled free tables reject new visits until explicitly re-enabled
+ok 7 - disabled free tables reject new visits until explicitly re-enabled
+  ---
+  duration_ms: 2.7212
+  type: 'test'
+  ...
+# Subtest: table details validate length/status and stale setup saves
+ok 8 - table details validate length/status and stale setup saves
+  ---
+  duration_ms: 3.2585
+  type: 'test'
+  ...
+# Subtest: deletion blocks active visits, unsettled bills and outstanding service work
+ok 9 - deletion blocks active visits, unsettled bills and outstanding service work
+  ---
+  duration_ms: 1.493
+  type: 'test'
+  ...
+# Subtest: removed tables reserve identity, preserve history and restore disabled
+ok 10 - removed tables reserve identity, preserve history and restore disabled
+  ---
+  duration_ms: 2.3736
+  type: 'test'
+  ...
+# Subtest: selected QR printing cannot turn invalid selections into print all
+ok 11 - selected QR printing cannot turn invalid selections into print all
+  ---
+  duration_ms: 0.9342
+  type: 'test'
+  ...
+# Subtest: restoring cannot exceed capacity and a rejected restore retains the original identity
+ok 12 - restoring cannot exceed capacity and a rejected restore retains the original identity
+  ---
+  duration_ms: 1.369
+  type: 'test'
+  ...
+# Subtest: SVG download uses the same permanent preview URL without visit data
+ok 13 - SVG download uses the same permanent preview URL without visit data
+  ---
+  duration_ms: 13.454
+  type: 'test'
+  ...
+# Subtest: staff and table activity revisions change only for explicit configuration commands
+ok 14 - staff and table activity revisions change only for explicit configuration commands
+  ---
+  duration_ms: 25.3259
+  type: 'test'
+  ...
+# Subtest: staff and table commands replay across tabs without losing unrelated operations
+ok 15 - staff and table commands replay across tabs without losing unrelated operations
+  ---
+  duration_ms: 11.4996
+  type: 'test'
+  ...
+# Subtest: Admin notification saves preserve Cashier station preferences and global switches still gate sound
+ok 16 - Admin notification saves preserve Cashier station preferences and global switches still gate sound
+  ---
+  duration_ms: 15.344
+  type: 'test'
+  ...
+# Subtest: menu quantity changes respect checkout limits and preserve other cart lines
+ok 17 - menu quantity changes respect checkout limits and preserve other cart lines
+  ---
+  duration_ms: 8.9247
+  type: 'test'
+  ...
+# Subtest: billing labels follow the saved tax rate and checkout keeps its reviewed snapshot
+ok 18 - billing labels follow the saved tax rate and checkout keeps its reviewed snapshot
+  ---
+  duration_ms: 2.2647
+  type: 'test'
+  ...
+# Subtest: required variant intent survives removing groups and blocks readiness and ordering
+ok 19 - required variant intent survives removing groups and blocks readiness and ordering
+  ---
+  duration_ms: 7.449
+  type: 'test'
+  ...
+# Subtest: saved settings still report missing device evidence and preserve review status
+ok 20 - saved settings still report missing device evidence and preserve review status
+  ---
+  duration_ms: 5.7656
+  type: 'test'
+  ...
+# Subtest: main QR switch and emergency pause produce one accurate dashboard state
+ok 21 - main QR switch and emergency pause produce one accurate dashboard state
+  ---
+  duration_ms: 1.9942
+  type: 'test'
+  ...
+# Subtest: staff activation is the only supported rule and old scan-confirm journals normalize safely
+ok 22 - staff activation is the only supported rule and old scan-confirm journals normalize safely
+  ---
+  duration_ms: 1.2479
+  type: 'test'
+  ...
+# Subtest: bill request immediately locks guest/manual/token food but preserves preparation and service
+ok 23 - bill request immediately locks guest/manual/token food but preserves preparation and service
+  ---
+  duration_ms: 6.2645
+  type: 'test'
+  ...
+# Subtest: manual UPI and Other references are optional but amount and receipt checks remain required
+ok 24 - manual UPI and Other references are optional but amount and receipt checks remain required
+  ---
+  duration_ms: 0.8035
+  type: 'test'
+  ...
+# Subtest: counter prepayments count as collections, not paid visits, until final settlement
+ok 25 - counter prepayments count as collections, not paid visits, until final settlement
+  ---
+  duration_ms: 11.6414
+  type: 'test'
+  ...
+# Subtest: role alerts baseline fixtures/reconnects, obey all six switches and never change queues
+ok 26 - role alerts baseline fixtures/reconnects, obey all six switches and never change queues
+  ---
+  duration_ms: 3.4973
+  type: 'test'
+  ...
+# Subtest: ready reminder uses the saved interval once without elapsed-time revision churn
+ok 27 - ready reminder uses the saved interval once without elapsed-time revision churn
+  ---
+  duration_ms: 1.0138
+  type: 'test'
+  ...
+# Subtest: required-option intent and billing locks survive journal replay
+ok 28 - required-option intent and billing locks survive journal replay
+  ---
+  duration_ms: 4.1677
+  type: 'test'
+  ...
+# Subtest: readiness cannot approve a menu hidden behind an empty visible category
+ok 29 - readiness cannot approve a menu hidden behind an empty visible category
+  ---
+  duration_ms: 4.7279
+  type: 'test'
+  ...
+# Subtest: Kitchen attention sound remains independent of the new-order event switch
+ok 30 - Kitchen attention sound remains independent of the new-order event switch
+  ---
+  duration_ms: 1.136
+  type: 'test'
+  ...
+# Subtest: all configuration fixtures validate and each seed is isolated
+ok 31 - all configuration fixtures validate and each seed is isolated
+  ---
+  duration_ms: 5.6889
+  type: 'test'
+  ...
+# Subtest: profile validates required identity, contact, initials and address limits
+ok 32 - profile validates required identity, contact, initials and address limits
+  ---
+  duration_ms: 0.8589
+  type: 'test'
+  ...
+# Subtest: rule drafts preserve required enum and boolean vocabulary
+ok 33 - rule drafts preserve required enum and boolean vocabulary
+  ---
+  duration_ms: 0.3139
+  type: 'test'
+  ...
+# Subtest: notification settings reject invalid volume, reminders and station labels
+ok 34 - notification settings reject invalid volume, reminders and station labels
+  ---
+  duration_ms: 0.3638
+  type: 'test'
+  ...
+# Subtest: category layouts need stable unique identities, names and a visible section
+ok 35 - category layouts need stable unique identities, names and a visible section
+  ---
+  duration_ms: 0.5577
+  type: 'test'
+  ...
+# Subtest: published category removal is protected while renaming/hiding drafts preserves catalog
+ok 36 - published category removal is protected while renaming/hiding drafts preserves catalog
+  ---
+  duration_ms: 3.6581
+  type: 'test'
+  ...
+# Subtest: category validation identifies stable fields for blank, duplicate and long descriptions
+ok 37 - category validation identifies stable fields for blank, duplicate and long descriptions
+  ---
+  duration_ms: 0.4266
+  type: 'test'
+  ...
+# Subtest: draft saves reject stale revisions, deep clone values and preserve all operational state
+ok 38 - draft saves reject stale revisions, deep clone values and preserve all operational state
+  ---
+  duration_ms: 1.3613
+  type: 'test'
+  ...
+# Subtest: unprepared checklist steps cannot be marked or completed
+ok 39 - unprepared checklist steps cannot be marked or completed
+  ---
+  duration_ms: 8.0579
+  type: 'test'
+  ...
+# Subtest: checks bind to saved revisions and only affected steps reopen
+ok 40 - checks bind to saved revisions and only affected steps reopen
+  ---
+  duration_ms: 12.0972
+  type: 'test'
+  ...
+# Subtest: menu ordering and option changes invalidate menu review, elapsed visit data does not
+ok 41 - menu ordering and option changes invalidate menu review, elapsed visit data does not
+  ---
+  duration_ms: 5.669
+  type: 'test'
+  ...
+# Subtest: preview completion never changes live workflow and stale completion cannot succeed
+ok 42 - preview completion never changes live workflow and stale completion cannot succeed
+  ---
+  duration_ms: 3.3268
+  type: 'test'
+  ...
+# Subtest: undo and re-review require a new completion and create a new unseen result revision
+ok 43 - undo and re-review require a new completion and create a new unseen result revision
+  ---
+  duration_ms: 15.6165
+  type: 'test'
+  ...
+# Subtest: configuration activity has stable revisions and role audience groups
+ok 44 - configuration activity has stable revisions and role audience groups
+  ---
+  duration_ms: 10.8996
+  type: 'test'
+  ...
+# Subtest: checklist rows map to their actual shared activity resources without changing review state
+ok 45 - checklist rows map to their actual shared activity resources without changing review state
+  ---
+  duration_ms: 2.4406
+  type: 'test'
+  ...
+# Subtest: configuration drafts and review completion replay across tabs
+ok 46 - configuration drafts and review completion replay across tabs
+  ---
+  duration_ms: 17.1346
+  type: 'test'
+  ...
+# Subtest: Admin availability filters match the published customer catalog when a category is hidden
+ok 47 - Admin availability filters match the published customer catalog when a category is hidden
+  ---
+  duration_ms: 15.2407
+  type: 'test'
+  ...
+# Subtest: obsolete modifier choices can be repaired without losing quantity, notes or valid extras
+ok 48 - obsolete modifier choices can be repaired without losing quantity, notes or valid extras
+  ---
+  duration_ms: 8.7749
+  type: 'test'
+  ...
+# Subtest: a configured dish URL resolves in a fresh session without an existing cart line
+ok 49 - a configured dish URL resolves in a fresh session without an existing cart line
+  ---
+  duration_ms: 1.7529
+  type: 'test'
+  ...
+# Subtest: category names, order and visibility reach guests without rewriting accepted snapshots
+ok 50 - category names, order and visibility reach guests without rewriting accepted snapshots
+  ---
+  duration_ms: 4.0862
+  type: 'test'
+  ...
+# Subtest: new categories and uploaded item photos publish and remain valid for CSV imports
+ok 51 - new categories and uploaded item photos publish and remain valid for CSV imports
+  ---
+  duration_ms: 3.4906
+  type: 'test'
+  ...
+# Subtest: profile identity, logo, welcome text and instruction rules reach customer menus
+ok 52 - profile identity, logo, welcome text and instruction rules reach customer menus
+  ---
+  duration_ms: 1.4016
+  type: 'test'
+  ...
+# Subtest: modifier variants remain distinct, charge extras once and reach Kitchen and Admin snapshots
+ok 53 - modifier variants remain distinct, charge extras once and reach Kitchen and Admin snapshots
+  ---
+  duration_ms: 2.9896
+  type: 'test'
+  ...
+# Subtest: missing, excessive and removed modifier choices cannot be submitted
+ok 54 - missing, excessive and removed modifier choices cannot be submitted
+  ---
+  duration_ms: 1.088
+  type: 'test'
+  ...
+# Subtest: staff modifier pricing matches guest pricing and produces an accepted order
+ok 55 - staff modifier pricing matches guest pricing and produces an accepted order
+  ---
+  duration_ms: 2.2481
+  type: 'test'
+  ...
+# Subtest: billing charges apply to new checkouts, preserve orders and freeze active visit payment choices
+ok 56 - billing charges apply to new checkouts, preserve orders and freeze active visit payment choices
+  ---
+  duration_ms: 2.6302
+  type: 'test'
+  ...
+# Subtest: edited counter tokens preserve variant identity, notes, prices and final charges
+ok 57 - edited counter tokens preserve variant identity, notes, prices and final charges
+  ---
+  duration_ms: 3.248
+  type: 'test'
+  ...
+# Subtest: ordering and guest request switches enforce boundaries without blocking staff service
+ok 58 - ordering and guest request switches enforce boundaries without blocking staff service
+  ---
+  duration_ms: 2.0991
+  type: 'test'
+  ...
+# Subtest: nine readiness checks require QR and device evidence and invalidate changed table versions
+ok 59 - nine readiness checks require QR and device evidence and invalidate changed table versions
+  ---
+  duration_ms: 7.3494
+  type: 'test'
+  ...
+# Subtest: payment mix counts completed collections and distinct visits without failed or pending attempts
+ok 60 - payment mix counts completed collections and distinct visits without failed or pending attempts
+  ---
+  duration_ms: 1.0077
+  type: 'test'
+  ...
+# Subtest: device registration, checks and removal replay across tabs and reject stale writes
+ok 61 - device registration, checks and removal replay across tabs and reject stale writes
+  ---
+  duration_ms: 3.027
+  type: 'test'
+  ...
+# Subtest: paid defaults are charged once and an optional default can be explicitly deselected
+ok 62 - paid defaults are charged once and an optional default can be explicitly deselected
+  ---
+  duration_ms: 1.2226
+  type: 'test'
+  ...
+# Subtest: older configuration journal fields migrate without losing identity or enabling online UPI
+ok 63 - older configuration journal fields migrate without losing identity or enabling online UPI
+  ---
+  duration_ms: 0.8915
+  type: 'test'
+  ...
+# Subtest: same-price counter variants retain distinct labels and notes when one line is removed
+ok 64 - same-price counter variants retain distinct labels and notes when one line is removed
+  ---
+  duration_ms: 1.9129
+  type: 'test'
+  ...
+# Subtest: fresh permission and browser observations replace stale granted device evidence
+ok 65 - fresh permission and browser observations replace stale granted device evidence
+  ---
+  duration_ms: 0.3538
+  type: 'test'
+  ...
+# Subtest: publishing requires a useful name, valid category and whole-rupee price
+ok 66 - publishing requires a useful name, valid category and whole-rupee price
+  ---
+  duration_ms: 2.5336
+  type: 'test'
+  ...
+# Subtest: incomplete drafts never change the published customer catalog
+ok 67 - incomplete drafts never change the published customer catalog
+  ---
+  duration_ms: 6.4936
+  type: 'test'
+  ...
+# Subtest: a saved update stays unpublished until publishing and preserves accepted orders
+ok 68 - a saved update stays unpublished until publishing and preserves accepted orders
+  ---
+  duration_ms: 1.8936
+  type: 'test'
+  ...
+# Subtest: new published items join the shared customer/floor catalog without a required photo
+ok 69 - new published items join the shared customer/floor catalog without a required photo
+  ---
+  duration_ms: 4.4532
+  type: 'test'
+  ...
+# Subtest: hiding a published item retains it for cart recovery and blocks new submissions
+ok 70 - hiding a published item retains it for cart recovery and blocks new submissions
+  ---
+  duration_ms: 2.0315
+  type: 'test'
+  ...
+# Subtest: a stale Admin edit cannot overwrite Kitchen availability or a newer saved draft
+ok 71 - a stale Admin edit cannot overwrite Kitchen availability or a newer saved draft
+  ---
+  duration_ms: 3.0432
+  type: 'test'
+  ...
+# Subtest: availability confirmation is revision guarded and never changes accepted orders
+ok 72 - availability confirmation is revision guarded and never changes accepted orders
+  ---
+  duration_ms: 0.945
+  type: 'test'
+  ...
+# Subtest: reopening a saved draft cannot publish over a later Kitchen revision
+ok 73 - reopening a saved draft cannot publish over a later Kitchen revision
+  ---
+  duration_ms: 0.7333
+  type: 'test'
+  ...
+# Subtest: hidden or repriced items block unpaid counter tokens while started payments can resolve
+ok 74 - hidden or repriced items block unpaid counter tokens while started payments can resolve
+  ---
+  duration_ms: 3.5733
+  type: 'test'
+  ...
+# Subtest: preview readiness is announced after journal replay, including empty or blocked storage
+ok 75 - preview readiness is announced after journal replay, including empty or blocked storage
+  ---
+  duration_ms: 2.6413
+  type: 'test'
+  ...
+# Subtest: availability reset preserves published content and newly created catalog items
+ok 76 - availability reset preserves published content and newly created catalog items
+  ---
+  duration_ms: 1.3315
+  type: 'test'
+  ...
+# Subtest: reordering changes menu order without fabricating new unseen revisions
+ok 77 - reordering changes menu order without fabricating new unseen revisions
+  ---
+  duration_ms: 13.6051
+  type: 'test'
+  ...
+# Subtest: drafts and publishing replay across tabs and session-only storage stays usable
+ok 78 - drafts and publishing replay across tabs and session-only storage stays usable
+  ---
+  duration_ms: 4.7696
+  type: 'test'
+  ...
+# Subtest: duplicate item names and unavailable data never replace the catalog
+ok 79 - duplicate item names and unavailable data never replace the catalog
+  ---
+  duration_ms: 2.1065
+  type: 'test'
+  ...
+# Subtest: Admin service totals use the same confirmed receipts as Cashier and ignore elapsed time
+ok 80 - Admin service totals use the same confirmed receipts as Cashier and ignore elapsed time
+  ---
+  duration_ms: 7.5288
+  type: 'test'
+  ...
+# Subtest: Admin order details reconcile the saved rounding adjustment with the charged total
+ok 81 - Admin order details reconcile the saved rounding adjustment with the charged total
+  ---
+  duration_ms: 4.4941
+  type: 'test'
+  ...
+# Subtest: orders include current and historical visits without repeating a current order's event
+ok 82 - orders include current and historical visits without repeating a current order's event
+  ---
+  duration_ms: 2.0779
+  type: 'test'
+  ...
+# Subtest: preparation never proves payment and history does not invent a paid outcome
+ok 83 - preparation never proves payment and history does not invent a paid outcome
+  ---
+  duration_ms: 2.739
+  type: 'test'
+  ...
+# Subtest: order details use immutable checkout prices and paid rejection requires refund review
+ok 84 - order details use immutable checkout prices and paid rejection requires refund review
+  ---
+  duration_ms: 1.0729
+  type: 'test'
+  ...
+# Subtest: settling accepted orders never makes an unpaid rejected order require a refund
+ok 85 - settling accepted orders never makes an unpaid rejected order require a refund
+  ---
+  duration_ms: 0.7548
+  type: 'test'
+  ...
+# Subtest: order filters compose date, table/visit search, status, source and payment context
+ok 86 - order filters compose date, table/visit search, status, source and payment context
+  ---
+  duration_ms: 1.3499
+  type: 'test'
+  ...
+# Subtest: Admin payment collections reconcile with the existing Cashier source and dashboard
+ok 87 - Admin payment collections reconcile with the existing Cashier source and dashboard
+  ---
+  duration_ms: 3.6656
+  type: 'test'
+  ...
+# Subtest: payment filters preserve pending and failed outcomes but exclude them from collections
+ok 88 - payment filters preserve pending and failed outcomes but exclude them from collections
+  ---
+  duration_ms: 0.5731
+  type: 'test'
+  ...
+# Subtest: order export includes the entire filtered dataset and neutralizes spreadsheet formulas
+ok 89 - order export includes the entire filtered dataset and neutralizes spreadsheet formulas
+  ---
+  duration_ms: 2.8156
+  type: 'test'
+  ...
+# Subtest: billing draft validates method choices, bounds and decimal precision
+ok 90 - billing draft validates method choices, bounds and decimal precision
+  ---
+  duration_ms: 1.2187
+  type: 'test'
+  ...
+# Subtest: sample calculation preserves rounding and handles empty/invalid subtotal safely
+ok 91 - sample calculation preserves rounding and handles empty/invalid subtotal safely
+  ---
+  duration_ms: 0.43
+  type: 'test'
+  ...
+# Subtest: saved billing proposal is revision protected and cannot rewrite any operational record
+ok 92 - saved billing proposal is revision protected and cannot rewrite any operational record
+  ---
+  duration_ms: 3.7273
+  type: 'test'
+  ...
+# Subtest: order, receipt and settings activity revisions ignore elapsed time and ordering
+ok 93 - order, receipt and settings activity revisions ignore elapsed time and ordering
+  ---
+  duration_ms: 8.0478
+  type: 'test'
+  ...
+# Subtest: billing proposals survive shared journal replay without changing payments
+ok 94 - billing proposals survive shared journal replay without changing payments
+  ---
+  duration_ms: 5.6792
+  type: 'test'
+  ...
+# Subtest: option rules reject impossible limits, duplicate names/ids, invalid prices and defaults
+ok 95 - option rules reject impossible limits, duplicate names/ids, invalid prices and defaults
+  ---
+  duration_ms: 1.6894
+  type: 'test'
+  ...
+# Subtest: selection preview enforces required/optional limits and calculates extras once
+ok 96 - selection preview enforces required/optional limits and calculates extras once
+  ---
+  duration_ms: 0.8671
+  type: 'test'
+  ...
+# Subtest: option save is revision protected, independent of published prices and existing orders
+ok 97 - option save is revision protected, independent of published prices and existing orders
+  ---
+  duration_ms: 5.2199
+  type: 'test'
+  ...
+# Subtest: CSV reads BOM, quoted commas, escaped quotes and multiline descriptions
+ok 98 - CSV reads BOM, quoted commas, escaped quotes and multiline descriptions
+  ---
+  duration_ms: 0.8891
+  type: 'test'
+  ...
+# Subtest: CSV flags invalid required fields and preserves optional image filenames
+ok 99 - CSV flags invalid required fields and preserves optional image filenames
+  ---
+  duration_ms: 0.9218
+  type: 'test'
+  ...
+# Subtest: CSV matches existing names explicitly and keeps the expected catalog/draft revision
+ok 100 - CSV matches existing names explicitly and keeps the expected catalog/draft revision
+  ---
+  duration_ms: 0.6092
+  type: 'test'
+  ...
+# Subtest: import is atomic, idempotent against repeated targets and preserves accepted orders
+ok 101 - import is atomic, idempotent against repeated targets and preserves accepted orders
+  ---
+  duration_ms: 1.6782
+  type: 'test'
+  ...
+# Subtest: import cannot erase a saved draft or overwrite a newer Kitchen revision
+ok 102 - import cannot erase a saved draft or overwrite a newer Kitchen revision
+  ---
+  duration_ms: 1.1564
+  type: 'test'
+  ...
+# Subtest: table setup preserves visits, guests, bill handoff, notes and order snapshots
+ok 103 - table setup preserves visits, guests, bill handoff, notes and order snapshots
+  ---
+  duration_ms: 1.0752
+  type: 'test'
+  ...
+# Subtest: explicitly re-reviewed import rows can keep corrections against a new catalog revision
+ok 104 - explicitly re-reviewed import rows can keep corrections against a new catalog revision
+  ---
+  duration_ms: 1.1889
+  type: 'test'
+  ...
+# Subtest: table creation rejects collisions, invalid values and seating below active guest count
+ok 105 - table creation rejects collisions, invalid values and seating below active guest count
+  ---
+  duration_ms: 0.9247
+  type: 'test'
+  ...
+# Subtest: table QR identity is stable across visits and encodes only restaurant and table
+ok 106 - table QR identity is stable across visits and encodes only restaurant and table
+  ---
+  duration_ms: 35.6666
+  type: 'test'
+  ...
+# Subtest: options, imports and table setup survive shared journal replay
+ok 107 - options, imports and table setup survive shared journal replay
+  ---
+  duration_ms: 4.8025
+  type: 'test'
+  ...
+# Subtest: payment requires both checks and sufficient counted cash
+ok 108 - payment requires both checks and sufficient counted cash
+  ---
+  duration_ms: 2.3168
+  type: 'test'
+  ...
+# Subtest: cashier confirmations retain paise and rounded change matches the recorded amount
+ok 109 - cashier confirmations retain paise and rounded change matches the recorded amount
+  ---
+  duration_ms: 1.0944
+  type: 'test'
+  ...
+# Subtest: cash inputs reject extra precision and malformed money without silently rounding
+ok 110 - cash inputs reject extra precision and malformed money without silently rounding
+  ---
+  duration_ms: 0.2745
+  type: 'test'
+  ...
+# Subtest: recorded payment cannot be duplicated and closing is a separate protected step
+ok 111 - recorded payment cannot be duplicated and closing is a separate protected step
+  ---
+  duration_ms: 0.3448
+  type: 'test'
+  ...
+# Subtest: Other payment notes are optional and supplied references are trimmed
+ok 112 - Other payment notes are optional and supplied references are trimmed
+  ---
+  duration_ms: 0.2769
+  type: 'test'
+  ...
+# Subtest: uncertain outcomes prevent retries; failed recording creates no payment
+ok 113 - uncertain outcomes prevent retries; failed recording creates no payment
+  ---
+  duration_ms: 0.2411
+  type: 'test'
+  ...
+# Subtest: stale amounts are rejected and previous payments reduce the balance
+ok 114 - stale amounts are rejected and previous payments reduce the balance
+  ---
+  duration_ms: 0.1708
+  type: 'test'
+  ...
+# Subtest: quantity edits reprice from the unit price and removed items leave the bill
+ok 115 - quantity edits reprice from the unit price and removed items leave the bill
+  ---
+  duration_ms: 1.1559
+  type: 'test'
+  ...
+# Subtest: unavailable items and unverified payment block order creation
+ok 116 - unavailable items and unverified payment block order creation
+  ---
+  duration_ms: 0.2677
+  type: 'test'
+  ...
+# Subtest: paid token creates one order and blocks duplicate submissions
+ok 117 - paid token creates one order and blocks duplicate submissions
+  ---
+  duration_ms: 0.2401
+  type: 'test'
+  ...
+# Subtest: Other token payment notes are optional while receipt verification remains required
+ok 118 - Other token payment notes are optional while receipt verification remains required
+  ---
+  duration_ms: 0.2681
+  type: 'test'
+  ...
+# Subtest: a remembered payment method starts a fresh unverified token draft
+ok 119 - a remembered payment method starts a fresh unverified token draft
+  ---
+  duration_ms: 0.1412
+  type: 'test'
+  ...
+# Subtest: new token drafts retain guest preparation notes
+ok 120 - new token drafts retain guest preparation notes
+  ---
+  duration_ms: 0.115
+  type: 'test'
+  ...
+# Subtest: catalog token charges and payment reprice together after quantity edits
+ok 121 - catalog token charges and payment reprice together after quantity edits
+  ---
+  duration_ms: 0.3292
+  type: 'test'
+  ...
+# Subtest: recorded and uncertain counter amounts retain the reviewed currency precision
+ok 122 - recorded and uncertain counter amounts retain the reviewed currency precision
+  ---
+  duration_ms: 0.3587
+  type: 'test'
+  ...
+# Subtest: uncertain outcomes block retry and failures create neither payment nor order
+ok 123 - uncertain outcomes block retry and failures create neither payment nor order
+  ---
+  duration_ms: 0.2474
+  type: 'test'
+  ...
+# Subtest: dashboard, navigation, and payment mix reconcile to the same fixtures
+ok 124 - dashboard, navigation, and payment mix reconcile to the same fixtures
+  ---
+  duration_ms: 1.4128
+  type: 'test'
+  ...
+# Subtest: waiting queues are oldest first and preview resources have unique identities
+ok 125 - waiting queues are oldest first and preview resources have unique identities
+  ---
+  duration_ms: 0.9325
+  type: 'test'
+  ...
+# Subtest: dashboard queues sort the live projection by bill wait or visit age without mutation
+ok 126 - dashboard queues sort the live projection by bill wait or visit age without mutation
+  ---
+  duration_ms: 0.2832
+  type: 'test'
+  ...
+# Subtest: each record has one stable revision and the matching navigation activity group
+ok 127 - each record has one stable revision and the matching navigation activity group
+  ---
+  duration_ms: 0.25
+  type: 'test'
+  ...
+# Subtest: history and dashboard share today's completed receipts; refund dates and failed attempts stay separate
+ok 128 - history and dashboard share today's completed receipts; refund dates and failed attempts stay separate
+  ---
+  duration_ms: 2.7493
+  type: 'test'
+  ...
+# Subtest: pending payments are excluded; resolving or closing keeps one receipt without charging twice
+ok 129 - pending payments are excluded; resolving or closing keeps one receipt without charging twice
+  ---
+  duration_ms: 0.7359
+  type: 'test'
+  ...
+# Subtest: counter order receipt uses its final edited payment amount and excludes uncertain results
+ok 130 - counter order receipt uses its final edited payment amount and excludes uncertain results
+  ---
+  duration_ms: 0.4541
+  type: 'test'
+  ...
+# Subtest: CSV includes the filtered dataset and safely escapes commas, quotes and formula prefixes
+ok 131 - CSV includes the filtered dataset and safely escapes commas, quotes and formula prefixes
+  ---
+  duration_ms: 0.5769
+  type: 'test'
+  ...
+# Subtest: a retried uncertain payment is new activity while rerenders keep the same revision
+ok 132 - a retried uncertain payment is new activity while rerenders keep the same revision
+  ---
+  duration_ms: 0.6282
+  type: 'test'
+  ...
+# Subtest: settlement and history exports share preparation notes and honor the saved preference
+ok 133 - settlement and history exports share preparation notes and honor the saved preference
+  ---
+  duration_ms: 0.3188
+  type: 'test'
+  ...
+# Subtest: manual orders use catalog prices, retain notes, and enter the visit as Accepted
+ok 134 - manual orders use catalog prices, retain notes, and enter the visit as Accepted
+  ---
+  duration_ms: 1.8386
+  type: 'test'
+  ...
+# Subtest: free, ended, replaced, and settlement-locked visits cannot receive orders
+ok 135 - free, ended, replaced, and settlement-locked visits cannot receive orders
+  ---
+  duration_ms: 0.1645
+  type: 'test'
+  ...
+# Subtest: sold-out, missing, duplicate, malformed, and excessive items fail validation
+ok 136 - sold-out, missing, duplicate, malformed, and excessive items fail validation
+  ---
+  duration_ms: 0.3435
+  type: 'test'
+  ...
+# Subtest: retries return one order, while modified key reuse is rejected
+ok 137 - retries return one order, while modified key reuse is rejected
+  ---
+  duration_ms: 2.2242
+  type: 'test'
+  ...
+# Subtest: offline retry preserves the draft and revalidates availability and visit state
+ok 138 - offline retry preserves the draft and revalidates availability and visit state
+  ---
+  duration_ms: 0.9172
+  type: 'test'
+  ...
+# Subtest: history activity stays separate from workload and renews only for meaningful changes
+ok 139 - history activity stays separate from workload and renews only for meaningful changes
+  ---
+  duration_ms: 2.6946
+  type: 'test'
+  ...
+# Subtest: elapsed clocks and ordering do not generate activity
+ok 140 - elapsed clocks and ordering do not generate activity
+  ---
+  duration_ms: 11.4606
+  type: 'test'
+  ...
+# Subtest: arrivals, delivery transitions, completed requests and bill handoffs create destination activity
+ok 141 - arrivals, delivery transitions, completed requests and bill handoffs create destination activity
+  ---
+  duration_ms: 1.6257
+  type: 'test'
+  ...
+# Subtest: content changes and new visits renew activity without storing note text in revisions
+ok 142 - content changes and new visits renew activity without storing note text in revisions
+  ---
+  duration_ms: 1.2023
+  type: 'test'
+  ...
+# Subtest: undo and repeated completion create distinct request revisions
+ok 143 - undo and repeated completion create distinct request revisions
+  ---
+  duration_ms: 1.9523
+  type: 'test'
+  ...
+# Subtest: clearing and restoring a visit note remain new activity without flagging untouched empty notes
+ok 144 - clearing and restoring a visit note remain new activity without flagging untouched empty notes
+  ---
+  duration_ms: 0.3521
+  type: 'test'
+  ...
+# Subtest: sample menu totals match the catalog and filtering composes search/category/status
+ok 145 - sample menu totals match the catalog and filtering composes search/category/status
+  ---
+  duration_ms: 1.4779
+  type: 'test'
+  ...
+# Subtest: availability changes are immutable and leave existing kitchen tickets untouched
+ok 146 - availability changes are immutable and leave existing kitchen tickets untouched
+  ---
+  duration_ms: 0.7949
+  type: 'test'
+  ...
+# Subtest: bulk changes affect exactly their category and no-ops do not create activity
+ok 147 - bulk changes affect exactly their category and no-ops do not create activity
+  ---
+  duration_ms: 0.29
+  type: 'test'
+  ...
+# Subtest: menu activity uses resource IDs and new revisions only for changed availability
+ok 148 - menu activity uses resource IDs and new revisions only for changed availability
+  ---
+  duration_ms: 1.6182
+  type: 'test'
+  ...
+# Subtest: offline retries never invent a connection or modify tickets, menu, or ordering
+ok 149 - offline retries never invent a connection or modify tickets, menu, or ordering
+  ---
+  duration_ms: 0.9254
+  type: 'test'
+  ...
+# Subtest: edited work and preferences survive connection loss, lock, and explicit recovery
+ok 150 - edited work and preferences survive connection loss, lock, and explicit recovery
+  ---
+  duration_ms: 0.5184
+  type: 'test'
+  ...
+# Subtest: pausing future food submissions does not block existing kitchen preparation
+ok 151 - pausing future food submissions does not block existing kitchen preparation
+  ---
+  duration_ms: 0.1945
+  type: 'test'
+  ...
+# Subtest: locked and ended preview sessions cannot change data; returning preserves the dataset
+ok 152 - locked and ended preview sessions cannot change data; returning preserves the dataset
+  ---
+  duration_ms: 0.1605
+  type: 'test'
+  ...
+# Subtest: attention settings change grouping and filters without creating unread revisions
+ok 153 - attention settings change grouping and filters without creating unread revisions
+  ---
+  duration_ms: 0.3804
+  type: 'test'
+  ...
+# Subtest: queue and menu resets remain independent and do not reset station preferences
+ok 154 - queue and menu resets remain independent and do not reset station preferences
+  ---
+  duration_ms: 0.2513
+  type: 'test'
+  ...
+# Subtest: queue resets preserve revision history so repeated actions remain unseen
+ok 155 - queue resets preserve revision history so repeated actions remain unseen
+  ---
+  duration_ms: 0.9728
+  type: 'test'
+  ...
+# Subtest: menu resets preserve item revisions and unique bulk change IDs
+ok 156 - menu resets preserve item revisions and unique bulk change IDs
+  ---
+  duration_ms: 0.812
+  type: 'test'
+  ...
+# Subtest: kitchen lifecycle requires acceptance and preparation and stops at ready
+ok 157 - kitchen lifecycle requires acceptance and preparation and stops at ready
+  ---
+  duration_ms: 0.9276
+  type: 'test'
+  ...
+# Subtest: rejection needs a reason, retains its context, and leaves active counts
+ok 158 - rejection needs a reason, retains its context, and leaves active counts
+  ---
+  duration_ms: 0.3969
+  type: 'test'
+  ...
+# Subtest: queue views sort accurately, include accepted preparation, and preserve fixtures
+ok 159 - queue views sort accurately, include accepted preparation, and preserve fixtures
+  ---
+  duration_ms: 0.4351
+  type: 'test'
+  ...
+# Subtest: time and sorting do not renew activity; a transition creates only its next revision
+ok 160 - time and sorting do not renew activity; a transition creates only its next revision
+  ---
+  duration_ms: 0.3888
+  type: 'test'
+  ...
+# Subtest: guest acceptance, kitchen preparation, delivery, and bill inclusion share one order
+ok 161 - guest acceptance, kitchen preparation, delivery, and bill inclusion share one order
+  ---
+  duration_ms: 10.5154
+  type: 'test'
+  ...
+# Subtest: floor manual orders and cashier-confirmed tokens enter kitchen Accepted exactly once
+ok 162 - floor manual orders and cashier-confirmed tokens enter kitchen Accepted exactly once
+  ---
+  duration_ms: 8.7471
+  type: 'test'
+  ...
+# Subtest: one catalog drives availability and reset revisions preserve unread changes
+ok 163 - one catalog drives availability and reset revisions preserve unread changes
+  ---
+  duration_ms: 5.2428
+  type: 'test'
+  ...
+# Subtest: pause blocks new submissions while preserving kitchen work, service, and started payments
+ok 164 - pause blocks new submissions while preserving kitchen work, service, and started payments
+  ---
+  duration_ms: 2.2611
+  type: 'test'
+  ...
+# Subtest: shared replay restores kitchen changes and excludes closed-visit tickets and stale delivery
+ok 165 - shared replay restores kitchen changes and excludes closed-visit tickets and stale delivery
+  ---
+  duration_ms: 9.2519
+  type: 'test'
+  ...
+# Subtest: one canonical table visit and total is used by floor and cashier
+ok 166 - one canonical table visit and total is used by floor and cashier
+  ---
+  duration_ms: 1.7446
+  type: 'test'
+  ...
+# Subtest: Floor handoff names unresolved counter work and links to the responsible Cashier token
+ok 167 - Floor handoff names unresolved counter work and links to the responsible Cashier token
+  ---
+  duration_ms: 3.0214
+  type: 'test'
+  ...
+# Subtest: Floor handoff directs unfinished checkout and empty visits to Cashier without locking them
+ok 168 - Floor handoff directs unfinished checkout and empty visits to Cashier without locking them
+  ---
+  duration_ms: 1.5175
+  type: 'test'
+  ...
+# Subtest: customer order, service request, floor handoff, cashier settlement and closure share one visit
+ok 169 - customer order, service request, floor handoff, cashier settlement and closure share one visit
+  ---
+  duration_ms: 12.2737
+  type: 'test'
+  ...
+# Subtest: staff and guest orders use identical prices, service fee and tax
+ok 170 - staff and guest orders use identical prices, service fee and tax
+  ---
+  duration_ms: 1.8915
+  type: 'test'
+  ...
+# Subtest: cashier owns counter-order creation, edits reprice, retries cannot duplicate it
+ok 171 - cashier owns counter-order creation, edits reprice, retries cannot duplicate it
+  ---
+  duration_ms: 5.7956
+  type: 'test'
+  ...
+# Subtest: prepayments reduce the bill balance and a fully paid visit closes without a second payment
+ok 172 - prepayments reduce the bill balance and a fully paid visit closes without a second payment
+  ---
+  duration_ms: 3.1171
+  type: 'test'
+  ...
+# Subtest: unpaid closure and stale amounts are rejected, and old visits cannot submit requests
+ok 173 - unpaid closure and stale amounts are rejected, and old visits cannot submit requests
+  ---
+  duration_ms: 1.1623
+  type: 'test'
+  ...
+# Subtest: two role stores synchronize without losing independent actions; refresh replays once
+ok 174 - two role stores synchronize without losing independent actions; refresh replays once
+  ---
+  duration_ms: 4.1149
+  type: 'test'
+  ...
+# Subtest: blocked storage retains a usable in-memory preview
+ok 175 - blocked storage retains a usable in-memory preview
+  ---
+  duration_ms: 0.6863
+  type: 'test'
+  ...
+# Subtest: actual guest adapters wait for floor/cashier and reset into an isolated new visit
+ok 176 - actual guest adapters wait for floor/cashier and reset into an isolated new visit
+  ---
+  duration_ms: 4.0069
+  type: 'test'
+  ...
+# Subtest: the standalone checkout gallery does not mutate the shared restaurant
+ok 177 - the standalone checkout gallery does not mutate the shared restaurant
+  ---
+  duration_ms: 0.5177
+  type: 'test'
+  ...
+# Subtest: unfinished online checkout blocks final billing until its paid order is submitted
+ok 178 - unfinished online checkout blocks final billing until its paid order is submitted
+  ---
+  duration_ms: 0.8
+  type: 'test'
+  ...
+# Subtest: bill activity revisions reflect content changes, not elapsed time or rerenders
+ok 179 - bill activity revisions reflect content changes, not elapsed time or rerenders
+  ---
+  duration_ms: 1.2097
+  type: 'test'
+  ...
+# Subtest: uncertain counter retry clears its prior result and refresh retains one final receipt
+ok 180 - uncertain counter retry clears its prior result and refresh retains one final receipt
+  ---
+  duration_ms: 3.0411
+  type: 'test'
+  ...
+# Subtest: counter orders preserve guest and item notes after cashier edits and refresh
+ok 181 - counter orders preserve guest and item notes after cashier edits and refresh
+  ---
+  duration_ms: 2.9128
+  type: 'test'
+  ...
+# Subtest: bill and online receipt notes keep order and visit boundaries
+ok 182 - bill and online receipt notes keep order and visit boundaries
+  ---
+  duration_ms: 1.0374
+  type: 'test'
+  ...
+# Subtest: canceling an unpaid unavailable token unblocks the bill without a payment or order
+ok 183 - canceling an unpaid unavailable token unblocks the bill without a payment or order
+  ---
+  duration_ms: 1.4435
+  type: 'test'
+  ...
+# Subtest: pending and paid tokens cannot be canceled, including a stale cancellation
+ok 184 - pending and paid tokens cannot be canceled, including a stale cancellation
+  ---
+  duration_ms: 0.9804
+  type: 'test'
+  ...
+# Subtest: token cancellation survives refresh and reaches the guest without reusing the token
+ok 185 - token cancellation survives refresh and reaches the guest without reusing the token
+  ---
+  duration_ms: 3.5185
+  type: 'test'
+  ...
+# Subtest: a stale second cashier cannot replace a paid or pending token's draft or payment
+ok 186 - a stale second cashier cannot replace a paid or pending token's draft or payment
+  ---
+  duration_ms: 4.9107
+  type: 'test'
+  ...
+# Subtest: locked pending tokens still support confirmation or a verified reset before retry
+ok 187 - locked pending tokens still support confirmation or a verified reset before retry
+  ---
+  duration_ms: 0.8365
+  type: 'test'
+  ...
+# Subtest: customer payment labels agree with rejected-order charges and retain completed refunds
+ok 188 - customer payment labels agree with rejected-order charges and retain completed refunds
+  ---
+  duration_ms: 5.7118
+  type: 'test'
+  ...
+# Subtest: customer prepayments keep their own method when a later bill uses another method
+ok 189 - customer prepayments keep their own method when a later bill uses another method
+  ---
+  duration_ms: 4.895
+  type: 'test'
+  ...
+# Subtest: paid closure rejects newly arrived service work in stale tabs and records one searchable history event
+ok 190 - paid closure rejects newly arrived service work in stale tabs and records one searchable history event
+  ---
+  duration_ms: 12.6396
+  type: 'test'
+  ...
+# Subtest: gallery ordering links and feedback destinations stay isolated during actual guest actions
+ok 191 - gallery ordering links and feedback destinations stay isolated during actual guest actions
+  ---
+  duration_ms: 4.5982
+  type: 'test'
+  ...
+# Subtest: Cashier can close an unused visit without payment and replay cannot close its replacement
+ok 192 - Cashier can close an unused visit without payment and replay cannot close its replacement
+  ---
+  duration_ms: 2.9832
+  type: 'test'
+  ...
+# Subtest: unused visit closure protects outstanding orders, service work, checkout, tokens and payments
+ok 193 - unused visit closure protects outstanding orders, service work, checkout, tokens and payments
+  ---
+  duration_ms: 1.3997
+  type: 'test'
+  ...
+# Subtest: bill reopening preserves the visit and creates new activity for each explicit request cycle
+ok 194 - bill reopening preserves the visit and creates new activity for each explicit request cycle
+  ---
+  duration_ms: 4.6279
+  type: 'test'
+  ...
+# Subtest: only an unchanged unpaid settlement can reopen; orders and notes survive
+ok 195 - only an unchanged unpaid settlement can reopen; orders and notes survive
+  ---
+  duration_ms: 1.0298
+  type: 'test'
+  ...
+# Subtest: a stale cashier cannot replace a pending bill payment and replay retains its identity
+ok 196 - a stale cashier cannot replace a pending bill payment and replay retains its identity
+  ---
+  duration_ms: 2.3404
+  type: 'test'
+  ...
+# Subtest: a verified unpaid reset unlocks a pending bill; stale reset cannot erase a newer payment
+ok 197 - a verified unpaid reset unlocks a pending bill; stale reset cannot erase a newer payment
+  ---
+  duration_ms: 1.4833
+  type: 'test'
+  ...
+# Subtest: an unfinished guest checkout survives a lost tab with the original lines, notes and payment
+ok 198 - an unfinished guest checkout survives a lost tab with the original lines, notes and payment
+  ---
+  duration_ms: 1.8393
+  type: 'test'
+  ...
+# Subtest: cashier can explicitly resolve old checkouts without saved details but cannot clear paid checkouts
+ok 199 - cashier can explicitly resolve old checkouts without saved details but cannot clear paid checkouts
+  ---
+  duration_ms: 0.8976
+  type: 'test'
+  ...
+# Subtest: customer service badges renew on Complete, Undo and Complete without renewing on ordinary reads
+ok 200 - customer service badges renew on Complete, Undo and Complete without renewing on ordinary reads
+  ---
+  duration_ms: 1.8086
+  type: 'test'
+  ...
+# Subtest: a waiting counter token revalidates kitchen availability before its first payment
+ok 201 - a waiting counter token revalidates kitchen availability before its first payment
+  ---
+  duration_ms: 1.6867
+  type: 'test'
+  ...
+# Subtest: reads survive refresh and do not acknowledge later revisions
+ok 202 - reads survive refresh and do not acknowledge later revisions
+  ---
+  duration_ms: 1.1974
+  type: 'test'
+  ...
+# Subtest: scope isolates restaurant, user, role, and environment
+ok 203 - scope isolates restaurant, user, role, and environment
+  ---
+  duration_ms: 0.3817
+  type: 'test'
+  ...
+# Subtest: two tabs merge acknowledgements without losing concurrent reads
+ok 204 - two tabs merge acknowledgements without losing concurrent reads
+  ---
+  duration_ms: 0.858
+  type: 'test'
+  ...
+# Subtest: blocked storage falls back to memory and repeated reads do not emit
+ok 205 - blocked storage falls back to memory and repeated reads do not emit
+  ---
+  duration_ms: 0.2755
+  type: 'test'
+  ...
+# Subtest: reads made while a tab was unmounted are refreshed on subscription
+ok 206 - reads made while a tab was unmounted are refreshed on subscription
+  ---
+  duration_ms: 0.2661
+  type: 'test'
+  ...
+# Subtest: hover, focus, scrolling and elapsed time never acknowledge a record
+ok 207 - hover, focus, scrolling and elapsed time never acknowledge a record
+  ---
+  duration_ms: 1.2997
+  type: 'test'
+  ...
+# Subtest: clicking a record or badge acknowledges exactly the captured revision
+ok 208 - clicking a record or badge acknowledges exactly the captured revision
+  ---
+  duration_ms: 0.5201
+  type: 'test'
+  ...
+# Subtest: unmounting removes the click acknowledgement
+ok 209 - unmounting removes the click acknowledgement
+  ---
+  duration_ms: 0.1898
+  type: 'test'
+  ...
+# Subtest: idle timeout renews on user activity and expires only once
+ok 210 - idle timeout renews on user activity and expires only once
+  ---
+  duration_ms: 1.9967
+  type: 'test'
+  ...
+# Subtest: returning from a suspended tab checks the deadline without renewing it
+ok 211 - returning from a suspended tab checks the deadline without renewing it
+  ---
+  duration_ms: 0.4415
+  type: 'test'
+  ...
+# Subtest: cleanup cancels locking and removes activity listeners
+ok 212 - cleanup cancels locking and removes activity listeners
+  ---
+  duration_ms: 0.2404
+  type: 'test'
+  ...
+1..212
+# tests 212
+# suites 0
+# pass 212
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1736.6252

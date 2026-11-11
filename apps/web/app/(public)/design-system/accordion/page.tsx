@@ -1,5 +1,9 @@
+import { pageMetadata } from "@/lib/page-metadata";
+
 import { AccordionExamples } from "@/components/design-system/accordion-examples";
 import { DesignSystemNav } from "@/components/design-system-nav";
+
+export const metadata = pageMetadata("Accordions", "Design system");
 
 export default function AccordionPage() {
   return (

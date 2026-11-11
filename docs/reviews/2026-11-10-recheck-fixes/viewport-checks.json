@@ -1,0 +1,194 @@
+[
+  {
+    "url": "/r/spice-garden",
+    "w": 360,
+    "h": 800,
+    "width": 360,
+    "scroll": 360
+  },
+  {
+    "url": "/r/spice-garden/cart",
+    "w": 360,
+    "h": 800,
+    "width": 360,
+    "scroll": 360
+  },
+  {
+    "url": "/r/spice-garden/items/paneer-tikka",
+    "w": 360,
+    "h": 800,
+    "width": 360,
+    "scroll": 360
+  },
+  {
+    "url": "/r/spice-garden/request-service",
+    "w": 360,
+    "h": 800,
+    "width": 360,
+    "scroll": 360
+  },
+  {
+    "url": "/r/spice-garden",
+    "w": 390,
+    "h": 844,
+    "width": 390,
+    "scroll": 390
+  },
+  {
+    "url": "/r/spice-garden/cart",
+    "w": 390,
+    "h": 844,
+    "width": 390,
+    "scroll": 390
+  },
+  {
+    "url": "/r/spice-garden/items/paneer-tikka",
+    "w": 390,
+    "h": 844,
+    "width": 390,
+    "scroll": 390
+  },
+  {
+    "url": "/r/spice-garden/request-service",
+    "w": 390,
+    "h": 844,
+    "width": 390,
+    "scroll": 390
+  },
+  {
+    "url": "/r/spice-garden",
+    "w": 430,
+    "h": 932,
+    "width": 430,
+    "scroll": 430
+  },
+  {
+    "url": "/r/spice-garden/cart",
+    "w": 430,
+    "h": 932,
+    "width": 430,
+    "scroll": 430
+  },
+  {
+    "url": "/r/spice-garden/items/paneer-tikka",
+    "w": 430,
+    "h": 932,
+    "width": 430,
+    "scroll": 430
+  },
+  {
+    "url": "/r/spice-garden/request-service",
+    "w": 430,
+    "h": 932,
+    "width": 430,
+    "scroll": 430
+  },
+  {
+    "url": "/r/spice-garden",
+    "w": 768,
+    "h": 1024,
+    "width": 768,
+    "scroll": 768
+  },
+  {
+    "url": "/r/spice-garden/cart",
+    "w": 768,
+    "h": 1024,
+    "width": 768,
+    "scroll": 768
+  },
+  {
+    "url": "/r/spice-garden/items/paneer-tikka",
+    "w": 768,
+    "h": 1024,
+    "width": 768,
+    "scroll": 768
+  },
+  {
+    "url": "/r/spice-garden/request-service",
+    "w": 768,
+    "h": 1024,
+    "width": 768,
+    "scroll": 768
+  },
+  {
+    "url": "/r/spice-garden",
+    "w": 820,
+    "h": 1180,
+    "width": 820,
+    "scroll": 820
+  },
+  {
+    "url": "/r/spice-garden/cart",
+    "w": 820,
+    "h": 1180,
+    "width": 820,
+    "scroll": 820
+  },
+  {
+    "url": "/r/spice-garden/items/paneer-tikka",
+    "w": 820,
+    "h": 1180,
+    "width": 820,
+    "scroll": 820
+  },
+  {
+    "url": "/r/spice-garden/request-service",
+    "w": 820,
+    "h": 1180,
+    "width": 820,
+    "scroll": 820
+  },
+  {
+    "url": "/r/spice-garden",
+    "w": 1440,
+    "h": 900,
+    "width": 1440,
+    "scroll": 1440
+  },
+  {
+    "url": "/r/spice-garden/cart",
+    "w": 1440,
+    "h": 900,
+    "width": 1440,
+    "scroll": 1440
+  },
+  {
+    "url": "/r/spice-garden/items/paneer-tikka",
+    "w": 1440,
+    "h": 900,
+    "width": 1440,
+    "scroll": 1440
+  },
+  {
+    "url": "/r/spice-garden/request-service",
+    "w": 1440,
+    "h": 900,
+    "width": 1440,
+    "scroll": 1440
+  },
+  {
+    "url": "/cashier",
+    "zoom": "200%",
+    "width": 390,
+    "scroll": 390
+  },
+  {
+    "url": "/floor-staff",
+    "zoom": "200%",
+    "width": 390,
+    "scroll": 390
+  },
+  {
+    "url": "/kitchen",
+    "zoom": "200%",
+    "width": 390,
+    "scroll": 390
+  },
+  {
+    "url": "/r/spice-garden/cart",
+    "zoom": "200%",
+    "width": 390,
+    "scroll": 390
+  }
+]

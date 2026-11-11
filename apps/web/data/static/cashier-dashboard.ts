@@ -1,7 +1,13 @@
+import type { Checkout } from "../../lib/customer-checkout";
 // One fixed design snapshot. No live arrivals, changing revisions, or payment commands.
 export const cashierSnapshotLabel = "12:24 PM";
 
 export type CashierPreviewRecord = {
+  checkout?: Checkout;
+  unavailableItemIds?: readonly string[];
+  pricing?: "catalog";
+  previousPaid?: number;
+  billRequested?: boolean;
   id: string;
   revision: string;
   kind: "bill" | "token" | "unpaid";
@@ -9,8 +15,17 @@ export type CashierPreviewRecord = {
   visit: string;
   orders: number;
   minutes: number;
+  visitMinutes?: number;
   note: string;
-  items: readonly { name: string; quantity: number; amount: number }[];
+  preparationNotes?: readonly string[];
+  items: readonly {
+    lineId?: string;
+    selectedOptions?: Checkout["lines"][number]["selectedOptions"];
+    name: string;
+    quantity: number;
+    amount: number;
+    instructions?: string;
+  }[];
   charges: number;
 };
 
@@ -330,13 +345,7 @@ export function cashierRecordTotal(record: CashierPreviewRecord) {
   return record.items.reduce((sum, item) => sum + item.amount, record.charges);
 }
 
-export function cashierMoney(amount: number) {
-  return new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 0,
-  }).format(amount);
-}
+export { formatMoney as cashierMoney } from "@workspace/ui/lib/currency";
 
 // Local cutouts for the cashier token preview. Drinks and fries use standalone
 // transparent PNGs; the sprite is retained only for burger and wrap thumbnails.

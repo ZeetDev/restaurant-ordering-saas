@@ -2,6 +2,7 @@
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import {
@@ -42,22 +43,22 @@ import { Notice } from "@workspace/ui/components/notice";
 import { SlidingNumber } from "@workspace/ui/components/sliding-number";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 import { Textarea } from "@workspace/ui/components/textarea";
+import { formatMoney } from "@workspace/ui/lib/currency";
+
+import { billableOrderTotal } from "@/lib/order-pricing";
+import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
 
 import { useFloorStaffPreview } from "@/components/floor-staff/floor-staff-preview-provider";
 import { FloorOrderItems } from "@/components/floor-staff/floor-staff-service-shared";
 import { FloorStaffTableCard } from "@/components/floor-staff/floor-staff-table-card";
+import { PreviewReference } from "@/components/preview-reference";
 
 import { floorBillHandoffImage } from "@/data/static/floor-staff";
 import type { FloorTable } from "@/data/static/floor-staff-dashboard";
 
 import { FloorActivityBadge } from "./floor-staff-activity";
 
-const rupees = (value: number) =>
-  new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 0,
-  }).format(value);
+const rupees = formatMoney;
 type TableFilter = "all" | "attention" | "free" | "bills";
 type StatusTone = "neutral" | "success" | "warning" | "info";
 
@@ -196,6 +197,7 @@ function VisitDetail({ table }: { table: FloorTable }) {
     completeRequest,
     feedback,
     handoffBill,
+    handoffIssue,
     saveNote,
     startVisit,
     noteDrafts,
@@ -204,15 +206,19 @@ function VisitDetail({ table }: { table: FloorTable }) {
   const [confirmBill, setConfirmBill] = useState(false);
   const [handoffError, setHandoffError] = useState("");
   const note = noteDrafts[table.number] ?? table.note;
-  const [guests, setGuests] = useState("2");
+  const guestRule = useRestaurantPreview().adminSetupDrafts.rules.value.guestCount;
+  const [guests, setGuests] = useState(
+    guestRule === "table-seats" ? String(table.seats) : String(Math.min(2, table.seats)),
+  );
   const tableOrders = orders.filter((order) => order.table === table.number);
   const tableRequests = requests.filter(
     (request) => request.table === table.number && !request.completed,
   );
-  const total = tableOrders.reduce((sum, order) => sum + order.total, 0);
-  const unserved = tableOrders.some((order) => order.status !== "Served");
+  const total = billableOrderTotal(tableOrders);
+  const unserved = tableOrders.some((order) => !["Served", "Rejected"].includes(order.status));
   const guestCount = Number(guests);
   const invalidGuests = !Number.isInteger(guestCount) || guestCount < 1 || guestCount > table.seats;
+  const blocker = handoffIssue(table.number);
 
   return (
     <>
@@ -236,6 +242,19 @@ function VisitDetail({ table }: { table: FloorTable }) {
       {!online && (
         <Notice tone="warning" icon={<IconWifiOff className="size-4" />}>
           You’re offline. Your visit and draft note are preserved. Reconnect to continue.
+        </Notice>
+      )}
+      {table.visitId && table.bill !== "settling" && blocker && (
+        <Notice tone="warning" title="Before bill handoff">
+          <p>{blocker.message}</p>
+          <Button
+            variant="link"
+            className="h-auto min-h-11 max-w-full py-3 whitespace-normal"
+            nativeButton={false}
+            render={<Link href={blocker.href} />}
+          >
+            {blocker.action}
+          </Button>
         </Notice>
       )}
       {confirmBill ? (
@@ -262,15 +281,11 @@ function VisitDetail({ table }: { table: FloorTable }) {
               Go back
             </Button>
             <Button
-              disabled={
-                !online || unserved || tableOrders.length === 0 || table.bill === "settling"
-              }
+              disabled={!online || !!blocker || table.bill === "settling"}
               onClick={() => {
-                if (handoffBill(table.number)) setConfirmBill(false);
-                else
-                  setHandoffError(
-                    "This bill could not be handed off. Check your connection and serve outstanding orders, then try again.",
-                  );
+                const message = handoffBill(table.number);
+                setHandoffError(message ?? "");
+                if (!message) setConfirmBill(false);
               }}
             >
               Confirm handoff <IconArrowRight aria-hidden="true" />
@@ -279,8 +294,13 @@ function VisitDetail({ table }: { table: FloorTable }) {
         </>
       ) : !table.visitId ? (
         <>
-          <Notice icon={<IconTable className="size-4" />} title="No active visit">
-            Start a visit before adding food orders to this table.
+          <Notice
+            icon={<IconTable className="size-4" />}
+            title={table.enabled === false ? "Table disabled" : "No active visit"}
+          >
+            {table.enabled === false
+              ? "An Admin has disabled new visits on this table. Existing visits can still finish service."
+              : "Start a visit before adding food orders to this table."}
           </Notice>
           <div>
             <label htmlFor="visit-guests" className="text-sm font-semibold">
@@ -306,7 +326,7 @@ function VisitDetail({ table }: { table: FloorTable }) {
             </p>
           </div>
           <Button
-            disabled={!online || invalidGuests}
+            disabled={!online || invalidGuests || table.enabled === false}
             onClick={() => {
               if (startVisit(table.number, guestCount))
                 router.push(`/floor-staff/tables/${table.number}`);
@@ -349,7 +369,9 @@ function VisitDetail({ table }: { table: FloorTable }) {
                 {tableOrders.map((order) => (
                   <li key={order.id} className="space-y-2 py-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-sm font-semibold">#{order.id}</span>
+                      <span className="text-sm font-semibold">
+                        #<PreviewReference id={order.id} />
+                      </span>
                       <Badge
                         size="lg"
                         variant={
@@ -363,7 +385,7 @@ function VisitDetail({ table }: { table: FloorTable }) {
                         {order.status}
                       </Badge>
                     </div>
-                    <FloorOrderItems items={order.items} />
+                    <FloorOrderItems items={order.items} lines={order.customerOrder?.lines} />
                     {order.note && (
                       <p className="text-xs/5 text-muted-foreground">Note: {order.note}</p>
                     )}
@@ -470,7 +492,7 @@ function VisitDetail({ table }: { table: FloorTable }) {
               <Button
                 className="w-full"
                 variant="outline"
-                disabled={!online || unserved || tableOrders.length === 0}
+                disabled={!online || !!blocker}
                 aria-describedby={unserved ? "handoff-help" : undefined}
                 onClick={() => {
                   setHandoffError("");
@@ -522,7 +544,7 @@ export function FloorStaffDashboard() {
     setSelected(number);
   };
   const active = tables.filter((table) => table.visitId).length;
-  const free = tables.length - active;
+  const free = tables.filter((table) => !table.visitId && table.enabled !== false).length;
   const bills = tables
     .filter((table) => table.bill === "requested")
     .sort((a, b) => (b.billRequestedMinutes ?? 0) - (a.billRequestedMinutes ?? 0));
@@ -547,7 +569,7 @@ export function FloorStaffDashboard() {
   const visibleTables = tables.filter(
     (table) =>
       (filter === "all" ||
-        (filter === "free" && !table.visitId) ||
+        (filter === "free" && !table.visitId && table.enabled !== false) ||
         (filter === "attention" && needsAction(table)) ||
         (filter === "bills" && table.bill === "requested")) &&
       (!normalizedSearch ||
@@ -641,12 +663,14 @@ export function FloorStaffDashboard() {
         <div className="grid gap-(--space-xl) min-[1600px]:grid-cols-3 sm:grid-cols-2">
           {visibleTables.map((table) => {
             const tableOrders = orders.filter((order) => order.table === table.number);
-            const total = tableOrders.reduce((sum, order) => sum + order.total, 0);
+            const total = billableOrderTotal(tableOrders);
             const ready = tableOrders.some((order) => order.status === "Ready");
             const pickedUp = tableOrders.some((order) => order.status === "Picked up");
             const request = openRequests.find((entry) => entry.table === table.number);
             const status = !table.visitId
-              ? "Free"
+              ? table.enabled === false
+                ? "Disabled"
+                : "Free"
               : table.bill === "settling"
                 ? "With cashier"
                 : table.bill === "requested"
@@ -710,7 +734,7 @@ export function FloorStaffDashboard() {
       )}
       <section
         aria-label="Floor summary"
-        className="grid grid-cols-2 gap-(--space-xl) xl:grid-cols-4"
+        className="grid grid-cols-2 gap-3 sm:gap-(--space-xl) xl:grid-cols-4"
       >
         {[
           {
@@ -768,12 +792,12 @@ export function FloorStaffDashboard() {
               else if (metric.target === "bills") router.push("/floor-staff/bill-handoff");
               else goToTables(metric.target as TableFilter);
             }}
-            className={`h-auto min-h-28 items-center justify-start gap-4 rounded-card p-4 text-left whitespace-normal sm:p-5 ${metric.surface}`}
+            className={`grid h-auto min-h-28 grid-cols-[minmax(0,1fr)] items-start justify-start gap-2 rounded-card p-3 text-left whitespace-normal sm:flex sm:items-center sm:gap-4 sm:p-5 ${metric.surface}`}
             style={{ borderRadius: "var(--radius-card)" }}
           >
             <span
               aria-hidden="true"
-              className={`grid size-11 shrink-0 place-items-center rounded-inset ring-1 ${metric.iconStyle}`}
+              className={`hidden size-11 shrink-0 place-items-center rounded-inset ring-1 sm:grid ${metric.iconStyle}`}
             >
               <metric.icon className="size-5" stroke={1.8} />
             </span>
@@ -938,10 +962,16 @@ export function FloorStaffDashboard() {
                       >
                         Table {order.table}
                       </Button>
-                      <span className="text-xs font-semibold tabular-nums">#{order.id}</span>
+                      <span className="text-xs font-semibold tabular-nums">
+                        #<PreviewReference id={order.id} />
+                      </span>
                       <FloorActivityBadge id={`order:${order.id}`} interactive />
                     </div>
-                    <FloorOrderItems items={order.items} className="mt-2" />
+                    <FloorOrderItems
+                      items={order.items}
+                      lines={order.customerOrder?.lines}
+                      className="mt-2"
+                    />
                     {order.note && (
                       <p className="mt-1 text-xs/5 text-muted-foreground">Note: {order.note}</p>
                     )}
@@ -1073,9 +1103,9 @@ export function FloorStaffDashboard() {
                         </p>
                         <p className="mt-1 text-xs text-muted-foreground tabular-nums">
                           {rupees(
-                            orders
-                              .filter((order) => order.table === table.number)
-                              .reduce((sum, order) => sum + order.total, 0),
+                            billableOrderTotal(
+                              orders.filter((order) => order.table === table.number),
+                            ),
                           )}
                         </p>
                       </div>

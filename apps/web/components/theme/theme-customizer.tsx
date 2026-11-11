@@ -1,5 +1,7 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
+
 import { useTheme } from "next-themes";
 import type { CSSProperties } from "react";
 
@@ -12,12 +14,17 @@ const modeOptions = [
   { id: "dark", name: "Dark" },
 ] as const;
 
+const subscribeToHydration = () => () => {};
+const getHydrated = () => true;
+const getServerHydrated = () => false;
+
 export function ThemeCustomizer() {
+  const hydrated = useSyncExternalStore(subscribeToHydration, getHydrated, getServerHydrated);
   const { theme, resolvedTheme, setTheme } = useTheme();
   const { colorTheme, setColorTheme } = useColorTheme();
-  const selectedMode = theme ?? "system";
+  const selectedMode = hydrated ? (theme ?? "system") : "system";
   const modeLabel =
-    selectedMode === "system" && resolvedTheme
+    hydrated && selectedMode === "system" && resolvedTheme
       ? `System (${resolvedTheme === "dark" ? "dark" : "light"})`
       : modeOptions.find((option) => option.id === selectedMode)?.name;
 

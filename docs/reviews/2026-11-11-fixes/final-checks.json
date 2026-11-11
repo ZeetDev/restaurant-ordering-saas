@@ -1,0 +1,249 @@
+{
+  "routes": [
+    {
+      "route": "/admin",
+      "width": 390,
+      "status": 200,
+      "scroll": 390,
+      "broken": []
+    },
+    {
+      "route": "/admin",
+      "width": 1440,
+      "status": 200,
+      "scroll": 1440,
+      "broken": []
+    },
+    {
+      "route": "/admin/menu",
+      "width": 390,
+      "status": 200,
+      "scroll": 390,
+      "broken": []
+    },
+    {
+      "route": "/admin/menu",
+      "width": 1440,
+      "status": 200,
+      "scroll": 1440,
+      "broken": []
+    },
+    {
+      "route": "/admin/tables",
+      "width": 390,
+      "status": 200,
+      "scroll": 390,
+      "broken": []
+    },
+    {
+      "route": "/admin/tables",
+      "width": 1440,
+      "status": 200,
+      "scroll": 1440,
+      "broken": []
+    },
+    {
+      "route": "/floor-staff",
+      "width": 390,
+      "status": 200,
+      "scroll": 390,
+      "broken": []
+    },
+    {
+      "route": "/floor-staff",
+      "width": 1440,
+      "status": 200,
+      "scroll": 1440,
+      "broken": []
+    },
+    {
+      "route": "/floor-staff/ready-to-serve",
+      "width": 390,
+      "status": 200,
+      "scroll": 390,
+      "broken": []
+    },
+    {
+      "route": "/floor-staff/ready-to-serve",
+      "width": 1440,
+      "status": 200,
+      "scroll": 1440,
+      "broken": []
+    },
+    {
+      "route": "/floor-staff/tables/7",
+      "width": 390,
+      "status": 200,
+      "scroll": 390,
+      "broken": []
+    },
+    {
+      "route": "/floor-staff/tables/7",
+      "width": 1440,
+      "status": 200,
+      "scroll": 1440,
+      "broken": []
+    },
+    {
+      "route": "/floor-staff/bill-handoff",
+      "width": 390,
+      "status": 200,
+      "scroll": 390,
+      "broken": []
+    },
+    {
+      "route": "/floor-staff/bill-handoff",
+      "width": 1440,
+      "status": 200,
+      "scroll": 1440,
+      "broken": []
+    },
+    {
+      "route": "/floor-staff/manual-order",
+      "width": 390,
+      "status": 200,
+      "scroll": 390,
+      "broken": []
+    },
+    {
+      "route": "/floor-staff/manual-order",
+      "width": 1440,
+      "status": 200,
+      "scroll": 1440,
+      "broken": []
+    },
+    {
+      "route": "/cashier",
+      "width": 390,
+      "status": 200,
+      "scroll": 390,
+      "broken": []
+    },
+    {
+      "route": "/cashier",
+      "width": 1440,
+      "status": 200,
+      "scroll": 1440,
+      "broken": []
+    },
+    {
+      "route": "/cashier/bill-requests",
+      "width": 390,
+      "status": 200,
+      "scroll": 390,
+      "broken": []
+    },
+    {
+      "route": "/cashier/bill-requests",
+      "width": 1440,
+      "status": 200,
+      "scroll": 1440,
+      "broken": []
+    },
+    {
+      "route": "/cashier/counter-tokens",
+      "width": 390,
+      "status": 200,
+      "scroll": 390,
+      "broken": []
+    },
+    {
+      "route": "/cashier/counter-tokens",
+      "width": 1440,
+      "status": 200,
+      "scroll": 1440,
+      "broken": []
+    },
+    {
+      "route": "/kitchen",
+      "width": 390,
+      "status": 200,
+      "scroll": 390,
+      "broken": []
+    },
+    {
+      "route": "/kitchen",
+      "width": 1440,
+      "status": 200,
+      "scroll": 1440,
+      "broken": []
+    },
+    {
+      "route": "/r/spice-garden/cart",
+      "width": 390,
+      "status": 200,
+      "scroll": 390,
+      "broken": []
+    },
+    {
+      "route": "/r/spice-garden/cart",
+      "width": 1440,
+      "status": 200,
+      "scroll": 1440,
+      "broken": []
+    }
+  ],
+  "enlargedText": [
+    {
+      "route": "/admin",
+      "width": 360,
+      "scroll": 360,
+      "font": "32px"
+    },
+    {
+      "route": "/admin",
+      "width": 390,
+      "scroll": 390,
+      "font": "32px"
+    },
+    {
+      "route": "/admin",
+      "width": 430,
+      "scroll": 430,
+      "font": "32px"
+    },
+    {
+      "route": "/admin",
+      "width": 768,
+      "scroll": 768,
+      "font": "32px"
+    },
+    {
+      "route": "/admin",
+      "width": 1440,
+      "scroll": 1440,
+      "font": "32px"
+    },
+    {
+      "route": "/cashier",
+      "width": 360,
+      "scroll": 360,
+      "font": "32px"
+    },
+    {
+      "route": "/cashier",
+      "width": 390,
+      "scroll": 390,
+      "font": "32px"
+    },
+    {
+      "route": "/cashier",
+      "width": 430,
+      "scroll": 430,
+      "font": "32px"
+    },
+    {
+      "route": "/cashier",
+      "width": 768,
+      "scroll": 768,
+      "font": "32px"
+    },
+    {
+      "route": "/cashier",
+      "width": 1440,
+      "scroll": 1440,
+      "font": "32px"
+    }
+  ],
+  "pageErrors": []
+}

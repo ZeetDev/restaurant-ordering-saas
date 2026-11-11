@@ -3,6 +3,8 @@ import { cashierBillRequests, cashierTokenFoodImages } from "./cashier-dashboard
 // Design fixtures only. These are the same visits and amounts as the dashboard.
 export const cashierRequestedBills = cashierBillRequests.map((bill, index) => ({
   ...bill,
+  // Sample visit duration is separate from the time since the bill request.
+  visitMinutes: bill.minutes + 30,
   source: index % 2 === 0 ? "Guest" : "Floor staff",
   requestedAt: `12:${String(24 - bill.minutes).padStart(2, "0")} PM`,
   requestedBy: index % 2 === 0 ? `Guest at Table ${bill.table}` : "Priya · Floor staff",

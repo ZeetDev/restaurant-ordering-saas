@@ -20,6 +20,7 @@ import { useActivity, useActivityOpened } from "@workspace/ui/components/activit
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import { Input } from "@workspace/ui/components/input";
+import { Notice } from "@workspace/ui/components/notice";
 import {
   Select,
   SelectContent,
@@ -34,7 +35,6 @@ import { cashierBalance } from "@/lib/cashier-bills";
 import {
   cashierBillFoodImages,
   cashierBillPreviewOutcomes,
-  cashierRequestedBills,
 } from "@/data/static/cashier-bill-requests";
 import { cashierMoney, cashierSnapshotLabel } from "@/data/static/cashier-dashboard";
 
@@ -45,13 +45,20 @@ import { useCashierPreview } from "./cashier-preview-provider";
 import { CashierValue } from "./cashier-value";
 
 export function CashierBillRequests({ initialBillId }: { initialBillId?: string }) {
-  const { settlements, reset } = useCashierPreview();
+  const {
+    settlements,
+    reset,
+    bills: cashierRequestedBills,
+    openVisits,
+    session,
+  } = useCashierPreview();
   const { acknowledge } = useActivity();
   const [query, setQuery] = useState("");
   const [source, setSource] = useState("all");
   const [sort, setSort] = useState("oldest");
   const [tab, setTab] = useState("waiting");
   const [opening, setOpening] = useState(0);
+  const [openSelect, setOpenSelect] = useState<string | null>(null);
   const selectedId = initialBillId ?? null;
   const [offlinePreview, setOfflinePreview] = useState(false);
   const [outcome, setOutcome] = useState<"recorded" | "pending" | "failed">("recorded");
@@ -82,9 +89,9 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
     `bill-queue:${tab}:${opening}:${selectedId ? "detail" : "list"}`,
   );
   const selected = cashierRequestedBills.find((bill) => bill.id === selectedId);
+  const waitingVisit = openVisits.find((bill) => bill.id === selectedId);
   useActivityOpened(selected ? [selected.id] : [], `bill-detail:${selectedId}`);
-  const waiting = cashierRequestedBills.filter((bill) => group(bill.id) === "waiting");
-  const balance = waiting.reduce((sum, bill) => sum + cashierBalance(bill), 0);
+  const balance = visible.reduce((sum, bill) => sum + cashierBalance(bill), 0);
 
   useEffect(() => {
     if (selectedId) detailRef.current?.focus({ preventScroll: true });
@@ -98,6 +105,35 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
 
   return (
     <div className="mx-auto max-w-400 space-y-6 p-5 sm:p-6 lg:p-8">
+      {selectedId && !selected && (
+        <Notice
+          tone="warning"
+          role="status"
+          title={waitingVisit ? "Awaiting Floor handoff" : "Bill not available"}
+        >
+          <p>
+            {waitingVisit
+              ? `Table ${waitingVisit.table} has not been handed to Cashier. Floor Staff must review and hand off this visit before settlement.`
+              : "This bill is not in the current settlement queue. Review the available visits before continuing."}
+          </p>
+          <Button
+            className="mt-3 h-auto min-h-11 max-w-full py-3 whitespace-normal"
+            variant="outline"
+            nativeButton={false}
+            render={
+              <Link
+                href={
+                  waitingVisit
+                    ? `/floor-staff/tables/${waitingVisit.table}`
+                    : "/cashier/unpaid-visits"
+                }
+              />
+            }
+          >
+            {waitingVisit ? "Review Floor handoff" : "Review visits"}
+          </Button>
+        </Notice>
+      )}
       {selected && (
         <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
           <Link
@@ -137,6 +173,11 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
                       <IconChecks aria-hidden="true" />
                     )}
                     {label}
+                    <CashierActivityBadge
+                      ids={cashierRequestedBills
+                        .filter((bill) => group(bill.id) === value)
+                        .map((bill) => bill.id)}
+                    />
                     <span className="text-xs">
                       <CashierValue
                         value={
@@ -186,6 +227,8 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
                 )}
               </div>
               <Select
+                open={openSelect === "source" && session === "active"}
+                onOpenChange={(open) => setOpenSelect(open ? "source" : null)}
                 items={[
                   { value: "all", label: "All requests" },
                   { value: "Guest", label: "Guest requests" },
@@ -207,6 +250,8 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
                 </SelectContent>
               </Select>
               <Select
+                open={openSelect === "sort" && session === "active"}
+                onOpenChange={(open) => setOpenSelect(open ? "sort" : null)}
                 items={[
                   { value: "oldest", label: "Oldest first" },
                   { value: "newest", label: "Newest first" },
@@ -285,17 +330,22 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
                         </span>
                         <div className={styles.items}>
                           <ul className="space-y-2">
-                            {bill.items.map((item) => (
-                              <li key={item.name} className="flex min-w-0 items-center gap-3">
-                                <Image
-                                  src={cashierBillFoodImages[item.name]!}
-                                  alt=""
-                                  width={48}
-                                  height={48}
-                                  sizes="48px"
-                                  draggable={false}
-                                  className="pointer-events-none size-12 shrink-0 object-contain select-none"
-                                />
+                            {bill.items.map((item, index) => (
+                              <li
+                                key={`${bill.orderIds[index]}:${index}`}
+                                className="flex min-w-0 items-center gap-3"
+                              >
+                                {cashierBillFoodImages[item.name] && (
+                                  <Image
+                                    src={cashierBillFoodImages[item.name]!}
+                                    alt=""
+                                    width={48}
+                                    height={48}
+                                    sizes="48px"
+                                    draggable={false}
+                                    className="pointer-events-none size-12 shrink-0 object-contain select-none"
+                                  />
+                                )}
                                 <span className="min-w-0 flex-1 text-base/6 font-semibold wrap-anywhere">
                                   {item.name}
                                 </span>
@@ -433,6 +483,8 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
           <label className="grid min-w-48 gap-2 text-xs font-semibold">
             Payment outcome
             <Select
+              open={openSelect === "outcome" && session === "active"}
+              onOpenChange={(open) => setOpenSelect(open ? "outcome" : null)}
               items={cashierBillPreviewOutcomes}
               value={outcome}
               onValueChange={(value) => {
@@ -466,11 +518,11 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
               resetFilters();
             }}
           >
-            Restore sample bills
+            Restore shared demo
           </Button>
           <p className="basis-full text-xs/5">
             These controls change this prototype only. No payment is collected and no real table is
-            reset. Work is kept during navigation and resets on refresh.
+            reset. Work is saved in this browser demo. Restoring the demo resets all three roles.
           </p>
         </div>
       </details>

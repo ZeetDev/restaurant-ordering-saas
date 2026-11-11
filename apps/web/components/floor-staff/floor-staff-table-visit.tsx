@@ -1,5 +1,4 @@
 "use client";
-
 import { useRef, useState } from "react";
 import Link from "next/link";
 
@@ -42,6 +41,11 @@ import { Notice } from "@workspace/ui/components/notice";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 import { Textarea } from "@workspace/ui/components/textarea";
 
+import { billableOrderTotal, isBillableOrder } from "@/lib/order-pricing";
+import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
+
+import { PreviewReference } from "@/components/preview-reference";
+
 import type { FloorOrder, FloorTable } from "@/data/static/floor-staff-dashboard";
 
 import { FloorActivityBadge } from "./floor-staff-activity";
@@ -58,7 +62,7 @@ import {
 import styles from "./floor-staff-table-visit.module.css";
 
 function VisitOrder({ order }: { order: FloorOrder }) {
-  const { advanceOrder, previewKitchenStep, online } = useFloorStaffPreview();
+  const { advanceOrder, online } = useFloorStaffPreview();
   const { acknowledge } = useActivity();
   const orderRef = useRef<HTMLElement>(null);
   const actionable = order.status === "Ready" || order.status === "Picked up";
@@ -72,13 +76,13 @@ function VisitOrder({ order }: { order: FloorOrder }) {
       >
         <div className={styles.orderHeader}>
           <h3 className="flex flex-wrap items-center gap-2 text-base font-bold tabular-nums">
-            #{order.id}
+            #<PreviewReference id={order.id} />
             <FloorActivityBadge id={`order:${order.id}`} interactive />
           </h3>
           <FloorOrderStatus status={order.status} />
         </div>
         <div className={styles.orderItems}>
-          <FloorOrderItems items={order.items} />
+          <FloorOrderItems items={order.items} lines={order.customerOrder?.lines} />
           {order.note && (
             <p className={styles.kitchenNote}>
               <IconInfoCircle aria-hidden="true" className="mt-1 size-4 shrink-0" />
@@ -132,23 +136,19 @@ function VisitOrder({ order }: { order: FloorOrder }) {
           ) : null}
         </div>
       </article>
-      {["Accepted", "Preparing"].includes(order.status) && (
+      {["New", "Accepted", "Preparing"].includes(order.status) && (
         <div className="mx-5 mb-5 flex flex-wrap items-center justify-between gap-3 rounded-inset bg-muted p-4">
           <p className="min-w-0 flex-1 text-xs/5 text-muted-foreground">
-            Design preview only · Step through Kitchen’s update to continue this sample visit.
+            Kitchen manages acceptance and preparation. This order updates here when Kitchen marks
+            it ready.
           </p>
           <Button
             variant="outline"
             size="sm"
-            disabled={!online}
-            aria-label={`Preview kitchen ${order.status === "Accepted" ? "preparation" : "ready"} for order ${order.id}`}
-            onClick={() => {
-              previewKitchenStep(order.id);
-              if (order.status === "Preparing")
-                requestAnimationFrame(() => orderRef.current?.focus({ preventScroll: true }));
-            }}
+            nativeButton={false}
+            render={<Link href={`/kitchen/orders/${encodeURIComponent(order.id)}`} />}
           >
-            {order.status === "Accepted" ? "Preview preparation" : "Preview ready for pickup"}
+            View in Kitchen
             <IconArrowRight aria-hidden="true" />
           </Button>
         </div>
@@ -188,25 +188,36 @@ function TableVisit({ table }: { table: FloorTable }) {
     startVisit,
     completeRequest,
     handoffBill,
+    handoffIssue,
+    cancelBillRequest,
     noteDrafts,
     setNoteDraft,
     setManualOrderTable,
   } = useFloorStaffPreview();
   const [tab, setTab] = useState("orders");
   const [confirmBill, setConfirmBill] = useState(false);
-  const [guests, setGuests] = useState("2");
+  const [confirmReopen, setConfirmReopen] = useState(false);
+  const guestRule = useRestaurantPreview().adminSetupDrafts.rules.value.guestCount;
+  const [guests, setGuests] = useState(
+    guestRule === "table-seats" ? String(table.seats) : String(Math.min(2, table.seats)),
+  );
   const [handoffError, setHandoffError] = useState("");
   const note = noteDrafts[table.number] ?? table.note;
   const tableOrders = orders.filter((order) => order.table === table.number);
+  const billableOrders = tableOrders.filter(isBillableOrder);
   const tableRequests = requests.filter((request) => request.table === table.number);
   const openRequests = tableRequests.filter((request) => !request.completed);
-  const total = tableOrders.reduce((sum, order) => sum + order.total, 0);
-  const unserved = tableOrders.filter((order) => order.status !== "Served").length;
+  const total = billableOrderTotal(tableOrders);
+  const unserved = tableOrders.filter(
+    (order) => !["Served", "Rejected"].includes(order.status),
+  ).length;
   const ready = tableOrders.filter((order) => order.status === "Ready").length;
-  const served = tableOrders.length - unserved;
+  const served = tableOrders.filter((order) => order.status === "Served").length;
   const invalidGuests =
     !Number.isInteger(Number(guests)) || Number(guests) < 1 || Number(guests) > table.seats;
   const locked = table.bill === "settling";
+  const foodLocked = table.bill !== "open";
+  const blocker = handoffIssue(table.number);
 
   useActivityOpened(
     [
@@ -283,11 +294,11 @@ function TableVisit({ table }: { table: FloorTable }) {
             </div>
           </div>
           {table.visitId &&
-            (locked ? (
+            (foodLocked ? (
               <Button
                 variant="outline"
                 disabled
-                title="Ordering is locked while cashier settles the bill"
+                title="The final bill was requested. New food orders are locked."
               >
                 <IconLock aria-hidden="true" />
                 Ordering locked
@@ -403,6 +414,12 @@ function TableVisit({ table }: { table: FloorTable }) {
               completed.
             </Notice>
           )}
+          {table.bill === "requested" && (
+            <Notice tone="info" title="Final bill requested · food ordering locked">
+              Finish preparing and serving existing orders, then hand the bill to Cashier. Guest
+              service remains available.
+            </Notice>
+          )}
           <div className={styles.layout}>
             <div className={styles.ledger}>
               <Tabs value={tab} onValueChange={setTab} className="gap-0">
@@ -516,6 +533,7 @@ function TableVisit({ table }: { table: FloorTable }) {
                   <div className={styles.billHeading}>
                     <h3
                       id="running-bill-heading"
+                      tabIndex={-1}
                       className="flex flex-wrap items-center gap-2 text-heading font-bold"
                     >
                       <IconReceipt aria-hidden="true" className="size-5 text-muted-foreground" />
@@ -532,17 +550,19 @@ function TableVisit({ table }: { table: FloorTable }) {
                   </div>
                 </ActivityRecord>
                 <dl className={styles.billLines}>
-                  {tableOrders.map((order) => (
+                  {billableOrders.map((order) => (
                     <div key={order.id} className={styles.billLine}>
-                      <dt className="text-muted-foreground">#{order.id}</dt>
+                      <dt className="text-muted-foreground">
+                        #<PreviewReference id={order.id} />
+                      </dt>
                       <dd className="font-semibold tabular-nums">
                         <FloorMoney value={order.total} />
                       </dd>
                     </div>
                   ))}
-                  {!tableOrders.length && (
+                  {!billableOrders.length && (
                     <div className={styles.billLine}>
-                      <dt className="text-muted-foreground">No orders yet</dt>
+                      <dt className="text-muted-foreground">No accepted orders yet</dt>
                       <dd>—</dd>
                     </div>
                   )}
@@ -566,7 +586,7 @@ function TableVisit({ table }: { table: FloorTable }) {
                     <>
                       <Button
                         className="w-full"
-                        disabled={!online || unserved > 0 || tableOrders.length === 0}
+                        disabled={!online || !!blocker}
                         aria-describedby="bill-handoff-help"
                         onClick={() => {
                           acknowledge([`bill:${table.number}`]);
@@ -580,6 +600,8 @@ function TableVisit({ table }: { table: FloorTable }) {
                       <p id="bill-handoff-help" className="mt-3 text-sm/6 text-muted-foreground">
                         {!online ? (
                           "Reconnect before handing off the bill."
+                        ) : blocker ? (
+                          blocker.message
                         ) : unserved > 0 ? (
                           <>
                             <FloorCount value={unserved} />{" "}
@@ -587,14 +609,51 @@ function TableVisit({ table }: { table: FloorTable }) {
                             served before handoff.
                           </>
                         ) : !tableOrders.length ? (
-                          "A bill can be handed off after this visit has orders."
+                          "No food orders yet. Cashier can close this unused visit without recording a payment."
                         ) : (
                           "Confirm with the guest before handing off. New ordering will be locked."
                         )}
                       </p>
+                      {blocker && (
+                        <Button
+                          className="mt-3 h-auto min-h-11 w-full py-3 whitespace-normal"
+                          variant="outline"
+                          nativeButton={false}
+                          render={<Link href={blocker.href} />}
+                        >
+                          {blocker.action}
+                        </Button>
+                      )}
                     </>
                   )}
                 </div>
+                {table.bill === "requested" && (
+                  <Button
+                    className="mt-3 w-full"
+                    variant="outline"
+                    disabled={!online}
+                    onClick={() => {
+                      setHandoffError("");
+                      setConfirmReopen(true);
+                    }}
+                  >
+                    Cancel bill request & reopen ordering
+                  </Button>
+                )}
+                {!tableOrders.length && (
+                  <Button
+                    className="mt-3 w-full"
+                    variant="outline"
+                    nativeButton={false}
+                    render={
+                      <Link
+                        href={`/cashier/unpaid-visits?visit=${encodeURIComponent(`bill:${table.visitId}`)}`}
+                      />
+                    }
+                  >
+                    Ask Cashier to close unused visit
+                  </Button>
+                )}
                 <p className={styles.roleNote}>
                   <IconLock aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
                   Cashier handles payment and closes the visit.
@@ -662,6 +721,44 @@ function TableVisit({ table }: { table: FloorTable }) {
           <IconArrowRight aria-hidden="true" />
         </Button>
       </div>
+      <Dialog open={confirmReopen} onOpenChange={setConfirmReopen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Cancel Table {table.number}’s bill request?</DialogTitle>
+            <DialogDescription>
+              Confirm the guest wants to order more. This reopens food ordering for the same visit;
+              existing orders and notes stay unchanged. Cashier must handle a bill already handed
+              over.
+            </DialogDescription>
+          </DialogHeader>
+          {handoffError && (
+            <Notice role="alert" tone="error">
+              {handoffError}
+            </Notice>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setConfirmReopen(false)}>
+              Keep bill request
+            </Button>
+            <Button
+              disabled={!online || table.bill !== "requested"}
+              onClick={() => {
+                acknowledge([`bill:${table.number}`]);
+                const message = cancelBillRequest(table.number);
+                setHandoffError(message ?? "");
+                if (!message) {
+                  setConfirmReopen(false);
+                  window.requestAnimationFrame(() =>
+                    document.getElementById("running-bill-heading")?.focus(),
+                  );
+                }
+              }}
+            >
+              Confirm & reopen ordering
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       <Dialog open={confirmBill} onOpenChange={setConfirmBill}>
         <DialogContent className="max-w-md">
           <DialogHeader>
@@ -683,6 +780,19 @@ function TableVisit({ table }: { table: FloorTable }) {
             </p>
           </div>
           {!online && <Notice tone="warning">Reconnect before handing off the bill.</Notice>}
+          {blocker && (
+            <Notice tone="warning" title="Before bill handoff">
+              <p>{blocker.message}</p>
+              <Button
+                variant="link"
+                className="h-auto min-h-11 max-w-full py-3 whitespace-normal"
+                nativeButton={false}
+                render={<Link href={blocker.href} />}
+              >
+                {blocker.action}
+              </Button>
+            </Notice>
+          )}
           {handoffError && (
             <Notice tone="error" role="alert">
               {handoffError}
@@ -693,13 +803,11 @@ function TableVisit({ table }: { table: FloorTable }) {
               Keep visit open
             </Button>
             <Button
-              disabled={!online || unserved > 0 || locked}
+              disabled={!online || !!blocker || locked}
               onClick={() => {
-                if (handoffBill(table.number)) setConfirmBill(false);
-                else
-                  setHandoffError(
-                    "The bill could not be handed off. Check the connection and outstanding orders, then try again.",
-                  );
+                const message = handoffBill(table.number);
+                setHandoffError(message ?? "");
+                if (!message) setConfirmBill(false);
               }}
             >
               Confirm handoff

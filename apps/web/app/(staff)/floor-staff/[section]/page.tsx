@@ -2,7 +2,14 @@ import { notFound } from "next/navigation";
 
 import { Description, Text } from "@workspace/ui/components/typography";
 
+import { pageMetadata } from "@/lib/page-metadata";
+
 import { floorStaffNavigation } from "@/data/static/floor-staff";
+
+export async function generateMetadata({ params }: { params: Promise<{ section: string }> }) {
+  const { section } = await params;
+  return pageMetadata(section.replaceAll("-", " "), "Floor Service");
+}
 
 export default async function FloorSectionPreview({
   params,

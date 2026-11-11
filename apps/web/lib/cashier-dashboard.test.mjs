@@ -14,6 +14,8 @@ import {
   cashierUnpaidVisits,
 } from "../data/static/cashier-dashboard.ts";
 
+import { sortCashierByWait } from "./cashier-bills.ts";
+
 test("dashboard, navigation, and payment mix reconcile to the same fixtures", () => {
   assert.equal(cashierCounts.billRequests, cashierBillRequests.length);
   assert.equal(cashierCounts.counterTokens, cashierCounterTokens.length);
@@ -42,6 +44,27 @@ test("waiting queues are oldest first and preview resources have unique identiti
     new Set(cashierDashboardRecords.map((row) => row.id)).size,
     cashierDashboardRecords.length,
   );
+});
+
+test("dashboard queues sort the live projection by bill wait or visit age without mutation", () => {
+  const rows = [
+    { id: "table-1", minutes: 12, visitMinutes: 26, revision: "1" },
+    { id: "table-2", minutes: 5, visitMinutes: 36, revision: "2" },
+    { id: "table-8", minutes: 8, visitMinutes: 74, revision: "3" },
+    { id: "legacy", minutes: 30, revision: "4" },
+  ];
+  const original = structuredClone(rows);
+  assert.deepEqual(
+    sortCashierByWait(rows).map((row) => row.id),
+    ["legacy", "table-1", "table-8", "table-2"],
+  );
+  assert.deepEqual(
+    sortCashierByWait(rows, "visitMinutes").map((row) => row.id),
+    ["table-8", "table-2", "legacy", "table-1"],
+  );
+  assert.deepEqual(rows, original);
+  assert.equal(sortCashierByWait(rows, "visitMinutes")[0], rows[2]);
+  assert.deepEqual(sortCashierByWait([]), []);
 });
 
 test("each record has one stable revision and the matching navigation activity group", () => {

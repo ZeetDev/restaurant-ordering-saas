@@ -2,7 +2,7 @@
 
 import { Dialog } from "@base-ui/react/dialog";
 import { Button } from "@workspace/ui/components/button";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 function NavigationDrawer({
   children,
@@ -42,11 +42,13 @@ function NavigationDrawerPanel({
   closeIcon,
   title = "Floor navigation",
   closeLabel = "Close floor navigation",
+  finalFocus,
 }: {
   children: ReactNode;
   closeIcon: ReactNode;
   title?: string;
   closeLabel?: string;
+  finalFocus?: ComponentProps<typeof Dialog.Popup>["finalFocus"];
 }) {
   return (
     <Dialog.Portal>
@@ -55,6 +57,7 @@ function NavigationDrawerPanel({
         className="fixed inset-0 z-40 bg-black/50"
       />
       <Dialog.Popup
+        finalFocus={finalFocus}
         className={({ open, transitionStatus }) =>
           `t-modal fixed inset-y-0 left-0 z-50 flex w-[min(19rem,calc(100%-1rem))] flex-col overflow-hidden rounded-r-card bg-sidebar text-sidebar-foreground outline-none ${
             transitionStatus === "starting" ? "" : open ? "is-open" : "is-closing"

@@ -1,4 +1,5 @@
 "use client";
+
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -15,6 +16,7 @@ import {
   IconShieldCheck,
   IconTicket,
   IconTrash,
+  IconX,
 } from "@tabler/icons-react";
 import { useActivity, useActivityOpened } from "@workspace/ui/components/activity";
 import {
@@ -42,8 +44,12 @@ import {
   type TokenDraft,
   validateToken,
 } from "@/lib/cashier-counter-tokens";
+import { cashierItemLabel, cashierOptionSummary } from "@/lib/cashier-receipts";
+import { previewReferenceSearch } from "@/lib/preview-reference";
+import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
 
-import { cashierTokenFixtures } from "@/data/static/cashier-counter-tokens";
+import { FullPreviewReference, PreviewReference } from "@/components/preview-reference";
+
 import {
   cashierMoney,
   cashierSnapshotLabel,
@@ -54,20 +60,26 @@ import { CashierActivityBadge } from "./cashier-activity";
 import formStyles from "./cashier-bill-settlement.module.css";
 import styles from "./cashier-counter-tokens.module.css";
 import { useCashierPreview } from "./cashier-preview-provider";
+import { CashierReceiptPrint } from "./cashier-receipt-print";
 import { CashierValue } from "./cashier-value";
 
 export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: string }) {
   const preview = useCashierPreview();
+  const billing = useRestaurantPreview().billingDraft.settings;
+  const cashierTokenFixtures = preview.tokens;
   const { acknowledge } = useActivity();
   const [query, setQuery] = useState("");
   const [tab, setTab] = useState("waiting");
   const [opening, setOpening] = useState(0);
   const [error, setError] = useState("");
   const [confirm, setConfirm] = useState(false);
+  const [cancelOpen, setCancelOpen] = useState(false);
+  const [cancelReason, setCancelReason] = useState("");
   const [offline, setOffline] = useState(false);
   const [outcome, setOutcome] = useState<"recorded" | "pending" | "failed">("recorded");
   const selected = cashierTokenFixtures.find((t) => t.id === initialTokenId);
   function group(id: string) {
+    if (preview.tokenCancellations[id]) return "canceled";
     const result = preview.tokenResults[id];
     return result?.status === "sent"
       ? "sent"
@@ -79,21 +91,25 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
     .filter(
       (t) =>
         group(t.id) === tab &&
-        `${t.id} table ${t.table} ${t.visit}`.toLowerCase().includes(query.trim().toLowerCase()),
+        `${previewReferenceSearch(t.id)} table ${t.table} ${t.visit}`
+          .toLowerCase()
+          .includes(query.trim().toLowerCase()),
     )
     .sort((a, b) => b.minutes - a.minutes);
   useActivityOpened(
     selected ? [selected.id] : visible.map((t) => t.id),
     `token:${initialTokenId ?? "queue"}:${tab}:${opening}`,
   );
-  const draft = selected ? (preview.tokenDrafts[selected.id] ?? newTokenDraft(selected)) : null;
+  const draft = selected
+    ? (preview.tokenDrafts[selected.id] ?? newTokenDraft(selected, preview.paymentDefaults.method))
+    : null;
   const result = selected ? preview.tokenResults[selected.id] : undefined;
+  const cancellation = selected ? preview.tokenCancellations[selected.id] : undefined;
   const bill = selected && draft ? tokenBill(selected, draft) : null;
   const total = bill ? bill.items.reduce((s, i) => s + i.amount, bill.charges) : 0;
   function update(next: Partial<TokenDraft>) {
-    if (!selected || !draft || result) return;
-    preview.setTokenDraft(selected.id, { ...draft, ...next });
-    setError("");
+    if (!selected || !draft || result || cancellation) return;
+    setError(preview.setTokenDraft(selected.id, { ...draft, ...next }) ?? "");
   }
   function quantity(index: number, value: number) {
     if (!draft) return;
@@ -140,10 +156,13 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                   ["waiting", "Waiting"],
                   ["sent", "Paid / sent"],
                   ["review", "Needs review"],
+                  ["canceled", "Canceled"],
                 ].map(([value, label]) => (
                   <TabsTrigger key={value} value={value!}>
                     {value === "sent" ? (
                       <IconChecks aria-hidden="true" />
+                    ) : value === "canceled" ? (
+                      <IconX aria-hidden="true" />
                     ) : value === "review" ? (
                       <IconAlertCircle aria-hidden="true" />
                     ) : (
@@ -201,8 +220,11 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
             </div>
             {visible.map((token) => {
               const edited = preview.tokenDrafts[token.id];
-              const items = edited ? tokenBill(token, edited).items : token.items;
+              const revised = edited ? tokenBill(token, edited) : token;
+              const items = revised.items;
               const result = preview.tokenResults[token.id];
+              const cancellation = preview.tokenCancellations[token.id];
+              const kitchenNote = edited?.note ?? newTokenDraft(token).note;
               return (
                 <article
                   key={token.id}
@@ -216,7 +238,7 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                         onClick={() => acknowledge([token.id])}
                         className={styles.tokenLink}
                       >
-                        {token.id}
+                        <PreviewReference id={token.id} />
                         <IconArrowUpRight
                           className="size-4 text-muted-foreground"
                           aria-hidden="true"
@@ -231,10 +253,13 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                   </div>
                   <div className={styles.items}>
                     <ul className="space-y-2">
-                      {items.map((item) => {
+                      {items.map((item, itemIndex) => {
                         const image = cashierTokenFoodImages[item.name];
                         return (
-                          <li key={item.name} className="flex min-w-0 items-center gap-3">
+                          <li
+                            key={item.lineId ?? `${item.name}:${itemIndex}`}
+                            className="flex min-w-0 items-center gap-3"
+                          >
                             {image &&
                               (image.position ? (
                                 <span
@@ -258,7 +283,7 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                                 />
                               ))}
                             <span className="min-w-0 flex-1 text-base/6 font-semibold wrap-anywhere">
-                              {item.name}
+                              {cashierItemLabel(item)}
                             </span>
                             <Badge
                               variant="neutral"
@@ -273,10 +298,10 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                         );
                       })}
                     </ul>
-                    {edited?.note && (
+                    {kitchenNote && (
                       <p className="mt-4 text-sm/6 text-muted-foreground">
                         <strong>Kitchen note: </strong>
-                        {edited.note}
+                        {kitchenNote}
                       </p>
                     )}
                     {group(token.id) === "review" && (
@@ -287,26 +312,40 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                     )}
                   </div>
                   <div className={styles.timing}>
-                    <Badge variant={result?.status === "sent" ? "success" : "warning"}>
-                      <IconClockHour3 aria-hidden="true" className="size-3.5" />
-                      {token.minutes} min
+                    <Badge
+                      variant={
+                        cancellation ? "neutral" : result?.status === "sent" ? "success" : "warning"
+                      }
+                    >
+                      {cancellation ? (
+                        <IconX aria-hidden="true" className="size-3.5" />
+                      ) : (
+                        <IconClockHour3 aria-hidden="true" className="size-3.5" />
+                      )}
+                      {cancellation ? "Canceled" : `${token.minutes} min`}
                     </Badge>
                     <p className="mt-2 text-xs/5 text-muted-foreground">
-                      {result?.status === "sent"
-                        ? "Paid / sent"
-                        : result
-                          ? "Check payment"
-                          : "Awaiting payment"}
+                      {cancellation
+                        ? "No payment or order"
+                        : result?.status === "sent"
+                          ? "Paid / sent"
+                          : result
+                            ? "Check payment"
+                            : "Awaiting payment"}
                     </p>
                   </div>
                   <div className={styles.actions}>
                     <div>
-                      <p className="text-xs text-muted-foreground">Order total</p>
+                      <p className="text-xs text-muted-foreground">
+                        {cancellation ? "Amount collected" : "Order total"}
+                      </p>
                       <p className="mt-1 text-base font-bold">
                         <CashierValue
                           value={
-                            result?.amount ??
-                            items.reduce((sum, item) => sum + item.amount, token.charges)
+                            cancellation
+                              ? 0
+                              : (result?.amount ??
+                                items.reduce((sum, item) => sum + item.amount, revised.charges))
                           }
                           money
                         />
@@ -318,7 +357,7 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                       onClick={() => acknowledge([token.id])}
                     >
                       <IconTicket className="size-4" aria-hidden="true" />
-                      {tab === "sent" ? "View order" : "Review token"}
+                      {tab === "sent" ? "View order" : cancellation ? "View token" : "Review token"}
                     </Button>
                   </div>
                 </article>
@@ -330,9 +369,11 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                 <h2 className="text-lg font-bold">
                   {query
                     ? "No matching tokens"
-                    : tab === "sent"
-                      ? "No paid tokens yet"
-                      : "You’re all caught up"}
+                    : tab === "canceled"
+                      ? "No canceled tokens"
+                      : tab === "sent"
+                        ? "No paid tokens yet"
+                        : "You’re all caught up"}
                 </h2>
                 <p className="text-sm text-muted-foreground">
                   {query
@@ -369,29 +410,42 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                   <IconTicket className="size-6" aria-hidden="true" />
                 </span>
                 <div>
-                  <h2 className="text-title font-bold">Token {selected.id}</h2>
+                  <h2 className="text-title font-bold break-all">
+                    Token <PreviewReference id={selected.id} />
+                  </h2>
+                  <FullPreviewReference id={selected.id} />
                   <p className="mt-2 text-sm text-muted-foreground">
                     Table {selected.table} · {selected.visit} · {selected.minutes} min waiting
                   </p>
                 </div>
               </div>
-              <Badge variant={result?.status === "sent" ? "success" : "warning"}>
-                {result?.status === "sent" ? (
+              <Badge
+                variant={
+                  cancellation ? "neutral" : result?.status === "sent" ? "success" : "warning"
+                }
+              >
+                {cancellation ? (
+                  <IconX aria-hidden="true" />
+                ) : result?.status === "sent" ? (
                   <IconChecks aria-hidden="true" />
                 ) : (
                   <IconClockHour3 aria-hidden="true" />
                 )}
-                {result?.status === "sent"
-                  ? "Paid / sent · Preview"
-                  : result
-                    ? "Needs review"
-                    : "Awaiting payment"}
+                {cancellation
+                  ? "Canceled · Preview"
+                  : result?.status === "sent"
+                    ? "Paid / sent · Preview"
+                    : result
+                      ? "Needs review"
+                      : "Awaiting payment"}
               </Badge>
               <div className={formStyles.headerFooter}>
                 <p className="text-sm text-muted-foreground">
-                  {result?.status === "sent"
-                    ? "One preview order created. This token cannot be charged again."
-                    : "Review items → Verify payment → Create order"}
+                  {cancellation
+                    ? "Token canceled. No payment or kitchen order was created."
+                    : result?.status === "sent"
+                      ? "One preview order created. This token cannot be charged again."
+                      : "Review items → Verify payment → Create order"}
                 </p>
                 <p className="text-xs text-muted-foreground">Kitchen owns preparation</p>
               </div>
@@ -413,9 +467,15 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                   {selected.items.map((item, index) => {
                     const image = cashierTokenFoodImages[item.name];
                     const q = draft.quantities[index] ?? 0;
-                    const unavailable = selected.unavailable.includes(item.name);
+                    const unavailable =
+                      selected.unavailableItemIds && item.lineId
+                        ? selected.unavailableItemIds.includes(item.lineId)
+                        : selected.unavailable.includes(item.name);
                     return (
-                      <li key={item.name} className="flex flex-wrap items-center gap-3 py-5">
+                      <li
+                        key={item.lineId ?? `${item.name}:${index}`}
+                        className="flex flex-wrap items-center gap-3 py-5"
+                      >
                         {image &&
                           (image.position ? (
                             <span
@@ -442,6 +502,16 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                           <p className="mt-1 text-xs text-muted-foreground">
                             {cashierMoney(item.amount / item.quantity)} each
                           </p>
+                          {cashierOptionSummary(item) && (
+                            <p className="mt-2 text-sm text-muted-foreground">
+                              {cashierOptionSummary(item)}
+                            </p>
+                          )}
+                          {item.instructions && (
+                            <p className="mt-2 text-sm/6 text-muted-foreground">
+                              {item.instructions}
+                            </p>
+                          )}
                           {unavailable && q > 0 && (
                             <p className="mt-1 text-xs font-semibold text-restaurant-error-ink">
                               Unavailable · Remove to continue
@@ -454,12 +524,12 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                         <p className="text-sm font-semibold">
                           <CashierValue value={(q * item.amount) / item.quantity} money />
                         </p>
-                        {!result && (
+                        {!result && !cancellation && (
                           <div className="flex w-full items-center justify-end gap-2">
                             <Button
                               variant="outline"
                               size="icon"
-                              aria-label={`Decrease ${item.name}`}
+                              aria-label={`Decrease ${cashierItemLabel(item)}, line ${index + 1}`}
                               disabled={!q}
                               onClick={() => quantity(index, q - 1)}
                             >
@@ -471,7 +541,7 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                             <Button
                               variant="outline"
                               size="icon"
-                              aria-label={`Increase ${item.name}`}
+                              aria-label={`Increase ${cashierItemLabel(item)}, line ${index + 1}`}
                               disabled={q >= 20 || unavailable}
                               onClick={() => quantity(index, q + 1)}
                             >
@@ -480,7 +550,7 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                             <Button
                               variant="ghost"
                               size="icon"
-                              aria-label={`Remove ${item.name}`}
+                              aria-label={`Remove ${cashierItemLabel(item)}, line ${index + 1}`}
                               disabled={!q}
                               onClick={() => quantity(index, 0)}
                             >
@@ -495,7 +565,9 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                 <div className="space-y-4 border-t border-dashed border-border pt-5">
                   <div className="flex justify-between text-sm text-muted-foreground">
                     <span>Taxes & charges</span>
-                    <span>{cashierMoney(selected.charges)}</span>
+                    <span>
+                      <CashierValue value={bill?.charges ?? selected.charges} money />
+                    </span>
                   </div>
                   <div className="flex items-center justify-between gap-4 text-lg font-bold">
                     <span>Final total</span>
@@ -510,7 +582,7 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                     id="token-note"
                     maxLength={300}
                     rows={3}
-                    disabled={!!result}
+                    disabled={!!result || !!cancellation}
                     value={draft.note}
                     onChange={(e) => update({ note: e.target.value })}
                     placeholder="Add preparation instructions…"
@@ -520,24 +592,44 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
               </section>
               <section className={formStyles.paymentPanel} aria-labelledby="token-payment">
                 <h3 id="token-payment" className="text-heading font-bold">
-                  {result?.status === "sent"
-                    ? "Payment & order confirmed"
-                    : result
-                      ? "Check payment status"
-                      : "Verify payment"}
+                  {cancellation
+                    ? "Token canceled"
+                    : result?.status === "sent"
+                      ? "Payment & order confirmed"
+                      : result
+                        ? "Check payment status"
+                        : "Verify payment"}
                 </h3>
                 <div className={formStyles.paymentAmount}>
                   <div>
                     <p className="text-sm text-muted-foreground">
-                      {result ? "Payment amount" : "Amount to collect"}
+                      {cancellation
+                        ? "Amount collected"
+                        : result
+                          ? "Payment amount"
+                          : "Amount to collect"}
                     </p>
                     <p className="mt-1 text-display font-bold">
-                      <CashierValue value={result?.amount ?? total} money />
+                      <CashierValue value={cancellation ? 0 : (result?.amount ?? total)} money />
                     </p>
                   </div>
                   <IconShieldCheck className="size-7 text-primary" aria-hidden="true" />
                 </div>
-                {result ? (
+                {cancellation ? (
+                  <div className="mt-6 space-y-4">
+                    <Notice title="Preview: token canceled" icon={<IconX className="size-4" />}>
+                      No payment was collected and no kitchen order was created. This token no
+                      longer blocks the final bill.
+                    </Notice>
+                    <p className="text-sm/6 wrap-anywhere">
+                      <strong>Reason: </strong>
+                      {cancellation.reason}
+                    </p>
+                    <p role="status" className="text-sm text-muted-foreground">
+                      The table visit stays open. A new order needs a new request.
+                    </p>
+                  </div>
+                ) : result ? (
                   <div className="mt-6 space-y-6">
                     <Notice
                       tone={result.status === "sent" ? "success" : "warning"}
@@ -560,7 +652,9 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                         <dt className="text-muted-foreground">
                           {result.status === "sent" ? "Order reference" : "Attempt reference"}
                         </dt>
-                        <dd>{result.orderId}</dd>
+                        <dd className="break-all">
+                          <PreviewReference id={result.orderId} />
+                        </dd>
                       </div>
                       {result.reference && (
                         <div>
@@ -574,7 +668,7 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                         <Button
                           className="w-full"
                           disabled={offline}
-                          onClick={() => preview.resolveToken(selected.id, true)}
+                          onClick={() => setError(preview.resolveToken(selected.id, true) ?? "")}
                         >
                           Preview: payment received · Create order
                         </Button>
@@ -582,7 +676,7 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                           className="w-full"
                           variant="outline"
                           disabled={offline}
-                          onClick={() => preview.resolveToken(selected.id, false)}
+                          onClick={() => setError(preview.resolveToken(selected.id, false) ?? "")}
                         >
                           Preview: no payment received
                         </Button>
@@ -593,6 +687,24 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                         ? "Token complete. The table visit stays open."
                         : "This token is locked while the payment is checked."}
                     </p>
+                    <Button
+                      variant="outline"
+                      className="w-full"
+                      nativeButton={false}
+                      render={
+                        <Link
+                          href={`/cashier/payment-history?receipt=${encodeURIComponent(`PREVIEW-PAY-${selected.id}`)}`}
+                        />
+                      }
+                    >
+                      View payment record
+                    </Button>
+                    {result.status === "sent" && (
+                      <CashierReceiptPrint
+                        key={selected.id}
+                        receiptId={`PREVIEW-PAY-${selected.id}`}
+                      />
+                    )}
                   </div>
                 ) : (
                   <form
@@ -628,23 +740,27 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                           })
                         }
                       >
-                        {["Cash", "UPI", "Other"].map((method) => (
-                          <label
-                            key={method}
-                            className={formStyles.methodTile}
-                            data-selected={draft.payment.method === method}
-                          >
-                            <RadioGroupItem value={method} className={formStyles.methodRadio} />
-                            <Image
-                              src={`/images/payments/${method.toLowerCase()}.png`}
-                              width={36}
-                              height={36}
-                              alt=""
-                              className="size-8 shrink-0 object-contain"
-                            />
-                            <span className="text-sm font-semibold">{method}</span>
-                          </label>
-                        ))}
+                        {(["Cash", "UPI", "Other"] as const)
+                          .filter((method) => billing.cashierMethods[method])
+                          .map((method) => (
+                            <label
+                              key={method}
+                              className={formStyles.methodTile}
+                              data-selected={draft.payment.method === method}
+                            >
+                              <RadioGroupItem value={method} className={formStyles.methodRadio} />
+                              <Image
+                                src={`/images/payments/${method.toLowerCase()}.png`}
+                                width={36}
+                                height={36}
+                                alt=""
+                                className="size-8 shrink-0 object-contain"
+                              />
+                              <span className="text-sm font-semibold">
+                                {method === "UPI" ? billing.upiLabel : method}
+                              </span>
+                            </label>
+                          ))}
                       </RadioGroup>
                     </fieldset>
                     {draft.payment.method === "Cash" && (
@@ -653,9 +769,9 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                         <Input
                           id="token-cash"
                           type="number"
-                          inputMode="numeric"
+                          inputMode="decimal"
                           min={total}
-                          step="1"
+                          step="0.01"
                           value={draft.payment.cashReceived}
                           placeholder={`At least ${cashierMoney(total)}`}
                           onChange={(e) =>
@@ -686,8 +802,10 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                     <Field>
                       <FieldLabel htmlFor="token-reference">
                         {draft.payment.method === "UPI"
-                          ? "UPI reference"
-                          : "Reference / note (optional)"}
+                          ? "UPI reference (optional)"
+                          : draft.payment.method === "Other"
+                            ? "Payment method / reference (optional)"
+                            : "Reference / note (optional)"}
                       </FieldLabel>
                       <Input
                         id="token-reference"
@@ -735,7 +853,6 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                         </span>
                       </label>
                     </div>
-                    {error && <FieldError role="alert">{error}</FieldError>}
                     {offline && (
                       <Notice tone="warning" title="Preview: connection lost">
                         Your edits are preserved. Restore the connection to continue.
@@ -748,18 +865,36 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                     <p className="text-xs/5 text-muted-foreground">
                       This pays only this order. The table visit stays open.
                     </p>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="w-full"
+                      disabled={offline}
+                      onClick={() => {
+                        setError("");
+                        setCancelOpen(true);
+                      }}
+                    >
+                      <IconX aria-hidden="true" />
+                      Cancel unpaid token
+                    </Button>
                   </form>
+                )}
+                {error && (
+                  <FieldError className="mt-4" role="alert">
+                    {error}
+                  </FieldError>
                 )}
               </section>
             </div>
-            <AlertDialog open={confirm} onOpenChange={setConfirm}>
+            <AlertDialog open={confirm && preview.session === "active"} onOpenChange={setConfirm}>
               <AlertDialogContent>
                 <AlertDialogHeader>
                   <AlertDialogTitle>Record payment & create order?</AlertDialogTitle>
                   <AlertDialogDescription>
-                    Token {selected.id} · Table {selected.table} · {cashierMoney(total)} via{" "}
-                    {draft.payment.method}. Confirm the guest’s items and received payment. This
-                    updates the design preview only.
+                    Token <PreviewReference id={selected.id} /> · Table {selected.table} ·{" "}
+                    {cashierMoney(total)} via {draft.payment.method}. Confirm the guest’s items and
+                    received payment. This updates the design preview only.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
@@ -774,6 +909,55 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                     }}
                   >
                     Confirm preview payment & order
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+            <AlertDialog
+              open={cancelOpen && preview.session === "active"}
+              onOpenChange={setCancelOpen}
+            >
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>
+                    Cancel token <PreviewReference id={selected.id} />?
+                  </AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Confirm with the guest that this request is no longer needed. This cancels the
+                    unpaid request only and keeps the table visit open. Paid or uncertain payments
+                    must be checked first.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <Field>
+                  <FieldLabel htmlFor="token-cancel-reason">
+                    Cancellation reason (required)
+                  </FieldLabel>
+                  <Input
+                    id="token-cancel-reason"
+                    maxLength={180}
+                    value={cancelReason}
+                    onChange={(event) => {
+                      setCancelReason(event.target.value);
+                      setError("");
+                    }}
+                    placeholder="For example, guest no longer wants these items"
+                  />
+                </Field>
+                {error && <FieldError role="alert">{error}</FieldError>}
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Keep token</AlertDialogCancel>
+                  <AlertDialogAction
+                    disabled={offline || !cancelReason.trim() || !!result || !!cancellation}
+                    onClick={(event) => {
+                      acknowledge([selected.id]);
+                      const message = preview.cancelToken(selected.id, cancelReason);
+                      if (message) {
+                        event.preventDefault();
+                        setError(message);
+                      } else setCancelOpen(false);
+                    }}
+                  >
+                    Cancel preview token
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
@@ -801,7 +985,8 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
           </Button>
         </div>
         <p className="text-xs/5">
-          Sample edits persist during cashier navigation and reset on refresh.
+          Sample edits are saved in the shared browser demo. Restore it from Bill Requests to start
+          over.
         </p>
       </details>
     </div>

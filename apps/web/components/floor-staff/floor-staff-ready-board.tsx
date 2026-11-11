@@ -22,6 +22,10 @@ import { Button } from "@workspace/ui/components/button";
 import { Input } from "@workspace/ui/components/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 
+import { previewReferenceSearch } from "@/lib/preview-reference";
+
+import { PreviewReference } from "@/components/preview-reference";
+
 import type { FloorOrder } from "@/data/static/floor-staff-dashboard";
 import {
   type DeliveryStatus,
@@ -119,7 +123,7 @@ export function FloorStaffReadyQueue() {
   const matches = (order: FloorOrder) =>
     !query ||
     String(order.table) === query ||
-    order.id.toLowerCase().includes(query) ||
+    previewReferenceSearch(order.id).toLowerCase().includes(query) ||
     order.items.toLowerCase().includes(query) ||
     order.note?.toLowerCase().includes(query);
   const ordersForStage = (stage: DeliveryStatus) =>
@@ -306,7 +310,7 @@ export function FloorStaffReadyQueue() {
                               </span>
                               <div className="min-w-0 flex-1" role="status">
                                 <p className="text-base font-semibold">
-                                  Order #{order.id}{" "}
+                                  Order #<PreviewReference id={order.id} />{" "}
                                   {lastMove?.to === "Served" ? "served" : "picked up"}
                                 </p>
                                 <p className="mt-1 text-sm/6 text-muted-foreground">
@@ -342,12 +346,16 @@ export function FloorStaffReadyQueue() {
                                     </Link>
                                   </h2>
                                   <p className="flex flex-wrap items-center gap-2 text-xs/5 text-muted-foreground">
-                                    #{order.id}
+                                    #<PreviewReference id={order.id} />
                                     <FloorActivityBadge id={`order:${order.id}`} interactive />
                                   </p>
                                 </div>
                                 <div className={styles.items}>
-                                  <FloorOrderItems items={order.items} size="lg" />
+                                  <FloorOrderItems
+                                    items={order.items}
+                                    lines={order.customerOrder?.lines}
+                                    size="lg"
+                                  />
                                   {order.note && (
                                     <p className={styles.note}>
                                       <IconInfoCircle

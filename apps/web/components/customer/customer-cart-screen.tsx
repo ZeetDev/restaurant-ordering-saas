@@ -28,9 +28,10 @@ import { Surface } from "@workspace/ui/components/surface";
 import { Textarea } from "@workspace/ui/components/textarea";
 import { Description, Text } from "@workspace/ui/components/typography";
 
-import { useCustomerCart, useCustomerCheckout } from "@/lib/customer-cart";
+import { useCustomerCart, useCustomerCheckout, useCustomerMenu } from "@/lib/customer-cart";
 import { getCustomerCartSummary } from "@/lib/customer-cart-summary";
 import { createCheckout } from "@/lib/customer-checkout";
+import { orderTaxLabel } from "@/lib/order-pricing";
 
 import { customerCartPricing } from "@/data/static/customer-cart";
 import { customerDesignPreview } from "@/data/static/customer-design-preview";
@@ -69,40 +70,51 @@ function CartItemRow({
   const { item, quantity, total } = line;
 
   return (
-    <li className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-3 py-5 first:pt-0 last:pb-0 min-[430px]:grid-cols-[6.5rem_minmax(0,1fr)] min-[430px]:gap-4">
-      <Link
-        aria-label={`View ${item.name}`}
-        className="relative aspect-square overflow-hidden rounded-inset bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-        href={`/r/${restaurantSlug}/items/${item.id}?from=cart`}
-      >
-        {!imageFailed ? (
-          <Image
-            fill
-            alt={item.imageAlt}
-            className="object-contain p-2"
-            sizes="104px"
-            src={item.image}
-            onError={() => setImageFailed(true)}
-          />
-        ) : (
-          <span className="grid size-full place-items-center text-muted-foreground">
-            <IconPhotoOff aria-hidden="true" className="size-5" />
-            <span className="sr-only">Image unavailable</span>
-          </span>
-        )}
-      </Link>
+    <li
+      className={`grid gap-3 py-5 first:pt-0 last:pb-0 min-[430px]:gap-4 ${item.image ? "grid-cols-[5.5rem_minmax(0,1fr)] min-[430px]:grid-cols-[6.5rem_minmax(0,1fr)]" : "grid-cols-1"}`}
+    >
+      {item.image && (
+        <Link
+          aria-label={`View ${item.name}`}
+          className="relative aspect-square overflow-hidden rounded-inset bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          href={`/r/${restaurantSlug}/items/${encodeURIComponent(item.id)}?from=cart`}
+        >
+          {!imageFailed ? (
+            <Image
+              fill
+              alt={item.imageAlt}
+              className="object-contain p-2"
+              sizes="104px"
+              src={item.image}
+              onError={() => setImageFailed(true)}
+            />
+          ) : (
+            <span className="grid size-full place-items-center text-muted-foreground">
+              <IconPhotoOff aria-hidden="true" className="size-5" />
+              <span className="sr-only">Image unavailable</span>
+            </span>
+          )}
+        </Link>
+      )}
 
       <div className="flex min-w-0 flex-col">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <Link
               className="rounded-sm outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-              href={`/r/${restaurantSlug}/items/${item.id}?from=cart`}
+              href={`/r/${restaurantSlug}/items/${encodeURIComponent(item.id)}?from=cart`}
             >
               <Text as="h3" variant="label" weight="bold" className="wrap-anywhere">
                 {item.name}
               </Text>
             </Link>
+            {item.selectedOptions?.length ? (
+              <p className="mt-2 text-caption text-muted-foreground">
+                {item.selectedOptions
+                  .map((option) => `${option.group}: ${option.name}`)
+                  .join(" · ")}
+              </p>
+            ) : null}
             {line.instructions ? (
               <Description size="caption" className="mt-2">
                 Special instructions: {line.instructions}
@@ -123,7 +135,7 @@ function CartItemRow({
           </Badge>
           {!item.available ? (
             <Badge size="sm" variant="warning">
-              Unavailable
+              {item.configurationInvalid ? "Choose options" : "Unavailable"}
             </Badge>
           ) : null}
         </div>
@@ -138,15 +150,15 @@ function CartItemRow({
               onValueChange={onChangeQuantity}
             />
           ) : (
-            <Button onClick={onRemove} size="xs" type="button" variant="outline">
+            <Button onClick={onRemove} size="sm" type="button" variant="outline">
               Remove item
             </Button>
           )}
           <Button
             aria-label={`Remove ${item.name} from cart`}
-            className="h-auto min-h-10 px-2.5 text-restaurant-error-ink hover:bg-restaurant-error-soft"
+            className="h-auto min-h-11 px-2.5 text-restaurant-error-ink hover:bg-restaurant-error-soft"
             onClick={onRemove}
-            size="xs"
+            size="sm"
             type="button"
             variant="ghost"
           >
@@ -190,9 +202,10 @@ function EmptyCart({ restaurantSlug }: { restaurantSlug: string }) {
 export function CustomerCartScreen({
   backDestinationLabel,
   backHref,
-  data,
+  data: initialData,
   restaurantSlug,
 }: CustomerCartScreenProps) {
+  const data = useCustomerMenu(initialData, restaurantSlug);
   const router = useRouter();
   const { ready, checkout, saveCheckout } = useCustomerCheckout(restaurantSlug);
   const { cart, setCart, itemInstructions, checkoutDetails, setCheckoutDetails } =
@@ -225,7 +238,8 @@ export function CustomerCartScreen({
                 item,
                 quantity,
                 total: item.price * quantity,
-                instructions: itemInstructions[item.id],
+                instructions:
+                  item.allowInstructions === false ? undefined : itemInstructions[item.id],
               },
             ]
           : [];
@@ -233,7 +247,7 @@ export function CustomerCartScreen({
     [cart, data.items, itemInstructions],
   );
 
-  const summary = getCustomerCartSummary(data.items, cart);
+  const summary = getCustomerCartSummary(data.items, cart, data.billing);
 
   function updateQuantity(item: MenuItem, quantity: number) {
     setCart((current) => {
@@ -486,7 +500,7 @@ export function CustomerCartScreen({
                     </div>
                     <div className="flex items-center justify-between gap-4">
                       <Text as="dt" variant="body" tone="muted">
-                        Dine-in service fee
+                        {data.billing?.chargeLabel ?? "Dine-in service fee"}
                       </Text>
                       <Text as="dd" variant="body" numeric>
                         <Money value={summary.serviceFee} />
@@ -494,12 +508,20 @@ export function CustomerCartScreen({
                     </div>
                     <div className="flex items-center justify-between gap-4">
                       <Text as="dt" variant="body" tone="muted">
-                        {customerCartPricing.taxLabel}
+                        {orderTaxLabel(data.billing)}
                       </Text>
                       <Text as="dd" variant="body" numeric>
                         <Money value={summary.taxes} />
                       </Text>
                     </div>
+                    {!!summary.roundOff && (
+                      <div className="flex items-center justify-between gap-4">
+                        <dt className="text-body text-muted-foreground">Round off</dt>
+                        <dd>
+                          <Money value={summary.roundOff} />
+                        </dd>
+                      </div>
+                    )}
                     <div className="mt-1 flex items-center justify-between gap-4 border-t border-border pt-4">
                       <Text as="dt" variant="heading">
                         Total

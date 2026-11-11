@@ -1,0 +1,104 @@
+.surface {
+  container-type: inline-size;
+  min-width: 0;
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1.5rem;
+}
+.filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.search {
+  grid-column: 1 / -1;
+}
+.head {
+  display: none;
+}
+.visit,
+.receipt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem;
+}
+.amount {
+  text-align: right;
+}
+.context {
+  grid-column: 1 / -1;
+}
+.action {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+.details {
+  display: grid;
+  gap: 1.5rem;
+}
+.settings {
+  display: grid;
+  align-items: start;
+  gap: 1.5rem;
+}
+.section {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  padding: 1.25rem;
+}
+.settingRow {
+  display: flex;
+  min-height: 4.5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-block: 1rem;
+}
+@media (min-width: 640px) {
+  .section {
+    padding: 1.5rem;
+  }
+  .filters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1280px) {
+  .settings,
+  .details {
+    grid-template-columns: minmax(0, 1.6fr) minmax(18rem, 1fr);
+  }
+}
+@container (min-width: 56rem) {
+  .visit,
+  .head {
+    display: grid;
+    grid-template-columns: minmax(10rem, 1fr) minmax(10rem, 1fr) 8rem 9rem 10rem;
+    gap: 1.25rem;
+  }
+  .head {
+    padding: 1rem 1.25rem;
+    background: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--muted-foreground);
+  }
+  .receipt {
+    grid-template-columns: minmax(10rem, 1fr) minmax(10rem, 1fr) 8rem 9rem 10rem;
+  }
+  .amount {
+    text-align: left;
+  }
+  .context,
+  .action {
+    grid-column: auto;
+  }
+}

@@ -1,0 +1,2538 @@
+[
+  {
+    "route": "/admin",
+    "width": 1440,
+    "smallControls": [
+      {
+        "tag": "A",
+        "role": null,
+        "label": "Skip to content",
+        "width": 40,
+        "height": 24,
+        "type": null
+      }
+    ]
+  },
+  {
+    "route": "/admin",
+    "width": 390,
+    "smallControls": [
+      {
+        "tag": "A",
+        "role": null,
+        "label": "Skip to content",
+        "width": 40,
+        "height": 24,
+        "type": null
+      }
+    ]
+  },
+  {
+    "route": "/admin/menu",
+    "width": 390,
+    "smallControls": [
+      {
+        "tag": "A",
+        "role": null,
+        "label": "Skip to content",
+        "width": 40,
+        "height": 24,
+        "type": null
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      }
+    ]
+  },
+  {
+    "route": "/admin/menu",
+    "width": 1440,
+    "smallControls": [
+      {
+        "tag": "A",
+        "role": null,
+        "label": "Skip to content",
+        "width": 40,
+        "height": 24,
+        "type": null
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      }
+    ]
+  },
+  {
+    "route": "/admin/tables",
+    "width": 390,
+    "smallControls": [
+      {
+        "tag": "A",
+        "role": null,
+        "label": "Skip to content",
+        "width": 40,
+        "height": 24,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": null
+      },
+      {
+        "tag": "SPAN",
+        "role": "checkbox",
+        "label": "",
+        "width": 16,
+        "height": 16,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "checkbox",
+        "label": "",
+        "width": 16,
+        "height": 16,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "checkbox",
+        "label": "",
+        "width": 16,
+        "height": 16,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "checkbox",
+        "label": "",
+        "width": 16,
+        "height": 16,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "checkbox",
+        "label": "",
+        "width": 16,
+        "height": 16,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "checkbox",
+        "label": "",
+        "width": 16,
+        "height": 16,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "checkbox",
+        "label": "",
+        "width": 16,
+        "height": 16,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "checkbox",
+        "label": "",
+        "width": 16,
+        "height": 16,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "checkbox",
+        "label": "",
+        "width": 16,
+        "height": 16,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "checkbox",
+        "label": "",
+        "width": 16,
+        "height": 16,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "checkbox",
+        "label": "",
+        "width": 16,
+        "height": 16,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "checkbox",
+        "label": "",
+        "width": 16,
+        "height": 16,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "checkbox",
+        "label": "",
+        "width": 16,
+        "height": 16,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "checkbox",
+        "label": "",
+        "width": 16,
+        "height": 16,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      }
+    ]
+  },
+  {
+    "route": "/admin/tables",
+    "width": 1440,
+    "smallControls": [
+      {
+        "tag": "A",
+        "role": null,
+        "label": "Skip to content",
+        "width": 40,
+        "height": 24,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": null
+      },
+      {
+        "tag": "SPAN",
+        "role": "checkbox",
+        "label": "",
+        "width": 16,
+        "height": 16,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "checkbox",
+        "label": "",
+        "width": 16,
+        "height": 16,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "checkbox",
+        "label": "",
+        "width": 16,
+        "height": 16,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "checkbox",
+        "label": "",
+        "width": 16,
+        "height": 16,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "checkbox",
+        "label": "",
+        "width": 16,
+        "height": 16,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "checkbox",
+        "label": "",
+        "width": 16,
+        "height": 16,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "checkbox",
+        "label": "",
+        "width": 16,
+        "height": 16,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "checkbox",
+        "label": "",
+        "width": 16,
+        "height": 16,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "checkbox",
+        "label": "",
+        "width": 16,
+        "height": 16,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "checkbox",
+        "label": "",
+        "width": 16,
+        "height": 16,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "checkbox",
+        "label": "",
+        "width": 16,
+        "height": 16,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "checkbox",
+        "label": "",
+        "width": 16,
+        "height": 16,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "checkbox",
+        "label": "",
+        "width": 16,
+        "height": 16,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "checkbox",
+        "label": "",
+        "width": 16,
+        "height": 16,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      }
+    ]
+  },
+  {
+    "route": "/admin/staff",
+    "width": 390,
+    "smallControls": [
+      {
+        "tag": "A",
+        "role": null,
+        "label": "Skip to content",
+        "width": 40,
+        "height": 24,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": null
+      }
+    ]
+  },
+  {
+    "route": "/admin/staff",
+    "width": 1440,
+    "smallControls": [
+      {
+        "tag": "A",
+        "role": null,
+        "label": "Skip to content",
+        "width": 40,
+        "height": 24,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": null
+      }
+    ]
+  },
+  {
+    "route": "/admin/setup",
+    "width": 390,
+    "smallControls": [
+      {
+        "tag": "A",
+        "role": null,
+        "label": "Skip to content",
+        "width": 40,
+        "height": 24,
+        "type": null
+      }
+    ]
+  },
+  {
+    "route": "/admin/setup",
+    "width": 1440,
+    "smallControls": [
+      {
+        "tag": "A",
+        "role": null,
+        "label": "Skip to content",
+        "width": 40,
+        "height": 24,
+        "type": null
+      }
+    ]
+  },
+  {
+    "route": "/admin/settings",
+    "width": 390,
+    "smallControls": [
+      {
+        "tag": "A",
+        "role": null,
+        "label": "Skip to content",
+        "width": 40,
+        "height": 24,
+        "type": null
+      }
+    ]
+  },
+  {
+    "route": "/admin/settings",
+    "width": 1440,
+    "smallControls": [
+      {
+        "tag": "A",
+        "role": null,
+        "label": "Skip to content",
+        "width": 40,
+        "height": 24,
+        "type": null
+      }
+    ]
+  },
+  {
+    "route": "/floor-staff",
+    "width": 390,
+    "smallControls": []
+  },
+  {
+    "route": "/floor-staff/ready-to-serve",
+    "width": 390,
+    "smallControls": []
+  },
+  {
+    "route": "/floor-staff",
+    "width": 1440,
+    "smallControls": []
+  },
+  {
+    "route": "/floor-staff/service-requests",
+    "width": 390,
+    "smallControls": []
+  },
+  {
+    "route": "/floor-staff/ready-to-serve",
+    "width": 1440,
+    "smallControls": []
+  },
+  {
+    "route": "/floor-staff/manual-order",
+    "width": 390,
+    "smallControls": [
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": null
+      }
+    ]
+  },
+  {
+    "route": "/floor-staff/service-requests",
+    "width": 1440,
+    "smallControls": []
+  },
+  {
+    "route": "/floor-staff/tables/7",
+    "width": 390,
+    "smallControls": []
+  },
+  {
+    "route": "/floor-staff/manual-order",
+    "width": 1440,
+    "smallControls": [
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": null
+      }
+    ]
+  },
+  {
+    "route": "/kitchen",
+    "width": 390,
+    "smallControls": [
+      {
+        "tag": "A",
+        "role": null,
+        "label": "Skip to content",
+        "width": 40,
+        "height": 24,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": null
+      }
+    ]
+  },
+  {
+    "route": "/floor-staff/tables/7",
+    "width": 1440,
+    "smallControls": []
+  },
+  {
+    "route": "/kitchen/availability",
+    "width": 390,
+    "smallControls": [
+      {
+        "tag": "A",
+        "role": null,
+        "label": "Skip to content",
+        "width": 40,
+        "height": 24,
+        "type": null
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 48,
+        "height": 28,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 48,
+        "height": 28,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 48,
+        "height": 28,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 48,
+        "height": 28,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 48,
+        "height": 28,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 48,
+        "height": 28,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 48,
+        "height": 28,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 48,
+        "height": 28,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 48,
+        "height": 28,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 48,
+        "height": 28,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 48,
+        "height": 28,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 48,
+        "height": 28,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 48,
+        "height": 28,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 48,
+        "height": 28,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 48,
+        "height": 28,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 48,
+        "height": 28,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 48,
+        "height": 28,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 48,
+        "height": 28,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      }
+    ]
+  },
+  {
+    "route": "/kitchen",
+    "width": 1440,
+    "smallControls": [
+      {
+        "tag": "A",
+        "role": null,
+        "label": "Skip to content",
+        "width": 40,
+        "height": 24,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": null
+      }
+    ]
+  },
+  {
+    "route": "/cashier",
+    "width": 390,
+    "smallControls": [
+      {
+        "tag": "A",
+        "role": null,
+        "label": "Skip to content",
+        "width": 40,
+        "height": 24,
+        "type": null
+      }
+    ]
+  },
+  {
+    "route": "/kitchen/availability",
+    "width": 1440,
+    "smallControls": [
+      {
+        "tag": "A",
+        "role": null,
+        "label": "Skip to content",
+        "width": 40,
+        "height": 24,
+        "type": null
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 48,
+        "height": 28,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 48,
+        "height": 28,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 48,
+        "height": 28,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 48,
+        "height": 28,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 48,
+        "height": 28,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 48,
+        "height": 28,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 48,
+        "height": 28,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 48,
+        "height": 28,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 48,
+        "height": 28,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 48,
+        "height": 28,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 48,
+        "height": 28,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 48,
+        "height": 28,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 48,
+        "height": 28,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 48,
+        "height": 28,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 48,
+        "height": 28,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 48,
+        "height": 28,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 48,
+        "height": 28,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 48,
+        "height": 28,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      }
+    ]
+  },
+  {
+    "route": "/cashier/bill-requests",
+    "width": 390,
+    "smallControls": [
+      {
+        "tag": "A",
+        "role": null,
+        "label": "Skip to content",
+        "width": 40,
+        "height": 24,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": null
+      }
+    ]
+  },
+  {
+    "route": "/cashier/settings",
+    "width": 390,
+    "smallControls": [
+      {
+        "tag": "A",
+        "role": null,
+        "label": "Skip to content",
+        "width": 40,
+        "height": 24,
+        "type": null
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": null
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "checkbox",
+        "label": "",
+        "width": 16,
+        "height": 16,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      }
+    ]
+  },
+  {
+    "route": "/cashier",
+    "width": 1440,
+    "smallControls": [
+      {
+        "tag": "A",
+        "role": null,
+        "label": "Skip to content",
+        "width": 40,
+        "height": 24,
+        "type": null
+      }
+    ]
+  },
+  {
+    "route": "/cashier/bill-requests",
+    "width": 1440,
+    "smallControls": [
+      {
+        "tag": "A",
+        "role": null,
+        "label": "Skip to content",
+        "width": 40,
+        "height": 24,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": null
+      }
+    ]
+  },
+  {
+    "route": "/cashier/settings",
+    "width": 1440,
+    "smallControls": [
+      {
+        "tag": "A",
+        "role": null,
+        "label": "Skip to content",
+        "width": 40,
+        "height": 24,
+        "type": null
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": null
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "switch",
+        "label": "",
+        "width": 32,
+        "height": 18,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      },
+      {
+        "tag": "SPAN",
+        "role": "checkbox",
+        "label": "",
+        "width": 16,
+        "height": 16,
+        "type": null
+      },
+      {
+        "tag": "INPUT",
+        "role": null,
+        "label": "",
+        "width": 1,
+        "height": 1,
+        "type": "checkbox"
+      }
+    ]
+  }
+]

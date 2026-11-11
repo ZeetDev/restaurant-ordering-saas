@@ -1,6 +1,6 @@
 import type { FloorOrder } from "./floor-staff-dashboard";
 
-export type DeliveryStatus = Exclude<FloorOrder["status"], "Accepted" | "Preparing">;
+export type DeliveryStatus = Extract<FloorOrder["status"], "Ready" | "Picked up" | "Served">;
 
 export const floorDeliveryPageSize = 6;
 

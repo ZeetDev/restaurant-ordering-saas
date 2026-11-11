@@ -13,6 +13,8 @@ import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import { Notice } from "@workspace/ui/components/notice";
 
+import { PreviewReference } from "@/components/preview-reference";
+
 import { floorOrderOutcomePreviews } from "@/data/static/floor-staff-order-outcomes";
 
 import { FloorMoney, FloorOrderItems } from "./floor-staff-service-shared";
@@ -63,7 +65,7 @@ export function FloorStaffOrderOutcomes({ returnTable }: { returnTable?: number 
                 </Badge>
               </div>
               <p className="mt-2 text-xs text-muted-foreground">
-                Table 7 · Sample order #{order.id}
+                Table 7 · Sample order #<PreviewReference id={order.id} />
               </p>
               <FloorOrderItems items={order.items} className="mt-5" />
               <p className="mt-4 text-sm/6 text-muted-foreground">{order.note}</p>

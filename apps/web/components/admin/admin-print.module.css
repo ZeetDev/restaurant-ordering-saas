@@ -1,0 +1,57 @@
+.codes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+.code {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  text-align: center;
+  break-inside: avoid;
+}
+.code h3 {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.code p {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: 0.75rem;
+}
+.code img {
+  background: white;
+  max-width: 100%;
+  height: auto;
+}
+@page {
+  size: A4;
+  margin: 12mm;
+}
+@media print {
+  :global(body):has(.sheet) :global(aside),
+  :global(body):has(.sheet) :global(header),
+  :global(body):has(.sheet) :global(footer),
+  .controls {
+    display: none !important;
+  }
+  :global(body):has(.sheet) :global([data-slot="staff-app-shell"]),
+  .sheet {
+    display: block !important;
+    color: black !important;
+    background: white !important;
+  }
+  .codes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0;
+  }
+  .code {
+    color: black;
+    background: white;
+    border-color: #777;
+  }
+}

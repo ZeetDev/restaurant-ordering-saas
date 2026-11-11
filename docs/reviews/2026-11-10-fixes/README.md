@@ -1,0 +1,30 @@
+# Application review fixes — verification
+
+All nine defects in the [original browser review](../../application-browser-review-2026-11-10.md) have been addressed. Existing unrelated working-tree changes were retained. Login/sign-in screens were not edited or opened.
+
+## Changes and proof
+
+1. **Payment precision:** a shared currency formatter preserves two decimals in Cashier labels, confirmation dialogs, accessible values, Customer totals, Admin and Floor totals/history. Animated values retain paise through the shared `SlidingNumber` component. Cash inputs accept and validate up to two decimals and reject extra precision instead of silently rounding it. The browser accepted ₹166.50 as valid cash, showed ₹0.50 change for ₹167 received, and confirmed/recorded the original ₹166.50. Floating subtraction residue is rounded for display. [Payment evidence](payment-regression.json).
+2. **Admin Menu mobile overflow:** accessible numbers have a positioned local wrapper. The 390px page now measures 390px wide while category controls remain independently scrollable. [Initial checks](initial-browser-checks.json), [complete route checks](route-regressions.json).
+3. **Bill-stage routing:** Admin sends Table 8's unhanded bill to `/floor-staff/tables/8`; handed-off bills retain their Cashier destination. A stale/unhanded Cashier bill URL now explains the required Floor handoff and offers recovery. [Handoff evidence](handoff-regression.json).
+4. **Actionable handoff blockers:** the Floor review, dashboard detail, table detail and shared command use the same validation. After food was served, Table 7 named counter token A104, disabled handoff and linked to that exact Cashier token. Unfinished checkouts and empty visits identify their own recovery destination. Command guards continue to reject stale or blocked actions; the final handoff still locks ordering. [Handoff evidence](handoff-regression.json).
+5. **Page titles:** all 73 non-login route entry points have server-rendered Next.js metadata, including useful table/order identifiers for detail routes. The root has a fallback title. Every successful URL in the 628-navigation sweep had a nonempty title, such as “Bill requests · Cashier · Spice Garden”. [Route checks](route-regressions.json).
+6. **Customer touch targets:** the Add control measured 44×44px; cart Remove measured approximately 94×44px. Choose options and unavailable-item actions use the shared 44px button size. Quantity controls retain their existing extended 44px hit areas. [Geometry evidence](viewport-touch-regressions.json).
+7. **Kitchen text enlargement:** the metric grid adapts to available space and enlarged rem sizes, controls wrap, and tab scrolling stays within its container. At 390px and 200% root-font size, the document remained 390px wide and the metrics stacked into one column. [Geometry evidence](viewport-touch-regressions.json).
+8. **Theme hydration:** theme selection and its resolved label hydrate from a stable server snapshot before applying browser state. The Colors page emitted no page exception in either desktop or mobile checks. Existing theme controls remain functional. [Route checks](route-regressions.json).
+9. **Counter preview copy:** connected guest ordering explains that Cashier in the same browser confirms the token. The isolated feedback gallery explicitly says its token does not update the shared Cashier workspace. Both branches were checked. [Payment evidence](payment-regression.json), [gallery evidence](feedback-regressions.json).
+
+## Workflow regression
+
+A fresh isolated browser context completed a counter order for ₹166.50, Kitchen preparation, Floor pickup/serving, resolution of the blocking unpaid sample token, guest bill request, Floor handoff, remaining-balance payment and separate visit closure. The final visit bill was ₹2,226.50, including the original ₹166.50 prepayment and ₹2,060.00 final collection. An open service request correctly blocked closure until Floor completed it. The guest then saw completion, Floor saw a free table and the Cashier closed record survived reload. No page exception occurred. [Closure evidence](closed-visit-regression.json).
+
+## Completed checks
+
+- **212/212 tests passed**, with zero skipped or canceled tests. The four new regressions cover retained paise/cash change, malformed or over-precise cash inputs, exact-token handoff recovery, and unfinished-checkout/empty-visit recovery. [Final TAP results](node-tests.tap).
+- Production build, workspace TypeScript, lint, formatting and Knip passed. The Impeccable mechanical scan found no issues on the changed UI targets.
+- **314 distinct URLs at desktop and mobile widths:** 628 navigations, 626 successful responses, and two expected 404 responses for the production-disabled customer error-preview URL. No unexpected server failures, page exceptions, empty titles on successful pages, broken loaded images or document-width overflow were found. These are URL checks, not 628 completed workflows.
+- **41 gallery entries** rendered their expected feedback states with no page exception or horizontal overflow.
+- **48 customer geometry checks:** eight routes at 360×800, 390×844, 430×932, 768×1024, 820×1180 and 1440×900. No document overflow appeared, and the desktop customer shell remained 820px wide.
+- Representative screenshots were checked for the updated mobile cart, Admin Menu, Cashier and enlarged-text Kitchen. Both normal and reduced-motion rendering were exercised. The full audit's unchanged screen coverage was not presented as a new full accessibility certification.
+
+Browser tests used independent headless Chromium contexts and local preview commands. No real order, request, bill, payment or hardware action was sent. The prototype remains browser-local; real QR ordering, server authorization, payment-provider integration, cross-device operation and native-device accessibility/keyboard testing remain outside this fix pass. The original audit's optional future improvements remain suggestions rather than unresolved items from the nine-defect fix list.

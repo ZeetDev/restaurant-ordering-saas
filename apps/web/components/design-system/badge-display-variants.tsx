@@ -1,7 +1,8 @@
 "use client";
 
-import { Badge } from "@workspace/ui/components/badge";
 import { useState } from "react";
+
+import { Badge } from "@workspace/ui/components/badge";
 
 export function BadgeDisplayVariants() {
   const [showGuides, setShowGuides] = useState(true);

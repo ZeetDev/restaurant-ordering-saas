@@ -15,7 +15,13 @@ import {
 import { Button } from "@workspace/ui/components/button";
 import { Text } from "@workspace/ui/components/typography";
 
-import { initializeCustomerDesignPreview, useCustomerVisit } from "@/lib/customer-cart";
+import {
+  finishCustomerPreview,
+  initializeCustomerDesignPreview,
+  isConnectedCustomerPreview,
+  useCustomerCheckout,
+  useCustomerVisit,
+} from "@/lib/customer-cart";
 import { customerVisitAdapter } from "@/lib/customer-visit-adapter";
 
 import { customerDesignPreview } from "@/data/static/customer-design-preview";
@@ -47,6 +53,7 @@ export function CustomerVisitGate({
 }) {
   const pathname = usePathname();
   const { ready, visit, updateVisit } = useCustomerVisit(restaurantSlug);
+  const { checkout } = useCustomerCheckout(restaurantSlug);
   const [isOnline, setIsOnline] = useState(true);
   const [isChecking, setIsChecking] = useState(false);
   const [announcement, setAnnouncement] = useState("");
@@ -78,7 +85,7 @@ export function CustomerVisitGate({
     setIsChecking(true);
     setAnnouncement("");
     try {
-      updateVisit(await customerVisitAdapter.checkVisit(visit));
+      updateVisit(await customerVisitAdapter.checkVisit(visit, restaurantSlug));
       setAnnouncement("Table status checked.");
     } catch (cause) {
       setAnnouncement(cause instanceof Error ? cause.message : "We couldn’t check the table.");
@@ -89,10 +96,11 @@ export function CustomerVisitGate({
 
   if (!ready) return children;
 
-  // DESIGN PHASE: keep live guards below dormant on normal ordering routes.
-  // The isolated gallery still renders every visit/connection feedback design.
+  // Shared preview state drives linked visits. The gallery keeps its isolated
+  // feedback fixtures; no live restaurant guard or command is connected here.
   if (
     customerDesignPreview &&
+    !isConnectedCustomerPreview(restaurantSlug) &&
     restaurantSlug !== "checkout-preview" &&
     !(pathname === `${base}/bill` && visit.status === "complete")
   )
@@ -129,14 +137,25 @@ export function CustomerVisitGate({
     return (
       <CustomerStateScreen
         actions={
-          <Button
-            className="sm:col-span-2"
-            isLoading={isChecking}
-            loadingText="Checking table"
-            onClick={() => void checkVisit()}
-          >
-            Check again
-          </Button>
+          <>
+            <Button
+              isLoading={isChecking}
+              loadingText="Checking table"
+              onClick={() => void checkVisit()}
+            >
+              Check again
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() =>
+                setAnnouncement(
+                  "Please speak to a nearby team member and ask them to reset this table. No service request has been sent. The previous visit’s details stay private.",
+                )
+              }
+            >
+              How to get staff help
+            </Button>
+          </>
         }
         description="Staff are clearing the previous visit before this QR code can accept another order."
         icon={<IconRefresh className="size-8" />}
@@ -145,7 +164,8 @@ export function CustomerVisitGate({
         tone="info"
       >
         <Text variant="body">
-          No action is needed. If you have just arrived, wait a moment and check again.
+          If you have just arrived, ask staff to prepare this table for a new visit. Previous orders
+          and bills stay private.
         </Text>
         <p className="mt-2 text-caption text-muted-foreground" role="status" aria-live="polite">
           {announcement}
@@ -158,18 +178,28 @@ export function CustomerVisitGate({
     return (
       <CustomerStateScreen
         actions={
-          customerDesignPreview ? (
-            <Button
-              nativeButton={false}
-              role="link"
-              render={<Link href={base} />}
-              onClick={() => updateVisit({ status: "active", billStatus: "idle" })}
-            >
-              Finish visit
-            </Button>
-          ) : (
+          <>
             <ActionLink href={`${base}/orders`}>View your orders</ActionLink>
-          )
+            {customerDesignPreview && (
+              <Button
+                nativeButton={false}
+                role="link"
+                render={<Link href={base} />}
+                variant="outline"
+                onClick={() =>
+                  isConnectedCustomerPreview(restaurantSlug)
+                    ? finishCustomerPreview(restaurantSlug)
+                    : updateVisit({
+                        status: "active",
+                        billStatus: "idle",
+                        lastServiceRequest: undefined,
+                      })
+                }
+              >
+                Finish visit
+              </Button>
+            )}
+          </>
         }
         description="Your table bill is settled and this visit is closed. Thank you for dining with us."
         icon={<IconRosetteDiscountCheck className="size-9" />}
@@ -178,7 +208,8 @@ export function CustomerVisitGate({
         tone="success"
       >
         <Text variant="body">
-          Keep this page open if you need to show an order or payment reference to staff.
+          Open your orders to show an order or payment reference to staff before finishing your
+          visit.
         </Text>
       </CustomerStateScreen>
     );
@@ -201,7 +232,11 @@ export function CustomerVisitGate({
     );
   }
 
-  if (visit.status === "ordering-paused" && !supportingRoute) {
+  const recoveringPayment =
+    pathname === `${base}/payment` &&
+    !!checkout &&
+    ["pending", "paid"].includes(checkout.paymentStatus);
+  if (visit.status === "ordering-paused" && !supportingRoute && !recoveringPayment) {
     return (
       <CustomerStateScreen
         actions={
@@ -223,7 +258,7 @@ export function CustomerVisitGate({
     );
   }
 
-  if (visit.billStatus === "settling" && !supportingRoute) {
+  if (["requested", "settling", "paid"].includes(visit.billStatus) && !supportingRoute) {
     return (
       <CustomerStateScreen
         actions={
@@ -232,12 +267,23 @@ export function CustomerVisitGate({
             <ActionLink href={`${base}/orders`} variant="outline">
               View your orders
             </ActionLink>
+            <ActionLink href={`${base}/request-service`} variant="outline">
+              Ask staff for help
+            </ActionLink>
           </>
         }
-        description="Staff are settling this table’s bill. New orders are locked so the total cannot change."
+        description={
+          visit.billStatus === "paid"
+            ? "Your bill is paid. New orders stay locked while cashier closes this visit."
+            : "Your final bill has been requested. New food orders are locked while the table team reviews and settles it."
+        }
         icon={<IconLock className="size-8" />}
         statusLabel="Bill settlement locked"
-        title="Your total is being settled"
+        title={
+          visit.billStatus === "paid"
+            ? "Your visit is being completed"
+            : "Your total is being settled"
+        }
         tone="warning"
       />
     );

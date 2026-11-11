@@ -1,0 +1,92 @@
+[
+  {
+    "width": 360,
+    "height": 800,
+    "scroll": 360,
+    "links": [
+      {
+        "text": "View your orders",
+        "href": "/r/table-preview-6/orders"
+      },
+      {
+        "text": "Finish visit",
+        "href": "/r/table-preview-6"
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "scroll": 390,
+    "links": [
+      {
+        "text": "View your orders",
+        "href": "/r/table-preview-6/orders"
+      },
+      {
+        "text": "Finish visit",
+        "href": "/r/table-preview-6"
+      }
+    ]
+  },
+  {
+    "width": 430,
+    "height": 932,
+    "scroll": 430,
+    "links": [
+      {
+        "text": "View your orders",
+        "href": "/r/table-preview-6/orders"
+      },
+      {
+        "text": "Finish visit",
+        "href": "/r/table-preview-6"
+      }
+    ]
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "scroll": 768,
+    "links": [
+      {
+        "text": "View your orders",
+        "href": "/r/table-preview-6/orders"
+      },
+      {
+        "text": "Finish visit",
+        "href": "/r/table-preview-6"
+      }
+    ]
+  },
+  {
+    "width": 820,
+    "height": 1180,
+    "scroll": 820,
+    "links": [
+      {
+        "text": "View your orders",
+        "href": "/r/table-preview-6/orders"
+      },
+      {
+        "text": "Finish visit",
+        "href": "/r/table-preview-6"
+      }
+    ]
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "scroll": 1440,
+    "links": [
+      {
+        "text": "View your orders",
+        "href": "/r/table-preview-6/orders"
+      },
+      {
+        "text": "Finish visit",
+        "href": "/r/table-preview-6"
+      }
+    ]
+  }
+]

@@ -1,10 +1,10 @@
 "use client";
 
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@workspace/ui/components/chart";
+import { SlidingNumber } from "@workspace/ui/components/sliding-number";
+import { formatMoney, roundMoney } from "@workspace/ui/lib/currency";
 import type { ReactNode } from "react";
 import { PolarAngleAxis, RadialBar, RadialBarChart } from "recharts";
-
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from "./chart";
-import { SlidingNumber } from "./sliding-number";
 
 /** Each category keeps its label, amount, share, and bar together in one row. */
 export function AmountBreakdownChart({
@@ -21,10 +21,7 @@ export function AmountBreakdownChart({
   variant?: "bars" | "radial";
 }) {
   const total = data.reduce((sum, row) => sum + row.amount, 0);
-  const money = (amount: number) =>
-    new Intl.NumberFormat(locale, { style: "currency", currency, maximumFractionDigits: 0 }).format(
-      amount,
-    );
+  const money = (amount: number) => formatMoney(amount, { locale, currency });
   const colors = [
     "var(--primary)",
     "var(--restaurant-color-info)",
@@ -117,7 +114,12 @@ export function AmountBreakdownChart({
             <span className="text-xl font-bold tracking-tight tabular-nums">
               <span aria-hidden="true">
                 {currencySymbol}
-                <SlidingNumber value={total} locale={locale} useGrouping />
+                <SlidingNumber
+                  value={roundMoney(total)}
+                  locale={locale}
+                  useGrouping
+                  decimalPlaces={2}
+                />
               </span>
               <span className="sr-only">{money(total)}</span>
             </span>
@@ -150,7 +152,12 @@ export function AmountBreakdownChart({
                   <span className="text-sm font-semibold">
                     <span aria-hidden="true">
                       {currencySymbol}
-                      <SlidingNumber value={row.amount} locale={locale} useGrouping />
+                      <SlidingNumber
+                        value={roundMoney(row.amount)}
+                        locale={locale}
+                        useGrouping
+                        decimalPlaces={2}
+                      />
                     </span>
                     <span className="sr-only">{money(row.amount)}</span>
                   </span>

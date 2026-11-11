@@ -12,10 +12,10 @@ import { CustomerStateScreen } from "@/components/customer/customer-state-screen
 
 export default function CustomerOrderingError({
   error,
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  retry: () => void;
 }) {
   const pathname = usePathname();
   const restaurantHome = pathname.match(/^\/r\/[^/]+/)?.[0] ?? "/";
@@ -27,7 +27,7 @@ export default function CustomerOrderingError({
     <CustomerStateScreen
       actions={
         <>
-          <Button onClick={reset}>Try again</Button>
+          <Button onClick={retry}>Try again</Button>
           <Button
             nativeButton={false}
             role="link"

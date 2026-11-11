@@ -35,16 +35,18 @@ import { Notice } from "@workspace/ui/components/notice";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 import { useStickyColumns } from "@workspace/ui/hooks/use-sticky-columns";
 
+import { cashierBalance, sortCashierByWait } from "@/lib/cashier-bills";
+import { tokenBill } from "@/lib/cashier-counter-tokens";
+import { cashierItemLabel } from "@/lib/cashier-receipts";
+
+import { PreviewReference } from "@/components/preview-reference";
+
 import {
-  cashierBillRequests as initialBillRequests,
-  cashierCounterTokens as initialCounterTokens,
   cashierMoney,
   type CashierPreviewRecord,
-  cashierReceipts as initialReceipts,
   cashierRecordTotal,
   cashierSnapshotLabel,
   cashierTokenFoodImages,
-  cashierUnpaidVisits,
 } from "@/data/static/cashier-dashboard";
 
 import { CashierActivityBadge } from "./cashier-activity";
@@ -55,26 +57,44 @@ export function CashierDashboard() {
   const leftRef = useRef<HTMLDivElement>(null);
   const rightRef = useRef<HTMLElement>(null);
   const stickyColumn = useStickyColumns(leftRef, rightRef);
-  const [selected, setSelected] = useState<CashierPreviewRecord | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [activeTab, setActiveTab] = useState("bills");
   const [tokensExpanded, setTokensExpanded] = useState(false);
   const { acknowledge } = useActivity();
-  const { settlements, billCount, tokenResults } = useCashierPreview();
-  const cashierCounterTokens = initialCounterTokens.filter(
-    (token) => tokenResults[token.id]?.status !== "sent",
-  );
+  const {
+    session,
+    settlements,
+    billCount,
+    tokenResults,
+    tokenCancellations,
+    tokenDrafts,
+    bills: initialBillRequests,
+    openVisits: cashierUnpaidVisits,
+    history,
+    tokens: initialCounterTokens,
+  } = useCashierPreview();
+  const selected =
+    [...initialBillRequests, ...cashierUnpaidVisits, ...initialCounterTokens].find(
+      (record) => record.id === selectedId,
+    ) ?? null;
+  const cashierCounterTokens = initialCounterTokens
+    .filter((token) => !tokenCancellations[token.id] && tokenResults[token.id]?.status !== "sent")
+    .map((token) => {
+      const draft = tokenDrafts[token.id];
+      return draft ? tokenBill(token, draft) : token;
+    });
   const cashierBillRequests = initialBillRequests.filter(
     (bill) => settlements[bill.id]?.status !== "closed",
   );
-  const filteredBills = cashierBillRequests.filter((bill) => {
+  const filteredBills = sortCashierByWait(cashierBillRequests).filter((bill) => {
     const query = search
       .trim()
       .toLowerCase()
       .replace(/^table\s*/, "");
     return !query || String(bill.table).includes(query) || bill.visit.toLowerCase().includes(query);
   });
-  const filteredVisits = cashierUnpaidVisits.filter((visit) => {
+  const filteredVisits = sortCashierByWait(cashierUnpaidVisits, "visitMinutes").filter((visit) => {
     const query = search
       .trim()
       .toLowerCase()
@@ -83,13 +103,9 @@ export function CashierDashboard() {
       !query || String(visit.table).includes(query) || visit.visit.toLowerCase().includes(query)
     );
   });
-  const cashierReceipts = [
-    ...initialReceipts,
-    ...Object.values(tokenResults).filter((result) => result.status === "sent"),
-    ...Object.values(settlements)
-      .filter((entry) => entry.status === "paid" || entry.status === "closed")
-      .flatMap((entry) => (entry.payment ? [entry.payment] : [])),
-  ];
+  const cashierReceipts = history.filter(
+    (row) => row.date === "2026-10-18" && row.status === "Completed",
+  );
   const cashierCollected = cashierReceipts.reduce((sum, receipt) => sum + receipt.amount, 0);
   const cashierPaymentMix = ["UPI", "Cash", "Other"].map((method) => ({
     label: method,
@@ -99,7 +115,7 @@ export function CashierDashboard() {
   }));
   function openRecord(record: CashierPreviewRecord) {
     acknowledge([record.id]);
-    setSelected(record);
+    setSelectedId(record.id);
   }
 
   const renderBillCards = () =>
@@ -154,7 +170,7 @@ export function CashierDashboard() {
             <div>
               <p className="text-xs/5 text-muted-foreground">Balance due</p>
               <p className="text-xl font-bold tabular-nums">
-                <CashierValue value={status === "paid" ? 0 : cashierRecordTotal(bill)} money />
+                <CashierValue value={status === "paid" ? 0 : cashierBalance(bill)} money />
               </p>
             </div>
             <span className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold group-hover:underline">
@@ -184,7 +200,7 @@ export function CashierDashboard() {
           </div>
           <Badge variant="neutral">
             <IconClockHour3 aria-hidden="true" className="size-3.5" />
-            Visit open
+            {visit.billRequested ? "Bill requested · Floor review" : "Visit open"}
           </Badge>
         </div>
         <dl className="my-4 grid w-full grid-cols-3 divide-x divide-border px-4 text-sm sm:px-5">
@@ -207,9 +223,9 @@ export function CashierDashboard() {
         </dl>
         <div className="mt-auto flex w-full flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3 sm:px-5">
           <div>
-            <p className="text-xs/5 text-muted-foreground">Running bill</p>
+            <p className="text-xs/5 text-muted-foreground">Balance due</p>
             <p className="text-xl font-bold tabular-nums">
-              <CashierValue value={cashierRecordTotal(visit)} money />
+              <CashierValue value={cashierBalance(visit)} money />
             </p>
           </div>
           <span className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold group-hover:underline">
@@ -247,9 +263,9 @@ export function CashierDashboard() {
       countStyle: "text-restaurant-warning-ink",
     },
     {
-      label: "Open unpaid",
+      label: "Before settlement",
       value: cashierUnpaidVisits.length,
-      detail: "No bill requested",
+      detail: "Includes visits with no orders",
       icon: IconClockHour3,
       href: "#tables-bills",
       group: "unpaid-visits",
@@ -274,7 +290,7 @@ export function CashierDashboard() {
   ];
 
   return (
-    <div className="mx-auto max-w-400 space-y-(--space-xl) p-5 sm:p-6 lg:p-8">
+    <div className="@container mx-auto max-w-400 space-y-(--space-xl) p-5 sm:p-6 lg:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
         <p className="flex items-center gap-2">
           <IconInfoCircle aria-hidden="true" className="size-4 shrink-0" />
@@ -284,7 +300,7 @@ export function CashierDashboard() {
       </div>
       <section
         aria-label="Cashier summary"
-        className="grid grid-cols-2 gap-(--space-xl) xl:grid-cols-4"
+        className="grid grid-cols-1 gap-3 sm:gap-(--space-xl) @min-[19rem]:grid-cols-2 @min-[56rem]:grid-cols-4"
       >
         {metrics.map((metric) => (
           <Button
@@ -304,12 +320,12 @@ export function CashierDashboard() {
                 );
               }
             }}
-            className={`grid h-auto min-h-28 grid-cols-[auto_minmax(0,1fr)] items-center justify-start gap-x-3 gap-y-2 rounded-card p-4 text-left whitespace-normal sm:p-5 ${metric.surface}`}
+            className={`grid h-auto min-h-28 grid-cols-[minmax(0,1fr)] items-start justify-start gap-2 rounded-card p-3 text-left whitespace-normal sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:gap-x-3 sm:p-5 ${metric.surface}`}
             style={{ borderRadius: "var(--radius-card)" }}
           >
             <span
               aria-hidden="true"
-              className={`grid size-11 shrink-0 place-items-center rounded-inset ring-1 ${metric.iconStyle}`}
+              className={`hidden size-11 shrink-0 place-items-center rounded-inset ring-1 sm:grid ${metric.iconStyle}`}
             >
               <metric.icon className="size-5" stroke={1.8} />
             </span>
@@ -322,17 +338,19 @@ export function CashierDashboard() {
                 {metric.detail}
               </span>
             </span>
-            <span className={`col-span-2 text-title font-bold tabular-nums ${metric.countStyle}`}>
+            <span
+              className={`text-heading font-bold tabular-nums sm:col-span-2 sm:text-title ${metric.countStyle}`}
+            >
               <CashierValue value={metric.value} money={metric.money} />
             </span>
           </Button>
         ))}
       </section>
 
-      <div className="grid items-start gap-(--space-xl) xl:grid-cols-4">
+      <div className="grid items-start gap-(--space-xl) @min-[64rem]:grid-cols-4">
         <div
           ref={leftRef}
-          className="min-w-0 space-y-(--space-xl) xl:col-span-3"
+          className="min-w-0 space-y-(--space-xl) @min-[64rem]:col-span-3"
           style={stickyColumn === "left" ? { position: "sticky", top: 120 } : undefined}
         >
           <Card
@@ -543,7 +561,7 @@ export function CashierDashboard() {
         <aside
           aria-label="Counter tokens and collections"
           ref={rightRef}
-          className="min-w-0 space-y-(--space-xl) xl:col-span-1"
+          className="min-w-0 space-y-(--space-xl) @min-[64rem]:col-span-1"
           style={stickyColumn === "right" ? { position: "sticky", top: 120 } : undefined}
         >
           <Card
@@ -573,15 +591,15 @@ export function CashierDashboard() {
                         <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold">
                           <span>Table {token.table}</span>
                           <span className="flex items-center gap-2">
-                            {token.id}
+                            <PreviewReference id={token.id} />
                             <CashierActivityBadge id={token.id} />
                           </span>
                         </div>
                         <ul className="space-y-3" aria-label={`Items for token ${token.id}`}>
-                          {token.items.map((item) => (
+                          {token.items.map((item, itemIndex) => (
                             <li
-                              key={item.name}
-                              className="flex items-center justify-between gap-3 text-sm"
+                              key={item.lineId ?? `${item.name}:${itemIndex}`}
+                              className="flex flex-wrap items-center justify-between gap-3 text-sm"
                             >
                               <span className="flex min-w-0 flex-1 items-center gap-2.5">
                                 {cashierTokenFoodImages[item.name]?.position ? (
@@ -607,14 +625,14 @@ export function CashierDashboard() {
                                   />
                                 ) : null}
                                 <span className="min-w-0 font-semibold wrap-anywhere">
-                                  {item.name}
+                                  {cashierItemLabel(item)}
                                 </span>
                               </span>
                               <Badge
                                 variant="neutral"
                                 className="shrink-0 bg-muted text-foreground dark:bg-muted dark:text-foreground"
                               >
-                                × {item.quantity}
+                                × <CashierValue value={item.quantity} />
                               </Badge>
                             </li>
                           ))}
@@ -625,7 +643,7 @@ export function CashierDashboard() {
                             Waiting {token.minutes} min
                           </p>
                           <p className="text-sm font-semibold tabular-nums">
-                            {cashierMoney(cashierRecordTotal(token))}
+                            <CashierValue value={cashierRecordTotal(token)} money />
                           </p>
                         </div>
                         <Button
@@ -725,9 +743,9 @@ export function CashierDashboard() {
       </Notice>
 
       <Dialog
-        open={selected !== null}
+        open={selected !== null && session === "active"}
         onOpenChange={(open) => {
-          if (!open) setSelected(null);
+          if (!open) setSelectedId(null);
         }}
       >
         {selected && (
@@ -751,8 +769,11 @@ export function CashierDashboard() {
               {selected.note}
             </Notice>
             <ul className="divide-y divide-border">
-              {selected.items.map((item) => (
-                <li key={item.name} className="flex justify-between gap-4 py-3 text-sm">
+              {selected.items.map((item, index) => (
+                <li
+                  key={`${selected.id}:${index}`}
+                  className="flex justify-between gap-4 py-3 text-sm"
+                >
                   <span>
                     {item.name} × {item.quantity}
                   </span>
@@ -770,8 +791,14 @@ export function CashierDashboard() {
                 </p>
               )}
               <p className="flex justify-between gap-4 text-heading font-bold">
-                <span>{selected.kind === "unpaid" ? "Running bill" : "Total"}</span>
-                <span className="tabular-nums">{cashierMoney(cashierRecordTotal(selected))}</span>
+                <span>{selected.kind === "token" ? "Total" : "Balance due"}</span>
+                <span className="tabular-nums">
+                  {cashierMoney(
+                    selected.kind === "token"
+                      ? cashierRecordTotal(selected)
+                      : cashierBalance(selected),
+                  )}
+                </span>
               </p>
             </div>
             <p className="text-caption text-muted-foreground">
@@ -779,6 +806,14 @@ export function CashierDashboard() {
               visit.
             </p>
             <DialogFooter>
+              <Button
+                nativeButton={false}
+                render={
+                  <Link href={`/cashier/unpaid-visits?visit=${encodeURIComponent(selected.id)}`} />
+                }
+              >
+                Open visit review
+              </Button>
               <DialogClose render={<Button variant="outline" />}>Back to dashboard</DialogClose>
             </DialogFooter>
           </DialogContent>

@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 import {
   IconCashBanknote,
@@ -43,9 +45,11 @@ import { useStickyColumns } from "@workspace/ui/hooks/use-sticky-columns";
 import {
   cashierBalance,
   type CashierPaymentDraft,
-  emptyCashierPaymentDraft,
   validateCashierPayment,
 } from "@/lib/cashier-bills";
+import { cashierReceiptPreparationLines } from "@/lib/cashier-receipts";
+import { cashierItemLabel, cashierOptionSummary } from "@/lib/cashier-receipts";
+import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
 
 import {
   cashierBillFoodImages,
@@ -58,6 +62,7 @@ import { cashierMoney, cashierRecordTotal } from "@/data/static/cashier-dashboar
 import { CashierActivityBadge } from "./cashier-activity";
 import styles from "./cashier-bill-settlement.module.css";
 import { useCashierPreview } from "./cashier-preview-provider";
+import { CashierReceiptPrint } from "./cashier-receipt-print";
 import { CashierValue } from "./cashier-value";
 
 export function CashierBillSettlement({
@@ -73,14 +78,20 @@ export function CashierBillSettlement({
   const rightRef = useRef<HTMLDivElement>(null);
   const stickyColumn = useStickyColumns(leftRef, rightRef);
   const preview = useCashierPreview();
+  const router = useRouter();
+  const shared = useRestaurantPreview();
+  const billing = shared.billingDraft.settings;
+  const openRequests = shared.requests.filter(
+    (request) => request.visitId === bill.visit && !request.completed,
+  );
   const { acknowledge } = useActivity();
   const [connected, setConnected] = useState(true);
-  const [confirmation, setConfirmation] = useState<"payment" | "close" | null>(null);
+  const [confirmation, setConfirmation] = useState<"payment" | "close" | "reopen" | null>(null);
   const [error, setError] = useState("");
   const [receiptOpen, setReceiptOpen] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
   const settlement = preview.settlements[bill.id] ?? { status: "unpaid" as const };
-  const draft = preview.drafts[bill.id] ?? emptyCashierPaymentDraft;
+  const draft = preview.drafts[bill.id] ?? preview.paymentDefaults;
   const due = cashierBalance(bill);
   const paid = settlement.status === "paid" || settlement.status === "closed";
   const closed = settlement.status === "closed";
@@ -111,7 +122,7 @@ export function CashierBillSettlement({
         settlement.payment.id,
         `Table ${bill.table} · ${bill.visit}`,
         ...bill.items.map(
-          (item) => `${item.name} x ${item.quantity}: ${cashierMoney(item.amount)}`,
+          (item) => `${cashierItemLabel(item)} x ${item.quantity}: ${cashierMoney(item.amount)}`,
         ),
         `Taxes & charges: ${cashierMoney(bill.charges)}`,
         `Total: ${cashierMoney(cashierRecordTotal(bill))}`,
@@ -120,6 +131,8 @@ export function CashierBillSettlement({
         `Reference: ${settlement.payment.reference || "—"}`,
         "Cashier: Amit Sharma · Counter 1",
         `Visit: ${closed ? "Closed in preview" : "Open"}`,
+        ...cashierReceiptPreparationLines(bill, preview.preferences.showItemNotes),
+        preview.preferences.receiptFooter,
       ].join("\n");
       const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
       const anchor = document.createElement("a");
@@ -233,19 +246,29 @@ export function CashierBillSettlement({
           </div>
           <ul className="divide-y divide-border">
             {bill.items.map((item, index) => (
-              <li key={item.name} className={styles.foodRow}>
-                <Image
-                  src={cashierBillFoodImages[item.name]!}
-                  alt=""
-                  width={64}
-                  height={64}
-                  sizes="64px"
-                  loading={index === 0 ? "eager" : "lazy"}
-                  className="size-14 shrink-0 object-contain sm:size-16"
-                />
+              <li
+                key={item.lineId ?? `${bill.orderIds[index]}:${index}`}
+                className={styles.foodRow}
+              >
+                {cashierBillFoodImages[item.name] && (
+                  <Image
+                    src={cashierBillFoodImages[item.name]!}
+                    alt=""
+                    width={64}
+                    height={64}
+                    sizes="64px"
+                    loading={index === 0 ? "eager" : "lazy"}
+                    className="size-14 shrink-0 object-contain sm:size-16"
+                  />
+                )}
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold wrap-anywhere sm:text-base">{item.name}</p>
                   <p className="mt-1 text-xs text-muted-foreground">#{bill.orderIds[index]}</p>
+                  {cashierOptionSummary(item) && (
+                    <p className="mt-2 text-sm text-muted-foreground">
+                      {cashierOptionSummary(item)}
+                    </p>
+                  )}
                   <span className="mt-2 inline-flex items-center gap-2 text-xs text-muted-foreground">
                     <span className="rounded-control bg-muted px-2 py-0.5 font-semibold text-foreground">
                       Qty {item.quantity}
@@ -298,7 +321,9 @@ export function CashierBillSettlement({
           <section aria-labelledby="record-payment-title" className={styles.paymentPanel}>
             <h3 id="record-payment-title" className="text-heading font-bold">
               {paid
-                ? "Payment recorded"
+                ? settlement.payment
+                  ? "Payment recorded"
+                  : "No payment required"
                 : settlement.status === "pending"
                   ? "Check payment status"
                   : "Record payment"}
@@ -306,7 +331,11 @@ export function CashierBillSettlement({
             <div className={styles.paymentAmount}>
               <div>
                 <p className="text-sm text-muted-foreground">
-                  {paid ? "Amount recorded" : "Amount to collect"}
+                  {paid
+                    ? settlement.payment
+                      ? "Amount recorded"
+                      : "Balance due"
+                    : "Amount to collect"}
                 </p>
                 <p className="mt-1 text-display font-bold tabular-nums">
                   <CashierValue value={due} money />
@@ -321,18 +350,30 @@ export function CashierBillSettlement({
                 <Notice
                   tone="success"
                   icon={<IconChecks aria-hidden="true" className="size-4" />}
-                  title="Preview payment recorded"
+                  title={
+                    preview.emptyVisitIds.includes(bill.id)
+                      ? "Unused visit closed"
+                      : settlement.payment
+                        ? "Preview payment recorded"
+                        : "No additional payment required"
+                  }
                 >
-                  {cashierMoney(due)} via {settlement.payment?.method}.{" "}
+                  {settlement.payment
+                    ? `${cashierMoney(due)} via ${settlement.payment.method}. `
+                    : preview.emptyVisitIds.includes(bill.id)
+                      ? "This unused visit had no orders or payment. "
+                      : "No additional payment was recorded. "}
                   {closed
                     ? "This preview visit is closed."
                     : "The visit stays open until you close it below."}
                 </Notice>
                 <dl className="space-y-3 text-sm">
-                  <div>
-                    <dt className="text-xs text-muted-foreground">Preview receipt</dt>
-                    <dd className="mt-1 wrap-anywhere">{settlement.payment?.id}</dd>
-                  </div>
+                  {settlement.payment && (
+                    <div>
+                      <dt className="text-xs text-muted-foreground">Preview receipt</dt>
+                      <dd className="mt-1 wrap-anywhere">{settlement.payment.id}</dd>
+                    </div>
+                  )}
                   {settlement.payment?.reference && (
                     <div>
                       <dt className="text-xs text-muted-foreground">Reference / note</dt>
@@ -344,17 +385,25 @@ export function CashierBillSettlement({
                     <dd className="mt-1">Amit Sharma · Counter 1 · Design preview</dd>
                   </div>
                 </dl>
-                <Button
-                  variant="outline"
-                  className="w-full"
-                  onClick={() => {
-                    acknowledge([bill.id]);
-                    setReceiptOpen(true);
-                  }}
-                >
-                  <IconReceipt aria-hidden="true" />
-                  View preview receipt
-                </Button>
+                {settlement.payment && (
+                  <Button
+                    variant="outline"
+                    className="w-full"
+                    onClick={() => {
+                      acknowledge([bill.id]);
+                      setReceiptOpen(true);
+                    }}
+                  >
+                    <IconReceipt aria-hidden="true" />
+                    View preview receipt
+                  </Button>
+                )}
+                {settlement.payment && (
+                  <CashierReceiptPrint
+                    key={settlement.payment.id}
+                    receiptId={settlement.payment.id}
+                  />
+                )}
               </div>
             ) : settlement.status === "pending" ? (
               <div className="mt-5 space-y-5">
@@ -423,24 +472,28 @@ export function CashierBillSettlement({
                     className="grid-cols-3 gap-2"
                     aria-label="Payment method"
                   >
-                    {cashierPaymentMethods.map((method) => (
-                      <label
-                        key={method}
-                        data-selected={draft.method === method}
-                        className={styles.methodTile}
-                      >
-                        <RadioGroupItem value={method} className={styles.methodRadio} />
-                        <Image
-                          src={`/images/payments/${method.toLowerCase()}.png`}
-                          alt=""
-                          width={56}
-                          height={56}
-                          sizes="36px"
-                          className="size-9 shrink-0 object-contain"
-                        />
-                        <span className="text-sm font-semibold">{method}</span>
-                      </label>
-                    ))}
+                    {cashierPaymentMethods
+                      .filter((method) => billing.cashierMethods[method])
+                      .map((method) => (
+                        <label
+                          key={method}
+                          data-selected={draft.method === method}
+                          className={styles.methodTile}
+                        >
+                          <RadioGroupItem value={method} className={styles.methodRadio} />
+                          <Image
+                            src={`/images/payments/${method.toLowerCase()}.png`}
+                            alt=""
+                            width={56}
+                            height={56}
+                            sizes="36px"
+                            className="size-9 shrink-0 object-contain"
+                          />
+                          <span className="text-sm font-semibold">
+                            {method === "UPI" ? billing.upiLabel : method}
+                          </span>
+                        </label>
+                      ))}
                   </RadioGroup>
                 </fieldset>
                 {draft.method === "Cash" && (
@@ -448,10 +501,10 @@ export function CashierBillSettlement({
                     <FieldLabel htmlFor="cash-received">Cash received</FieldLabel>
                     <Input
                       id="cash-received"
-                      inputMode="numeric"
+                      inputMode="decimal"
                       type="number"
                       min={due}
-                      step="1"
+                      step="0.01"
                       placeholder={`At least ${cashierMoney(due)}`}
                       value={draft.cashReceived}
                       onChange={(event) =>
@@ -460,7 +513,7 @@ export function CashierBillSettlement({
                       aria-describedby="cash-help"
                     />
                     <FieldDescription id="cash-help">
-                      Full balance: {cashierMoney(due)}. Enter whole rupees.
+                      Full balance: {cashierMoney(due)}. Include paise when needed.
                     </FieldDescription>
                     {Number.isFinite(Number(draft.cashReceived)) &&
                       Number(draft.cashReceived) >= due &&
@@ -476,7 +529,11 @@ export function CashierBillSettlement({
                 )}
                 <Field>
                   <FieldLabel htmlFor="payment-reference">
-                    {draft.method === "UPI" ? "UPI reference" : "Reference / note (optional)"}
+                    {draft.method === "UPI"
+                      ? "UPI reference (optional)"
+                      : draft.method === "Other"
+                        ? "Payment method / reference (optional)"
+                        : "Reference / note (optional)"}
                   </FieldLabel>
                   <Input
                     id="payment-reference"
@@ -495,7 +552,9 @@ export function CashierBillSettlement({
                   <FieldDescription id="reference-help">
                     {draft.method === "UPI"
                       ? "Check the received transaction; a guest screenshot alone is not verification."
-                      : "Use a reference that helps identify this receipt."}
+                      : draft.method === "Other"
+                        ? "Add the method or a reference if available to help trace this payment."
+                        : "Use a reference that helps identify this receipt."}
                   </FieldDescription>
                 </Field>
                 <div className={styles.verification}>
@@ -552,10 +611,37 @@ export function CashierBillSettlement({
                 </p>
               </div>
             </div>
+            {!closed && openRequests.length > 0 && (
+              <Notice
+                id="close-service-requests"
+                tone="warning"
+                title="Service requests still open"
+              >
+                Complete these requests with Floor Staff before closing this visit:
+                <ul className="mt-2 list-disc space-y-1 pl-5">
+                  {openRequests.map((request) => (
+                    <li key={request.id} className="wrap-anywhere">
+                      {request.label}
+                      {request.message ? ` · ${request.message}` : ""}
+                    </li>
+                  ))}
+                </ul>
+                <Button
+                  className="mt-3"
+                  nativeButton={false}
+                  render={<Link href="/floor-staff/service-requests" />}
+                  variant="outline"
+                >
+                  Review service requests
+                </Button>
+              </Notice>
+            )}
+            {error && paid && <FieldError role="alert">{error}</FieldError>}
             {!closed && (
               <Button
                 variant={paid ? "default" : "outline"}
-                disabled={!paid || !online}
+                disabled={!paid || !online || openRequests.length > 0}
+                aria-describedby={openRequests.length ? "close-service-requests" : undefined}
                 onClick={() => setConfirmation("close")}
                 className="w-full sm:w-auto"
               >
@@ -563,12 +649,22 @@ export function CashierBillSettlement({
                 Close visit & reset table
               </Button>
             )}
+            {settlement.status === "unpaid" && !settlement.payment && (
+              <Button
+                variant="outline"
+                disabled={!online}
+                className="w-full sm:w-auto"
+                onClick={() => setConfirmation("reopen")}
+              >
+                Cancel settlement & reopen ordering
+              </Button>
+            )}
           </section>
         </div>
       </div>
 
       <AlertDialog
-        open={confirmation !== null}
+        open={confirmation !== null && preview.session === "active"}
         onOpenChange={(open) => {
           if (!open) setConfirmation(null);
         }}
@@ -576,14 +672,18 @@ export function CashierBillSettlement({
         <AlertDialogContent className="max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] overflow-y-auto">
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {confirmation === "close"
-                ? `Close Table ${bill.table}’s visit?`
-                : "Record this preview payment?"}
+              {confirmation === "reopen"
+                ? `Reopen ordering for Table ${bill.table}?`
+                : confirmation === "close"
+                  ? `Close Table ${bill.table}’s visit?`
+                  : "Record this preview payment?"}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              {confirmation === "close"
-                ? "Confirm the guests have finished. This completes the preview visit and makes the sample table available. The physical QR stays unchanged."
-                : `${cashierMoney(due)} via ${draft.method} for Table ${bill.table}, ${bill.visit}. Receipt and amount must already be verified. This changes the design preview only.`}
+              {confirmation === "reopen"
+                ? "Confirm the guest wants to order more. Only an unpaid settlement can be canceled. The existing visit, orders and notes are preserved; no payment is changed."
+                : confirmation === "close"
+                  ? "Confirm the guests have finished. This completes the preview visit and makes the sample table available. The physical QR stays unchanged."
+                  : `${cashierMoney(due)} via ${draft.method} for Table ${bill.table}, ${bill.visit}. Receipt and amount must already be verified. This changes the design preview only.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           {!online && (
@@ -591,27 +691,44 @@ export function CashierBillSettlement({
               Reconnect to continue. Your review is preserved.
             </Notice>
           )}
+          {confirmation === "close" && openRequests.length > 0 && (
+            <Notice tone="warning" title="Service requests still open" role="status">
+              Keep reviewing and ask Floor Staff to complete the outstanding requests before closing
+              this visit. The recorded payment is preserved.
+            </Notice>
+          )}
           <AlertDialogFooter>
             <AlertDialogCancel>Keep reviewing</AlertDialogCancel>
             <AlertDialogAction
-              disabled={!online}
+              disabled={!online || (confirmation === "close" && openRequests.length > 0)}
               onClick={() => {
                 if (!online) return;
                 acknowledge([bill.id]);
                 if (confirmation === "payment") {
                   const message = preview.recordPayment(bill.id, outcome, due);
                   setError(message ?? "");
-                } else if (confirmation === "close") preview.closeVisit(bill.id);
+                } else if (confirmation === "close") {
+                  setError(preview.closeVisit(bill.id) ?? "");
+                } else if (confirmation === "reopen") {
+                  const message = preview.cancelBill(bill.id);
+                  setError(message ?? "");
+                  if (!message)
+                    router.push(`/cashier/unpaid-visits?visit=${encodeURIComponent(bill.id)}`);
+                }
                 setConfirmation(null);
               }}
             >
-              {confirmation === "close" ? "Close preview visit" : "Record preview payment"}
+              {confirmation === "reopen"
+                ? "Confirm & reopen ordering"
+                : confirmation === "close"
+                  ? "Close preview visit"
+                  : "Record preview payment"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
 
-      <Dialog open={receiptOpen} onOpenChange={setReceiptOpen}>
+      <Dialog open={receiptOpen && preview.session === "active"} onOpenChange={setReceiptOpen}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Preview receipt · Table {bill.table}</DialogTitle>

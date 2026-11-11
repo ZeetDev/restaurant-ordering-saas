@@ -1,0 +1,47 @@
+[
+  {
+    "route": "/r/spice-garden",
+    "classes": "font-sans dark",
+    "scheme": "dark",
+    "bg": "rgb(16, 16, 16)",
+    "color": "rgb(245, 245, 245)",
+    "scroll": 1440,
+    "width": 1440
+  },
+  {
+    "route": "/admin",
+    "classes": "font-sans dark",
+    "scheme": "dark",
+    "bg": "rgb(16, 16, 16)",
+    "color": "rgb(245, 245, 245)",
+    "scroll": 1440,
+    "width": 1440
+  },
+  {
+    "route": "/floor-staff",
+    "classes": "font-sans dark",
+    "scheme": "dark",
+    "bg": "rgb(16, 16, 16)",
+    "color": "rgb(245, 245, 245)",
+    "scroll": 1440,
+    "width": 1440
+  },
+  {
+    "route": "/kitchen",
+    "classes": "font-sans dark",
+    "scheme": "dark",
+    "bg": "rgb(16, 16, 16)",
+    "color": "rgb(245, 245, 245)",
+    "scroll": 1440,
+    "width": 1440
+  },
+  {
+    "route": "/cashier",
+    "classes": "font-sans dark",
+    "scheme": "dark",
+    "bg": "rgb(16, 16, 16)",
+    "color": "rgb(245, 245, 245)",
+    "scroll": 1440,
+    "width": 1440
+  }
+]

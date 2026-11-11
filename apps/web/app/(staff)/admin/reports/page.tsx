@@ -1,3 +1,9 @@
+import { redirect } from "next/navigation";
+
+import { pageMetadata } from "@/lib/page-metadata";
+
+export const metadata = pageMetadata("Payments & daily totals", "Admin");
+
 export default function ReportsPage() {
-  return <h1>Reports</h1>;
+  redirect("/admin/payments");
 }

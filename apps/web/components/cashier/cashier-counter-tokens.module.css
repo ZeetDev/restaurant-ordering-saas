@@ -53,6 +53,10 @@
 }
 .tokenLink {
   display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-all;
   min-height: 2.75rem;
   align-items: center;
   gap: 0.375rem;

@@ -1,5 +1,9 @@
 import { redirect } from "next/navigation";
 
+import { pageMetadata } from "@/lib/page-metadata";
+
+export const metadata = pageMetadata("Menu", "Customer ordering");
+
 export default async function CustomerHomePage({
   params,
 }: {

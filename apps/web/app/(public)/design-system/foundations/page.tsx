@@ -21,6 +21,8 @@ import { StatusBadge } from "@workspace/ui/components/status-badge";
 import { Surface } from "@workspace/ui/components/surface";
 import { Textarea } from "@workspace/ui/components/textarea";
 
+import { pageMetadata } from "@/lib/page-metadata";
+
 import { DesignSystemNav } from "@/components/design-system-nav";
 
 const typeSamples = [
@@ -62,6 +64,8 @@ function SectionHeading({
     </div>
   );
 }
+
+export const metadata = pageMetadata("Foundations", "Design system");
 
 export default function FoundationsPage() {
   return (

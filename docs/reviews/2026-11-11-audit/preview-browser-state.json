@@ -1,0 +1,494 @@
+{
+  "cookies": [],
+  "origins": [
+    {
+      "origin": "http://localhost:3100",
+      "localStorage": [
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Ademo-kitchen%3Akitchen%3Amain-outlet%3Akitchen-a%3Aqueue-v1%3A0:[\"menu:paneer-tikka-sharing-platter\",\"1\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Amain-outlet%3Aadmin%3Aaarav-demo:[\"menu:fresh-lime-soda\",\"1\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Ademo-kitchen%3Akitchen%3Amain-outlet%3Akitchen-a%3Aqueue-v1%3A0:[\"menu:dal-makhani\",\"1\"]",
+          "value": "1"
+        },
+        {
+          "name": "preview:spice-garden:restaurant-session:v1:a1a10e95-78f0-4d76-8d73-8685b4fb180d",
+          "value": "{\"id\":\"a1a10e95-78f0-4d76-8d73-8685b4fb180d\",\"clock\":17,\"command\":{\"type\":\"cashier\",\"patch\":{\"drafts\":{\"bill:PREVIEW-6-80a561e4-3d22-4c05-830d-ad2a6025cfbd\":{\"method\":\"Cash\",\"reference\":\"\",\"cashReceived\":\"400\",\"amountVerified\":true,\"receiptVerified\":true}}},\"expectedSettlements\":{}}}"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Amain-outlet%3Aadmin%3Aaarav-demo:[\"menu:paneer-tikka-sharing-platter\",\"1\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Ademo-guest%3Acustomer%3A0%3AV-00127:[\"order:PREVIEW-AEA5163171BA44C99A90A16BB9108ED15\",\"1:accepted:paid:\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Ademo-guest%3Acustomer%3A0%3APREVIEW-6-80a561e4-3d22-4c05-830d-ad2a6025cfbd:[\"order:R-137e9765-0b3d-4255-a873-6ad9b9ef57c0\",\"1:awaiting-staff:idle:\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Amain-outlet%3Aadmin%3Aaarav-demo:[\"menu:rose-gulab-jamun\",\"1\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Amain-outlet%3Aadmin%3Aaarav-demo:[\"menu:gulab-jamun-sharing-bowl\",\"1\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Amain-outlet%3Aadmin%3Aaarav-demo:[\"menu:butter-chicken-sharing-bowl\",\"1\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Ademo-kitchen%3Akitchen%3Amain-outlet%3Akitchen-a%3Aqueue-v1%3A0:[\"menu:paneer-tikka\",\"2\"]",
+          "value": "1"
+        },
+        {
+          "name": "preview:spice-garden:restaurant-session:v1:f1a66d57-8d07-4a9b-8cbf-ef5de732577d",
+          "value": "{\"id\":\"f1a66d57-8d07-4a9b-8cbf-ef5de732577d\",\"clock\":30,\"command\":{\"type\":\"floorDrafts\",\"patch\":{\"manualOrderTable\":6}}}"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Ademo-kitchen%3Akitchen%3Amain-outlet%3Akitchen-a%3Aqueue-v1%3A0:[\"kitchen:R-137e9765-0b3d-4255-a873-6ad9b9ef57c0\",\"3\"]",
+          "value": "1"
+        },
+        {
+          "name": "preview:spice-garden:restaurant-session:v1:7e418628-f156-4e39-ab60-123777aedf0a",
+          "value": "{\"id\":\"7e418628-f156-4e39-ab60-123777aedf0a\",\"clock\":25,\"command\":{\"type\":\"cashier\",\"patch\":{\"tokenDrafts\":{\"AEA5163171BA44C99A90A16BB9108ED15\":{\"quantities\":[1,1],\"note\":\"Audit counter: extra cold soda\",\"payment\":{\"method\":\"Cash\",\"reference\":\"\",\"cashReceived\":\"\",\"amountVerified\":false,\"receiptVerified\":false}}}},\"expectedSettlements\":{}}}"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Afloor-a%3Afloor-staff%3Ademo-user:[\"visit:6\",\"7d0946ff3b58863d\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Amain-outlet%3Aadmin%3Aaarav-demo:[\"order:R-206\",\"cb871bfb3e02b313\"]",
+          "value": "1"
+        },
+        {
+          "name": "preview:spice-garden:restaurant-session:v1:a86d5dea-ef7f-4c33-992d-25ed7696112d",
+          "value": "{\"id\":\"a86d5dea-ef7f-4c33-992d-25ed7696112d\",\"clock\":33,\"command\":{\"type\":\"order\",\"order\":{\"source\":\"Floor staff\",\"id\":\"M-0a9a63e10668-001\",\"orderId\":\"M-0a9a63e10668-001\",\"visitId\":\"PREVIEW-6-d61e2a67-9e6c-469f-af89-89cd5e32df19\",\"tableNumber\":6,\"restaurantSlug\":\"spice-garden\",\"restaurantName\":\"Spice Garden\",\"tableLabel\":\"Table 6\",\"instructions\":\"Audit manual: no ice\",\"needsCutlery\":false,\"fingerprint\":\"8b79cc1f-43df-4fee-9f0f-35a3a2921b83\",\"itemCount\":1,\"lines\":[{\"id\":\"fresh-lime-soda\",\"baseItemId\":\"fresh-lime-soda\",\"selectedOptions\":[],\"name\":\"Fresh lime soda\",\"price\":130,\"quantity\":1,\"image\":\"/images/menu/illustrated/fresh-lime-soda.png\",\"imageAlt\":\"Fresh lime soda\",\"instructions\":\"\"}],\"subtotal\":130,\"serviceFee\":30,\"taxes\":6.5,\"roundOff\":0,\"total\":166.5,\"billingSettings\":{\"guestMethods\":{\"later\":true,\"counter\":true,\"upi\":false},\"cashierMethods\":{\"Cash\":true,\"UPI\":true,\"Other\":true},\"serviceFee\":\"30\",\"taxPercent\":\"5\",\"receiptFooter\":\"Thank you for dining with us!\",\"showItemNotes\":true,\"upiLabel\":\"UPI at counter\",\"chargeLabel\":\"Service charge\",\"chargeMode\":\"flat\",\"roundOff\":false},\"method\":\"later\",\"upiApp\":\"\",\"paymentStatus\":\"idle\",\"submittedAt\":0,\"status\":\"preparing\"}}}"
+        },
+        {
+          "name": "preview:spice-garden:restaurant-session:v1:3091a4e0-33ab-4b71-9617-4ea4df0eb2ae",
+          "value": "{\"id\":\"3091a4e0-33ab-4b71-9617-4ea4df0eb2ae\",\"clock\":39,\"command\":{\"type\":\"availability\",\"ids\":[\"paneer-tikka\"],\"available\":true}}"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Amain-outlet%3Aadmin%3Aaarav-demo:[\"order:R-137e9765-0b3d-4255-a873-6ad9b9ef57c0\",\"3db64af1bfd5a706\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Ademo-kitchen%3Akitchen%3Amain-outlet%3Akitchen-a%3Aqueue-v1%3A0:[\"menu:vegetable-biryani-sharing-pot\",\"1\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Afloor-a%3Afloor-staff%3Ademo-user:[\"order:R-137e9765-0b3d-4255-a873-6ad9b9ef57c0\",\"62723e9102b8469f\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Amain-outlet%3Aadmin%3Aaarav-demo:[\"request:S-31\",\"dac4e8608428d79e\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Amain-outlet%3Aadmin%3Aaarav-demo:[\"menu:hyderabadi-vegetable-biryani\",\"1\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Afloor-a%3Afloor-staff%3Ademo-user:[\"history:history-002\",\"d18ac5cfc578f0bf\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Amain-outlet%3Aadmin%3Aaarav-demo:[\"menu:butter-chicken\",\"1\"]",
+          "value": "1"
+        },
+        {
+          "name": "preview:spice-garden:restaurant-session:v1:8b20e2ee-8e19-45b2-9efc-343eba70de76",
+          "value": "{\"id\":\"8b20e2ee-8e19-45b2-9efc-343eba70de76\",\"clock\":19,\"command\":{\"type\":\"rows\",\"field\":\"history\",\"rows\":[{\"key\":\"request:cac38e18-250f-49d9-8980-928b4ac18405:completed:1\",\"changes\":{\"id\":\"request:cac38e18-250f-49d9-8980-928b4ac18405:completed:1\",\"type\":\"service\",\"typeLabel\":\"Service request\",\"title\":\"Guest request completed\",\"description\":\"Water refill\",\"result\":\"completed\",\"resultLabel\":\"Completed\",\"tableNumber\":6,\"visitId\":\"PREVIEW-6-80a561e4-3d22-4c05-830d-ad2a6025cfbd\",\"referenceId\":\"cac38e18-250f-49d9-8980-928b4ac18405\",\"context\":\"Guest helped in the design preview.\",\"details\":[\"Audit 11 Nov: two glasses of water\"],\"occurredAt\":\"2026-10-17T06:30:05.000Z\",\"actor\":\"Floor staff · preview\"}}]}}"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Ademo-amit%3Acashier%3Amain-outlet%3Acounter-1:[\"bill:PREVIEW-6-80a561e4-3d22-4c05-830d-ad2a6025cfbd\",\"95f730be:preview:1\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Ademo-kitchen%3Akitchen%3Amain-outlet%3Akitchen-a%3Aqueue-v1%3A0:[\"menu:dhaba-style-dal\",\"1\"]",
+          "value": "1"
+        },
+        {
+          "name": "preview:spice-garden:restaurant-session:v1:950e6042-e9f0-44e3-a407-0413b27fc64a",
+          "value": "{\"id\":\"950e6042-e9f0-44e3-a407-0413b27fc64a\",\"clock\":34,\"command\":{\"type\":\"rows\",\"field\":\"history\",\"rows\":[{\"key\":\"order:M-0a9a63e10668-001:accepted\",\"changes\":{\"id\":\"order:M-0a9a63e10668-001:accepted\",\"type\":\"order\",\"typeLabel\":\"Order\",\"title\":\"Manual order accepted\",\"description\":\"1 × Fresh lime soda\",\"result\":\"recorded\",\"resultLabel\":\"Accepted\",\"tableNumber\":6,\"visitId\":\"PREVIEW-6-d61e2a67-9e6c-469f-af89-89cd5e32df19\",\"referenceId\":\"M-0a9a63e10668-001\",\"amount\":166.5,\"context\":\"Staff-assisted order accepted in the design preview. No real order was sent.\",\"details\":[\"Audit manual: no ice\"],\"occurredAt\":\"2026-10-18T06:54:03.000Z\",\"actor\":\"Floor staff · preview\"}}]}}"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Ademo-amit%3Acashier%3Amain-outlet%3Acounter-1:[\"bill:V-00124\",\"19fdff99\"]",
+          "value": "1"
+        },
+        {
+          "name": "preview:spice-garden:restaurant-session:v1:10b78d73-f239-4937-961c-3b13d12f73a4",
+          "value": "{\"id\":\"10b78d73-f239-4937-961c-3b13d12f73a4\",\"clock\":3,\"command\":{\"type\":\"order\",\"order\":{\"instructions\":\"Audit 11 Nov: serve together\",\"needsCutlery\":false,\"id\":\"137e9765-0b3d-4255-a873-6ad9b9ef57c0\",\"restaurantSlug\":\"table-preview-6\",\"restaurantName\":\"Spice Garden\",\"tableLabel\":\"Table 6\",\"lines\":[{\"id\":\"paneer-tikka~%5B%5B%22extras%22%2C%5B%22cheese%22%5D%5D%2C%5B%22size%22%2C%5B%22regular%22%5D%5D%5D\",\"baseItemId\":\"paneer-tikka\",\"selectedOptions\":[{\"group\":\"Size\",\"name\":\"Regular\",\"price\":0},{\"group\":\"Extras\",\"name\":\"Cheese\",\"price\":30}],\"name\":\"Charred paneer tikka\",\"image\":\"/images/menu/illustrated/paneer-tikka.png\",\"imageAlt\":\"Charred paneer tikka with peppers, onion, and mint chutney\",\"price\":350,\"quantity\":1,\"instructions\":\"Audit 11 Nov: no onion on dish\"}],\"fingerprint\":\"{\\\"items\\\":[[\\\"paneer-tikka~%5B%5B%22extras%22%2C%5B%22cheese%22%5D%5D%2C%5B%22size%22%2C%5B%22regular%22%5D%5D%5D\\\",1,\\\"Audit 11 Nov: no onion on dish\\\"]],\\\"instructions\\\":\\\"Audit 11 Nov: serve together\\\",\\\"needsCutlery\\\":false}\",\"itemCount\":1,\"subtotal\":350,\"serviceFee\":30,\"taxes\":17.5,\"roundOff\":0,\"total\":397.5,\"billingSettings\":{\"guestMethods\":{\"later\":true,\"counter\":true,\"upi\":false},\"cashierMethods\":{\"Cash\":true,\"UPI\":true,\"Other\":true},\"serviceFee\":\"30\",\"taxPercent\":\"5\",\"receiptFooter\":\"Thank you for dining with us!\",\"showItemNotes\":true,\"upiLabel\":\"UPI at counter\",\"chargeLabel\":\"Service charge\",\"chargeMode\":\"flat\",\"roundOff\":false},\"method\":\"later\",\"upiApp\":\"google-pay\",\"paymentStatus\":\"idle\",\"visitId\":\"PREVIEW-6-80a561e4-3d22-4c05-830d-ad2a6025cfbd\",\"tableNumber\":6,\"orderId\":\"R-137e9765-0b3d-4255-a873-6ad9b9ef57c0\",\"submittedAt\":1794376947020,\"status\":\"preparing\"}}}"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Afloor-a%3Afloor-staff%3Ademo-user:[\"history:history-005\",\"5855fcba325d62b1\"]",
+          "value": "1"
+        },
+        {
+          "name": "preview:spice-garden:restaurant-session:v1:6d6ca926-4bf9-499f-a759-71deb8445022",
+          "value": "{\"id\":\"6d6ca926-4bf9-499f-a759-71deb8445022\",\"clock\":20,\"command\":{\"type\":\"rows\",\"field\":\"requests\",\"rows\":[{\"key\":\"cac38e18-250f-49d9-8980-928b4ac18405\",\"changes\":{\"completed\":true,\"completedAt\":1794377106498,\"revision\":1}}]}}"
+        },
+        {
+          "name": "preview:spice-garden:restaurant-session:v1:fde89b30-6230-448c-a59c-33f3c12f590f",
+          "value": "{\"id\":\"fde89b30-6230-448c-a59c-33f3c12f590f\",\"clock\":32,\"command\":{\"type\":\"floorDrafts\",\"patch\":{\"manualOrderDrafts\":{\"PREVIEW-6-d61e2a67-9e6c-469f-af89-89cd5e32df19\":{\"visitId\":\"PREVIEW-6-d61e2a67-9e6c-469f-af89-89cd5e32df19\",\"key\":\"8b79cc1f-43df-4fee-9f0f-35a3a2921b83\",\"lines\":[{\"itemId\":\"fresh-lime-soda\",\"quantity\":1,\"note\":\"\"}],\"note\":\"Audit manual: no ice\"}}}}}"
+        },
+        {
+          "name": "preview:spice-garden:restaurant-session:v1:05b2780f-41c4-4298-8537-11c85c2ae76a",
+          "value": "{\"id\":\"05b2780f-41c4-4298-8537-11c85c2ae76a\",\"clock\":36,\"command\":{\"type\":\"ordering\",\"paused\":true}}"
+        },
+        {
+          "name": "preview:spice-garden:restaurant-session:v1:04f6aaa6-400b-494b-a506-bde284ea3aef",
+          "value": "{\"id\":\"04f6aaa6-400b-494b-a506-bde284ea3aef\",\"clock\":38,\"command\":{\"type\":\"availability\",\"ids\":[\"paneer-tikka\"],\"available\":false}}"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Amain-outlet%3Aadmin%3Aaarav-demo:[\"menu:gulab-jamun\",\"1\"]",
+          "value": "1"
+        },
+        {
+          "name": "preview:spice-garden:restaurant-session:v1:b66b931f-f439-4889-b569-b30b43aa79be",
+          "value": "{\"id\":\"b66b931f-f439-4889-b569-b30b43aa79be\",\"clock\":24,\"command\":{\"type\":\"token\",\"checkout\":{\"instructions\":\"\",\"needsCutlery\":false,\"id\":\"ea516317-1ba4-4c99-a90a-16bb9108ed15\",\"restaurantSlug\":\"spice-garden\",\"restaurantName\":\"Spice Garden\",\"tableLabel\":\"Table 7\",\"lines\":[{\"id\":\"paneer-tikka\",\"baseItemId\":\"paneer-tikka\",\"selectedOptions\":[{\"group\":\"Size\",\"name\":\"Regular\",\"price\":0}],\"name\":\"Charred paneer tikka\",\"image\":\"/images/menu/illustrated/paneer-tikka.png\",\"imageAlt\":\"Charred paneer tikka with peppers, onion, and mint chutney\",\"price\":320,\"quantity\":1,\"instructions\":\"\"},{\"id\":\"fresh-lime-soda\",\"baseItemId\":\"fresh-lime-soda\",\"selectedOptions\":[],\"name\":\"Fresh lime soda\",\"image\":\"/images/menu/illustrated/fresh-lime-soda.png\",\"imageAlt\":\"Chilled lime soda garnished with fresh mint\",\"price\":130,\"quantity\":1,\"instructions\":\"\"}],\"fingerprint\":\"{\\\"items\\\":[[\\\"fresh-lime-soda\\\",1,\\\"\\\"],[\\\"paneer-tikka\\\",1,\\\"\\\"]],\\\"instructions\\\":\\\"\\\",\\\"needsCutlery\\\":false}\",\"itemCount\":2,\"subtotal\":450,\"serviceFee\":30,\"taxes\":22.5,\"roundOff\":0,\"total\":502.5,\"billingSettings\":{\"guestMethods\":{\"later\":true,\"counter\":true,\"upi\":false},\"cashierMethods\":{\"Cash\":true,\"UPI\":true,\"Other\":true},\"serviceFee\":\"30\",\"taxPercent\":\"5\",\"receiptFooter\":\"Thank you for dining with us!\",\"showItemNotes\":true,\"upiLabel\":\"UPI at counter\",\"chargeLabel\":\"Service charge\",\"chargeMode\":\"flat\",\"roundOff\":false},\"method\":\"counter\",\"upiApp\":\"google-pay\",\"paymentStatus\":\"idle\",\"visitId\":\"V-00127\",\"tableNumber\":7},\"tokenId\":\"AEA5163171BA44C99A90A16BB9108ED15\"}}"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Ademo-amit%3Acashier%3Amain-outlet%3Acounter-1:[\"A108\",\"1\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Amain-outlet%3Aadmin%3Aaarav-demo:[\"menu:jaljeera-soda\",\"1\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Ademo-amit%3Acashier%3Amain-outlet%3Acounter-1:[\"A104\",\"1\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Afloor-a%3Afloor-staff%3Ademo-user:[\"history:history-003\",\"677a08af4cb3a883\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Amain-outlet%3Aadmin%3Aaarav-demo:[\"order:R-185\",\"cdd1b44076c5fb0d\"]",
+          "value": "1"
+        },
+        {
+          "name": "preview:spice-garden:restaurant-session:v1:75e189eb-b04b-4472-878a-5d86f8f2ca02",
+          "value": "{\"id\":\"75e189eb-b04b-4472-878a-5d86f8f2ca02\",\"clock\":1,\"command\":{\"type\":\"rows\",\"field\":\"history\",\"rows\":[{\"key\":\"visit:PREVIEW-6-80a561e4-3d22-4c05-830d-ad2a6025cfbd:opened\",\"changes\":{\"id\":\"visit:PREVIEW-6-80a561e4-3d22-4c05-830d-ad2a6025cfbd:opened\",\"type\":\"visit\",\"typeLabel\":\"Visit\",\"title\":\"Table visit opened\",\"description\":\"2 guests seated\",\"result\":\"recorded\",\"resultLabel\":\"Opened\",\"tableNumber\":6,\"visitId\":\"PREVIEW-6-80a561e4-3d22-4c05-830d-ad2a6025cfbd\",\"referenceId\":\"PREVIEW-6-80a561e4-3d22-4c05-830d-ad2a6025cfbd\",\"context\":\"Local design-preview visit only.\",\"details\":[\"Table capacity: 4\"],\"occurredAt\":\"2026-10-17T06:30:01.000Z\",\"actor\":\"Floor staff · preview\"}}]}}"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Amain-outlet%3Aadmin%3Aaarav-demo:[\"order:R-211\",\"34e8935609f6a2f8\"]",
+          "value": "1"
+        },
+        {
+          "name": "preview:spice-garden:restaurant-session:v1:4fa0f763-4469-4701-9021-3b88d40e86b8",
+          "value": "{\"id\":\"4fa0f763-4469-4701-9021-3b88d40e86b8\",\"clock\":31,\"command\":{\"type\":\"floorDrafts\",\"patch\":{\"manualOrderDrafts\":{\"PREVIEW-6-d61e2a67-9e6c-469f-af89-89cd5e32df19\":{\"visitId\":\"PREVIEW-6-d61e2a67-9e6c-469f-af89-89cd5e32df19\",\"key\":\"ccfddc19-2476-4e24-959d-09a4200ed9e9\",\"lines\":[{\"itemId\":\"fresh-lime-soda\",\"quantity\":1,\"note\":\"\"}],\"note\":\"\"}}}}}"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Afloor-a%3Afloor-staff%3Ademo-user:[\"history:history-006\",\"6e3ca7c5d1dee110\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Amain-outlet%3Aadmin%3Aaarav-demo:[\"menu:paneer-tikka\",\"2\"]",
+          "value": "1"
+        },
+        {
+          "name": "preview:spice-garden:restaurant-session:v1:a8d06ae8-d31f-4af5-924a-151cfea9c512",
+          "value": "{\"id\":\"a8d06ae8-d31f-4af5-924a-151cfea9c512\",\"clock\":23,\"command\":{\"type\":\"startVisit\",\"table\":6,\"guests\":1,\"visitId\":\"PREVIEW-6-d61e2a67-9e6c-469f-af89-89cd5e32df19\"}}"
+        },
+        {
+          "name": "preview:spice-garden:restaurant-session:v1:db166feb-4a39-4f4d-8e38-300b96acbc55",
+          "value": "{\"id\":\"db166feb-4a39-4f4d-8e38-300b96acbc55\",\"clock\":16,\"command\":{\"type\":\"cashier\",\"patch\":{\"drafts\":{\"bill:PREVIEW-6-80a561e4-3d22-4c05-830d-ad2a6025cfbd\":{\"method\":\"Cash\",\"reference\":\"\",\"cashReceived\":\"400\",\"amountVerified\":true,\"receiptVerified\":false}}},\"expectedSettlements\":{}}}"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Afloor-a%3Afloor-staff%3Ademo-user:[\"visit:6\",\"d616b48d86a6548f\"]",
+          "value": "1"
+        },
+        {
+          "name": "preview:spice-garden:restaurant-session:v1:39093a22-8910-433d-bbfc-d528bfe93506",
+          "value": "{\"id\":\"39093a22-8910-433d-bbfc-d528bfe93506\",\"clock\":22,\"command\":{\"type\":\"rows\",\"field\":\"history\",\"rows\":[{\"key\":\"visit:PREVIEW-6-d61e2a67-9e6c-469f-af89-89cd5e32df19:opened\",\"changes\":{\"id\":\"visit:PREVIEW-6-d61e2a67-9e6c-469f-af89-89cd5e32df19:opened\",\"type\":\"visit\",\"typeLabel\":\"Visit\",\"title\":\"Table visit opened\",\"description\":\"1 guests seated\",\"result\":\"recorded\",\"resultLabel\":\"Opened\",\"tableNumber\":6,\"visitId\":\"PREVIEW-6-d61e2a67-9e6c-469f-af89-89cd5e32df19\",\"referenceId\":\"PREVIEW-6-d61e2a67-9e6c-469f-af89-89cd5e32df19\",\"context\":\"Local design-preview visit only.\",\"details\":[\"Table capacity: 4\"],\"occurredAt\":\"2026-10-18T06:54:02.000Z\",\"actor\":\"Floor staff · preview\"}}]}}"
+        },
+        {
+          "name": "preview:spice-garden:restaurant-session:v1:337d5d0d-114e-4ce4-a832-d4f9ebc92337",
+          "value": "{\"id\":\"337d5d0d-114e-4ce4-a832-d4f9ebc92337\",\"clock\":15,\"command\":{\"type\":\"cashier\",\"patch\":{\"drafts\":{\"bill:PREVIEW-6-80a561e4-3d22-4c05-830d-ad2a6025cfbd\":{\"method\":\"Cash\",\"reference\":\"\",\"cashReceived\":\"400\",\"amountVerified\":false,\"receiptVerified\":false}}},\"expectedSettlements\":{}}}"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Ademo-guest%3Acustomer%3A0%3APREVIEW-6-80a561e4-3d22-4c05-830d-ad2a6025cfbd:[\"request:cac38e18-250f-49d9-8980-928b4ac18405\",\"0\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Afloor-a%3Afloor-staff%3Ademo-user:[\"history:history-004\",\"eeba95c829cb2b8\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Amain-outlet%3Aadmin%3Aaarav-demo:[\"order:R-201\",\"3ec93960155c99b3\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Ademo-amit%3Acashier%3Amain-outlet%3Acounter-1:[\"A106\",\"1\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Amain-outlet%3Aadmin%3Aaarav-demo:[\"order:R-213\",\"4956a0f216e7a54\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Ademo-kitchen%3Akitchen%3Amain-outlet%3Akitchen-a%3Aqueue-v1%3A0:[\"kitchen:R-137e9765-0b3d-4255-a873-6ad9b9ef57c0\",\"2\"]",
+          "value": "1"
+        },
+        {
+          "name": "preview:spice-garden:restaurant-session:v1:1e6672c6-adfb-4da5-9fa4-58c179d99c9e",
+          "value": "{\"id\":\"1e6672c6-adfb-4da5-9fa4-58c179d99c9e\",\"clock\":13,\"command\":{\"type\":\"handoff\",\"visitId\":\"PREVIEW-6-80a561e4-3d22-4c05-830d-ad2a6025cfbd\",\"at\":1794377057134}}"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Amain-outlet%3Aadmin%3Aaarav-demo:[\"bill:V-00128\",\"d8c997f7cc0d6f6c\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Ademo-kitchen%3Akitchen%3Amain-outlet%3Akitchen-a%3Aqueue-v1%3A0:[\"menu:butter-chicken\",\"1\"]",
+          "value": "1"
+        },
+        {
+          "name": "preview:spice-garden:restaurant-session:v1:cdbb3651-ac52-4d4a-b6c0-fb0a267edc14",
+          "value": "{\"id\":\"cdbb3651-ac52-4d4a-b6c0-fb0a267edc14\",\"clock\":29,\"command\":{\"type\":\"cashier\",\"patch\":{\"receiptPrints\":{\"PREVIEW-PAY-AEA5163171BA44C99A90A16BB9108ED15\":{\"copies\":\"1\",\"paperWidth\":\"80 mm\"}},\"revisions\":{\"AEA5163171BA44C99A90A16BB9108ED15\":1},\"tokenResults\":{\"AEA5163171BA44C99A90A16BB9108ED15\":{\"status\":\"sent\",\"amount\":502.5,\"method\":\"Cash\",\"reference\":\"\",\"orderId\":\"PREVIEW-AEA5163171BA44C99A90A16BB9108ED15\"}}},\"expectedSettlements\":{}}}"
+        },
+        {
+          "name": "preview:spice-garden:restaurant-session:v1:30540cc8-0730-4cf0-a176-b8314ed06f1b",
+          "value": "{\"id\":\"30540cc8-0730-4cf0-a176-b8314ed06f1b\",\"clock\":35,\"command\":{\"type\":\"floorDrafts\",\"patch\":{\"manualOrderDrafts\":{\"PREVIEW-6-d61e2a67-9e6c-469f-af89-89cd5e32df19\":{\"visitId\":\"PREVIEW-6-d61e2a67-9e6c-469f-af89-89cd5e32df19\",\"key\":\"\",\"lines\":[],\"note\":\"\"}}}}}"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Ademo-amit%3Acashier%3Amain-outlet%3Acounter-1:[\"A107\",\"1\"]",
+          "value": "1"
+        },
+        {
+          "name": "preview:spice-garden:restaurant-session:v1:9a9388a4-ab84-4b9e-a59f-04a8b626a0ea",
+          "value": "{\"id\":\"9a9388a4-ab84-4b9e-a59f-04a8b626a0ea\",\"clock\":6,\"command\":{\"type\":\"kitchenTicket\",\"id\":\"R-137e9765-0b3d-4255-a873-6ad9b9ef57c0\",\"status\":\"ready\"}}"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Afloor-a%3Afloor-staff%3Ademo-user:[\"order:R-137e9765-0b3d-4255-a873-6ad9b9ef57c0\",\"9c7d9a8d1ab0bf99\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Amain-outlet%3Aadmin%3Aaarav-demo:[\"menu:dal-makhani\",\"1\"]",
+          "value": "1"
+        },
+        {
+          "name": "preview:spice-garden:restaurant-session:v1:c8d7417b-3b72-4828-82e9-6e41b67aa8eb",
+          "value": "{\"id\":\"c8d7417b-3b72-4828-82e9-6e41b67aa8eb\",\"clock\":5,\"command\":{\"type\":\"kitchenTicket\",\"id\":\"R-137e9765-0b3d-4255-a873-6ad9b9ef57c0\",\"status\":\"preparing\"}}"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Amain-outlet%3Aadmin%3Aaarav-demo:[\"menu:vegetable-biryani-sharing-pot\",\"1\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Ademo-amit%3Acashier%3Amain-outlet%3Acounter-1:[\"AEA5163171BA44C99A90A16BB9108ED15\",\"1:1:1:1:0:0\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Ademo-amit%3Acashier%3Amain-outlet%3Acounter-1:[\"bill:PREVIEW-6-80a561e4-3d22-4c05-830d-ad2a6025cfbd\",\"95f730be\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Afloor-a%3Afloor-staff%3Ademo-user:[\"history:history-001\",\"33a070a458bf976a\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Ademo-guest%3Acustomer%3A0%3APREVIEW-6-d61e2a67-9e6c-469f-af89-89cd5e32df19:[\"bill:PREVIEW-6-d61e2a67-9e6c-469f-af89-89cd5e32df19\",\"0:idle:active:0:0\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Ademo-kitchen%3Akitchen%3Amain-outlet%3Akitchen-a%3Aqueue-v1%3A0:[\"menu:achari-paneer-tikka\",\"1\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Amain-outlet%3Aadmin%3Aaarav-demo:[\"station:ordering\",\"1\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Amain-outlet%3Aadmin%3Aaarav-demo:[\"order:R-188\",\"7fffca81dfcf9488\"]",
+          "value": "1"
+        },
+        {
+          "name": "preview:spice-garden:restaurant-session:v1:32e5883d-3ef6-48e2-b0a2-0b3a206350c6",
+          "value": "{\"id\":\"32e5883d-3ef6-48e2-b0a2-0b3a206350c6\",\"clock\":27,\"command\":{\"type\":\"cashier\",\"patch\":{\"tokenDrafts\":{\"AEA5163171BA44C99A90A16BB9108ED15\":{\"quantities\":[1,1],\"note\":\"Audit counter: extra cold soda\",\"payment\":{\"method\":\"Cash\",\"reference\":\"\",\"cashReceived\":\"503\",\"amountVerified\":true,\"receiptVerified\":false}}}},\"expectedSettlements\":{}}}"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Ademo-kitchen%3Akitchen%3Amain-outlet%3Akitchen-a%3Aqueue-v1%3A0:[\"menu:gulab-jamun-sharing-bowl\",\"1\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Ademo-amit%3Acashier%3Amain-outlet%3Acounter-1:[\"A109\",\"1\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Amain-outlet%3Aadmin%3Aaarav-demo:[\"menu:masala-nimbu-soda\",\"1\"]",
+          "value": "1"
+        },
+        {
+          "name": "preview:spice-garden:restaurant-session:v1:d1cb0ecc-bd7e-4d6d-902d-3379fe044827",
+          "value": "{\"id\":\"d1cb0ecc-bd7e-4d6d-902d-3379fe044827\",\"clock\":14,\"command\":{\"type\":\"rows\",\"field\":\"history\",\"rows\":[{\"key\":\"bill:PREVIEW-6-80a561e4-3d22-4c05-830d-ad2a6025cfbd:handoff\",\"changes\":{\"id\":\"bill:PREVIEW-6-80a561e4-3d22-4c05-830d-ad2a6025cfbd:handoff\",\"type\":\"bill\",\"typeLabel\":\"Bill handoff\",\"title\":\"Bill handed to cashier\",\"description\":\"Orders reviewed and new ordering locked\",\"result\":\"handed-off\",\"resultLabel\":\"Handed off\",\"tableNumber\":6,\"visitId\":\"PREVIEW-6-80a561e4-3d22-4c05-830d-ad2a6025cfbd\",\"referenceId\":\"PREVIEW-6-80a561e4-3d22-4c05-830d-ad2a6025cfbd\",\"amount\":397.5,\"context\":\"Preview handoff only. Cashier owns settlement and visit closure.\",\"details\":[\"No visit note\"],\"occurredAt\":\"2026-10-17T06:30:04.000Z\",\"actor\":\"Floor staff · preview\"}}]}}"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Ademo-kitchen%3Akitchen%3Amain-outlet%3Akitchen-a%3Aqueue-v1%3A0:[\"menu:chicken-tikka-masala\",\"1\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Ademo-kitchen%3Akitchen%3Amain-outlet%3Akitchen-a%3Aqueue-v1%3A0:[\"kitchen:R-137e9765-0b3d-4255-a873-6ad9b9ef57c0\",\"1\"]",
+          "value": "1"
+        },
+        {
+          "name": "preview:spice-garden:restaurant-session:v1:e326c23f-e4e9-435b-b71e-fb66dcfc0d97",
+          "value": "{\"id\":\"e326c23f-e4e9-435b-b71e-fb66dcfc0d97\",\"clock\":37,\"command\":{\"type\":\"ordering\",\"paused\":false}}"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Amain-outlet%3Aadmin%3Aaarav-demo:[\"menu:dal-makhani-sharing-bowl\",\"1\"]",
+          "value": "1"
+        },
+        {
+          "name": "preview:spice-garden:restaurant-session:v1:383f2ca0-4932-42ef-a59f-1aa2dfd36415",
+          "value": "{\"id\":\"383f2ca0-4932-42ef-a59f-1aa2dfd36415\",\"clock\":21,\"command\":{\"type\":\"cashier\",\"patch\":{\"settlements\":{\"bill:PREVIEW-6-80a561e4-3d22-4c05-830d-ad2a6025cfbd\":{\"status\":\"closed\",\"payment\":{\"id\":\"PREVIEW-PREVIEW-6-80a561e4-3d22-4c05-830d-ad2a6025cfbd\",\"method\":\"Cash\",\"reference\":\"\",\"amount\":397.5}}},\"revisions\":{\"bill:PREVIEW-6-80a561e4-3d22-4c05-830d-ad2a6025cfbd\":2}},\"expectedSettlements\":{\"bill:PREVIEW-6-80a561e4-3d22-4c05-830d-ad2a6025cfbd\":{\"status\":\"paid\",\"payment\":{\"id\":\"PREVIEW-PREVIEW-6-80a561e4-3d22-4c05-830d-ad2a6025cfbd\",\"method\":\"Cash\",\"reference\":\"\",\"amount\":397.5}}}}}"
+        },
+        {
+          "name": "preview:spice-garden:restaurant-session:v1:ec92e59b-3df2-41c1-b4bd-3a5a71af3c11",
+          "value": "{\"id\":\"ec92e59b-3df2-41c1-b4bd-3a5a71af3c11\",\"clock\":7,\"command\":{\"type\":\"delivery\",\"id\":\"R-137e9765-0b3d-4255-a873-6ad9b9ef57c0\",\"from\":\"Ready\",\"at\":1794376979724}}"
+        },
+        {
+          "name": "preview:spice-garden:restaurant-session:v1:30727f57-0f40-4165-9466-a538b84a26bb",
+          "value": "{\"id\":\"30727f57-0f40-4165-9466-a538b84a26bb\",\"clock\":4,\"command\":{\"type\":\"kitchenTicket\",\"id\":\"R-137e9765-0b3d-4255-a873-6ad9b9ef57c0\",\"status\":\"accepted\"}}"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Ademo-kitchen%3Akitchen%3Amain-outlet%3Akitchen-a%3Aqueue-v1%3A0:[\"menu:masala-nimbu-soda\",\"1\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Amain-outlet%3Aadmin%3Aaarav-demo:[\"order:R-181\",\"85e36aab0d3d29a0\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Amain-outlet%3Aadmin%3Aaarav-demo:[\"menu:vegetable-biryani\",\"1\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Ademo-kitchen%3Akitchen%3Amain-outlet%3Akitchen-a%3Aqueue-v1%3A0:[\"menu:fresh-lime-soda\",\"1\"]",
+          "value": "1"
+        },
+        {
+          "name": "preview:spice-garden:restaurant-session:v1:8b9cea41-20b6-4507-94fe-5620b916d714",
+          "value": "{\"id\":\"8b9cea41-20b6-4507-94fe-5620b916d714\",\"clock\":10,\"command\":{\"type\":\"rows\",\"field\":\"history\",\"rows\":[{\"key\":\"order:R-137e9765-0b3d-4255-a873-6ad9b9ef57c0:Served\",\"changes\":{\"id\":\"order:R-137e9765-0b3d-4255-a873-6ad9b9ef57c0:Served\",\"type\":\"order\",\"typeLabel\":\"Order\",\"title\":\"Order served\",\"description\":\"1 × Charred paneer tikka\",\"result\":\"served\",\"resultLabel\":\"Served\",\"tableNumber\":6,\"visitId\":\"PREVIEW-6-80a561e4-3d22-4c05-830d-ad2a6025cfbd\",\"referenceId\":\"R-137e9765-0b3d-4255-a873-6ad9b9ef57c0\",\"amount\":397.5,\"context\":\"Guest received the order in the design preview.\",\"details\":[\"Audit 11 Nov: serve together · Charred paneer tikka: Audit 11 Nov: no onion on dish\"],\"occurredAt\":\"2026-10-17T06:30:03.000Z\",\"actor\":\"Floor staff · preview\"}}]}}"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Amain-outlet%3Aadmin%3Aaarav-demo:[\"request:S-33\",\"daa0809205714acd\"]",
+          "value": "1"
+        },
+        {
+          "name": "preview:spice-garden:restaurant-session:v1:1e2b86c1-49b7-4d99-8aee-43c91a8404cd",
+          "value": "{\"id\":\"1e2b86c1-49b7-4d99-8aee-43c91a8404cd\",\"clock\":26,\"command\":{\"type\":\"cashier\",\"patch\":{\"tokenDrafts\":{\"AEA5163171BA44C99A90A16BB9108ED15\":{\"quantities\":[1,1],\"note\":\"Audit counter: extra cold soda\",\"payment\":{\"method\":\"Cash\",\"reference\":\"\",\"cashReceived\":\"503\",\"amountVerified\":false,\"receiptVerified\":false}}}},\"expectedSettlements\":{}}}"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Ademo-kitchen%3Akitchen%3Amain-outlet%3Akitchen-a%3Aqueue-v1%3A0:[\"menu:paneer-tikka\",\"1\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Afloor-a%3Afloor-staff%3Ademo-user:[\"history:history-007\",\"61f2fce601a2627\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Amain-outlet%3Aadmin%3Aaarav-demo:[\"menu:dhaba-style-dal\",\"1\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Amain-outlet%3Aadmin%3Aaarav-demo:[\"menu:achari-paneer-tikka\",\"1\"]",
+          "value": "1"
+        },
+        {
+          "name": "preview:spice-garden:restaurant-session:v1:0b5e8a3d-7b7e-4a99-87d4-9ff2aa7710ab",
+          "value": "{\"id\":\"0b5e8a3d-7b7e-4a99-87d4-9ff2aa7710ab\",\"clock\":18,\"command\":{\"type\":\"cashier\",\"patch\":{\"receiptPrints\":{\"PREVIEW-PREVIEW-6-80a561e4-3d22-4c05-830d-ad2a6025cfbd\":{\"copies\":\"1\",\"paperWidth\":\"80 mm\"}},\"settlements\":{\"bill:PREVIEW-6-80a561e4-3d22-4c05-830d-ad2a6025cfbd\":{\"status\":\"paid\",\"payment\":{\"id\":\"PREVIEW-PREVIEW-6-80a561e4-3d22-4c05-830d-ad2a6025cfbd\",\"method\":\"Cash\",\"reference\":\"\",\"amount\":397.5}}},\"revisions\":{\"bill:PREVIEW-6-80a561e4-3d22-4c05-830d-ad2a6025cfbd\":1}},\"expectedSettlements\":{\"bill:PREVIEW-6-80a561e4-3d22-4c05-830d-ad2a6025cfbd\":null}}}"
+        },
+        {
+          "name": "preview:spice-garden:restaurant-session:v1:af3a0fd1-d6d4-44f4-9b64-b315bdd390df",
+          "value": "{\"id\":\"af3a0fd1-d6d4-44f4-9b64-b315bdd390df\",\"clock\":2,\"command\":{\"type\":\"startVisit\",\"table\":6,\"guests\":2,\"visitId\":\"PREVIEW-6-80a561e4-3d22-4c05-830d-ad2a6025cfbd\"}}"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Amain-outlet%3Aadmin%3Aaarav-demo:[\"menu:chicken-tikka-masala\",\"1\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Ademo-kitchen%3Akitchen%3Amain-outlet%3Akitchen-a%3Aqueue-v1%3A0:[\"menu:gulab-jamun\",\"1\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Ademo-kitchen%3Akitchen%3Amain-outlet%3Akitchen-a%3Aqueue-v1%3A0:[\"menu:jaljeera-soda\",\"1\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Ademo-kitchen%3Akitchen%3Amain-outlet%3Akitchen-a%3Aqueue-v1%3A0:[\"menu:rose-gulab-jamun\",\"1\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Ademo-kitchen%3Akitchen%3Amain-outlet%3Akitchen-a%3Aqueue-v1%3A0:[\"menu:dal-makhani-sharing-bowl\",\"1\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Afloor-a%3Afloor-staff%3Ademo-user:[\"order:M-0a9a63e10668-001\",\"9228909f0ac2308\"]",
+          "value": "1"
+        },
+        {
+          "name": "preview:spice-garden:restaurant-session:v1:88d88895-43c0-4f54-bb38-e5b695f65550",
+          "value": "{\"id\":\"88d88895-43c0-4f54-bb38-e5b695f65550\",\"clock\":11,\"command\":{\"type\":\"request\",\"request\":{\"source\":\"Customer QR\",\"id\":\"cac38e18-250f-49d9-8980-928b4ac18405\",\"visitId\":\"PREVIEW-6-80a561e4-3d22-4c05-830d-ad2a6025cfbd\",\"table\":6,\"label\":\"Water refill\",\"message\":\"Audit 11 Nov: two glasses of water\",\"image\":\"/images/service/water.png\",\"minutes\":0,\"completed\":false}}}"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Ademo-kitchen%3Akitchen%3Amain-outlet%3Akitchen-a%3Aqueue-v1%3A0:[\"menu:hyderabadi-vegetable-biryani\",\"1\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Ademo-guest%3Acustomer%3A0%3APREVIEW-6-80a561e4-3d22-4c05-830d-ad2a6025cfbd:[\"bill:PREVIEW-6-80a561e4-3d22-4c05-830d-ad2a6025cfbd\",\"0:idle:active:397.5:0\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Ademo-kitchen%3Akitchen%3Amain-outlet%3Akitchen-a%3Aqueue-v1%3A0:[\"menu:vegetable-biryani\",\"1\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Ademo-kitchen%3Akitchen%3Amain-outlet%3Akitchen-a%3Aqueue-v1%3A0:[\"menu:butter-chicken-sharing-bowl\",\"1\"]",
+          "value": "1"
+        },
+        {
+          "name": "preview:spice-garden:restaurant-session:v1:dc7234ef-8ebe-49ea-9e10-8892f76c4dab",
+          "value": "{\"id\":\"dc7234ef-8ebe-49ea-9e10-8892f76c4dab\",\"clock\":8,\"command\":{\"type\":\"rows\",\"field\":\"history\",\"rows\":[{\"key\":\"order:R-137e9765-0b3d-4255-a873-6ad9b9ef57c0:Picked up\",\"changes\":{\"id\":\"order:R-137e9765-0b3d-4255-a873-6ad9b9ef57c0:Picked up\",\"type\":\"order\",\"typeLabel\":\"Order\",\"title\":\"Order picked up\",\"description\":\"1 × Charred paneer tikka\",\"result\":\"recorded\",\"resultLabel\":\"Picked up\",\"tableNumber\":6,\"visitId\":\"PREVIEW-6-80a561e4-3d22-4c05-830d-ad2a6025cfbd\",\"referenceId\":\"R-137e9765-0b3d-4255-a873-6ad9b9ef57c0\",\"amount\":397.5,\"context\":\"Picked up from Kitchen; delivery to the table is next.\",\"details\":[\"Audit 11 Nov: serve together · Charred paneer tikka: Audit 11 Nov: no onion on dish\"],\"occurredAt\":\"2026-10-17T06:30:02.000Z\",\"actor\":\"Floor staff · preview\"}}]}}"
+        },
+        {
+          "name": "preview:spice-garden:restaurant-session:v1:150cecaf-3059-406c-8e4b-bf8437491b9e",
+          "value": "{\"id\":\"150cecaf-3059-406c-8e4b-bf8437491b9e\",\"clock\":9,\"command\":{\"type\":\"delivery\",\"id\":\"R-137e9765-0b3d-4255-a873-6ad9b9ef57c0\",\"from\":\"Picked up\",\"at\":1794376996906}}"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Amain-outlet%3Aadmin%3Aaarav-demo:[\"request:S-32\",\"5be41357ad0b1275\"]",
+          "value": "1"
+        },
+        {
+          "name": "preview:spice-garden:restaurant-session:v1:e016188b-f756-405f-b13a-0873e4d5e9b1",
+          "value": "{\"id\":\"e016188b-f756-405f-b13a-0873e4d5e9b1\",\"clock\":12,\"command\":{\"type\":\"requestBill\",\"visitId\":\"PREVIEW-6-80a561e4-3d22-4c05-830d-ad2a6025cfbd\"}}"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Afloor-a%3Afloor-staff%3Ademo-user:[\"bill:6\",\"74c3f41503b3a59a\"]",
+          "value": "1"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Amain-outlet%3Aadmin%3Aaarav-demo:[\"bill:V-00124\",\"83bc5f9f2976895c\"]",
+          "value": "1"
+        },
+        {
+          "name": "preview:spice-garden:restaurant-session:v1:2f939a0d-cb18-4fe9-8633-de190d61a81e",
+          "value": "{\"id\":\"2f939a0d-cb18-4fe9-8633-de190d61a81e\",\"clock\":28,\"command\":{\"type\":\"cashier\",\"patch\":{\"tokenDrafts\":{\"AEA5163171BA44C99A90A16BB9108ED15\":{\"quantities\":[1,1],\"note\":\"Audit counter: extra cold soda\",\"payment\":{\"method\":\"Cash\",\"reference\":\"\",\"cashReceived\":\"503\",\"amountVerified\":true,\"receiptVerified\":true}}}},\"expectedSettlements\":{}}}"
+        },
+        {
+          "name": "activity-seen:v1:preview%3Aspice-garden%3Afloor-a%3Afloor-staff%3Ademo-user:[\"request:cac38e18-250f-49d9-8980-928b4ac18405\",\"34f226e9a99efce9\"]",
+          "value": "1"
+        }
+      ]
+    }
+  ]
+}

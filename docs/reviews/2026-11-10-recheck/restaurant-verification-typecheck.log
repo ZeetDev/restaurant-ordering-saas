@@ -1,0 +1,16 @@
+$ turbo typecheck
+
+   • turbo 2.11.5
+   • Packages in scope: @workspace/eslint-config, @workspace/folder-tree, @workspace/typescript-config, @workspace/ui, web
+   • Running typecheck in 5 packages
+   • Remote caching disabled
+
+@workspace/ui:typecheck: cache hit, replaying logs e986f76ebca2ca46
+@workspace/ui:typecheck: $ tsc --noEmit
+web:typecheck: cache miss, executing ea2d824f98869f11
+web:typecheck: $ tsc --noEmit
+
+ Tasks:    2 successful, 2 total
+Cached:    1 cached, 2 total
+  Time:    12.289s 
+

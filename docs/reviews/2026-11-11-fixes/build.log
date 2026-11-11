@@ -1,0 +1,109 @@
+
+   • turbo 2.11.5
+   • Packages in scope: @workspace/eslint-config, @workspace/folder-tree, @workspace/typescript-config, @workspace/ui, web
+   • Running build in 5 packages
+   • Remote caching disabled
+
+web:build: cache bypass, force executing a8b52ad8201b78ee
+web:build: $ next build
+web:build: ▲ Next.js 16.3.6 (Turbopack)
+web:build: ✓ Running next.config.ts took 34ms
+web:build: 
+web:build:   Creating an optimized production build ...
+web:build: ✓ Compiled successfully in 4.0s
+web:build:   Running TypeScript ...
+web:build:   Finished TypeScript in 11.3s ...
+web:build:   Collecting page data using 15 workers ...
+web:build:   Generating static pages using 15 workers (0/57) ...
+web:build:   Generating static pages using 15 workers (14/57) 
+web:build:   Generating static pages using 15 workers (28/57) 
+web:build:   Generating static pages using 15 workers (42/57) 
+web:build: ✓ Generating static pages using 15 workers (57/57) in 1073ms
+web:build:   Finalizing page optimization ...
+web:build: 
+web:build: Route (app)
+web:build: ┌ ○ /
+web:build: ├ ○ /_not-found
+web:build: ├ ○ /admin
+web:build: ├ ƒ /admin/[section]
+web:build: ├ ○ /admin/menu
+web:build: ├ ƒ /admin/menu/[itemId]
+web:build: ├ ○ /admin/menu/categories
+web:build: ├ ○ /admin/menu/import
+web:build: ├ ƒ /admin/menu/new
+web:build: ├ ƒ /admin/menu/options
+web:build: ├ ƒ /admin/orders
+web:build: ├ ƒ /admin/payments
+web:build: ├ ○ /admin/reports
+web:build: ├ ○ /admin/settings
+web:build: ├ ○ /admin/settings/notifications
+web:build: ├ ○ /admin/settings/payments
+web:build: ├ ○ /admin/setup
+web:build: ├ ○ /admin/setup/checklist
+web:build: ├ ○ /admin/setup/ordering
+web:build: ├ ○ /admin/setup/profile
+web:build: ├ ○ /admin/staff
+web:build: ├ ƒ /admin/staff/[staffId]
+web:build: ├ ○ /admin/staff/new
+web:build: ├ ○ /admin/tables
+web:build: ├ ƒ /admin/tables/[table]
+web:build: ├ ○ /admin/tables/new
+web:build: ├ ƒ /admin/tables/print
+web:build: ├ ○ /cashier
+web:build: ├ ƒ /cashier/[section]
+web:build: ├ ƒ /cashier/bill-requests
+web:build: ├ ƒ /cashier/counter-tokens
+web:build: ├ ƒ /cashier/payment-history
+web:build: ├ ○ /cashier/settings
+web:build: ├ ƒ /cashier/unpaid-visits
+web:build: ├ ○ /design-system
+web:build: ├ ○ /design-system/accordion
+web:build: ├ ○ /design-system/badges
+web:build: ├ ○ /design-system/buttons
+web:build: ├ ○ /design-system/checkout
+web:build: ├ ○ /design-system/colors
+web:build: ├ ○ /design-system/foundations
+web:build: ├ ○ /design-system/quantity-control
+web:build: ├ ○ /design-system/tabs
+web:build: ├ ○ /design-system/typography
+web:build: ├ ○ /floor-staff
+web:build: ├ ƒ /floor-staff/[section]
+web:build: ├ ○ /floor-staff/bill-handoff
+web:build: ├ ƒ /floor-staff/design-states
+web:build: ├ ○ /floor-staff/history
+web:build: ├ ○ /floor-staff/manual-order
+web:build: ├ ○ /floor-staff/ready-to-serve
+web:build: ├ ○ /floor-staff/service-requests
+web:build: ├ ƒ /floor-staff/tables/[table]
+web:build: ├ ○ /kitchen
+web:build: ├ ○ /kitchen/availability
+web:build: ├ ○ /kitchen/connection-lost
+web:build: ├ ○ /kitchen/design-states
+web:build: ├ ○ /kitchen/design-states/error
+web:build: ├ ○ /kitchen/design-states/loading
+web:build: ├ ○ /kitchen/empty
+web:build: ├ ƒ /kitchen/orders/[orderId]
+web:build: ├ ○ /kitchen/settings
+web:build: ├ ƒ /qr-preview/[restaurantSlug]/[table]
+web:build: ├ ƒ /r/[restaurantSlug]
+web:build: ├ ƒ /r/[restaurantSlug]/bill
+web:build: ├ ƒ /r/[restaurantSlug]/cart
+web:build: ├ ƒ /r/[restaurantSlug]/error-preview
+web:build: ├ ƒ /r/[restaurantSlug]/home
+web:build: ├ ƒ /r/[restaurantSlug]/items/[itemId]
+web:build: ├ ƒ /r/[restaurantSlug]/orders
+web:build: ├ ƒ /r/[restaurantSlug]/orders/[orderId]
+web:build: ├ ƒ /r/[restaurantSlug]/payment
+web:build: ├ ƒ /r/[restaurantSlug]/place-order
+web:build: ├ ƒ /r/[restaurantSlug]/request-service
+web:build: └ ○ /sign-in
+web:build: 
+web:build: 
+web:build: ○  (Static)   prerendered as static content
+web:build: ƒ  (Dynamic)  server-rendered on demand
+web:build: 
+
+ Tasks:    1 successful, 1 total
+Cached:    0 cached, 1 total
+  Time:    21.22s 
+

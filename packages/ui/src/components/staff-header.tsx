@@ -32,13 +32,13 @@ function StaffHeader({
         <div className="min-w-0 flex-[1_1_18rem]">
           <div className="flex items-center gap-4">
             {navigationTrigger}
-            <div className="flex flex-col items-start">
-            <Text as="h1" variant="title" className="min-w-0 wrap-anywhere">
-              {title}
-            </Text>
-          {description ? <Description className="mt-1">{description}</Description> : null}
+            <div className="flex min-w-0 flex-1 flex-col items-start">
+              <Text as="h1" variant="title" className="min-w-0 wrap-anywhere">
+                {title}
+              </Text>
+              {description ? <Description className="mt-1">{description}</Description> : null}
             </div>
-            </div>
+          </div>
           {context ? <div className="mt-3 flex flex-wrap items-center gap-2">{context}</div> : null}
         </div>
         {actions ? (

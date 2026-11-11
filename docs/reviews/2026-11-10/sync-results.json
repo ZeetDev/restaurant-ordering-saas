@@ -1,0 +1,50 @@
+[
+  {
+    "id": "payment-projection",
+    "reproduced": true,
+    "billBalance": 366,
+    "includedOrders": ["AUDIT-ACCEPT"],
+    "excludedOrder": "AUDIT-REJECT",
+    "customer": {
+      "status": "rejected",
+      "paymentStatus": "paid",
+      "settlementMethod": "Cash"
+    },
+    "admin": {
+      "payment": "Not charged"
+    },
+    "impact": "An unpaid rejected order is shown as paid in customer orders after the accepted order is settled."
+  },
+  {
+    "id": "service-on-close",
+    "reproduced": true,
+    "visitClosed": true,
+    "requestStillOpen": true,
+    "requestVisibleInFloorQueue": false,
+    "historyForRequest": 0,
+    "impact": "Closing a paid visit silently removes unfinished guest service work from Floor queue and Admin active request counts."
+  },
+  {
+    "id": "closure-history",
+    "reproduced": true,
+    "historyLengthBefore": 18,
+    "historyLengthAfter": 18,
+    "closureEvents": 0,
+    "impact": "Cashier paid-visit closure does not create a Floor History visit entry."
+  },
+  {
+    "id": "gallery-isolation",
+    "reproduced": true,
+    "designPreviewConnected": true,
+    "checkoutPreviewConnected": false,
+    "galleryContext": {
+      "visitId": "V-00127",
+      "tableNumber": 7,
+      "epoch": 1,
+      "key": "design-preview:1:V-00127"
+    },
+    "beforeRequests": 3,
+    "afterRequests": 4,
+    "impact": "Ordering/feedback gallery links using design-preview mutate the connected Table 7 session."
+  }
+]

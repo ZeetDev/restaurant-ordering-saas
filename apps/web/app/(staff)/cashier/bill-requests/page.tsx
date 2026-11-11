@@ -1,4 +1,8 @@
+import { pageMetadata } from "@/lib/page-metadata";
+
 import { CashierBillRequests } from "@/components/cashier/cashier-bill-requests";
+
+export const metadata = pageMetadata("Bill requests", "Cashier");
 
 export default async function CashierBillRequestsPage({
   searchParams,

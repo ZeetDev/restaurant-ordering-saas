@@ -1,5 +1,7 @@
 import { Description, Text } from "@workspace/ui/components/typography";
 
+import { pageMetadata } from "@/lib/page-metadata";
+
 import { DesignSystemNav } from "@/components/design-system-nav";
 
 const scale = [
@@ -63,6 +65,8 @@ function SectionIntro({
     </div>
   );
 }
+
+export const metadata = pageMetadata("Typography", "Design system");
 
 export default function TypographyPage() {
   return (

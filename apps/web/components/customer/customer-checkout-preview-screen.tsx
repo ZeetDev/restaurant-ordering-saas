@@ -23,7 +23,12 @@ import {
 } from "@/lib/customer-cart";
 import { createCheckout, type CustomerOrder } from "@/lib/customer-checkout";
 
-import { customerCheckoutScenarios } from "@/data/static/customer-checkout-preview";
+import {
+  customerCheckoutOrderingScreens,
+  customerCheckoutPreviewBase,
+  customerCheckoutPreviewSlug,
+  customerCheckoutScenarios,
+} from "@/data/static/customer-checkout-preview";
 import { customerDesignCart, customerDesignFeedback } from "@/data/static/customer-design-preview";
 import { customerMenu } from "@/data/static/customer-menu";
 import { customerVisitPreviewScenarios } from "@/data/static/customer-visit";
@@ -35,6 +40,18 @@ export function CustomerCheckoutPreviewScreen() {
   const router = useRouter();
   const [feedbackId, setFeedbackId] = useState("");
   const feedback = customerDesignFeedback.find((screen) => screen.id === feedbackId);
+  function prepareOrderingPreview() {
+    restoreCheckoutPreview(
+      createCheckout(
+        customerMenu,
+        customerCheckoutPreviewSlug,
+        { ...customerDesignCart },
+        {},
+        { instructions: "", needsCutlery: false },
+      ),
+    );
+    restoreVisitPreview(customerCheckoutPreviewSlug, {});
+  }
   function handlePreview(id: string, now: number) {
     if (id === "something-wrong") {
       setFeedbackId("unexpected-error");
@@ -182,7 +199,13 @@ export function CustomerCheckoutPreviewScreen() {
             <Button
               nativeButton={false}
               role="link"
-              render={<Link href={`/r/design-preview${feedback.destination}`} />}
+              disabled={!ready}
+              render={
+                <Link
+                  href={`${customerCheckoutPreviewBase}${feedback.destination}`}
+                  onClick={prepareOrderingPreview}
+                />
+              }
             >
               {feedback.action}
             </Button>
@@ -212,18 +235,14 @@ export function CustomerCheckoutPreviewScreen() {
           Ordering screens
         </Text>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          {[
-            ["Menu", "/r/design-preview"],
-            ["Dish details", "/r/design-preview/items/paneer-tikka"],
-            ["Your cart", "/r/design-preview/cart"],
-            ["Request service", "/r/design-preview/request-service"],
-          ].map(([label, href]) => (
+          {customerCheckoutOrderingScreens.map(({ label, href }) => (
             <Button
               key={href}
+              disabled={!ready}
               variant="outline"
               nativeButton={false}
               role="link"
-              render={<Link href={href!} />}
+              render={<Link href={href} onClick={prepareOrderingPreview} />}
             >
               {label}
             </Button>

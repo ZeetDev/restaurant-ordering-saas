@@ -51,9 +51,10 @@ import {
   type ManualOrderDraft,
   validateManualOrder,
 } from "@/lib/floor-manual-order";
+import { configuredItemId, itemConfiguration, resolveMenuItem } from "@/lib/menu-options";
+import { orderPricing, orderTaxLabel } from "@/lib/order-pricing";
 
 import type { FloorOrder } from "@/data/static/floor-staff-dashboard";
-import { floorMenuCategories, floorStaffMenu } from "@/data/static/floor-staff-menu";
 
 import { FloorActivityBadge } from "./floor-staff-activity";
 import styles from "./floor-staff-manual-order.module.css";
@@ -73,6 +74,10 @@ const spiceBadgeVariants = {
 
 export function FloorStaffManualOrder() {
   const {
+    menu: floorStaffMenu,
+    billing,
+    categories: floorMenuCategories,
+    orderingPaused,
     tables,
     online,
     manualOrderTable,
@@ -91,7 +96,7 @@ export function FloorStaffManualOrder() {
   const successRef = useRef<HTMLDivElement>(null);
   const table = tables.find((entry) => entry.number === manualOrderTable);
   const visitId = table?.visitId ?? "";
-  const canOrder = Boolean(visitId && table?.bill !== "settling");
+  const canOrder = Boolean(visitId && table?.bill === "open" && !orderingPaused);
   const draft: ManualOrderDraft = manualOrderDrafts[visitId] ?? {
     visitId,
     key: "",
@@ -99,11 +104,15 @@ export function FloorStaffManualOrder() {
     note: "",
   };
   const lines = draft.lines.flatMap((line) => {
-    const item = floorStaffMenu.find((entry) => entry.id === line.itemId);
+    const item = resolveMenuItem({ items: floorStaffMenu }, line.itemId);
     return item ? [{ ...line, item }] : [];
   });
   const quantity = lines.reduce((sum, line) => sum + line.quantity, 0);
-  const total = lines.reduce((sum, line) => sum + line.quantity * line.item.price, 0);
+  const pricing = orderPricing(
+    lines.reduce((sum, line) => sum + line.quantity * line.item.price, 0),
+    billing,
+  );
+  const total = pricing.total;
   const query = search.trim().toLowerCase();
   const visibleMenu = floorStaffMenu.filter(
     (item) =>
@@ -113,8 +122,8 @@ export function FloorStaffManualOrder() {
   );
   const tableOptions = tables.map((entry) => ({
     value: String(entry.number),
-    label: `Table ${entry.number} · ${!entry.visitId ? "No active visit" : entry.bill === "settling" ? "Billing locked" : `${entry.guests} ${entry.guests === 1 ? "guest" : "guests"}`}`,
-    available: Boolean(entry.visitId && entry.bill !== "settling"),
+    label: `Table ${entry.number} · ${!entry.visitId ? "No active visit" : entry.bill !== "open" ? "Billing locked" : `${entry.guests} ${entry.guests === 1 ? "guest" : "guests"}`}`,
+    available: Boolean(entry.visitId && entry.bill === "open"),
   }));
 
   useEffect(() => {
@@ -198,7 +207,11 @@ export function FloorStaffManualOrder() {
             </p>
             <p className="mt-1 text-xs/5 text-muted-foreground">No real order was sent.</p>
             <div className={styles.successItems}>
-              <FloorOrderItems items={submission.items} size="lg" />
+              <FloorOrderItems
+                items={submission.items}
+                lines={submission.customerOrder?.lines}
+                size="lg"
+              />
               {submission.note && (
                 <p className="mt-4 text-sm/6 wrap-anywhere text-muted-foreground">
                   <span className="font-semibold">Kitchen note: </span>
@@ -322,14 +335,16 @@ export function FloorStaffManualOrder() {
             >
               {!table.visitId
                 ? "Open a table visit from Floor Service first."
-                : "Cashier is settling this visit. Your draft is preserved; new food orders are locked."}
+                : orderingPaused
+                  ? "Kitchen has paused new food orders. Your draft is preserved."
+                  : "Cashier is settling this visit. Your draft is preserved; new food orders are locked."}
               <Link href={`/floor-staff/tables/${table.number}`} className={styles.contextLink}>
                 View table
                 <IconArrowRight aria-hidden="true" className="size-4" />
               </Link>
             </Notice>
           )}
-          {!tables.some((entry) => entry.visitId && entry.bill !== "settling") && (
+          {!tables.some((entry) => entry.visitId && entry.bill === "open") && (
             <Notice tone="info" title="No tables are taking orders">
               Open an active visit from Floor Service before creating an order.
               <Link href="/floor-staff" className={styles.contextLink}>
@@ -400,15 +415,17 @@ export function FloorStaffManualOrder() {
                             return (
                               <li key={item.id}>
                                 <article className={styles.menuRow} aria-label={item.name}>
-                                  <Image
-                                    src={item.image}
-                                    alt=""
-                                    width={80}
-                                    height={80}
-                                    sizes="80px"
-                                    draggable={false}
-                                    className={styles.menuImage}
-                                  />
+                                  {item.image && (
+                                    <Image
+                                      src={item.image}
+                                      alt=""
+                                      width={80}
+                                      height={80}
+                                      sizes="80px"
+                                      draggable={false}
+                                      className={styles.menuImage}
+                                    />
+                                  )}
                                   <div className={styles.menuCopy}>
                                     <div className="flex flex-wrap items-center gap-2">
                                       <h3 className="text-base font-semibold">{item.name}</h3>
@@ -528,15 +545,17 @@ export function FloorStaffManualOrder() {
                       {lines.map((line) => (
                         <li key={line.itemId}>
                           <div className={styles.draftLineHeader}>
-                            <Image
-                              src={line.item.image}
-                              alt=""
-                              width={48}
-                              height={48}
-                              sizes="48px"
-                              draggable={false}
-                              className={styles.draftLineImage}
-                            />
+                            {line.item.image && (
+                              <Image
+                                src={line.item.image}
+                                alt=""
+                                width={48}
+                                height={48}
+                                sizes="48px"
+                                draggable={false}
+                                className={styles.draftLineImage}
+                              />
+                            )}
                             <h3 className="min-w-0 text-sm/6 font-semibold wrap-anywhere">
                               {line.item.name}
                             </h3>
@@ -554,6 +573,13 @@ export function FloorStaffManualOrder() {
                               <p className="mt-1 text-sm text-muted-foreground">
                                 Quantity <FloorCount value={line.quantity} />
                               </p>
+                              {!!line.item.selectedOptions?.length && (
+                                <p className="mt-2 text-sm text-muted-foreground">
+                                  {line.item.selectedOptions
+                                    .map((option) => `${option.group}: ${option.name}`)
+                                    .join(" · ")}
+                                </p>
+                              )}
                               {line.note && (
                                 <p className="mt-2 text-sm/6 wrap-anywhere text-muted-foreground">
                                   Note: {line.note}
@@ -583,6 +609,69 @@ export function FloorStaffManualOrder() {
                                   <IconTrash aria-hidden="true" />
                                 </Button>
                               </div>
+                              {line.item.optionGroups?.map((group) => (
+                                <fieldset key={group.id} className="mt-4 min-w-0">
+                                  <legend className="text-sm font-semibold">
+                                    {group.name} · {group.min ? "Required" : "Optional"} · Choose{" "}
+                                    {group.min}–{group.max}
+                                  </legend>
+                                  {group.options.map((option) => (
+                                    <label
+                                      key={option.id}
+                                      className="flex min-h-12 items-center gap-3 py-2 text-sm"
+                                    >
+                                      <input
+                                        type="checkbox"
+                                        className="size-5 accent-primary"
+                                        checked={
+                                          line.item.optionSelections?.[group.id]?.includes(
+                                            option.id,
+                                          ) ?? false
+                                        }
+                                        onChange={(event) => {
+                                          const selections = line.item.optionSelections ?? {};
+                                          const ids = selections[group.id] ?? [];
+                                          const next = {
+                                            ...selections,
+                                            [group.id]: event.target.checked
+                                              ? group.max === 1
+                                                ? [option.id]
+                                                : [...ids, option.id]
+                                              : ids.filter((id) => id !== option.id),
+                                          };
+                                          const itemId = configuredItemId(
+                                            itemConfiguration(line.itemId).itemId,
+                                            next,
+                                          );
+                                          if (
+                                            draft.lines.some(
+                                              (entry) =>
+                                                entry.itemId === itemId &&
+                                                entry.itemId !== line.itemId,
+                                            )
+                                          ) {
+                                            setError(
+                                              "That configuration is already in the order. Adjust its quantity instead.",
+                                            );
+                                            return;
+                                          }
+                                          updateDraft({
+                                            lines: draft.lines.map((entry) =>
+                                              entry.itemId === line.itemId
+                                                ? { ...entry, itemId }
+                                                : entry,
+                                            ),
+                                          });
+                                        }}
+                                      />
+                                      <span className="min-w-0 flex-1 wrap-anywhere">
+                                        {option.name}
+                                      </span>
+                                      <FloorMoney value={option.price} />
+                                    </label>
+                                  ))}
+                                </fieldset>
+                              ))}
                               <Collapsible className={styles.itemNote}>
                                 <CollapsibleTrigger
                                   render={
@@ -648,6 +737,34 @@ export function FloorStaffManualOrder() {
                           onChange={(event) => updateDraft({ note: event.target.value })}
                         />
                       )}
+                      <dl className="space-y-2 px-5 py-4 text-sm">
+                        <div className="flex justify-between">
+                          <dt>Item subtotal</dt>
+                          <dd>
+                            <FloorMoney value={pricing.subtotal} />
+                          </dd>
+                        </div>
+                        <div className="flex justify-between">
+                          <dt>{billing.chargeLabel}</dt>
+                          <dd>
+                            <FloorMoney value={pricing.serviceFee} />
+                          </dd>
+                        </div>
+                        <div className="flex justify-between">
+                          <dt>{orderTaxLabel(billing)}</dt>
+                          <dd>
+                            <FloorMoney value={pricing.taxes} />
+                          </dd>
+                        </div>
+                        {pricing.roundOff !== 0 && (
+                          <div className="flex justify-between">
+                            <dt>Round off</dt>
+                            <dd>
+                              <FloorMoney value={pricing.roundOff} />
+                            </dd>
+                          </div>
+                        )}
+                      </dl>
                       <div className={styles.total}>
                         <div>
                           <span className="text-sm font-semibold">Order total</span>

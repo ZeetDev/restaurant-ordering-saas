@@ -1,0 +1,14 @@
+$ node --test apps/web/lib/floor-manual-order.test.mjs
+✔ manual orders use catalog prices, retain notes, and enter the visit as Accepted (2.0825ms)
+✔ free, ended, replaced, and settlement-locked visits cannot receive orders (0.33ms)
+✔ sold-out, missing, duplicate, malformed, and excessive items fail validation (0.509ms)
+✔ retries return one order, while modified key reuse is rejected (3.1572ms)
+✔ offline retry preserves the draft and revalidates availability and visit state (0.7031ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 206.6777

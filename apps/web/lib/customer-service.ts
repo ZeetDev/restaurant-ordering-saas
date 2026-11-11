@@ -7,6 +7,8 @@ import { createJSONStorage, persist } from "zustand/middleware";
 
 import type { CustomerServiceId } from "@/data/static/customer-service";
 
+import { useCustomerSessionKey } from "./customer-cart";
+
 type ServiceDraft = { selected: CustomerServiceId; message: string };
 type ServiceDraftStore = {
   drafts: Record<string, ServiceDraft>;
@@ -48,7 +50,7 @@ export function useCustomerServiceDraft(restaurantSlug: string, initialRequest: 
     window.addEventListener("pageshow", restore);
     return () => window.removeEventListener("pageshow", restore);
   }, []);
-  const key = restaurantSlug;
+  const key = useCustomerSessionKey(restaurantSlug);
   const initial = defaults[initialRequest];
   const draft = useServiceDraftStore((state) => state.drafts[key] ?? initial);
   const update = useServiceDraftStore((state) => state.update);

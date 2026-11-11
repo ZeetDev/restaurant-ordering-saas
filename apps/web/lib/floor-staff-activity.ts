@@ -47,7 +47,7 @@ export function floorStaffActivity(
         `table-orders:${order.table}`,
         "orders",
         `delivery:${order.status}`,
-        ...(["Accepted", "Preparing"].includes(order.status) ? [] : ["ready-to-serve"]),
+        ...(["Ready", "Picked up", "Served"].includes(order.status) ? ["ready-to-serve"] : []),
       ],
     })),
     ...requests.map((request) => ({
@@ -68,18 +68,24 @@ export function floorStaffActivity(
       ],
     })),
     ...tables
-      .filter((table) => table.visitId && table.bill !== "open")
+      .filter((table) => table.visitId && (table.bill !== "open" || table.billRevision))
       .map((table) => ({
         id: `bill:${table.number}`,
         revision: revision([
           table.visitId,
           table.bill,
+          table.billRevision ?? 0,
           orders
             .filter((order) => order.table === table.number)
             .map((order) => [order.id, order.total, order.status])
             .sort((a, b) => String(a[0]).localeCompare(String(b[0]))),
         ]),
-        groups: ["dashboard", `table:${table.number}`, "bill-handoff", `bills:${table.bill}`],
+        groups: [
+          "dashboard",
+          `table:${table.number}`,
+          ...(table.bill === "open" ? [] : ["bill-handoff"]),
+          `bills:${table.bill}`,
+        ],
       })),
     ...tables
       .filter((table) => table.visitId)

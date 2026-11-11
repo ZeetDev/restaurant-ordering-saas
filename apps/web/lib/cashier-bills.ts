@@ -1,5 +1,15 @@
+import { parseCashAmount } from "@workspace/ui/lib/currency";
+
 import type { CashierPaymentMethod } from "../data/static/cashier-bill-requests.ts";
 import type { CashierPreviewRecord } from "../data/static/cashier-dashboard.ts";
+
+/** Sort a snapshot without changing its source order or resource revisions. */
+export function sortCashierByWait<T extends Pick<CashierPreviewRecord, "minutes" | "visitMinutes">>(
+  records: readonly T[],
+  age: "minutes" | "visitMinutes" = "minutes",
+) {
+  return [...records].sort((a, b) => (b[age] ?? b.minutes) - (a[age] ?? a.minutes));
+}
 
 export type CashierPaymentDraft = {
   method: CashierPaymentMethod;
@@ -21,7 +31,11 @@ export const emptyCashierPaymentDraft: CashierPaymentDraft = {
 };
 export function cashierBalance(bill: CashierPreviewRecord & { previousPaid?: number }) {
   return (
-    bill.items.reduce((sum, item) => sum + item.amount, bill.charges) - (bill.previousPaid ?? 0)
+    Math.round(
+      (bill.items.reduce((sum, item) => sum + item.amount, bill.charges) -
+        (bill.previousPaid ?? 0)) *
+        100,
+    ) / 100
   );
 }
 export function validateCashierPayment(bill: CashierPreviewRecord, draft: CashierPaymentDraft) {
@@ -31,15 +45,12 @@ export function validateCashierPayment(bill: CashierPreviewRecord, draft: Cashie
   if (!draft.amountVerified || !draft.receiptVerified)
     return "Confirm the amount and verify receipt of payment before continuing.";
   if (draft.reference.length > 180) return "Keep the reference or note to 180 characters.";
-  if (draft.method === "UPI" && !draft.reference.trim()) return "Enter the verified UPI reference.";
   if (
     draft.method === "Cash" &&
-    (!draft.cashReceived.trim() ||
-      !Number.isFinite(Number(draft.cashReceived)) ||
-      !Number.isInteger(Number(draft.cashReceived)) ||
+    (parseCashAmount(draft.cashReceived) === null ||
       Number(draft.cashReceived) < cashierBalance(bill))
   )
-    return "Enter cash received in whole rupees that covers the balance due.";
+    return "Enter cash received with up to two decimal places that covers the balance due.";
   return null;
 }
 

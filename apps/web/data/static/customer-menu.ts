@@ -1,3 +1,5 @@
+import type { AdminBillingSettings } from "./admin-records";
+import type { AdminOptionGroup } from "./admin-setup";
 export type MenuCategory = {
   id: string;
   label: string;
@@ -6,6 +8,12 @@ export type MenuCategory = {
 };
 
 export type MenuItem = {
+  baseItemId?: string;
+  basePrice?: number;
+  optionGroups?: AdminOptionGroup[];
+  optionSelections?: Record<string, string[]>;
+  selectedOptions?: { group: string; name: string; price: number }[];
+  configurationInvalid?: boolean;
   id: string;
   name: string;
   description: string;
@@ -18,6 +26,10 @@ export type MenuItem = {
   dietaryLabel: "Vegetarian" | "Non-vegetarian";
   spiceLabel: "Mild" | "Medium" | "Hot";
   available: boolean;
+  fullDescription?: string;
+  customerLabel?: string;
+  visible?: boolean;
+  allowInstructions?: boolean;
   estimatedPrepTime?: string;
 };
 
@@ -27,10 +39,13 @@ export const customerMenuItemDetails = {
 } as const;
 
 export type CustomerMenuData = {
+  billing?: AdminBillingSettings;
   restaurant: {
     name: string;
     descriptor: string;
     tableLabel: string;
+    logo?: string;
+    welcome?: string;
   };
   categories: MenuCategory[];
   items: MenuItem[];
@@ -38,7 +53,7 @@ export type CustomerMenuData = {
 
 export const customerMenu: CustomerMenuData = {
   restaurant: {
-    name: "Aangan",
+    name: "Spice Garden",
     descriptor: "Modern Indian kitchen · Made for sharing",
     tableLabel: "Table 07",
   },

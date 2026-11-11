@@ -1,0 +1,23 @@
+$ node --test apps/web/lib/floor-staff-activity.test.mjs packages/ui/src/lib/activity-store.test.mjs packages/ui/src/lib/activity-view.test.mjs
+✔ history activity stays separate from workload and renews only for meaningful changes (3.3942ms)
+✔ elapsed clocks and ordering do not generate activity (10.268ms)
+✔ arrivals, delivery transitions, completed requests and bill handoffs create destination activity (1.4466ms)
+✔ content changes and new visits renew activity without storing note text in revisions (1.4073ms)
+✔ undo and repeated completion create distinct request revisions (2.4117ms)
+✔ clearing and restoring a visit note remain new activity without flagging untouched empty notes (0.3931ms)
+✔ reads survive refresh and do not acknowledge later revisions (1.2178ms)
+✔ scope isolates restaurant, user, role, and environment (0.3897ms)
+✔ two tabs merge acknowledgements without losing concurrent reads (0.8178ms)
+✔ blocked storage falls back to memory and repeated reads do not emit (0.2406ms)
+✔ reads made while a tab was unmounted are refreshed on subscription (0.212ms)
+✔ hover, focus, scrolling and elapsed time never acknowledge a record (1.2793ms)
+✔ clicking a record or badge acknowledges exactly the captured revision (0.4385ms)
+✔ unmounting removes the click acknowledgement (0.1767ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 251.4807

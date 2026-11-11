@@ -1,0 +1,119 @@
+import Link from "next/link";
+
+import {
+  IconArrowLeft,
+  IconChefHat,
+  IconReceipt,
+  IconToolsKitchen2,
+  IconUsers,
+} from "@tabler/icons-react";
+import { Badge } from "@workspace/ui/components/badge";
+import type { ReactNode } from "react";
+
+import { ProductBrand } from "@/components/public/product-brand";
+
+export function AuthShell({ children }: { children: ReactNode }) {
+  return (
+    <div className="grid min-h-dvh bg-background lg:grid-cols-[minmax(20rem,5fr)_minmax(0,7fr)]">
+      <a
+        href="#auth-content"
+        className="sr-only fixed top-3 left-3 z-50 rounded-control bg-primary px-5 py-3 text-primary-foreground focus:not-sr-only"
+      >
+        Skip to form
+      </a>
+      <aside className="hidden flex-col justify-between border-r border-border bg-secondary p-10 lg:flex xl:px-16">
+        <ProductBrand />
+        <div className="my-16 max-w-sm">
+          <IconToolsKitchen2
+            aria-hidden="true"
+            className="mb-8 size-10 text-primary"
+            stroke={1.3}
+          />
+          <h2 className="text-display font-bold tracking-tight text-balance">
+            Every role.
+            <br />
+            One smooth service.
+          </h2>
+          <p className="mt-5 text-sm/7 text-muted-foreground">
+            From the first order to the final bill, give your team a clear place to do their best
+            work.
+          </p>
+          <ul className="mt-10 divide-y divide-border border-y border-border">
+            {[
+              { icon: IconChefHat, title: "Kitchen", text: "Keep preparation moving." },
+              { icon: IconUsers, title: "Floor staff", text: "Take care of every table." },
+              { icon: IconReceipt, title: "Cashier & admin", text: "Bring the service together." },
+            ].map(({ icon: Icon, title, text }) => (
+              <li key={title} className="flex items-center gap-4 py-4">
+                <Icon aria-hidden="true" className="size-5 shrink-0 text-primary" stroke={1.6} />
+                <div>
+                  <p className="text-label font-semibold">{title}</p>
+                  <p className="mt-1 text-body text-muted-foreground">{text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <p className="text-caption text-muted-foreground">
+          Restaurant workspace · Built around your team
+        </p>
+      </aside>
+      <div className="flex min-w-0 flex-col">
+        <header className="flex flex-wrap items-center justify-between gap-3 p-5 sm:px-8 lg:justify-end lg:px-12 lg:py-8">
+          <div className="lg:hidden">
+            <ProductBrand />
+          </div>
+          <Badge variant="neutral">Design preview</Badge>
+        </header>
+        <main
+          id="auth-content"
+          className="flex flex-1 items-center justify-center px-5 py-8 sm:px-8 lg:p-12"
+        >
+          <div className="w-full max-w-md min-w-0">{children}</div>
+        </main>
+        <footer className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1 p-5 text-caption text-muted-foreground">
+          <Link
+            href="/"
+            className="inline-flex min-h-11 items-center gap-2 rounded-control px-2 underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <IconArrowLeft aria-hidden="true" className="size-4" />
+            Back to home
+          </Link>
+          <Link
+            href="/demo"
+            className="inline-flex min-h-11 items-center rounded-control px-2 underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            Explore a sample restaurant
+          </Link>
+        </footer>
+      </div>
+    </div>
+  );
+}
+
+export function AuthHeading({ title, description }: { title: string; description: string }) {
+  return (
+    <div className="mb-8">
+      <h1 className="text-display font-bold tracking-tight text-balance wrap-anywhere">{title}</h1>
+      <p className="mt-3 text-sm/6 text-muted-foreground">{description}</p>
+    </div>
+  );
+}
+
+export function AuthBackLink({
+  href = "/sign-in",
+  children = "Back to sign in",
+}: {
+  href?: string;
+  children?: ReactNode;
+}) {
+  return (
+    <Link
+      href={href}
+      className="mb-6 inline-flex min-h-11 items-center gap-2 rounded-control px-2 text-label font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <IconArrowLeft aria-hidden="true" className="size-4" />
+      {children}
+    </Link>
+  );
+}

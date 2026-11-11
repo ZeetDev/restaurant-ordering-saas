@@ -1,6 +1,10 @@
+import { pageMetadata } from "@/lib/page-metadata";
+
 import { CustomerServiceScreen } from "@/components/customer/customer-service-screen";
 
 import { customerServiceOptions } from "@/data/static/customer-service";
+
+export const metadata = pageMetadata("Request service", "Customer ordering");
 
 export default async function CustomerServicePage({
   params,

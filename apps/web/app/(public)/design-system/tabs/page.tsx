@@ -3,6 +3,8 @@ import { StatusBadge } from "@workspace/ui/components/status-badge";
 import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 import type { ReactNode } from "react";
 
+import { pageMetadata } from "@/lib/page-metadata";
+
 import { AnimatedTabsContent as TabsContent } from "@/components/design-system/animated-tabs-content";
 import { DesignSystemNav } from "@/components/design-system-nav";
 
@@ -77,6 +79,8 @@ function Example({
     </div>
   );
 }
+
+export const metadata = pageMetadata("Tabs", "Design system");
 
 export default function TabsPage() {
   return (

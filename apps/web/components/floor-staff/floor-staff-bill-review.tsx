@@ -18,6 +18,10 @@ import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import { Notice } from "@workspace/ui/components/notice";
 
+import { billableOrderTotal } from "@/lib/order-pricing";
+
+import { PreviewReference } from "@/components/preview-reference";
+
 import type { FloorOrder, FloorTable } from "@/data/static/floor-staff-dashboard";
 
 import { FloorActivityBadge } from "./floor-staff-activity";
@@ -41,14 +45,15 @@ export function FloorStaffBillReview({
   onClose: () => void;
   onHandedOff: () => void;
 }) {
-  const { online, handoffBill } = useFloorStaffPreview();
+  const { online, handoffBill, handoffIssue } = useFloorStaffPreview();
   const { acknowledge } = useActivity();
   const [guestReady, setGuestReady] = useState(false);
   const [error, setError] = useState("");
   const locked = table.bill === "settling";
-  const total = orders.reduce((sum, order) => sum + order.total, 0);
-  const unserved = orders.filter((order) => order.status !== "Served").length;
-  const canHandoff = orders.length > 0 && unserved === 0;
+  const total = billableOrderTotal(orders);
+  const unserved = orders.filter((order) => !["Served", "Rejected"].includes(order.status)).length;
+  const blocker = handoffIssue(table.number);
+  const canHandoff = orders.length > 0 && unserved === 0 && !blocker;
 
   useActivityOpened(
     [`bill:${table.number}`, ...orders.map((order) => `order:${order.id}`)],
@@ -111,7 +116,9 @@ export function FloorStaffBillReview({
                 <ActivityRecord ids={[`order:${order.id}`]}>
                   <div className={styles.orderHeader}>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-bold">#{order.id}</span>
+                      <span className="text-sm font-bold">
+                        #<PreviewReference id={order.id} />
+                      </span>
                       <FloorOrderStatus status={order.status} />
                       <FloorActivityBadge id={`order:${order.id}`} interactive />
                     </div>
@@ -120,7 +127,11 @@ export function FloorStaffBillReview({
                       <FloorMoney value={order.total} />
                     </span>
                   </div>
-                  <FloorOrderItems items={order.items} className={styles.reviewItems} />
+                  <FloorOrderItems
+                    items={order.items}
+                    lines={order.customerOrder?.lines}
+                    className={styles.reviewItems}
+                  />
                   {order.note && (
                     <p className="mt-3 text-sm/6 wrap-anywhere text-muted-foreground">
                       <span className="font-semibold">Order note: </span>
@@ -181,7 +192,9 @@ export function FloorStaffBillReview({
                 tone="warning"
                 icon={<IconInfoCircle aria-hidden="true" className="size-4" />}
               >
-                {unserved > 0 ? (
+                {blocker ? (
+                  blocker.message
+                ) : unserved > 0 ? (
                   <>
                     Serve <FloorCount value={unserved} /> outstanding{" "}
                     {unserved === 1 ? "order" : "orders"} before handoff.
@@ -189,8 +202,12 @@ export function FloorStaffBillReview({
                 ) : (
                   "A bill can be handed off after this visit has food orders."
                 )}
-                <Link href={`/floor-staff/tables/${table.number}`} className={styles.recoveryLink}>
-                  Open table <IconArrowUpRight aria-hidden="true" className="size-4" />
+                <Link
+                  href={blocker?.href ?? `/floor-staff/tables/${table.number}`}
+                  className={styles.recoveryLink}
+                >
+                  {blocker?.action ?? "Open table"}{" "}
+                  <IconArrowUpRight aria-hidden="true" className="size-4" />
                 </Link>
               </Notice>
             )}
@@ -232,11 +249,9 @@ export function FloorStaffBillReview({
                 aria-describedby={`bill-lock-help-${table.number}`}
                 onClick={() => {
                   acknowledge([`bill:${table.number}`]);
-                  if (handoffBill(table.number)) onHandedOff();
-                  else
-                    setError(
-                      "The bill could not be sent. Check the connection and outstanding orders, then try again.",
-                    );
+                  const message = handoffBill(table.number);
+                  setError(message ?? "");
+                  if (!message) onHandedOff();
                 }}
               >
                 Send to cashier <IconArrowRight aria-hidden="true" />

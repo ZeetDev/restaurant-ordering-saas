@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { floorDashboardTables } from "../data/static/floor-staff-dashboard.ts";
 import { customerMenu } from "../data/static/customer-menu.ts";
+import { floorDashboardTables } from "../data/static/floor-staff-dashboard.ts";
 
 import {
   buildManualOrder,
@@ -27,7 +27,7 @@ const draft = () => ({
 test("manual orders use catalog prices, retain notes, and enter the visit as Accepted", () => {
   const result = buildManualOrder({ ...draft(), total: 1 }, table, floorStaffMenu, "M-001");
   assert.equal(result.ok, true);
-  assert.equal(result.order.total, 770);
+  assert.equal(result.order.total, 839);
   assert.equal(result.order.status, "Accepted");
   assert.equal(result.order.table, table.number);
   assert.equal(result.order.items, "2 × Charred paneer tikka · 1 × Fresh lime soda");

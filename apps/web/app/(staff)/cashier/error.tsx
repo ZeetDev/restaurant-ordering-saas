@@ -4,7 +4,7 @@ import { IconAlertCircle } from "@tabler/icons-react";
 import { Button } from "@workspace/ui/components/button";
 import { Notice } from "@workspace/ui/components/notice";
 
-export default function CashierError({ reset }: { reset: () => void }) {
+export default function CashierError({ retry }: { retry: () => void }) {
   return (
     <div className="space-y-4 p-5 sm:p-6 lg:p-8">
       <Notice
@@ -14,7 +14,7 @@ export default function CashierError({ reset }: { reset: () => void }) {
       >
         Try loading the page again. No payment has been recorded from this preview.
       </Notice>
-      <Button onClick={reset}>Try again</Button>
+      <Button onClick={retry}>Try again</Button>
     </div>
   );
 }

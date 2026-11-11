@@ -9,10 +9,13 @@ import {
   IconShoppingBag,
   IconToolsKitchen2,
 } from "@tabler/icons-react";
+import { useActivity } from "@workspace/ui/components/activity";
 import { BottomNavigation } from "@workspace/ui/components/bottom-navigation";
 import { Button } from "@workspace/ui/components/button";
 import { SlidingNumber } from "@workspace/ui/components/sliding-number";
 import type { ReactNode } from "react";
+
+import { CustomerActivityBadge } from "./customer-activity";
 
 type CustomerBottomBarProps = {
   restaurantSlug: string;
@@ -30,6 +33,7 @@ export function CustomerBottomBar({
   cartTotal,
 }: CustomerBottomBarProps) {
   const base = `/r/${restaurantSlug}`;
+  const { unseen, acknowledge } = useActivity();
   return (
     <BottomNavigation
       activeItem={activeItem}
@@ -82,16 +86,50 @@ export function CustomerBottomBar({
           id: "orders",
           label: "Orders",
           href: `${base}/orders`,
-          icon: <IconClipboardList className="size-5" />,
+          icon: (
+            <span className="relative">
+              <IconClipboardList className="size-5" />
+              <span className="absolute -top-1 -right-2">
+                <CustomerActivityBadge group="orders" compact />
+              </span>
+            </span>
+          ),
         },
         {
           id: "service",
           label: "Service",
           href: `${base}/request-service`,
-          icon: <IconBell className="size-5" />,
+          icon: (
+            <span className="relative">
+              <IconBell className="size-5" />
+              <span className="absolute -top-1 -right-2">
+                <CustomerActivityBadge group="service" compact />
+              </span>
+            </span>
+          ),
         },
       ]}
-      renderLink={(props) => <Link {...props} />}
+      renderLink={(props) => {
+        const group = props.href.endsWith("/orders")
+          ? "orders"
+          : props.href.endsWith("/request-service")
+            ? "service"
+            : undefined;
+        const matching = group ? unseen.filter((event) => event.groups.includes(group)) : [];
+        return (
+          <Link
+            {...props}
+            aria-label={
+              matching.length
+                ? `${group === "orders" ? "Orders" : "Service"}, new updates`
+                : props["aria-label"]
+            }
+            onClick={() => {
+              if (group) acknowledge(matching.map((event) => event.id));
+            }}
+          />
+        );
+      }}
     />
   );
 }

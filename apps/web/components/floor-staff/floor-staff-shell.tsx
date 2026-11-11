@@ -25,6 +25,7 @@ import {
   useFloorStaffPreview,
 } from "@/components/floor-staff/floor-staff-preview-provider";
 import { FloorStaffSidebar } from "@/components/floor-staff/floor-staff-sidebar";
+import { RestaurantRoleAlerts } from "@/components/restaurant-role-alerts";
 
 import { floorStaffHeaderPreview, floorStaffNavigation } from "@/data/static/floor-staff";
 
@@ -40,7 +41,7 @@ export function FloorStaffShell({ children }: { children: ReactNode }) {
 
 function FloorStaffShellContent({ children }: { children: ReactNode }) {
   const { unseen } = useActivity();
-  const { readyCount, requestCount } = useFloorStaffPreview();
+  const { readyCount, requestCount, online } = useFloorStaffPreview();
   const pathname = usePathname();
   const [navigationOpen, setNavigationOpen] = useState(false);
   const [sidebarExpanded, setSidebarExpanded] = useState(true);
@@ -132,6 +133,7 @@ function FloorStaffShellContent({ children }: { children: ReactNode }) {
           </AppFooter>
         }
       >
+        <RestaurantRoleAlerts role="floor" active={online} />
         {children}
       </StaffAppShell>
       <NavigationDrawerPanel closeIcon={<IconX aria-hidden="true" className="size-5" />}>

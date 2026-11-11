@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 
 import { IconMapPin, IconShoppingBag, IconToolsKitchen } from "@tabler/icons-react";
@@ -8,6 +9,7 @@ import { Button } from "@workspace/ui/components/button";
 import { SlidingNumber } from "@workspace/ui/components/sliding-number";
 
 import { useCustomerCart } from "@/lib/customer-cart";
+import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
 
 type CustomerTopBarProps = {
   cartSource?: "home" | "service";
@@ -25,6 +27,8 @@ export function CustomerTopBar({
   subtitle = "Dine-in menu",
 }: CustomerTopBarProps) {
   const { cart } = useCustomerCart(restaurantSlug);
+  const profile = useRestaurantPreview().adminSetupDrafts.profile.value;
+  restaurantName = restaurantSlug === "checkout-preview" ? restaurantName : profile.name;
   const [hasScrolled, setHasScrolled] = useState(false);
   const count = Object.values(cart).reduce((sum, quantity) => sum + quantity, 0);
 
@@ -47,7 +51,18 @@ export function CustomerTopBar({
           aria-label={`Open ${restaurantName} menu`}
           className="grid size-12 shrink-0 place-items-center rounded-control bg-secondary text-primary outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
-          <IconToolsKitchen aria-hidden="true" className="size-6" stroke={1.75} />
+          {profile.logo && restaurantSlug !== "checkout-preview" ? (
+            <Image
+              width={48}
+              height={48}
+              unoptimized
+              src={profile.logo}
+              alt=""
+              className="size-12 rounded-full object-contain"
+            />
+          ) : (
+            <IconToolsKitchen aria-hidden="true" className="size-6" stroke={1.75} />
+          )}
         </Link>
         <div className="min-w-0">
           <p className="text-heading/tight font-bold wrap-anywhere">{restaurantName}</p>

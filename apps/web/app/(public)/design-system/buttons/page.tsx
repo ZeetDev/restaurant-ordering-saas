@@ -10,6 +10,8 @@ import {
 import { Button } from "@workspace/ui/components/button";
 import type { ReactNode } from "react";
 
+import { pageMetadata } from "@/lib/page-metadata";
+
 import { DesignSystemNav } from "@/components/design-system-nav";
 
 const variants = [
@@ -30,6 +32,8 @@ function Specimen({ label, children }: { label: string; children: ReactNode }) {
     </li>
   );
 }
+
+export const metadata = pageMetadata("Buttons", "Design system");
 
 export default function ButtonsPage() {
   return (

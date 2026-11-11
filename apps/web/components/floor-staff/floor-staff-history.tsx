@@ -40,6 +40,7 @@ import { SlidingNumber } from "@workspace/ui/components/sliding-number";
 import { StatusBadge, type StatusBadgeProps } from "@workspace/ui/components/status-badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 import { Description, Text } from "@workspace/ui/components/typography";
+import { formatMoney } from "@workspace/ui/lib/currency";
 
 import {
   type FloorHistoryRecord,
@@ -80,12 +81,6 @@ const sortLabels: Record<SortOrder, string> = {
   newest: "Newest first",
   oldest: "Oldest first",
 };
-
-const currency = new Intl.NumberFormat("en-IN", {
-  style: "currency",
-  currency: "INR",
-  maximumFractionDigits: 0,
-});
 
 const dateFormat = new Intl.DateTimeFormat("en-IN", {
   timeZone: "Asia/Kolkata",
@@ -209,7 +204,7 @@ function RecordDetails({
                     ? "Settled visit total"
                     : "Order value"}
             </dt>
-            <dd className="mt-1 font-semibold tabular-nums">{currency.format(record.amount)}</dd>
+            <dd className="mt-1 font-semibold tabular-nums">{formatMoney(record.amount)}</dd>
           </div>
         ) : null}
       </dl>
@@ -817,7 +812,7 @@ export function FloorStaffHistory() {
                                     {record.referenceId}
                                     {record.amount !== undefined &&
                                       record.result !== "canceled" && (
-                                        <> · {currency.format(record.amount)}</>
+                                        <> · {formatMoney(record.amount)}</>
                                       )}
                                     {record.result === "canceled" && " · No charge"}
                                   </p>
@@ -911,8 +906,8 @@ export function FloorStaffHistory() {
               </div>
             )}
             <p className={styles.footnote}>
-              Illustrative service history · Includes your preview actions for this session. Refresh
-              resets the demo.
+              Illustrative service history · Preview actions are saved in this browser. If browser
+              storage is unavailable, they last only while the preview stays open.
             </p>
           </TabsContent>
         </Tabs>

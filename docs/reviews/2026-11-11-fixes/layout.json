@@ -1,0 +1,102 @@
+[
+  {
+    "route": "/admin",
+    "width": 360,
+    "scroll": 360
+  },
+  {
+    "route": "/admin",
+    "width": 390,
+    "scroll": 390
+  },
+  {
+    "route": "/admin",
+    "width": 430,
+    "scroll": 430
+  },
+  {
+    "route": "/admin",
+    "width": 768,
+    "scroll": 768
+  },
+  {
+    "route": "/admin",
+    "width": 1440,
+    "scroll": 1440
+  },
+  {
+    "route": "/cashier",
+    "width": 360,
+    "scroll": 360
+  },
+  {
+    "route": "/cashier",
+    "width": 390,
+    "scroll": 390
+  },
+  {
+    "route": "/cashier",
+    "width": 430,
+    "scroll": 430
+  },
+  {
+    "route": "/cashier",
+    "width": 768,
+    "scroll": 768
+  },
+  {
+    "route": "/cashier",
+    "width": 1440,
+    "scroll": 1444
+  },
+  {
+    "route": "/floor-staff",
+    "width": 360,
+    "scroll": 419
+  },
+  {
+    "route": "/floor-staff",
+    "width": 390,
+    "scroll": 419
+  },
+  {
+    "route": "/floor-staff",
+    "width": 430,
+    "scroll": 430
+  },
+  {
+    "route": "/floor-staff",
+    "width": 768,
+    "scroll": 768
+  },
+  {
+    "route": "/floor-staff",
+    "width": 1440,
+    "scroll": 1440
+  },
+  {
+    "route": "/kitchen",
+    "width": 360,
+    "scroll": 368
+  },
+  {
+    "route": "/kitchen",
+    "width": 390,
+    "scroll": 390
+  },
+  {
+    "route": "/kitchen",
+    "width": 430,
+    "scroll": 430
+  },
+  {
+    "route": "/kitchen",
+    "width": 768,
+    "scroll": 768
+  },
+  {
+    "route": "/kitchen",
+    "width": 1440,
+    "scroll": 1440
+  }
+]

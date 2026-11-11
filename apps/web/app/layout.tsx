@@ -1,20 +1,16 @@
 import "@workspace/ui/globals.css";
+import "./fonts.css";
 
-import { DM_Sans, Geist_Mono } from "next/font/google";
 import Script from "next/script";
 
-import { cn } from "@workspace/ui/lib/utils";
 import type { Viewport } from "next";
+
+import { pageMetadata } from "@/lib/page-metadata";
 
 import { COLOR_THEME_BOOT_SCRIPT } from "@/components/theme/color-themes";
 import { ThemeProvider } from "@/components/theme-provider";
 
-const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-dm-sans" });
-
-const fontMono = Geist_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-});
+export const metadata = pageMetadata("Restaurant workspace");
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -27,11 +23,23 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={cn("font-sans", dmSans.variable, fontMono.variable)}
-    >
+    <html lang="en" suppressHydrationWarning className="font-sans">
+      <head>
+        <link
+          rel="preload"
+          href="/fonts/dm-sans-latin.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="preload"
+          href="/fonts/geist-mono-latin.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
+      </head>
       <body>
         <Script id="restaurant-color-theme" strategy="beforeInteractive">
           {COLOR_THEME_BOOT_SCRIPT}

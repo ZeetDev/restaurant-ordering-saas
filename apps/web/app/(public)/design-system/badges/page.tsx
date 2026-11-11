@@ -13,6 +13,8 @@ import {
 import { Badge } from "@workspace/ui/components/badge";
 import { Surface } from "@workspace/ui/components/surface";
 
+import { pageMetadata } from "@/lib/page-metadata";
+
 import { BadgeDisplayVariants } from "@/components/design-system/badge-display-variants";
 import { DesignSystemNav } from "@/components/design-system-nav";
 
@@ -75,6 +77,8 @@ function SectionHeading({
     </div>
   );
 }
+
+export const metadata = pageMetadata("Badges", "Design system");
 
 export default function BadgesPage() {
   return (

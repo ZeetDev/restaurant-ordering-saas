@@ -1,0 +1,43 @@
+{
+  "touch": {
+    "name": "Add Achari paneer tikka",
+    "width": 40,
+    "height": 40,
+    "after": {
+      "content": "none",
+      "width": "auto",
+      "height": "auto"
+    },
+    "before": {
+      "content": "none",
+      "width": "auto",
+      "height": "auto"
+    }
+  },
+  "allNonErrorPageTitlesEmpty": true,
+  "intentionallyExcluded": ["/sign-in", "login screens"],
+  "qualityGates": {
+    "tests": 208,
+    "build": "pass",
+    "typecheck": "pass (web uncached)",
+    "lint": "pass (Turbo cache)",
+    "format": "pass at baseline",
+    "knip": "pass",
+    "detector": "no findings"
+  },
+  "prototype": "Browser-local preview only; no real operations",
+  "review": {
+    "findings": 9,
+    "severity": {
+      "P1": 1,
+      "P2": 6,
+      "P3": 2
+    },
+    "routeUrls": 314,
+    "desktopMobileNavigations": 628,
+    "successes": 626,
+    "expected404s": 2,
+    "feedbackEntries": 41,
+    "customerMatrix": 48
+  }
+}

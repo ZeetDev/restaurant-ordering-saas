@@ -88,6 +88,7 @@ type SlidingNumberProps = {
   decimalSeparator?: string;
   locale?: string;
   useGrouping?: boolean;
+  decimalPlaces?: number;
 };
 
 export function SlidingNumber({
@@ -96,6 +97,7 @@ export function SlidingNumber({
   decimalSeparator = ".",
   locale,
   useGrouping = false,
+  decimalPlaces,
 }: SlidingNumberProps) {
   // Hydrate the server's markup first, then apply the browser's motion preference.
   const reducedMotion = useSyncExternalStore(
@@ -104,7 +106,9 @@ export function SlidingNumber({
     getServerReducedMotion,
   );
   const absValue = Math.abs(value);
-  const [integerPart = "0", decimalPart] = absValue.toString().split(".");
+  const [integerPart = "0", decimalPart] = (
+    decimalPlaces === undefined ? absValue.toString() : absValue.toFixed(decimalPlaces)
+  ).split(".");
   const integerValue = parseInt(integerPart, 10);
   const paddedInteger = padStart && integerValue < 10 ? `0${integerPart}` : integerPart;
   const integerDigits = paddedInteger.split("");
@@ -118,7 +122,10 @@ export function SlidingNumber({
     return (
       <span>
         {useGrouping
-          ? new Intl.NumberFormat(locale, { maximumFractionDigits: 20 }).format(value)
+          ? new Intl.NumberFormat(locale, {
+              minimumFractionDigits: decimalPlaces ?? 0,
+              maximumFractionDigits: decimalPlaces ?? 20,
+            }).format(value)
           : `${value < 0 ? "-" : ""}${paddedInteger}${decimalPart ? `${decimalSeparator}${decimalPart}` : ""}`}
       </span>
     );

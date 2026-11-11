@@ -1,6 +1,10 @@
+import { pageMetadata } from "@/lib/page-metadata";
+
 import { FloorStaffOrderOutcomes } from "@/components/floor-staff/floor-staff-order-outcomes";
 
-import { floorDashboardTables } from "@/data/static/floor-staff-dashboard";
+import { restaurantPreviewSeed } from "@/data/static/restaurant-preview";
+
+export const metadata = pageMetadata("Order outcome previews", "Floor Service");
 
 export default async function FloorDesignStatesPage({
   searchParams,
@@ -8,6 +12,8 @@ export default async function FloorDesignStatesPage({
   searchParams: Promise<{ table?: string | string[] }>;
 }) {
   const { table } = await searchParams;
-  const returnTable = floorDashboardTables.find((entry) => String(entry.number) === table)?.number;
+  const returnTable = restaurantPreviewSeed().tables.find(
+    (entry) => String(entry.number) === table,
+  )?.number;
   return <FloorStaffOrderOutcomes returnTable={returnTable} />;
 }

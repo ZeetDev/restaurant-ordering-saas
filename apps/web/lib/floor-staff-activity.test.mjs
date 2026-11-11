@@ -6,9 +6,9 @@ import {
   floorDashboardRequests,
   floorDashboardTables,
 } from "../data/static/floor-staff-dashboard.ts";
+import { floorHistoryRecords } from "../data/static/floor-staff-history.ts";
 
 import { floorStaffActivity } from "./floor-staff-activity.ts";
-import { floorHistoryRecords } from "../data/static/floor-staff-history.ts";
 
 test("history activity stays separate from workload and renews only for meaningful changes", () => {
   const record = floorHistoryRecords[0];

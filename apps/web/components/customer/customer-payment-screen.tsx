@@ -30,9 +30,15 @@ import { StatusBadge } from "@workspace/ui/components/status-badge";
 import { Surface } from "@workspace/ui/components/surface";
 import { Description, Text } from "@workspace/ui/components/typography";
 
-import { useCustomerCart, useCustomerCheckout } from "@/lib/customer-cart";
+import {
+  isConnectedCustomerPreview,
+  useCustomerCart,
+  useCustomerCheckout,
+} from "@/lib/customer-cart";
 import { cartFingerprint, validateCheckout } from "@/lib/customer-checkout";
 import { checkoutPreview, customerCheckoutAdapter } from "@/lib/customer-checkout-adapter";
+
+import { FullPreviewReference, PreviewReference } from "@/components/preview-reference";
 
 import { customerDesignPreview } from "@/data/static/customer-design-preview";
 import { customerMenu } from "@/data/static/customer-menu";
@@ -75,7 +81,8 @@ export function CustomerPaymentScreen({
   requestedStep?: string;
 }) {
   const router = useRouter();
-  const { ready, checkout, updateCheckout, completeCheckout } = useCustomerCheckout(restaurantSlug);
+  const { ready, checkout, counterCancellation, updateCheckout, completeCheckout } =
+    useCustomerCheckout(restaurantSlug);
   const { cart, itemInstructions, checkoutDetails } = useCustomerCart(restaurantSlug);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -206,6 +213,13 @@ export function CustomerPaymentScreen({
     setBusy(true);
     setError("");
     try {
+      if (
+        action !== "check" &&
+        !locked &&
+        checkout.billingSettings &&
+        !checkout.billingSettings.guestMethods[checkout.method]
+      )
+        throw new Error("Choose an available payment method before continuing.");
       // Restore server price/availability and fingerprint checks for real ordering.
       if (!customerDesignPreview && action !== "check") {
         validateCheckout(checkout, customerMenu);
@@ -248,13 +262,15 @@ export function CustomerPaymentScreen({
       } else {
         const result =
           checkout.method === "counter"
-            ? await customerCheckoutAdapter.checkCounter()
+            ? await customerCheckoutAdapter.checkCounter(checkout)
             : await customerCheckoutAdapter.checkPayment(checkout);
         updateCheckout(result);
         setAnnouncement(
           result.paymentStatus === "paid"
             ? "Payment confirmed."
-            : "Payment is still awaiting confirmation. Please don’t pay again.",
+            : result.paymentStatus === "canceled"
+              ? "The cashier canceled this unpaid token. Your items are saved."
+              : "Payment is still awaiting confirmation. Please don’t pay again.",
         );
       }
     } catch (cause) {
@@ -316,6 +332,8 @@ export function CustomerPaymentScreen({
     actionLabel = "Choose payment method";
     action = () => {
       updateCheckout({
+        id: crypto.randomUUID(),
+        counterToken: undefined,
         paymentStatus: "idle",
         paymentReference: undefined,
         paymentStartedAt: undefined,
@@ -347,29 +365,34 @@ export function CustomerPaymentScreen({
             </div>
             <fieldset className="mt-6 space-y-3" disabled={busy}>
               <legend className="sr-only">Payment method</legend>
-              {customerPaymentMethods.map((option) => (
-                <CheckoutChoice
-                  key={option.id}
-                  name="payment-method"
-                  value={option.id}
-                  checked={checkout.method === option.id}
-                  disabled={restrictedMethods && option.id !== "later"}
-                  onChange={() => updateCheckout({ method: option.id })}
-                  title={option.label}
-                  description={
-                    restrictedMethods && option.id !== "later"
-                      ? "Not available at this restaurant"
-                      : option.description
-                  }
-                  badge={
-                    option.id === "later" ? (
-                      <span className="rounded-control bg-card px-2 py-1 text-caption font-semibold text-primary">
-                        Recommended
-                      </span>
-                    ) : undefined
-                  }
-                />
-              ))}
+              {customerPaymentMethods
+                .filter(
+                  (option) =>
+                    !checkout.billingSettings || checkout.billingSettings.guestMethods[option.id],
+                )
+                .map((option) => (
+                  <CheckoutChoice
+                    key={option.id}
+                    name="payment-method"
+                    value={option.id}
+                    checked={checkout.method === option.id}
+                    disabled={restrictedMethods && option.id !== "later"}
+                    onChange={() => updateCheckout({ method: option.id })}
+                    title={option.label}
+                    description={
+                      restrictedMethods && option.id !== "later"
+                        ? "Not available at this restaurant"
+                        : option.description
+                    }
+                    badge={
+                      option.id === "later" ? (
+                        <span className="rounded-control bg-card px-2 py-1 text-caption font-semibold text-primary">
+                          Recommended
+                        </span>
+                      ) : undefined
+                    }
+                  />
+                ))}
             </fieldset>
             <Notice
               className="mt-6"
@@ -552,13 +575,14 @@ export function CustomerPaymentScreen({
                 Counter token · {checkout.tableLabel}
               </Text>
               <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                <Text variant="display" numeric>
-                  {checkout.counterToken}
+                <Text variant="display" numeric className="min-w-0 break-all">
+                  <PreviewReference id={checkout.counterToken} />
                 </Text>
                 <StatusBadge tone="warning">
                   <CheckoutMoney value={checkout.total} /> due
                 </StatusBadge>
               </div>
+              <FullPreviewReference id={checkout.counterToken} />
               <p className="mt-4 border-t border-border pt-4 text-caption text-muted-foreground">
                 Payment: awaiting cashier · Order: not sent
               </p>
@@ -574,7 +598,9 @@ export function CustomerPaymentScreen({
             </Notice>
             {checkoutPreview ? (
               <Description size="caption" className="mt-3">
-                This preview keeps the token pending until a cashier integration is connected.
+                {isConnectedCustomerPreview(restaurantSlug)
+                  ? "Open Cashier in this browser to review the token and confirm the preview payment. This screen updates when the cashier finishes."
+                  : "This isolated feedback preview keeps the token pending. It does not update the shared Cashier workspace."}
               </Description>
             ) : null}
             <CheckoutSummary checkout={checkout} />
@@ -619,20 +645,28 @@ export function CustomerPaymentScreen({
         ) : step === "failed" || step === "canceled" ? (
           <>
             <Text as="h1" id="payment-heading" variant="title">
-              {step === "failed" ? "Payment wasn’t completed" : "Payment was canceled"}
+              {counterCancellation
+                ? "Counter token canceled"
+                : step === "failed"
+                  ? "Payment wasn’t completed"
+                  : "Payment was canceled"}
             </Text>
             <Description className="mt-2">
               Your order hasn’t been sent. Your items and instructions are still saved.
             </Description>
+            {counterCancellation && (
+              <Description className="mt-2">Reason: {counterCancellation.reason}</Description>
+            )}
             <CheckoutSummary checkout={checkout} />
             <Notice
               className="mt-6"
               tone="warning"
-              title="Check your UPI app first"
+              title={counterCancellation ? "No payment recorded" : "Check your UPI app first"}
               icon={<IconCreditCard className="size-5" />}
             >
-              If your bank shows a debit or a pending payment, ask staff to check the payment before
-              trying again.
+              {counterCancellation
+                ? "The cashier canceled this unpaid request. You can review your saved items and choose a payment method for a new request."
+                : "If your bank shows a debit or a pending payment, ask staff to check the payment before trying again."}
             </Notice>
           </>
         ) : (

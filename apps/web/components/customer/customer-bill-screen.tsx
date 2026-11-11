@@ -10,6 +10,7 @@ import {
   IconReceipt,
   IconShieldCheck,
 } from "@tabler/icons-react";
+import { useActivityOpened } from "@workspace/ui/components/activity";
 import { CustomerAppShell } from "@workspace/ui/components/app-shell";
 import { BottomActionBar } from "@workspace/ui/components/bottom-action-bar";
 import { Button } from "@workspace/ui/components/button";
@@ -21,9 +22,11 @@ import { Description, Text } from "@workspace/ui/components/typography";
 
 import { useCustomerCheckout, useCustomerVisit } from "@/lib/customer-cart";
 import { customerVisitAdapter } from "@/lib/customer-visit-adapter";
+import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
 
-import { customerDesignPreview } from "@/data/static/customer-design-preview";
+import { PreviewReference } from "@/components/preview-reference";
 
+import { CustomerActivityBadge } from "./customer-activity";
 import { CustomerBackBar } from "./customer-back-bar";
 import { CheckoutLoading, CheckoutMoney } from "./customer-checkout-parts";
 import { CustomerStateScreen } from "./customer-state-screen";
@@ -34,14 +37,15 @@ export function CustomerBillScreen({ restaurantSlug }: { restaurantSlug: string 
   const [confirming, setConfirming] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const rules = useRestaurantPreview().adminSetupDrafts.rules.value;
+  const billRequestsEnabled = restaurantSlug === "checkout-preview" || rules.billRequests;
   const base = `/r/${restaurantSlug}`;
+  useActivityOpened(
+    visitReady && visit.visitId ? [`bill:${visit.visitId}`] : [],
+    `customer-bill:${restaurantSlug}:${visitReady ? "loaded" : "loading"}`,
+  );
   const billOrders = useMemo(
-    () =>
-      orders.filter((order) =>
-        customerDesignPreview
-          ? order.status !== "rejected"
-          : order.status === "preparing" || order.status === "served",
-      ),
+    () => orders.filter((order) => !["awaiting-staff", "rejected"].includes(order.status)),
     [orders],
   );
   const totals = useMemo(
@@ -52,19 +56,26 @@ export function CustomerBillScreen({ restaurantSlug }: { restaurantSlug: string 
           subtotal: sum.subtotal + order.subtotal,
           serviceFee: sum.serviceFee + order.serviceFee,
           taxes: sum.taxes + order.taxes,
+          roundOff: sum.roundOff + (order.roundOff ?? 0),
           total: sum.total + order.total,
+          paid: sum.paid + (order.paymentStatus === "paid" ? order.total : 0),
         }),
-        { itemCount: 0, subtotal: 0, serviceFee: 0, taxes: 0, total: 0 },
+        { itemCount: 0, subtotal: 0, serviceFee: 0, taxes: 0, roundOff: 0, total: 0, paid: 0 },
       ),
     [billOrders],
   );
+  const balance = Math.max(0, totals.total - totals.paid);
 
   async function requestBill() {
     if (isSubmitting) return;
+    if (!billRequestsEnabled) {
+      setError("Please ask Floor Staff for your bill. Guest bill requests are disabled.");
+      return;
+    }
     setIsSubmitting(true);
     setError("");
     try {
-      updateVisit(await customerVisitAdapter.requestBill());
+      updateVisit(await customerVisitAdapter.requestBill(restaurantSlug));
       setConfirming(false);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "We couldn’t request the bill.");
@@ -75,10 +86,14 @@ export function CustomerBillScreen({ restaurantSlug }: { restaurantSlug: string 
 
   async function checkBill() {
     if (isSubmitting) return;
+    if (!billRequestsEnabled) {
+      setError("Please ask Floor Staff for your bill. Guest bill requests are disabled.");
+      return;
+    }
     setIsSubmitting(true);
     setError("");
     try {
-      updateVisit(await customerVisitAdapter.checkBill(visit));
+      updateVisit(await customerVisitAdapter.checkBill(visit, restaurantSlug));
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "We couldn’t check the bill.");
     } finally {
@@ -135,7 +150,7 @@ export function CustomerBillScreen({ restaurantSlug }: { restaurantSlug: string 
             </Button>
           </>
         }
-        description="Your table team has been notified. They’ll review the table total before taking payment."
+        description="Your table team has been notified. New food orders are locked while they review the total and arrange payment."
         icon={<IconCheck className="size-9" />}
         statusLabel="Bill requested"
         title="Your bill is on the way"
@@ -143,10 +158,10 @@ export function CustomerBillScreen({ restaurantSlug }: { restaurantSlug: string 
       >
         <div className="flex items-center justify-between gap-4">
           <Text variant="body" tone="muted">
-            Table total
+            Balance due
           </Text>
           <Text variant="heading" numeric>
-            <CheckoutMoney value={totals.total} />
+            <CheckoutMoney value={balance} />
           </Text>
         </div>
         {error ? (
@@ -158,18 +173,57 @@ export function CustomerBillScreen({ restaurantSlug }: { restaurantSlug: string 
     );
   }
 
-  if (visit.billStatus === "settling") {
+  if (visit.billStatus === "paid") {
     return (
       <CustomerStateScreen
+        title="Your bill is paid"
+        description="No further payment is due. Cashier will close this visit once your table is ready."
+        statusLabel="Paid · Awaiting visit closure"
+        tone="success"
+        icon={<IconCheck className="size-9" />}
         actions={
           <Button
             className="sm:col-span-2"
             isLoading={isSubmitting}
-            loadingText="Checking settlement"
+            loadingText="Checking visit"
             onClick={() => void checkBill()}
           >
-            Check settlement status
+            Check visit status
           </Button>
+        }
+      >
+        <div className="flex justify-between gap-4">
+          <Text variant="body">Balance due</Text>
+          <Text variant="heading" numeric>
+            <CheckoutMoney value={balance} />
+          </Text>
+        </div>
+        <CustomerActivityBadge group="bill" interactive />
+      </CustomerStateScreen>
+    );
+  }
+
+  if (visit.billStatus === "settling") {
+    return (
+      <CustomerStateScreen
+        actions={
+          <>
+            <Button
+              isLoading={isSubmitting}
+              loadingText="Checking settlement"
+              onClick={() => void checkBill()}
+            >
+              Check settlement status
+            </Button>
+            <Button
+              nativeButton={false}
+              role="link"
+              render={<Link href={`${base}/request-service`} />}
+              variant="outline"
+            >
+              Ask staff for help
+            </Button>
+          </>
         }
         description="Staff are settling this table’s bill. Ordering is locked so the total cannot change."
         icon={<IconLock className="size-8" />}
@@ -179,10 +233,10 @@ export function CustomerBillScreen({ restaurantSlug }: { restaurantSlug: string 
       >
         <div className="flex items-center justify-between gap-4">
           <Text variant="body" tone="muted">
-            Locked total
+            Balance due
           </Text>
           <Text variant="heading" numeric>
-            <CheckoutMoney value={totals.total} />
+            <CheckoutMoney value={balance} />
           </Text>
         </div>
         {error ? (
@@ -211,7 +265,7 @@ export function CustomerBillScreen({ restaurantSlug }: { restaurantSlug: string 
             </Button>
           </>
         }
-        description="Staff will review the table total and help you settle it. New orders may be locked once settlement begins."
+        description="Staff will review the table total and help you settle it. Requesting the final bill locks new food orders. Existing orders and guest service continue."
         icon={<IconReceipt className="size-8" />}
         statusLabel="Request bill"
         title="Ready to settle your table?"
@@ -219,10 +273,10 @@ export function CustomerBillScreen({ restaurantSlug }: { restaurantSlug: string 
       >
         <div className="flex items-center justify-between gap-4">
           <Text variant="body" tone="muted">
-            Amount to review
+            Balance to review
           </Text>
           <Text variant="heading" numeric>
-            <CheckoutMoney value={totals.total} />
+            <CheckoutMoney value={balance} />
           </Text>
         </div>
         {error ? (
@@ -268,6 +322,7 @@ export function CustomerBillScreen({ restaurantSlug }: { restaurantSlug: string 
             <StatusBadge tone="brand" icon={<IconClockHour3 className="size-3.5" />}>
               Open visit
             </StatusBadge>
+            {visit.visitId && <CustomerActivityBadge id={`bill:${visit.visitId}`} interactive />}
           </div>
 
           <Surface variant="flat" className="mt-6">
@@ -285,7 +340,7 @@ export function CustomerBillScreen({ restaurantSlug }: { restaurantSlug: string 
                       href={`${base}/orders/${order.orderId}`}
                       className="text-label font-semibold underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                     >
-                      Order #{order.orderId}
+                      Order #<PreviewReference id={order.orderId} />
                     </Link>
                     <Description size="caption" className="mt-1">
                       <span className="sr-only">{order.itemCount}</span>
@@ -310,8 +365,10 @@ export function CustomerBillScreen({ restaurantSlug }: { restaurantSlug: string 
             <dl className="mt-5 space-y-3">
               {[
                 ["Item subtotal", totals.subtotal],
-                ["Dine-in service fees", totals.serviceFee],
+                ["Service charges", totals.serviceFee],
+                ...(totals.roundOff ? [["Round off", totals.roundOff]] : []),
                 ["Taxes", totals.taxes],
+                ["Payments recorded", totals.paid],
               ].map(([label, value]) => (
                 <div key={String(label)} className="flex justify-between gap-4">
                   <Text as="dt" variant="body" tone="muted">
@@ -330,6 +387,14 @@ export function CustomerBillScreen({ restaurantSlug }: { restaurantSlug: string 
                   <CheckoutMoney value={totals.total} />
                 </Text>
               </div>
+              <div className="flex justify-between gap-4 border-t border-border pt-4">
+                <Text as="dt" variant="heading">
+                  Balance due
+                </Text>
+                <Text as="dd" variant="heading" numeric>
+                  <CheckoutMoney value={balance} />
+                </Text>
+              </div>
             </dl>
           </Surface>
 
@@ -342,6 +407,11 @@ export function CustomerBillScreen({ restaurantSlug }: { restaurantSlug: string 
             Only accepted orders are included. Staff will review adjustments and payments before
             closing the visit.
           </Notice>
+          {!billRequestsEnabled && (
+            <Notice className="mt-5" tone="info">
+              Please ask Floor Staff for your bill. Guest bill requests are disabled.
+            </Notice>
+          )}
           {error ? (
             <Notice className="mt-5" role="alert" title="We couldn’t request the bill" tone="error">
               {error}
@@ -349,8 +419,19 @@ export function CustomerBillScreen({ restaurantSlug }: { restaurantSlug: string 
           ) : null}
         </section>
         <BottomActionBar role="region" aria-label="Bill actions">
-          <Button className="w-full" onClick={() => setConfirming(true)} size="xl">
-            Request the bill · <CheckoutMoney value={totals.total} />
+          <Button
+            className="w-full"
+            disabled={!billRequestsEnabled}
+            onClick={() => setConfirming(true)}
+            size="xl"
+          >
+            {balance === 0 ? (
+              "Request final bill · Already paid"
+            ) : (
+              <>
+                Request the bill · <CheckoutMoney value={balance} />
+              </>
+            )}
           </Button>
         </BottomActionBar>
       </CustomerAppShell>

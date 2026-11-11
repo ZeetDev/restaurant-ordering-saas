@@ -2,57 +2,64 @@
 
 import { type ReactNode } from "react";
 import Image from "next/image";
-import Link from "next/link";
 
 import {
-  IconArrowUpRight,
   IconCheck,
   IconChecks,
   IconChefHat,
-  IconClockHour3,
   IconHotelService,
-  IconInfoCircle,
   IconTruck,
   IconWifiOff,
 } from "@tabler/icons-react";
-import { ActivityRecord } from "@workspace/ui/components/activity";
 import { Badge } from "@workspace/ui/components/badge";
-import { Button } from "@workspace/ui/components/button";
 import { Notice } from "@workspace/ui/components/notice";
 import { SlidingNumber } from "@workspace/ui/components/sliding-number";
+import { formatMoney, roundMoney } from "@workspace/ui/lib/currency";
+
+import type { CheckoutLine } from "@/lib/customer-checkout";
 
 import type { FloorOrder } from "@/data/static/floor-staff-dashboard";
 import { floorDeliveryItemImages } from "@/data/static/floor-staff-ready";
 
-import { FloorActivityBadge } from "./floor-staff-activity";
 import { useFloorStaffPreview } from "./floor-staff-preview-provider";
 
-export const formatFloorMoney = (value: number) =>
-  new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 0,
-  }).format(value);
+export const formatFloorMoney = formatMoney;
 
 export function FloorOrderItems({
   items,
+  lines,
   className = "",
   size = "md",
 }: {
   items: string;
+  lines?: readonly CheckoutLine[];
   className?: string;
   size?: "md" | "lg";
 }) {
   const large = size === "lg";
-  return (
-    <ul aria-label="Order items" className={`space-y-2 ${className}`}>
-      {items.split(" · ").map((item, index) => {
+  const rows = lines?.length
+    ? lines.map((line) => ({
+        ...line,
+        image: line.image || floorDeliveryItemImages[line.name],
+      }))
+    : items.split(" · ").map((item, index) => {
         const match = item.match(/^(\d+)\s*×\s*(.+)$/);
         const name = match?.[2] ?? item;
-        const image = floorDeliveryItemImages[name];
+        return {
+          id: `${index}-${item}`,
+          name,
+          image: floorDeliveryItemImages[name],
+          quantity: match ? Number(match[1]) : undefined,
+          selectedOptions: undefined,
+        };
+      });
+  return (
+    <ul aria-label="Order items" className={`space-y-2 ${className}`}>
+      {rows.map((line, index) => {
+        const { name, image, quantity, selectedOptions } = line;
         return (
           <li
-            key={`${index}-${item}`}
+            key={`${index}-${line.id}`}
             className={`flex items-center justify-between gap-3 ${large ? "text-base/6" : "text-sm/6"}`}
           >
             <span className="flex min-w-0 flex-1 items-center gap-2.5">
@@ -67,16 +74,23 @@ export function FloorOrderItems({
                   className={`pointer-events-none shrink-0 object-contain select-none ${large ? "size-12" : "size-9"}`}
                 />
               ) : null}
-              <span className="min-w-0 font-semibold wrap-anywhere">{name}</span>
+              <span className="min-w-0 wrap-anywhere">
+                <span className="block font-semibold">{name}</span>
+                {!!selectedOptions?.length && (
+                  <span className="mt-1 block text-xs/5 text-muted-foreground">
+                    {selectedOptions.map((option) => `${option.group}: ${option.name}`).join(" · ")}
+                  </span>
+                )}
+              </span>
             </span>
-            {match ? (
+            {quantity !== undefined ? (
               <Badge
                 variant="neutral"
                 size={large ? "lg" : "default"}
                 className={`shrink-0 bg-muted text-foreground tabular-nums dark:bg-muted dark:text-foreground ${large ? "text-sm" : "text-xs"}`}
               >
-                <span aria-hidden="true">× {match[1]}</span>
-                <span className="sr-only">Quantity {match[1]}</span>
+                <span aria-hidden="true">× {quantity}</span>
+                <span className="sr-only">Quantity {quantity}</span>
               </Badge>
             ) : null}
           </li>
@@ -99,12 +113,12 @@ export function FloorCount({ value }: { value: number }) {
 
 export function FloorMoney({ value }: { value: number }) {
   return (
-    <>
+    <span className="relative inline-flex items-baseline tabular-nums">
       <span aria-hidden="true">
-        ₹<SlidingNumber value={value} locale="en-IN" useGrouping />
+        ₹<SlidingNumber value={roundMoney(value)} locale="en-IN" useGrouping decimalPlaces={2} />
       </span>
       <span className="sr-only">{formatFloorMoney(value)}</span>
-    </>
+    </span>
   );
 }
 
@@ -157,94 +171,18 @@ export function FloorOrderStatus({ status }: { status: FloorOrder["status"] }) {
   return (
     <Badge
       size="lg"
-      variant={status === "Ready" ? "success" : status === "Preparing" ? "neutral" : "info"}
+      variant={
+        status === "Rejected"
+          ? "destructive"
+          : status === "Ready"
+            ? "success"
+            : status === "Preparing"
+              ? "neutral"
+              : "info"
+      }
     >
       <Icon aria-hidden="true" className="size-3.5" />
       {status}
     </Badge>
-  );
-}
-
-export function FloorOrderRecord({
-  order,
-  showTable = false,
-}: {
-  order: FloorOrder;
-  showTable?: boolean;
-}) {
-  const { advanceOrder, online } = useFloorStaffPreview();
-  return (
-    <ActivityRecord ids={[`order:${order.id}`]}>
-      <article aria-label={`Order ${order.id}, Table ${order.table}`} className="p-5 sm:p-6">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            {showTable && (
-              <Link
-                href={`/floor-staff/tables/${order.table}`}
-                className="mb-1 inline-flex min-h-11 items-center gap-2 text-lg font-bold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
-              >
-                Table {order.table}
-                <IconArrowUpRight aria-hidden="true" className="size-4" />
-              </Link>
-            )}
-            <h3 className="flex items-center gap-2 text-sm font-semibold">
-              #{order.id} <FloorActivityBadge id={`order:${order.id}`} interactive />
-            </h3>
-          </div>
-          <FloorOrderStatus status={order.status} />
-        </div>
-        <ul className="mt-4 space-y-2 text-sm/6">
-          {order.items.split(" · ").map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-        {order.note && (
-          <p className="mt-4 flex items-start gap-2 rounded-inset bg-restaurant-warning-soft p-3 text-sm/6 text-restaurant-warning-ink">
-            <IconInfoCircle aria-hidden="true" className="mt-1 size-4 shrink-0" />
-            <span>
-              <span className="font-semibold">Kitchen note: </span>
-              {order.note}
-            </span>
-          </p>
-        )}
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-          <div className="space-y-1">
-            <p className="font-semibold tabular-nums">{formatFloorMoney(order.total)}</p>
-            {order.status === "Ready" && (
-              <p className="flex items-center gap-1.5 text-xs/5 text-muted-foreground">
-                <IconClockHour3 aria-hidden="true" className="size-3.5" />
-                Ready {order.readyMinutes} min ago
-              </p>
-            )}
-            {order.status === "Picked up" && (
-              <p className="text-xs/5 text-muted-foreground">On the way to the table</p>
-            )}
-            {(order.status === "Accepted" || order.status === "Preparing") && (
-              <p className="text-xs/5 text-muted-foreground">Waiting for kitchen</p>
-            )}
-          </div>
-          {(order.status === "Ready" || order.status === "Picked up") && (
-            <Button
-              disabled={!online}
-              onClick={() => advanceOrder(order.id)}
-              aria-label={`${order.status === "Ready" ? "Pick up" : "Mark served"} order ${order.id} for Table ${order.table}`}
-            >
-              {order.status === "Ready" ? (
-                <IconHotelService aria-hidden="true" />
-              ) : (
-                <IconChecks aria-hidden="true" />
-              )}
-              {order.status === "Ready" ? "Pick up order" : "Mark served"}
-            </Button>
-          )}
-          {order.status === "Served" && (
-            <span className="flex items-center gap-2 text-sm text-restaurant-success-ink">
-              <IconChecks aria-hidden="true" className="size-4" />
-              Delivered to table
-            </span>
-          )}
-        </div>
-      </article>
-    </ActivityRecord>
   );
 }

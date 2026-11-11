@@ -7,7 +7,7 @@ import { CustomerAppShell } from "@workspace/ui/components/app-shell";
 import { Surface } from "@workspace/ui/components/surface";
 import { Description } from "@workspace/ui/components/typography";
 
-import { customerMenu } from "@/data/static/customer-menu";
+import { useCustomerIdentity } from "./customer-activity";
 
 type StateTone = "brand" | "success" | "warning" | "error" | "info" | "neutral";
 
@@ -38,6 +38,7 @@ export function CustomerStateScreen({
   tone?: StateTone;
 }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const restaurant = useCustomerIdentity();
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -53,11 +54,9 @@ export function CustomerStateScreen({
         >
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-caption text-muted-foreground">
             <IconMapPin aria-hidden="true" className="size-3.5 text-primary" />
-            <span className="font-semibold text-foreground">
-              {customerMenu.restaurant.tableLabel}
-            </span>
+            <span className="font-semibold text-foreground">{restaurant.tableLabel}</span>
             <span aria-hidden="true">·</span>
-            <span>{customerMenu.restaurant.name}</span>
+            <span>{restaurant.name}</span>
           </p>
 
           <div className="flex flex-1 flex-col justify-center py-10">

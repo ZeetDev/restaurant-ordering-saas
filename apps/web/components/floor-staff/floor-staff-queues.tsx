@@ -1,5 +1,4 @@
 "use client";
-
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -24,6 +23,8 @@ import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import { Input } from "@workspace/ui/components/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
+
+import { billableOrderTotal } from "@/lib/order-pricing";
 
 import { floorBillHandoffImage } from "@/data/static/floor-staff";
 import type { FloorTable } from "@/data/static/floor-staff-dashboard";
@@ -191,9 +192,9 @@ export function FloorStaffBillQueue() {
                     <ul className="divide-y divide-border">
                       {visible.map((table) => {
                         const tableOrders = orders.filter((order) => order.table === table.number);
-                        const total = tableOrders.reduce((sum, order) => sum + order.total, 0);
+                        const total = billableOrderTotal(tableOrders);
                         const unserved = tableOrders.filter(
-                          (order) => order.status !== "Served",
+                          (order) => !["Served", "Rejected"].includes(order.status),
                         ).length;
                         const isExpanded = expanded === table.number;
                         const locked = table.bill === "settling";

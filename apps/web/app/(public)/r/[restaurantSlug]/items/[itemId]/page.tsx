@@ -1,8 +1,21 @@
 import { notFound } from "next/navigation";
 
-import { CustomerMenuItemScreen } from "@/components/customer/customer-menu-item-screen";
+import { pageMetadata } from "@/lib/page-metadata";
 
+import { CustomerMenuItemScreen } from "@/components/customer/customer-menu-item-screen";
+import { CustomerPreviewMenuItem } from "@/components/customer/customer-preview-menu-item";
+
+import { customerDesignPreview } from "@/data/static/customer-design-preview";
 import { customerMenu } from "@/data/static/customer-menu";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ restaurantSlug: string; itemId: string }>;
+}) {
+  const { itemId } = await params;
+  return pageMetadata(`Dish details: ${itemId.replaceAll("-", " ")}`, "Customer ordering");
+}
 
 export default async function CustomerMenuItemPage({
   params,
@@ -14,7 +27,13 @@ export default async function CustomerMenuItemPage({
   const [{ itemId, restaurantSlug }, { from }] = await Promise.all([params, searchParams]);
   const item = customerMenu.items.find((menuItem) => menuItem.id === itemId);
 
-  if (!item) notFound();
+  if (!item) {
+    if (customerDesignPreview)
+      return (
+        <CustomerPreviewMenuItem itemId={itemId} restaurantSlug={restaurantSlug} from={from} />
+      );
+    notFound();
+  }
 
   const backDestination =
     from === "cart"

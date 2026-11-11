@@ -29,27 +29,33 @@ export function CashierHeader({
       navigationTrigger={navigationTrigger}
       actions={
         <>
-          <div className="flex flex-wrap gap-2 sm:gap-3">
+          <div className="flex max-w-full min-w-0 flex-wrap gap-2 sm:gap-3">
             <Badge
               variant="info"
-              className="min-h-(--height-sm) gap-2 px-4 text-sm"
+              className="h-auto min-h-(--height-sm) max-w-full flex-wrap gap-2 px-4 py-2 text-sm whitespace-normal"
               render={<Link href="/cashier/bill-requests" />}
             >
               <IconReceipt aria-hidden="true" className="size-4" />
               <CashierActivityBadge group="bill-requests" />
-              <span aria-hidden="true" className="inline-flex items-center gap-1.5">
+              <span
+                aria-hidden="true"
+                className="inline-flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5"
+              >
                 <SlidingNumber value={billCount} /> bill requests
               </span>
               <span className="sr-only">{billCount} sample bill requests</span>
             </Badge>
             <Badge
               variant="warning"
-              className="min-h-(--height-sm) gap-2 px-4 text-sm"
+              className="h-auto min-h-(--height-sm) max-w-full flex-wrap gap-2 px-4 py-2 text-sm whitespace-normal"
               render={<Link href="/cashier/counter-tokens" />}
             >
               <IconTicket aria-hidden="true" className="size-4" />
               <CashierActivityBadge group="counter-tokens" />
-              <span aria-hidden="true" className="inline-flex items-center gap-1.5">
+              <span
+                aria-hidden="true"
+                className="inline-flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5"
+              >
                 <SlidingNumber value={tokenCount} /> tokens
               </span>
               <span className="sr-only">{tokenCount} sample counter tokens</span>

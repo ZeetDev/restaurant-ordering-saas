@@ -1,0 +1,16 @@
+$ turbo lint
+
+   • turbo 2.11.5
+   • Packages in scope: @workspace/eslint-config, @workspace/folder-tree, @workspace/typescript-config, @workspace/ui, web
+   • Running lint in 5 packages
+   • Remote caching disabled
+
+@workspace/ui:lint: cache miss, executing 134f3c7ef74fcd7c
+@workspace/ui:lint: $ eslint . --max-warnings 0
+web:lint: cache miss, executing 7367e80f49978ef5
+web:lint: $ eslint . --max-warnings 0
+
+ Tasks:    2 successful, 2 total
+Cached:    0 cached, 2 total
+  Time:    51.162s 
+
