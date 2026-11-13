@@ -2,7 +2,6 @@
 
 import { type FormEvent, useRef, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import {
@@ -36,6 +35,9 @@ import { adminDraftForItem, type AdminMenuErrors, validateAdminMenuDraft } from 
 import { restaurantPreview } from "@/lib/restaurant-preview";
 import { useRestaurantPreview, useRestaurantPreviewReady } from "@/lib/use-restaurant-preview";
 
+import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
+import { useOperationHref } from "@/components/service/operation-navigation";
+
 import {
   type AdminMenuDraft,
   adminMenuImages,
@@ -60,6 +62,7 @@ export function AdminMenuEditor({
   const ready = useRestaurantPreviewReady();
   const { edits, setEdit, setFeedback } = useAdminEdits();
   const router = useRouter();
+  const operationHref = useOperationHref();
   const formRef = useRef<HTMLFormElement>(null);
   const saving = useRef(false);
   const newDraftId = useRef<string | null>(null);
@@ -142,7 +145,7 @@ export function AdminMenuEditor({
           ? "Menu item published in the shared preview."
           : "Draft saved. Customers still see the published version.",
       );
-      if (!itemId) router.replace(`/admin/menu/${id}`);
+      if (!itemId) router.replace(operationHref(`/admin/menu/${id}`));
     } catch (cause) {
       setMessage(
         cause instanceof Error
@@ -155,7 +158,7 @@ export function AdminMenuEditor({
   }
   function leave() {
     if (dirty) setDiscardAction("back");
-    else router.push("/admin/menu");
+    else router.push(operationHref("/admin/menu"));
   }
   function discard() {
     if (discardAction === "reload" && savedDraft) {
@@ -178,7 +181,7 @@ export function AdminMenuEditor({
     setEdit(key, null);
     setErrors({});
     setMessage("");
-    if (discardAction === "back") router.push("/admin/menu");
+    if (discardAction === "back") router.push(operationHref("/admin/menu"));
     setDiscardAction(null);
   }
   function submit(event: FormEvent<HTMLFormElement>) {

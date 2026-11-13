@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Link from "next/link";
 
 import {
   IconCheck,
@@ -27,6 +26,8 @@ import {
   DialogTitle,
 } from "@workspace/ui/components/dialog";
 import { Notice } from "@workspace/ui/components/notice";
+
+import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
 
 import { kitchenStationPreview } from "@/data/static/kitchen";
 import {

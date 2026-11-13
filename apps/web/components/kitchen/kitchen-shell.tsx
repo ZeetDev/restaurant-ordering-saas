@@ -22,6 +22,7 @@ import {
 import { Notice } from "@workspace/ui/components/notice";
 
 import { RestaurantRoleAlerts } from "@/components/restaurant-role-alerts";
+import { useDedicatedActor } from "@/components/service/dedicated-workspace-boundary";
 
 import { getKitchenPage, kitchenStationPreview } from "@/data/static/kitchen";
 
@@ -34,8 +35,9 @@ import { KitchenPreviewProvider, useKitchenPreview } from "./kitchen-preview-pro
 import { KitchenSidebar } from "./kitchen-sidebar";
 
 export function KitchenShell({ children }: { children: ReactNode }) {
+  const actorId = useDedicatedActor();
   return (
-    <KitchenPreviewProvider>
+    <KitchenPreviewProvider actorId={actorId}>
       <KitchenShellContent>{children}</KitchenShellContent>
     </KitchenPreviewProvider>
   );

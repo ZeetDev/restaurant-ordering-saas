@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
-
 import { IconCheck, IconPlayerPause } from "@tabler/icons-react";
 import { ActivityRecord } from "@workspace/ui/components/activity";
 import { Button } from "@workspace/ui/components/button";
 import { Notice } from "@workspace/ui/components/notice";
+
+import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
 
 import { KitchenActivityBadge } from "./kitchen-activity";
 import { useKitchenPreview } from "./kitchen-preview-provider";

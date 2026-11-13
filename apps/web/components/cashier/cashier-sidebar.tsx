@@ -1,7 +1,5 @@
 "use client";
 
-import Link from "next/link";
-
 import {
   IconAdjustments,
   IconCashBanknote,
@@ -17,6 +15,9 @@ import { Badge } from "@workspace/ui/components/badge";
 import { SlidingNumber } from "@workspace/ui/components/sliding-number";
 import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 import type { CSSProperties } from "react";
+
+import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
+import { CombinedWorkspaceLink } from "@/components/service/workspace-preference";
 
 import {
   cashierHref,
@@ -178,6 +179,8 @@ export function CashierSidebar({
           </TabsList>
         </Tabs>
       </nav>
+
+      <CombinedWorkspaceLink memberId="nikhil-cashier" onNavigate={onNavigate} />
 
       <div className="border-t border-sidebar-border pt-4">
         <Link

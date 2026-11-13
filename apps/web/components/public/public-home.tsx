@@ -3,6 +3,8 @@ import Link from "next/link";
 import { IconArrowRight, IconCheck } from "@tabler/icons-react";
 import { Button } from "@workspace/ui/components/button";
 
+import { previewMode } from "@/lib/deployment-mode";
+
 import { publicFaqs, publicServiceSteps } from "@/data/static/public-site";
 
 import { ProductBrand } from "./product-brand";
@@ -56,14 +58,16 @@ export function PublicHome() {
                 Set up your restaurant
                 <IconArrowRight aria-hidden="true" />
               </Button>
-              <Button
-                size="xl"
-                variant="outline"
-                nativeButton={false}
-                render={<Link href="/demo" />}
-              >
-                Explore a sample restaurant
-              </Button>
+              {previewMode && (
+                <Button
+                  size="xl"
+                  variant="outline"
+                  nativeButton={false}
+                  render={<Link href="/demo" />}
+                >
+                  Explore a sample restaurant
+                </Button>
+              )}
             </div>
             <p className="mt-4 text-body text-muted-foreground">
               Start with your restaurant. Add your menu and team at your own pace.
@@ -141,8 +145,9 @@ export function PublicHome() {
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-5 px-5 py-8 sm:px-8 lg:px-12">
           <ProductBrand />
           <p className="max-w-lg text-caption text-muted-foreground">
-            Interactive UI preview. Live accounts, restaurant operations and payments aren’t enabled
-            in this build.
+            {previewMode
+              ? "Interactive UI preview. Live accounts, restaurant operations and payments aren’t enabled in this build."
+              : "Restaurant workspace setup. Ordering and online payments become available after service activation."}
           </p>
         </div>
       </footer>

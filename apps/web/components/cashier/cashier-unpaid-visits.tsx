@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import {
@@ -30,6 +29,9 @@ import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 
 import { cashierBalance } from "@/lib/cashier-bills";
 
+import Link from "@/components/service/operation-navigation";
+import { useOperationHref } from "@/components/service/operation-navigation";
+
 import { CashierActivityBadge } from "./cashier-activity";
 import { CashierEmpty, CashierPreviewNotice, CashierSelect } from "./cashier-controls";
 import { CashierPendingCheckouts } from "./cashier-pending-checkouts";
@@ -40,6 +42,7 @@ import styles from "./cashier-workspace.module.css";
 export function CashierUnpaidVisits({ initialVisitId }: { initialVisitId?: string }) {
   const preview = useCashierPreview();
   const router = useRouter();
+  const operationHref = useOperationHref();
   const { acknowledge } = useActivity();
   const [query, setQuery] = useState("");
   const [tab, setTab] = useState("all");
@@ -229,9 +232,11 @@ export function CashierUnpaidVisits({ initialVisitId }: { initialVisitId?: strin
                       setError(message ?? "");
                       if (!message)
                         router.push(
-                          emptyVisit
-                            ? "/cashier/unpaid-visits"
-                            : `/cashier/bill-requests?bill=${encodeURIComponent(selected.id)}`,
+                          operationHref(
+                            emptyVisit
+                              ? "/cashier/unpaid-visits"
+                              : `/cashier/bill-requests?bill=${encodeURIComponent(selected.id)}`,
+                          ),
                         );
                     }}
                   >

@@ -14,6 +14,8 @@ import { floorStaffActivity } from "@/lib/floor-staff-activity";
 import { billableOrderTotal } from "@/lib/order-pricing";
 import { previewCustomerMenu } from "@/lib/restaurant-kitchen";
 import { restaurantPreview } from "@/lib/restaurant-preview";
+import type { PreviewCommand } from "@/lib/restaurant-preview-model";
+import { serviceAccess } from "@/lib/service-workspace";
 import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
 import { useFloorPreviewDraft, useFloorPreviewRows } from "@/lib/use-restaurant-preview";
 
@@ -72,25 +74,54 @@ type FloorPreview = {
 };
 const FloorPreviewContext = createContext<FloorPreview | null>(null);
 
-export function FloorStaffPreviewProvider({ children }: { children: ReactNode }) {
+export function FloorStaffPreviewProvider({
+  children,
+  actorId,
+}: {
+  children: ReactNode;
+  actorId?: string;
+}) {
+  const audience = actorId ? { actorId, responsibility: "floor" as const } : undefined;
+  const dispatch = (command: PreviewCommand) => restaurantPreview.dispatch(command, audience);
   const shared = useRestaurantPreview();
   const menu = useMemo(() => previewCustomerMenu(shared).items, [shared]);
-  const [tables, setTables] = useFloorPreviewRows("tables");
+  const [tables] = useFloorPreviewRows("tables", audience);
   const [allOrders] = useFloorPreviewRows("orders");
   const orders = allOrders.filter((order) =>
     tables.some((table) => table.visitId && table.visitId === order.visitId),
   );
-  const [allRequests, setRequests] = useFloorPreviewRows("requests");
+  const [allRequests, setRequests] = useFloorPreviewRows("requests", audience);
   const requests = allRequests.filter((request) =>
     tables.some((table) => table.visitId && table.visitId === request.visitId),
   );
-  const [history, setHistory] = useFloorPreviewRows("history");
-  const [requestDrafts, setRequestDrafts] = useFloorPreviewDraft("requestDrafts");
+  const [history, setHistory] = useFloorPreviewRows("history", audience);
+  const [requestDrafts, setRequestDrafts] = useFloorPreviewDraft("requestDrafts", audience);
   const [online, setOnline] = useState(true);
   const [feedback, setFeedback] = useState<FloorPreview["feedback"]>(null);
-  const [noteDrafts, setNoteDrafts] = useFloorPreviewDraft("noteDrafts");
-  const [manualOrderTable, setManualOrderTable] = useFloorPreviewDraft("manualOrderTable");
-  const [manualOrderDrafts, setManualOrderDrafts] = useFloorPreviewDraft("manualOrderDrafts");
+  const [noteDrafts, setNoteDrafts] = useFloorPreviewDraft("noteDrafts", audience);
+  const [manualOrderTable, setManualOrderTable] = useFloorPreviewDraft(
+    "manualOrderTable",
+    audience,
+  );
+  const [manualOrderDrafts, setManualOrderDrafts] = useFloorPreviewDraft(
+    "manualOrderDrafts",
+    audience,
+  );
+  function canAct() {
+    if (!actorId) return true;
+    restaurantPreview.refresh();
+    if (
+      serviceAccess(restaurantPreview.getSnapshot().staff.find((member) => member.id === actorId))
+        .floor
+    )
+      return true;
+    setFeedback({
+      message:
+        "Your service responsibilities changed. Review your assigned access before continuing.",
+      table: 0,
+    });
+    return false;
+  }
   const [prepareManualOrder] = useState(createManualOrderSubmitter);
   function recordHistory(record: Omit<FloorHistoryRecord, "occurredAt" | "actor">) {
     // Keep the demo on its reference day; these are never operational timestamps.
@@ -126,7 +157,11 @@ export function FloorStaffPreviewProvider({ children }: { children: ReactNode })
 
   return (
     <ActivityProvider
-      scope="preview:spice-garden:floor-a:floor-staff:demo-user"
+      scope={
+        actorId
+          ? `preview:spice-garden:floor-a:floor-staff:${actorId}:${shared.epoch}`
+          : "preview:spice-garden:floor-a:floor-staff:demo-user"
+      }
       events={activities}
     >
       <FloorPreviewContext.Provider
@@ -148,9 +183,12 @@ export function FloorStaffPreviewProvider({ children }: { children: ReactNode })
           history,
           requestDrafts,
           setRequestDraft(visitId, draft) {
+            if (!canAct()) return;
             setRequestDrafts((current) => ({ ...current, [visitId]: draft }));
           },
           addRequest(number, draft) {
+            if (!canAct())
+              return { ok: false, message: "Guest service is no longer assigned to you." };
             const table = tables.find((entry) => entry.number === number);
             const type = floorStaffRequestTypes.find((entry) => entry.id === draft.typeId);
             if (!online)
@@ -168,7 +206,7 @@ export function FloorStaffPreviewProvider({ children }: { children: ReactNode })
             const id = `S-PREVIEW-${crypto.randomUUID().slice(0, 8)}`;
             const message = draft.message.trim();
             try {
-              restaurantPreview.dispatch({
+              dispatch({
                 type: "request",
                 request: {
                   id,
@@ -211,12 +249,17 @@ export function FloorStaffPreviewProvider({ children }: { children: ReactNode })
           feedback,
           noteDrafts,
           manualOrderTable,
-          setManualOrderTable,
+          setManualOrderTable(value) {
+            if (canAct()) setManualOrderTable(value);
+          },
           manualOrderDrafts,
           setManualOrderDraft(draft) {
+            if (!canAct()) return;
             setManualOrderDrafts((current) => ({ ...current, [draft.visitId]: draft }));
           },
           submitManualOrder(draft) {
+            if (!canAct())
+              return { ok: false, message: "Staff ordering is no longer assigned to you." };
             const existing = orders.find((order) => order.customerOrder?.fingerprint === draft.key);
             if (existing) return { ok: true, order: existing };
             const table = tables.find((entry) => entry.visitId === draft.visitId);
@@ -238,7 +281,7 @@ export function FloorStaffPreviewProvider({ children }: { children: ReactNode })
             );
             if (!result.ok) return result;
             try {
-              restaurantPreview.dispatch({ type: "order", order: result.order.customerOrder! });
+              dispatch({ type: "order", order: result.order.customerOrder! });
             } catch (cause) {
               return {
                 ok: false,
@@ -275,17 +318,19 @@ export function FloorStaffPreviewProvider({ children }: { children: ReactNode })
             return result;
           },
           setNoteDraft(number, note) {
+            if (!canAct()) return;
             setNoteDrafts((current) => ({ ...current, [number]: note }));
           },
           readyCount: orders.filter((o) => o.status === "Ready").length,
           requestCount: requests.filter((r) => !r.completed).length,
           billCount: tables.filter((table) => table.bill === "requested").length,
           advanceOrder(id) {
+            if (!canAct()) return;
             const order = orders.find((o) => o.id === id);
             if (!online || !order || !["Ready", "Picked up"].includes(order.status)) return;
             const status = order.status === "Ready" ? "Picked up" : "Served";
             try {
-              restaurantPreview.dispatch({
+              dispatch({
                 type: "delivery",
                 id,
                 from: order.status as "Ready" | "Picked up",
@@ -323,6 +368,7 @@ export function FloorStaffPreviewProvider({ children }: { children: ReactNode })
             });
           },
           completeRequest(id) {
+            if (!canAct()) return;
             const request = requests.find((r) => r.id === id);
             if (!online || !request || request.completed) return;
             const completedAt = Date.now();
@@ -354,6 +400,7 @@ export function FloorStaffPreviewProvider({ children }: { children: ReactNode })
             });
           },
           reopenRequest(id) {
+            if (!canAct()) return;
             const request = requests.find((r) => r.id === id);
             if (!online || !request?.completed) return;
             recordHistory({
@@ -389,6 +436,7 @@ export function FloorStaffPreviewProvider({ children }: { children: ReactNode })
             });
           },
           handoffBill(number) {
+            if (!canAct()) return "Bill handoff is no longer assigned to you.";
             if (!online) return "Reconnect before handing off the bill. Your review is preserved.";
             restaurantPreview.refresh();
             const snapshot = restaurantPreview.getSnapshot();
@@ -400,7 +448,7 @@ export function FloorStaffPreviewProvider({ children }: { children: ReactNode })
             if (issue) return issue.message;
             const billHandedOffAt = Date.now();
             try {
-              restaurantPreview.dispatch({
+              dispatch({
                 type: "handoff",
                 visitId: table.visitId,
                 at: billHandedOffAt,
@@ -436,11 +484,12 @@ export function FloorStaffPreviewProvider({ children }: { children: ReactNode })
             return table?.visitId ? billHandoffIssue(shared, table.visitId) : null;
           },
           cancelBillRequest(number) {
+            if (!canAct()) return "Bill handoff is no longer assigned to you.";
             if (!online) return "Reconnect before canceling the bill request.";
             const table = tables.find((entry) => entry.number === number);
             if (!table?.visitId) return "This table visit has ended.";
             try {
-              restaurantPreview.dispatch({
+              dispatch({
                 type: "cancelBill",
                 visitId: table.visitId,
                 expectedStatus: "requested",
@@ -456,9 +505,27 @@ export function FloorStaffPreviewProvider({ children }: { children: ReactNode })
             }
           },
           saveNote(number, note) {
+            if (!canAct()) return;
             if (!online) return;
             const table = tables.find((entry) => entry.number === number);
             if (!table?.visitId || table.note === note) return;
+            try {
+              dispatch({
+                type: "visitNote",
+                visitId: table.visitId,
+                expectedRevision: table.noteRevision ?? 0,
+                note,
+              });
+            } catch (cause) {
+              setFeedback({
+                message:
+                  cause instanceof Error
+                    ? cause.message
+                    : "Unable to save this note. Your draft is preserved.",
+                table: number,
+              });
+              return;
+            }
             recordHistory({
               id: `note:${table.visitId}:${crypto.randomUUID()}`,
               type: "visit",
@@ -473,19 +540,16 @@ export function FloorStaffPreviewProvider({ children }: { children: ReactNode })
               context: "Floor team handoff context in the design preview.",
               details: [note || "No visit note"],
             });
-            setTables((current) =>
-              current.map((t) =>
-                t.number === number ? { ...t, note, noteRevision: (t.noteRevision ?? 0) + 1 } : t,
-              ),
-            );
             setNoteDrafts((current) => ({ ...current, [number]: note }));
             setFeedback({ message: `Preview: Table ${number} visit note saved.`, table: number });
           },
           startVisit(number, guests) {
+            if (!canAct()) return false;
             const table = tables.find((t) => t.number === number);
             if (
               !online ||
               !table ||
+              table.enabled === false ||
               table.visitId ||
               !Number.isInteger(guests) ||
               guests < 1 ||
@@ -493,6 +557,15 @@ export function FloorStaffPreviewProvider({ children }: { children: ReactNode })
             )
               return false;
             const visitId = `PREVIEW-${number}-${crypto.randomUUID()}`;
+            try {
+              dispatch({ type: "startVisit", table: number, guests, visitId });
+            } catch (cause) {
+              setFeedback({
+                message: cause instanceof Error ? cause.message : "Unable to start this visit.",
+                table: number,
+              });
+              return false;
+            }
             recordHistory({
               id: `visit:${visitId}:opened`,
               type: "visit",
@@ -507,7 +580,6 @@ export function FloorStaffPreviewProvider({ children }: { children: ReactNode })
               context: "Local design-preview visit only.",
               details: [`Table capacity: ${table.seats}`],
             });
-            restaurantPreview.dispatch({ type: "startVisit", table: number, guests, visitId });
             setFeedback({
               message: `Preview: Visit opened at Table ${number} for ${guests} guests.`,
               table: number,

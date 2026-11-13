@@ -31,12 +31,14 @@ import {
 import { CashierSessionScreen } from "@/components/cashier/cashier-settings";
 import { CashierSidebar } from "@/components/cashier/cashier-sidebar";
 import { RestaurantRoleAlerts } from "@/components/restaurant-role-alerts";
+import { useDedicatedActor } from "@/components/service/dedicated-workspace-boundary";
 
 import { cashierNavigation, getCashierPage } from "@/data/static/cashier";
 
 export function CashierShell({ children }: { children: ReactNode }) {
+  const actorId = useDedicatedActor();
   return (
-    <CashierPreviewProvider>
+    <CashierPreviewProvider actorId={actorId}>
       <CashierActivityProvider>
         <CashierShellContent>{children}</CashierShellContent>
       </CashierActivityProvider>

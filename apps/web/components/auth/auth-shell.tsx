@@ -10,6 +10,8 @@ import {
 import { Badge } from "@workspace/ui/components/badge";
 import type { ReactNode } from "react";
 
+import { previewMode } from "@/lib/deployment-mode";
+
 import { ProductBrand } from "@/components/public/product-brand";
 
 export function AuthShell({ children }: { children: ReactNode }) {
@@ -63,7 +65,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
           <div className="lg:hidden">
             <ProductBrand />
           </div>
-          <Badge variant="neutral">Design preview</Badge>
+          {previewMode && <Badge variant="neutral">Design preview</Badge>}
         </header>
         <main
           id="auth-content"
@@ -79,12 +81,14 @@ export function AuthShell({ children }: { children: ReactNode }) {
             <IconArrowLeft aria-hidden="true" className="size-4" />
             Back to home
           </Link>
-          <Link
-            href="/demo"
-            className="inline-flex min-h-11 items-center rounded-control px-2 underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            Explore a sample restaurant
-          </Link>
+          {previewMode && (
+            <Link
+              href="/demo"
+              className="inline-flex min-h-11 items-center rounded-control px-2 underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              Explore a sample restaurant
+            </Link>
+          )}
         </footer>
       </div>
     </div>

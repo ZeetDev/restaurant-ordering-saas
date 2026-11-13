@@ -1,7 +1,5 @@
 "use client";
 
-import Link from "next/link";
-
 import {
   IconArrowLeft,
   IconCheck,
@@ -13,6 +11,8 @@ import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import { Notice } from "@workspace/ui/components/notice";
 import { SlidingNumber } from "@workspace/ui/components/sliding-number";
+
+import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
 
 import { kitchenConnectionPreview } from "@/data/static/kitchen-settings";
 

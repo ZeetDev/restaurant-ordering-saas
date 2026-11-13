@@ -1,7 +1,5 @@
 "use client";
 
-import Link from "next/link";
-
 import { IconQrcode } from "@tabler/icons-react";
 import { CustomerAppShell } from "@workspace/ui/components/app-shell";
 import { Button } from "@workspace/ui/components/button";
@@ -10,6 +8,8 @@ import { Surface } from "@workspace/ui/components/surface";
 import { tableName } from "@/lib/admin-access";
 import { customerTablePreviewSlug } from "@/lib/customer-table-preview";
 import { useRestaurantPreview, useRestaurantPreviewReady } from "@/lib/use-restaurant-preview";
+
+import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
 
 export function AdminQrLanding({ number }: { number: number }) {
   const state = useRestaurantPreview();

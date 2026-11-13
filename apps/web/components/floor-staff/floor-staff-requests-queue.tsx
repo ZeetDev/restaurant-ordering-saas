@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 
 import {
   IconArrowBackUp,
@@ -21,6 +20,8 @@ import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import { Input } from "@workspace/ui/components/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
+
+import Link from "@/components/service/operation-navigation";
 
 import { FloorActivityBadge } from "./floor-staff-activity";
 import { useFloorStaffPreview } from "./floor-staff-preview-provider";

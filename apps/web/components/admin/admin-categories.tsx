@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 
 import { IconArrowDown, IconArrowUp, IconPlus } from "@tabler/icons-react";
 import { Badge } from "@workspace/ui/components/badge";
@@ -11,6 +10,8 @@ import { Notice } from "@workspace/ui/components/notice";
 import { Surface } from "@workspace/ui/components/surface";
 
 import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
+
+import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
 
 import { AdminConfigurationEditor } from "./admin-configuration-editor";
 import { AdminConfirm } from "./admin-confirm";

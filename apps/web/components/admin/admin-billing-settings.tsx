@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Link from "next/link";
 
 import { IconArrowLeft, IconCheck, IconInfoCircle } from "@tabler/icons-react";
 import { useActivity, useActivityOpened } from "@workspace/ui/components/activity";
@@ -14,6 +13,8 @@ import { Surface } from "@workspace/ui/components/surface";
 import { previewBillingTotal, validateBillingSettings } from "@/lib/admin-records";
 import { restaurantPreview } from "@/lib/restaurant-preview";
 import { useRestaurantPreview, useRestaurantPreviewReady } from "@/lib/use-restaurant-preview";
+
+import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
 
 import {
   type AdminBillingSettings,

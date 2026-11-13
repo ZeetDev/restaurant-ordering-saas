@@ -1,7 +1,5 @@
 "use client";
 
-import Link from "next/link";
-
 import {
   IconAdjustments,
   IconBuildingStore,
@@ -17,6 +15,9 @@ import {
 } from "@tabler/icons-react";
 
 import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
+
+import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
+import { CombinedWorkspaceLink } from "@/components/service/workspace-preference";
 
 import { adminNavigation, adminWorkspacePreview, getAdminPage } from "@/data/static/admin";
 
@@ -119,6 +120,8 @@ export function AdminSidebar({
           })}
         </ul>
       </nav>
+
+      <CombinedWorkspaceLink memberId="aarav-owner" onNavigate={onNavigate} />
 
       <div className="border-t border-sidebar-border pt-4">
         <Link

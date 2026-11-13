@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 
 import {
   IconAlertCircle,
@@ -49,6 +48,7 @@ import { previewReferenceSearch } from "@/lib/preview-reference";
 import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
 
 import { FullPreviewReference, PreviewReference } from "@/components/preview-reference";
+import Link from "@/components/service/operation-navigation";
 
 import {
   cashierMoney,

@@ -302,3 +302,33 @@ test("earlier owner setup records resume without losing identity, drafts or prog
   assert.equal(store.getSnapshot().menuDraft.name, "Saved soup");
   assert.equal(store.getSnapshot().revision, previous.revision);
 });
+
+test("saved owner setup accepts multi-duty staff and links while retaining earlier records", () => {
+  let state = withRestaurant();
+  state = apply(state, {
+    type: "staffDraft",
+    patch: {
+      name: "Service Person",
+      contact: "service@example.com",
+      role: "floor",
+      responsibilities: ["floor", "cashier"],
+    },
+  });
+  state = apply(state, { type: "staffAdd", id: staffId });
+  state = apply(state, {
+    type: "authLinkGenerate",
+    id: staffId,
+    token,
+    kind: "invite",
+    expectedRevision: 1,
+    at: now,
+  });
+  const parsed = ownerSetupSchema.safeParse(JSON.parse(JSON.stringify(state)));
+  assert.equal(parsed.success, true);
+  assert.deepEqual(parsed.data.staff[1].responsibilities, ["floor", "cashier"]);
+  assert.deepEqual(parsed.data.authLinks[staffId].responsibilities, ["floor", "cashier"]);
+  const old = structuredClone(state);
+  delete old.staff[1].responsibilities;
+  delete old.authLinks[staffId].responsibilities;
+  assert.equal(ownerSetupSchema.safeParse(old).success, true);
+});

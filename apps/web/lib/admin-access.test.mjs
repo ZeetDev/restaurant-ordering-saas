@@ -6,7 +6,12 @@ import QRCode from "qrcode";
 import { adminStaffOutlet, emptyAdminStaffDraft } from "../data/static/admin-staff.ts";
 import { restaurantPreviewSeed } from "../data/static/restaurant-preview.ts";
 
-import { staffContactKey, tablePrintSelection, validateStaffDraft } from "./admin-access.ts";
+import {
+  effectiveStaffResponsibilities,
+  staffContactKey,
+  tablePrintSelection,
+  validateStaffDraft,
+} from "./admin-access.ts";
 import { adminActivity } from "./admin-activity.ts";
 import { tableQrPath } from "./admin-setup.ts";
 import { createRestaurantPreviewStore } from "./restaurant-preview.ts";
@@ -75,6 +80,71 @@ test("staff save rejects duplicate contacts including normalized phone/email", (
       }),
     /another account/,
   );
+});
+
+test("combined service duties preserve primary responsibilities and reject malformed grants", () => {
+  assert.deepEqual(effectiveStaffResponsibilities({ role: "owner" }), [
+    "kitchen",
+    "floor",
+    "cashier",
+  ]);
+  assert.deepEqual(effectiveStaffResponsibilities({ role: "manager" }), ["floor", "cashier"]);
+  assert.deepEqual(effectiveStaffResponsibilities({ role: "floor" }), ["floor"]);
+  for (const responsibilities of [["admin"], ["floor", "floor"], ["cashier"], null, "floor"]) {
+    assert.ok(validateStaffDraft(newStaff({ responsibilities })).responsibilities);
+  }
+  assert.ok(
+    validateStaffDraft(newStaff({ role: "owner", responsibilities: ["floor"] })).responsibilities,
+  );
+  const responsibilities = ["cashier", "floor"];
+  const state = restaurantPreviewSeed();
+  const created = apply(state, {
+    type: "adminStaffSave",
+    draft: newStaff({ responsibilities }),
+    expectedRevision: 0,
+  });
+  assert.deepEqual(created.staff.at(-1).responsibilities, ["floor", "cashier"]);
+  responsibilities.push("kitchen");
+  assert.deepEqual(created.staff.at(-1).responsibilities, ["floor", "cashier"]);
+  assert.deepEqual(created.orders, state.orders);
+  assert.deepEqual(created.cashier, state.cashier);
+});
+
+test("changing service duties revokes pending access links while reordered duties preserve them", () => {
+  let state = restaurantPreviewSeed();
+  const token = "demo-99999999-9999-4999-8999-999999999999";
+  state = apply(state, {
+    type: "authLinkGenerate",
+    id: "riya-floor",
+    token,
+    kind: "invite",
+    expectedRevision: 1,
+    at: Date.parse("2026-11-12T10:00:00Z"),
+  });
+  let member = state.staff.find((entry) => entry.id === "riya-floor");
+  state = apply(state, {
+    type: "adminStaffSave",
+    draft: { ...member, responsibilities: ["floor", "cashier"] },
+    expectedRevision: member.revision,
+  });
+  assert.equal(state.authLinks[member.id].status, "revoked");
+  member = state.staff.find((entry) => entry.id === member.id);
+  state = apply(state, {
+    type: "authLinkGenerate",
+    id: member.id,
+    token: "demo-88888888-8888-4888-8888-888888888888",
+    kind: "invite",
+    expectedRevision: member.revision,
+    at: Date.parse("2026-11-12T10:01:00Z"),
+  });
+  member = state.staff.find((entry) => entry.id === member.id);
+  state = apply(state, {
+    type: "adminStaffSave",
+    draft: { ...member, responsibilities: ["cashier", "floor"] },
+    expectedRevision: member.revision,
+  });
+  assert.equal(state.authLinks[member.id].status, "pending");
+  assert.deepEqual(state.authLinks[member.id].responsibilities, ["floor", "cashier"]);
 });
 
 test("staff saves preserve service data and reject stale or repeated account creation", () => {

@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Link from "next/link";
 
 import {
   IconArrowRight,
@@ -35,6 +34,8 @@ import { adminDashboardSummary, adminOrderingStatus } from "@/lib/admin-dashboar
 import { cashierBalance } from "@/lib/cashier-bills";
 import { restaurantPreview } from "@/lib/restaurant-preview";
 import { useRestaurantPreview, useRestaurantPreviewReady } from "@/lib/use-restaurant-preview";
+
+import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
 
 import { AdminActivityBadge } from "./admin-activity";
 import { AdminPanelHeading, AdminValue } from "./admin-ui";

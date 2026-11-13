@@ -5,6 +5,7 @@ import { Button } from "@workspace/ui/components/button";
 import { Notice } from "@workspace/ui/components/notice";
 
 import { authEntryRoutes, type AuthLinkIssue, type PreviewAuthLink } from "@/lib/auth-preview";
+import { previewMode } from "@/lib/deployment-mode";
 
 import { AuthHeading } from "./auth-shell";
 
@@ -121,10 +122,12 @@ export function AuthSessionFeedback({ screen }: { screen: "session-expired" | "a
         {expired ? "Sign in again" : "Sign in with another account"}
         <IconArrowRight aria-hidden="true" />
       </Button>
-      <p className="mt-6 text-xs/5 text-muted-foreground">
-        Design preview · This screen illustrates the feedback state. No real session or permission
-        is changed.
-      </p>
+      {previewMode && (
+        <p className="mt-6 text-xs/5 text-muted-foreground">
+          Design preview · This screen illustrates the feedback state. No real session or permission
+          is changed.
+        </p>
+      )}
     </>
   );
 }

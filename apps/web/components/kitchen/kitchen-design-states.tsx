@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
-
 import { IconArrowRight, IconInfoCircle } from "@tabler/icons-react";
 import { Button } from "@workspace/ui/components/button";
 import { Notice } from "@workspace/ui/components/notice";
+
+import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
 
 import { kitchenScreenPreviews } from "@/data/static/kitchen-settings";
 

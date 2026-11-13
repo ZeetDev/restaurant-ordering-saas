@@ -15,12 +15,14 @@ import { completeToken, type TokenDraft } from "@/lib/cashier-counter-tokens";
 import { buildCashierHistory } from "@/lib/cashier-history";
 import { previewCounterTokens } from "@/lib/restaurant-kitchen";
 import { restaurantPreview } from "@/lib/restaurant-preview";
+import type { PreviewCommand } from "@/lib/restaurant-preview-model";
 import {
   type CashierPreviewState,
   emptyVisitClosureIssue,
   previewBill,
   previewBills,
 } from "@/lib/restaurant-preview-model";
+import { serviceAccess } from "@/lib/service-workspace";
 import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
 
 import { type CashierRequestedBill } from "@/data/static/cashier-bill-requests";
@@ -58,7 +60,7 @@ type CashierPreview = PreviewState & {
     outcome: "recorded" | "pending" | "failed",
     expected: number,
   ) => string | null;
-  resolvePending: (id: string, received: boolean) => void;
+  resolvePending: (id: string, received: boolean) => string | null;
   closeVisit: (id: string) => string | null;
   reset: () => void;
 };
@@ -84,7 +86,18 @@ function withReceivedPayment(
   };
 }
 
-export function CashierPreviewProvider({ children }: { children: ReactNode }) {
+export function CashierPreviewProvider({
+  children,
+  actorId,
+}: {
+  children: ReactNode;
+  actorId?: string;
+}) {
+  const dispatch = (command: PreviewCommand) =>
+    restaurantPreview.dispatch(
+      command,
+      actorId ? { actorId, responsibility: "cashier" } : undefined,
+    );
   const shared = useRestaurantPreview();
   const state = shared.cashier;
   const current = {
@@ -105,7 +118,7 @@ export function CashierPreviewProvider({ children }: { children: ReactNode }) {
     shared.orders,
   );
   function commit(next: PreviewState) {
-    restaurantPreview.patchCashier(next);
+    restaurantPreview.patchCashier(next, actorId);
   }
   function commitAction(next: PreviewState) {
     try {
@@ -118,7 +131,9 @@ export function CashierPreviewProvider({ children }: { children: ReactNode }) {
     }
   }
   useIdleTimeout(
-    state.session === "active" && state.preferences.autoLockWhenIdle,
+    state.session === "active" &&
+      state.preferences.autoLockWhenIdle &&
+      (!actorId || serviceAccess(shared.staff.find((member) => member.id === actorId)).cashier),
     cashierIdleTimeoutMs,
     () => {
       commit({ ...current.current, session: "locked" });
@@ -149,7 +164,7 @@ export function CashierPreviewProvider({ children }: { children: ReactNode }) {
           const table = snapshot.tables.find((entry) => `bill:${entry.visitId}` === id);
           if (!table?.visitId) return "Visit not found.";
           try {
-            restaurantPreview.dispatch({ type: "handoff", visitId: table.visitId, at: Date.now() });
+            dispatch({ type: "handoff", visitId: table.visitId, at: Date.now() });
             const bill = previewBill(restaurantPreview.getSnapshot(), table);
             if (cashierBalance(bill) === 0)
               commit({
@@ -169,7 +184,7 @@ export function CashierPreviewProvider({ children }: { children: ReactNode }) {
           if (current.current.session !== "active")
             return "Unlock the preview station to continue.";
           try {
-            restaurantPreview.dispatch({
+            dispatch({
               type: "closeEmptyVisit",
               visitId: id.replace(/^bill:/, ""),
             });
@@ -184,7 +199,7 @@ export function CashierPreviewProvider({ children }: { children: ReactNode }) {
           try {
             const table = shared.tables.find((entry) => `bill:${entry.visitId}` === id);
             if (!table) return "This table visit has ended.";
-            restaurantPreview.dispatch({
+            dispatch({
               type: "cancelBill",
               visitId: table.visitId!,
               expectedStatus: "settling",
@@ -201,7 +216,7 @@ export function CashierPreviewProvider({ children }: { children: ReactNode }) {
         ).length,
         cancelToken(id, reason) {
           try {
-            restaurantPreview.dispatch({ type: "cancelToken", tokenId: id, reason });
+            dispatch({ type: "cancelToken", tokenId: id, reason });
             return null;
           } catch (cause) {
             return cause instanceof Error
@@ -253,6 +268,12 @@ export function CashierPreviewProvider({ children }: { children: ReactNode }) {
           restaurantPreview.refresh();
           if (current.current.session !== "active")
             return "Unlock the preview station to continue.";
+          if (
+            state.revisions[id] !== current.current.revisions[id] ||
+            JSON.stringify(state.tokenResults[id]) !==
+              JSON.stringify(current.current.tokenResults[id])
+          )
+            return "This payment changed. Review the latest token before confirming its outcome.";
           const result = current.current.tokenResults[id];
           if (result?.status !== "pending")
             return "This token's payment status changed. Review its latest outcome before continuing.";
@@ -329,9 +350,17 @@ export function CashierPreviewProvider({ children }: { children: ReactNode }) {
         },
         resolvePending(id, received) {
           restaurantPreview.refresh();
-          if (current.current.session !== "active") return;
+          if (current.current.session !== "active")
+            return "Unlock the preview station to continue.";
+          if (
+            state.revisions[id] !== current.current.revisions[id] ||
+            JSON.stringify(state.settlements[id]) !==
+              JSON.stringify(current.current.settlements[id])
+          )
+            return "This payment changed. Review its latest recorded details before confirming the outcome.";
           const settlement = current.current.settlements[id];
-          if (settlement?.status !== "pending") return;
+          if (settlement?.status !== "pending")
+            return "This payment is no longer pending. Review its latest status.";
           const nextState: PreviewState = {
             ...current.current,
             settlements: {
@@ -353,7 +382,7 @@ export function CashierPreviewProvider({ children }: { children: ReactNode }) {
               [id]: (current.current.revisions[id] ?? 0) + 1,
             },
           };
-          commit(
+          return commitAction(
             received && settlement.payment
               ? withReceivedPayment(nextState, settlement.payment.id, settlement.payment.method)
               : nextState,
@@ -377,7 +406,7 @@ export function CashierPreviewProvider({ children }: { children: ReactNode }) {
           });
         },
         reset() {
-          restaurantPreview.dispatch({ type: "reset" });
+          dispatch({ type: "reset" });
         },
       }}
     >

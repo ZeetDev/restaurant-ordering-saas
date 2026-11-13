@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import {
@@ -51,6 +50,9 @@ import { cashierReceiptPreparationLines } from "@/lib/cashier-receipts";
 import { cashierItemLabel, cashierOptionSummary } from "@/lib/cashier-receipts";
 import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
 
+import Link from "@/components/service/operation-navigation";
+import { useOperationHref } from "@/components/service/operation-navigation";
+
 import {
   cashierBillFoodImages,
   type CashierPaymentMethod,
@@ -79,6 +81,7 @@ export function CashierBillSettlement({
   const stickyColumn = useStickyColumns(leftRef, rightRef);
   const preview = useCashierPreview();
   const router = useRouter();
+  const operationHref = useOperationHref();
   const shared = useRestaurantPreview();
   const billing = shared.billingDraft.settings;
   const openRequests = shared.requests.filter(
@@ -423,7 +426,7 @@ export function CashierBillSettlement({
                   className="w-full"
                   onClick={() => {
                     acknowledge([bill.id]);
-                    preview.resolvePending(bill.id, true);
+                    setError(preview.resolvePending(bill.id, true) ?? "");
                   }}
                 >
                   Preview: receipt confirmed
@@ -434,7 +437,7 @@ export function CashierBillSettlement({
                   className="w-full"
                   onClick={() => {
                     acknowledge([bill.id]);
-                    preview.resolvePending(bill.id, false);
+                    setError(preview.resolvePending(bill.id, false) ?? "");
                   }}
                 >
                   Preview: no payment received
@@ -713,7 +716,9 @@ export function CashierBillSettlement({
                   const message = preview.cancelBill(bill.id);
                   setError(message ?? "");
                   if (!message)
-                    router.push(`/cashier/unpaid-visits?visit=${encodeURIComponent(bill.id)}`);
+                    router.push(
+                      operationHref(`/cashier/unpaid-visits?visit=${encodeURIComponent(bill.id)}`),
+                    );
                 }
                 setConfirmation(null);
               }}

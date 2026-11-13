@@ -1,5 +1,10 @@
 import { FloorStaffShell } from "@/components/floor-staff/floor-staff-shell";
+import { DedicatedWorkspaceBoundary } from "@/components/service/dedicated-workspace-boundary";
 
 export default function FloorStaffLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <FloorStaffShell>{children}</FloorStaffShell>;
+  return (
+    <DedicatedWorkspaceBoundary responsibility="floor">
+      <FloorStaffShell>{children}</FloorStaffShell>
+    </DedicatedWorkspaceBoundary>
+  );
 }

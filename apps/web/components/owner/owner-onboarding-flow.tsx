@@ -12,7 +12,7 @@ import { Notice } from "@workspace/ui/components/notice";
 import { Skeleton } from "@workspace/ui/components/skeleton";
 import { formatMoney } from "@workspace/ui/lib/currency";
 
-import { validateStaffDraft } from "@/lib/admin-access";
+import { effectiveStaffResponsibilities, validateStaffDraft } from "@/lib/admin-access";
 import {
   type OwnerSetupCommand,
   type OwnerSetupState,
@@ -24,10 +24,12 @@ import {
 import { ownerSetup } from "@/lib/owner-setup-store";
 import { useOwnerSetup } from "@/lib/use-owner-setup";
 
+import { AdminStaffResponsibilities } from "@/components/admin/admin-staff-responsibilities";
 import { AdminSelect } from "@/components/admin/admin-ui";
 import { AuthActionError } from "@/components/auth/auth-field";
+import { WorkspacePreference } from "@/components/service/workspace-preference";
 
-import { adminStaffRoles } from "@/data/static/admin-staff";
+import { adminStaffRoles, staffServiceResponsibilities } from "@/data/static/admin-staff";
 import { type OwnerSetupStep, ownerSetupSteps } from "@/data/static/owner-onboarding";
 
 import { OwnerField, SetupValue } from "./owner-setup-fields";
@@ -279,6 +281,11 @@ function RestaurantStep({ state }: { state: OwnerSetupState }) {
       <p className="text-caption text-muted-foreground">
         Currency: INR (₹) · Time zone: Asia/Kolkata. This UI currently supports one outlet.
       </p>
+      <WorkspacePreference
+        restaurantId={`owner-onboarding:${state.id}`}
+        userId={state.id}
+        role="owner"
+      />
       <div className="mt-3 flex flex-wrap gap-3 border-t border-border pt-6">
         <Button type="submit" size="lg">
           Save & continue
@@ -512,11 +519,22 @@ function TeamStep({ state }: { state: OwnerSetupState }) {
           onChange={(value) =>
             form.change({
               type: "staffDraft",
-              patch: { role: value as OwnerSetupState["staffDraft"]["role"] },
+              patch: {
+                role: value as OwnerSetupState["staffDraft"]["role"],
+                responsibilities: undefined,
+              },
             })
           }
           options={adminStaffRoles.filter((role) => role.value !== "owner")}
           invalid={!!form.errors.role}
+        />
+        <AdminStaffResponsibilities
+          id="team-responsibilities"
+          draft={state.staffDraft}
+          error={form.errors.responsibilities}
+          onChange={(responsibilities) =>
+            form.change({ type: "staffDraft", patch: { responsibilities } })
+          }
         />
         <Button type="submit" variant="outline" className="w-fit">
           Add team member
@@ -540,6 +558,14 @@ function TeamStep({ state }: { state: OwnerSetupState }) {
                     <p className="mt-1 text-caption wrap-anywhere text-muted-foreground">
                       {member.contact} ·{" "}
                       {adminStaffRoles.find((role) => role.value === member.role)?.label}
+                    </p>
+                    <p className="mt-1 text-caption wrap-anywhere text-muted-foreground">
+                      {staffServiceResponsibilities
+                        .filter((duty) =>
+                          effectiveStaffResponsibilities(member).includes(duty.value),
+                        )
+                        .map((duty) => duty.label)
+                        .join(" · ")}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">

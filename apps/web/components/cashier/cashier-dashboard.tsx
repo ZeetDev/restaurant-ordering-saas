@@ -2,7 +2,6 @@
 
 import { useRef, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 
 import {
   IconArrowDown,
@@ -40,6 +39,7 @@ import { tokenBill } from "@/lib/cashier-counter-tokens";
 import { cashierItemLabel } from "@/lib/cashier-receipts";
 
 import { PreviewReference } from "@/components/preview-reference";
+import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
 
 import {
   cashierMoney,

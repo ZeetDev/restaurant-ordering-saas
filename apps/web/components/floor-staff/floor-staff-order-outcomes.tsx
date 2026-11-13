@@ -1,7 +1,5 @@
 "use client";
 
-import Link from "next/link";
-
 import {
   IconArrowLeft,
   IconCircleOff,
@@ -14,6 +12,7 @@ import { Button } from "@workspace/ui/components/button";
 import { Notice } from "@workspace/ui/components/notice";
 
 import { PreviewReference } from "@/components/preview-reference";
+import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
 
 import { floorOrderOutcomePreviews } from "@/data/static/floor-staff-order-outcomes";
 

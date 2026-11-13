@@ -1,12 +1,16 @@
+import type { ServiceResponsibility } from "../data/static/admin-staff";
 // @ts-expect-error Native Node tests load TypeScript source directly.
 import { restaurantPreviewSeed } from "../data/static/restaurant-preview.ts";
 
 import type { PreviewCommand, RestaurantPreviewState } from "./restaurant-preview-model";
 // @ts-expect-error Native Node tests load TypeScript source directly.
 import { applyPreviewCommand } from "./restaurant-preview-model.ts";
+// @ts-expect-error Native Node tests load TypeScript source directly.
+import { serviceAccess } from "./service-workspace.ts";
 
 type PreviewEvent = { id: string; clock: number; command: PreviewCommand };
 export type PreviewStorage = Pick<Storage, "length" | "key" | "getItem" | "setItem">;
+export type ServiceActionAudience = { actorId: string; responsibility: ServiceResponsibility };
 const namespace = "preview:spice-garden:restaurant-session:v1:";
 
 /** Browser-local demo journal. Each action has its own key so tabs cannot overwrite
@@ -81,8 +85,18 @@ export function createRestaurantPreviewStore() {
       }
     },
     refresh,
-    dispatch(command: PreviewCommand) {
+    dispatch(command: PreviewCommand, audience?: ServiceActionAudience) {
       refresh();
+      if (audience) {
+        const member = snapshot.staff.find((entry) => entry.id === audience.actorId);
+        if (
+          !["kitchen", "floor", "cashier"].includes(audience.responsibility) ||
+          !serviceAccess(member)[audience.responsibility]
+        )
+          throw new Error(
+            "Your service responsibilities changed. Review your assigned work before continuing.",
+          );
+      }
       const next = applyPreviewCommand(snapshot, command); // Validate before recording the explicit action.
       const event: PreviewEvent = {
         id: crypto.randomUUID(),
@@ -98,7 +112,7 @@ export function createRestaurantPreviewStore() {
       snapshot = next;
       for (const listener of listeners) listener();
     },
-    patchCashier(next: RestaurantPreviewState["cashier"]) {
+    patchCashier(next: RestaurantPreviewState["cashier"], actorId?: string) {
       const previous = snapshot.cashier;
       const patch: Record<string, unknown> = {};
       for (const field of Object.keys(next) as (keyof typeof next)[]) {
@@ -125,16 +139,19 @@ export function createRestaurantPreviewStore() {
           ]);
         } else patch[field] = next[field];
       }
-      this.dispatch({
-        type: "cashier",
-        patch,
-        expectedSettlements: Object.fromEntries(
-          Object.keys((patch.settlements ?? {}) as object).map((id) => [
-            id,
-            previous.settlements[id] ?? null,
-          ]),
-        ),
-      });
+      this.dispatch(
+        {
+          type: "cashier",
+          patch,
+          expectedSettlements: Object.fromEntries(
+            Object.keys((patch.settlements ?? {}) as object).map((id) => [
+              id,
+              previous.settlements[id] ?? null,
+            ]),
+          ),
+        },
+        actorId === undefined ? undefined : { actorId, responsibility: "cashier" },
+      );
     },
   };
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { IconArrowLeft, IconInfoCircle } from "@tabler/icons-react";
@@ -14,9 +13,12 @@ import { Notice } from "@workspace/ui/components/notice";
 import { Skeleton } from "@workspace/ui/components/skeleton";
 import { Surface } from "@workspace/ui/components/surface";
 
-import { validateStaffDraft } from "@/lib/admin-access";
+import { effectiveStaffResponsibilities, validateStaffDraft } from "@/lib/admin-access";
 import { restaurantPreview } from "@/lib/restaurant-preview";
 import { useRestaurantPreview, useRestaurantPreviewReady } from "@/lib/use-restaurant-preview";
+
+import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
+import { useOperationHref } from "@/components/service/operation-navigation";
 
 import {
   adminCurrentStaffId,
@@ -29,10 +31,12 @@ import { AdminActivityBadge } from "./admin-activity";
 import { AdminConfirm } from "./admin-confirm";
 import { useAdminEdits } from "./admin-preview-provider";
 import { AdminRoleGuide } from "./admin-role-guide";
+import { AdminStaffResponsibilities } from "./admin-staff-responsibilities";
 import { AdminPanelHeading, AdminRule, AdminSelect } from "./admin-ui";
 
 export function AdminStaffEditor({ id }: { id?: string }) {
   const router = useRouter();
+  const operationHref = useOperationHref();
   const state = useRestaurantPreview();
   const ready = useRestaurantPreviewReady();
   const { acknowledge } = useActivity();
@@ -50,7 +54,14 @@ export function AdminStaffEditor({ id }: { id?: string }) {
   const [confirm, setConfirm] = useState<"save" | "reload" | null>(null);
   useActivityOpened(ready && member ? [`staff:${member.id}`] : [], `staff-editor:${id}:${ready}`);
   function update(patch: Partial<AdminStaffDraft>) {
-    setStaffEdit(key, { draft: { ...draft, ...patch }, revision });
+    setStaffEdit(key, {
+      draft: {
+        ...draft,
+        ...patch,
+        ...(patch.role && patch.role !== draft.role ? { responsibilities: undefined } : {}),
+      },
+      revision,
+    });
     setError("");
     setErrors({});
   }
@@ -69,7 +80,7 @@ export function AdminStaffEditor({ id }: { id?: string }) {
       setFeedback(
         `${draft.name.trim()} saved in the staff preview. No live account or invitation was created.`,
       );
-      if (!id) router.replace(`/admin/staff/${savedId}/access`);
+      if (!id) router.replace(operationHref(`/admin/staff/${savedId}/access`));
     } catch (cause) {
       setConfirm(null);
       setError(
@@ -85,7 +96,13 @@ export function AdminStaffEditor({ id }: { id?: string }) {
       setSubmission((previous) => previous + 1);
       return;
     }
-    if (member && (draft.role !== member.role || draft.active !== member.active))
+    if (
+      member &&
+      (draft.role !== member.role ||
+        draft.active !== member.active ||
+        JSON.stringify(effectiveStaffResponsibilities(draft)) !==
+          JSON.stringify(effectiveStaffResponsibilities(member)))
+    )
       setConfirm("save");
     else save();
   }
@@ -117,9 +134,13 @@ export function AdminStaffEditor({ id }: { id?: string }) {
         </Button>
         {member && <AdminActivityBadge ids={[`staff:${member.id}`]} interactive />}
       </div>
-      <Notice tone="info" title="A clear primary role" icon={<IconInfoCircle className="size-5" />}>
-        Choose the person’s role and review its responsibilities. This is a configuration preview;
-        real sign-in and session permissions are not connected.
+      <Notice
+        tone="info"
+        title="One person can cover several duties"
+        icon={<IconInfoCircle className="size-5" />}
+      >
+        Choose a primary role and add the service responsibilities they handle. This is a
+        configuration preview; real sign-in and session permissions are not connected.
       </Notice>
       {error && (
         <Notice tone="error" role="alert" title="Account was not saved">
@@ -238,6 +259,12 @@ export function AdminStaffEditor({ id }: { id?: string }) {
                 </div>
               </fieldset>
             )}
+            <AdminStaffResponsibilities
+              id="staff-responsibilities"
+              draft={draft}
+              error={errors.responsibilities}
+              onChange={(responsibilities) => update({ responsibilities })}
+            />
             {currentOwner ? (
               <Notice title="Your Owner account stays active">
                 Role and status controls are protected for the account currently using this preview.
@@ -263,7 +290,7 @@ export function AdminStaffEditor({ id }: { id?: string }) {
                 type="button"
                 variant="outline"
                 disabled={!member || !!session || !draft.active || changedElsewhere}
-                onClick={() => router.push(`/admin/staff/${id}/access`)}
+                onClick={() => router.push(operationHref(`/admin/staff/${id}/access`))}
               >
                 Manage sign-in access
               </Button>
@@ -291,7 +318,7 @@ export function AdminStaffEditor({ id }: { id?: string }) {
           </form>
         </Surface>
         <Surface variant="flat" className="min-w-0">
-          <AdminRoleGuide role={draft.role} />
+          <AdminRoleGuide role={draft.role} responsibilities={draft.responsibilities} />
         </Surface>
       </div>
       <AdminConfirm
@@ -299,13 +326,11 @@ export function AdminStaffEditor({ id }: { id?: string }) {
         onOpenChange={(open) => {
           if (!open) setConfirm(null);
         }}
-        title={
-          confirm === "reload" ? "Discard this form’s changes?" : "Save role or status changes?"
-        }
+        title={confirm === "reload" ? "Discard this form’s changes?" : "Save access changes?"}
         description={
           confirm === "reload"
             ? "Discard the unsaved form and load the current preview account. Saved records remain available."
-            : `${draft.name} will be ${draft.active ? "active" : "inactive"} with the ${adminStaffRoles.find((role) => role.value === draft.role)?.label} role in this preview. Existing setup links are revoked when access details change. Live sessions and access are unchanged.`
+            : `${draft.name} will be ${draft.active ? "active" : "inactive"} with the ${adminStaffRoles.find((role) => role.value === draft.role)?.label} role and ${effectiveStaffResponsibilities(draft).join(", ") || "no additional"} service duties in this preview. Existing setup links are revoked when access details change. Live sessions and access are unchanged.`
         }
         action={confirm === "reload" ? "Discard and load latest" : "Save preview changes"}
         onConfirm={() => {

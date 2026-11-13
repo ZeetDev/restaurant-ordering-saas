@@ -2,6 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 
+import type { ServiceActionAudience } from "./restaurant-preview";
 import { connectRestaurantPreview, restaurantPreview } from "./restaurant-preview";
 import type { RestaurantPreviewState } from "./restaurant-preview-model";
 
@@ -27,6 +28,7 @@ export function useRestaurantPreview() {
 
 export function useFloorPreviewRows<K extends "tables" | "orders" | "requests" | "history">(
   field: K,
+  audience?: ServiceActionAudience,
 ) {
   const state = useRestaurantPreview();
   const set = (
@@ -47,13 +49,14 @@ export function useFloorPreviewRows<K extends "tables" | "orders" | "requests" |
       );
       return Object.keys(changes).length ? [{ key: key(row) as string | number, changes }] : [];
     });
-    if (rows.length) restaurantPreview.dispatch({ type: "rows", field, rows });
+    if (rows.length) restaurantPreview.dispatch({ type: "rows", field, rows }, audience);
   };
   return [state[field], set] as const;
 }
 
 export function useFloorPreviewDraft<K extends keyof RestaurantPreviewState["floorDrafts"]>(
   field: K,
+  audience?: ServiceActionAudience,
 ) {
   const state = useRestaurantPreview();
   const set = (
@@ -64,10 +67,13 @@ export function useFloorPreviewDraft<K extends keyof RestaurantPreviewState["flo
         ) => RestaurantPreviewState["floorDrafts"][K]),
   ) => {
     const previous = restaurantPreview.getSnapshot().floorDrafts[field];
-    restaurantPreview.dispatch({
-      type: "floorDrafts",
-      patch: { [field]: typeof update === "function" ? update(previous) : update },
-    });
+    restaurantPreview.dispatch(
+      {
+        type: "floorDrafts",
+        patch: { [field]: typeof update === "function" ? update(previous) : update },
+      },
+      audience,
+    );
   };
   return [state.floorDrafts[field], set] as const;
 }

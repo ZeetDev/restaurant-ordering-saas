@@ -39,6 +39,11 @@ const staffDraftSchema = z
     role: z.enum(["owner", "manager", "kitchen", "floor", "cashier"]),
     outlet: z.string().refine((value): boolean => value === "main-outlet"),
     active: z.boolean(),
+    responsibilities: z
+      .array(z.enum(["kitchen", "floor", "cashier"]))
+      .max(3)
+      .refine((duties) => new Set(duties).size === duties.length)
+      .optional(),
   })
   .strict();
 const linkSchema = z
@@ -49,6 +54,11 @@ const linkSchema = z
     contact: z.string(),
     role: z.enum(["owner", "manager", "kitchen", "floor", "cashier"]),
     outlet: z.string(),
+    responsibilities: z
+      .array(z.enum(["kitchen", "floor", "cashier"]))
+      .max(3)
+      .refine((duties) => new Set(duties).size === duties.length)
+      .optional(),
     createdAt: z.number().int(),
     expiresAt: z.number().int(),
     status: z.enum(["pending", "used", "revoked"]),

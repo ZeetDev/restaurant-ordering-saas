@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
 
 export function AdminMenuNav({
   active,

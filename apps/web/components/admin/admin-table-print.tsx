@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 
 import { useActivityOpened } from "@workspace/ui/components/activity";
 import { Button } from "@workspace/ui/components/button";
@@ -12,6 +11,8 @@ import { tableName } from "@/lib/admin-access";
 import { tableQrPath } from "@/lib/admin-setup";
 import { restaurantPreview } from "@/lib/restaurant-preview";
 import { useRestaurantPreview, useRestaurantPreviewReady } from "@/lib/use-restaurant-preview";
+
+import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
 
 import styles from "./admin-print.module.css";
 

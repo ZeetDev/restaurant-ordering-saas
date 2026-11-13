@@ -1,7 +1,5 @@
 "use client";
 
-import Link from "next/link";
-
 import {
   IconBellRinging,
   IconHistory,
@@ -18,6 +16,8 @@ import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 import type { CSSProperties } from "react";
 
 import { useFloorStaffPreview } from "@/components/floor-staff/floor-staff-preview-provider";
+import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
+import { CombinedWorkspaceLink } from "@/components/service/workspace-preference";
 
 import { floorStaffHeaderPreview, floorStaffNavigation } from "@/data/static/floor-staff";
 
@@ -182,6 +182,8 @@ export function FloorStaffSidebar({
           </TabsList>
         </Tabs>
       </nav>
+
+      <CombinedWorkspaceLink memberId="riya-floor" onNavigate={onNavigate} />
 
       <div className="flex items-center gap-3 border-t border-sidebar-border px-1 pt-4">
         <span

@@ -11,7 +11,7 @@ import type { KitchenStatus } from "../data/static/kitchen-queue";
 import * as fixture from "../data/static/restaurant-preview.ts";
 
 // @ts-expect-error Native Node tests load TypeScript source directly.
-import { saveStaffMember, tableRemovalIssue, validateTableDetails } from "./admin-access.ts";
+import * as access from "./admin-access.ts";
 // @ts-expect-error Native Node tests load TypeScript source directly.
 import * as configuration from "./admin-configuration.ts";
 // @ts-expect-error Native Node tests load TypeScript source directly.
@@ -44,6 +44,8 @@ import { orderPricing } from "./order-pricing.ts";
 import * as kitchen from "./restaurant-kitchen.ts";
 
 const { restaurantPreviewSeed, previewTimestamp } = fixture;
+const { effectiveStaffResponsibilities, saveStaffMember, tableRemovalIssue, validateTableDetails } =
+  access;
 const { validateAdminConfiguration, adminReviewSteps, adminReviewSignature } = configuration;
 const { initialRestaurantMenu, previewCounterTokens, previewKitchenTickets } = kitchen;
 export type RestaurantPreviewState = ReturnType<typeof restaurantPreviewSeed>;
@@ -68,6 +70,7 @@ type Rows = {
   history: FloorHistoryRecord;
 };
 export type PreviewCommand =
+  | { type: "visitNote"; visitId: string; expectedRevision: number; note: string }
   | {
       type: "adminDevice";
       device: RestaurantPreviewState["devices"][string];
@@ -380,6 +383,23 @@ export function applyPreviewCommand(
   command: PreviewCommand,
 ): RestaurantPreviewState {
   if (command.type === "reset") return { ...restaurantPreviewSeed(), epoch: state.epoch + 1 };
+  if (command.type === "visitNote") {
+    const table = state.tables.find((entry) => entry.visitId === command.visitId);
+    if (!table || (table.noteRevision ?? 0) !== command.expectedRevision)
+      throw new Error(
+        "This visit or note changed. Review the current table before saving your note.",
+      );
+    if (command.note.length > 500) throw new Error("Keep the visit note to 500 characters.");
+    if (table.note === command.note) return state;
+    return {
+      ...state,
+      tables: state.tables.map((entry) =>
+        entry.visitId === command.visitId
+          ? { ...entry, note: command.note, noteRevision: (entry.noteRevision ?? 0) + 1 }
+          : entry,
+      ),
+    };
+  }
   if (command.type === "adminDeviceRemove") {
     if (state.devices[command.id]?.revision !== command.expectedRevision)
       throw new Error("This device changed. Review it before removing.");
@@ -538,7 +558,9 @@ export function applyPreviewCommand(
       (previous.active !== command.draft.active ||
         previous.contact !== command.draft.contact.trim() ||
         previous.role !== command.draft.role ||
-        previous.outlet !== command.draft.outlet);
+        previous.outlet !== command.draft.outlet ||
+        JSON.stringify(effectiveStaffResponsibilities(previous)) !==
+          JSON.stringify(effectiveStaffResponsibilities(command.draft)));
     return {
       ...state,
       staff,

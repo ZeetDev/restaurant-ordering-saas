@@ -28,6 +28,7 @@ import { useOwnerSetup } from "@/lib/use-owner-setup";
 import { AdminActivityBadge } from "@/components/admin/admin-activity";
 import { AuthActionError } from "@/components/auth/auth-field";
 import { ProductBrand } from "@/components/public/product-brand";
+import { WorkspacePreference } from "@/components/service/workspace-preference";
 
 import { adminStaffRoles } from "@/data/static/admin-staff";
 
@@ -142,6 +143,13 @@ export function OwnerWorkspace({ section = "overview" }: { section?: "overview" 
                   {state.completed ? "Review setup" : "Continue setup"}
                   <IconArrowRight aria-hidden="true" />
                 </Button>
+              </div>
+              <div className="mt-8">
+                <WorkspacePreference
+                  restaurantId={`owner-onboarding:${state.id}`}
+                  userId={actor.id}
+                  role={actor.role}
+                />
               </div>
               <nav
                 aria-label="Your restaurant workspace"
@@ -314,10 +322,18 @@ function OwnerOverview({ state }: { state: OwnerSetupState }) {
             className="mt-6"
             variant="outline"
             nativeButton={false}
+            render={<Link href="/service" />}
+          >
+            Try the combined sample
+            <IconArrowRight aria-hidden="true" />
+          </Button>
+          <Button
+            className="mt-3"
+            variant="ghost"
+            nativeButton={false}
             render={<Link href="/demo" />}
           >
-            Explore a sample service
-            <IconArrowRight aria-hidden="true" />
+            Explore separate sample panels
           </Button>
         </Surface>
         <Notice tone="info" title="Setup saved · Live service not enabled">
@@ -338,6 +354,13 @@ function StaffEmptyWorkspace({ state, actorId }: { state: OwnerSetupState; actor
       <p className="mt-3 text-body wrap-anywhere text-muted-foreground">
         {state.profile.name} · {state.profile.outlet} · {actor.name}
       </p>
+      <div className="mt-8">
+        <WorkspacePreference
+          restaurantId={`owner-onboarding:${state.id}`}
+          userId={actor.id}
+          role={actor.role}
+        />
+      </div>
       <Surface variant="flat" className="mt-8">
         <IconClipboardList aria-hidden="true" className="size-8 text-primary" />
         <h2 className="mt-5 text-title font-bold">Your service workspace is ready to connect</h2>

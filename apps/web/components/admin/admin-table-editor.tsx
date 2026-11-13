@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { IconArrowLeft, IconInfoCircle, IconPrinter } from "@tabler/icons-react";
@@ -18,6 +17,9 @@ import { tableQrPath, validateTableSetup } from "@/lib/admin-setup";
 import { restaurantPreview } from "@/lib/restaurant-preview";
 import { useRestaurantPreview, useRestaurantPreviewReady } from "@/lib/use-restaurant-preview";
 
+import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
+import { useOperationHref } from "@/components/service/operation-navigation";
+
 import { AdminActivityBadge } from "./admin-activity";
 import { AdminConfirm } from "./admin-confirm";
 import { type AdminTableSession, useAdminEdits } from "./admin-preview-provider";
@@ -26,6 +28,7 @@ import { AdminPanelHeading, AdminRule } from "./admin-ui";
 
 export function AdminTableEditor({ number }: { number?: number }) {
   const router = useRouter();
+  const operationHref = useOperationHref();
   const state = useRestaurantPreview();
   const ready = useRestaurantPreviewReady();
   const { acknowledge } = useActivity();
@@ -83,7 +86,7 @@ export function AdminTableEditor({ number }: { number?: number }) {
       setFeedback(
         `${edit.name.trim()} setup saved. Its QR identity and existing visit are preserved.`,
       );
-      if (number === undefined) router.replace(`/admin/tables/${qrNumber}`);
+      if (number === undefined) router.replace(operationHref(`/admin/tables/${qrNumber}`));
     } catch (cause) {
       setConfirm(null);
       setError(cause instanceof Error ? cause.message : "Unable to save. Your form is preserved.");

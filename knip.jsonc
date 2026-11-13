@@ -12,20 +12,22 @@
       "entry": ["docs/reviews/2026-11-10/sync-reproductions.mjs"],
     },
     "apps/web": {
+      "entry": ["lib/*.test.mjs", "lib/test-support/register-web-aliases.mjs"],
       // Installed for upcoming product features; new unused dependencies still fail the check.
       "ignoreDependencies": [
         "@hookform/resolvers",
         "@hugeicons/core-free-icons",
         "@hugeicons/react",
-        "@supabase/ssr",
-        "@supabase/supabase-js",
         "@tanstack/react-query",
         "date-fns",
         "react-hook-form",
         "sonner",
+        // Next.js resolves this boundary marker internally; installation is optional.
+        "server-only",
       ],
     },
     "packages/ui": {
+      "entry": ["src/lib/*.test.mjs"],
       // Shared UI dependencies reserved for components that have not been added yet.
       "ignoreDependencies": ["next-themes", "zod"],
     },

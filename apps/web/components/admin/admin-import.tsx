@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 
 import {
   IconCheck,
@@ -30,6 +29,8 @@ import { validateAdminMenuDraft } from "@/lib/admin-menu";
 import { type AdminImportRow, parseMenuCsv } from "@/lib/admin-setup";
 import { restaurantPreview } from "@/lib/restaurant-preview";
 import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
+
+import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
 
 import { type AdminMenuDraft, adminMenuImages } from "@/data/static/admin-menu";
 import {

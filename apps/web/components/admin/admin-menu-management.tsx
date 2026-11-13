@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 
 import {
   IconArrowDown,
@@ -35,6 +34,8 @@ import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 import { adminDraftForItem, filterAdminMenu, isAdminMenuItemVisible } from "@/lib/admin-menu";
 import { restaurantPreview } from "@/lib/restaurant-preview";
 import { useRestaurantPreview, useRestaurantPreviewReady } from "@/lib/use-restaurant-preview";
+
+import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
 
 import type { KitchenMenuItem } from "@/data/static/kitchen-menu";
 

@@ -1,6 +1,5 @@
 "use client";
 import { useRef, useState } from "react";
-import Link from "next/link";
 
 import {
   IconArrowLeft,
@@ -45,6 +44,7 @@ import { billableOrderTotal, isBillableOrder } from "@/lib/order-pricing";
 import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
 
 import { PreviewReference } from "@/components/preview-reference";
+import Link from "@/components/service/operation-navigation";
 
 import type { FloorOrder, FloorTable } from "@/data/static/floor-staff-dashboard";
 

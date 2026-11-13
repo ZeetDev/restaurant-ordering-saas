@@ -2,7 +2,6 @@
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import {
@@ -52,6 +51,8 @@ import { useFloorStaffPreview } from "@/components/floor-staff/floor-staff-previ
 import { FloorOrderItems } from "@/components/floor-staff/floor-staff-service-shared";
 import { FloorStaffTableCard } from "@/components/floor-staff/floor-staff-table-card";
 import { PreviewReference } from "@/components/preview-reference";
+import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
+import { useOperationHref } from "@/components/service/operation-navigation";
 
 import { floorBillHandoffImage } from "@/data/static/floor-staff";
 import type { FloorTable } from "@/data/static/floor-staff-dashboard";
@@ -188,6 +189,7 @@ function PriorityQueueCard({
 
 function VisitDetail({ table }: { table: FloorTable }) {
   const router = useRouter();
+  const operationHref = useOperationHref();
   const { acknowledge } = useActivity();
   const {
     orders,
@@ -329,7 +331,7 @@ function VisitDetail({ table }: { table: FloorTable }) {
             disabled={!online || invalidGuests || table.enabled === false}
             onClick={() => {
               if (startVisit(table.number, guestCount))
-                router.push(`/floor-staff/tables/${table.number}`);
+                router.push(operationHref(`/floor-staff/tables/${table.number}`));
             }}
           >
             Start preview visit <IconArrowRight aria-hidden="true" />
@@ -514,6 +516,7 @@ function VisitDetail({ table }: { table: FloorTable }) {
 export function FloorStaffDashboard() {
   const { acknowledge } = useActivity();
   const router = useRouter();
+  const operationHref = useOperationHref();
   const {
     tables,
     orders,
@@ -537,7 +540,7 @@ export function FloorStaffDashboard() {
   const returnFocus = useRef<HTMLElement | null>(null);
   const openTable = (number: number) => {
     if (tables.some((table) => table.number === number && table.visitId)) {
-      router.push(`/floor-staff/tables/${number}`);
+      router.push(operationHref(`/floor-staff/tables/${number}`));
       return;
     }
     returnFocus.current = document.activeElement as HTMLElement;
@@ -787,9 +790,12 @@ export function FloorStaffDashboard() {
             key={metric.label}
             variant="outline"
             onClick={() => {
-              if (metric.target === "ready") router.push("/floor-staff/ready-to-serve");
-              else if (metric.target === "requests") router.push("/floor-staff/service-requests");
-              else if (metric.target === "bills") router.push("/floor-staff/bill-handoff");
+              if (metric.target === "ready")
+                router.push(operationHref("/floor-staff/ready-to-serve"));
+              else if (metric.target === "requests")
+                router.push(operationHref("/floor-staff/service-requests"));
+              else if (metric.target === "bills")
+                router.push(operationHref("/floor-staff/bill-handoff"));
               else goToTables(metric.target as TableFilter);
             }}
             className={`grid h-auto min-h-28 grid-cols-[minmax(0,1fr)] items-start justify-start gap-2 rounded-card p-3 text-left whitespace-normal sm:flex sm:items-center sm:gap-4 sm:p-5 ${metric.surface}`}

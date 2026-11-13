@@ -2,7 +2,9 @@
  * All bypasses are visual fixtures, never payment/order/visit authority.
  * See AGENTS.md: Customer ordering design phase.
  */
-export const customerDesignPreview = true;
+import { previewMode } from "../../lib/deployment-mode";
+
+export const customerDesignPreview = previewMode;
 
 export const customerDesignCart = { "paneer-tikka": 1, "fresh-lime-soda": 1 };
 

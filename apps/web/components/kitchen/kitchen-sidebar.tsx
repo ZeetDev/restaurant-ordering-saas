@@ -1,7 +1,5 @@
 "use client";
 
-import Link from "next/link";
-
 import {
   IconAdjustments,
   IconChefHat,
@@ -15,6 +13,9 @@ import {
 import { Button } from "@workspace/ui/components/button";
 import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 import type { CSSProperties } from "react";
+
+import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
+import { CombinedWorkspaceLink } from "@/components/service/workspace-preference";
 
 import { getKitchenPage, kitchenNavigation, kitchenStationPreview } from "@/data/static/kitchen";
 
@@ -142,6 +143,8 @@ export function KitchenSidebar({
           </TabsList>
         </Tabs>
       </nav>
+
+      <CombinedWorkspaceLink memberId="kiran-kitchen" onNavigate={onNavigate} />
 
       <div className="space-y-3 border-t border-sidebar-border pt-4">
         <Link

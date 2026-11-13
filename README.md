@@ -1,5 +1,11 @@
 # Restaurant Ordering SaaS — Monorepo Guide
 
+Live mode is the default. See [production integration status](docs/production-launch.md)
+before deployment: real authentication and restaurant setup require Supabase
+configuration and staging verification; restaurant operations and online UPI are
+not enabled. For isolated design work, set `NEXT_PUBLIC_APP_MODE=preview` in
+`apps/web/.env.local` and restart/rebuild. Use `pnpm test:preview` for fixture tests.
+
 > Team guide for working with our Turborepo + pnpm + Next.js + shadcn/ui monorepo.
 >
 > This document is intentionally beginner-friendly. Read it once before making structural changes to the repository.

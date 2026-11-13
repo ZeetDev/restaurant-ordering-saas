@@ -1,0 +1,574 @@
+"use client";
+
+import { useActionState, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+
+import { IconArrowRight, IconMail, IconShieldLock } from "@tabler/icons-react";
+import { Button } from "@workspace/ui/components/button";
+import { FormValidationSummary } from "@workspace/ui/components/form-validation-summary";
+import { Input } from "@workspace/ui/components/input";
+import { Notice } from "@workspace/ui/components/notice";
+import { PasswordInput } from "@workspace/ui/components/password-input";
+
+import {
+  forgotPasswordAction,
+  googleSignInAction,
+  resendVerificationAction,
+  signInAction,
+  signUpAction,
+  updatePasswordAction,
+} from "@/lib/auth/actions";
+import type { AuthActionState } from "@/lib/auth/types";
+
+import { AuthActionError, AuthField, fieldDescription } from "./auth-field";
+import { AuthBackLink, AuthHeading } from "./auth-shell";
+
+type LiveAuthProps = { configured?: boolean; message?: string };
+type AuthAction = (state: AuthActionState, data: FormData) => Promise<AuthActionState>;
+const initialState: AuthActionState = { submission: 0 };
+const authLinkClass =
+  "inline-flex min-h-11 items-center rounded-control px-2 font-semibold text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring";
+
+function useLiveAuth(action: AuthAction) {
+  const [state, submit, pending] = useActionState(action, initialState);
+  const [googleState, googleSubmit, googlePending] = useActionState(
+    googleSignInAction,
+    initialState,
+  );
+  return { state, submit, pending, googleState, googleSubmit, googlePending };
+}
+
+function GoogleButtonForm({
+  action,
+  state,
+  pending,
+  disabled,
+}: {
+  action: (data: FormData) => void;
+  state: AuthActionState;
+  pending: boolean;
+  disabled: boolean;
+}) {
+  return (
+    <form action={action}>
+      <AuthActionError key={state.submission} message={state.message ?? ""} />
+      <Button
+        type="submit"
+        variant="outline"
+        size="xl"
+        className="w-full border-[#747775] bg-white text-[#1f1f1f] hover:border-[#747775] hover:bg-[#f2f2f2]"
+        disabled={disabled}
+        isLoading={pending}
+        loadingText="Opening Google"
+      >
+        <Image src="/images/auth/google-g.png" width={20} height={20} alt="" className="size-5" />
+        Continue with Google
+      </Button>
+    </form>
+  );
+}
+
+function EmailDivider() {
+  return (
+    <div className="my-6 flex items-center gap-4 text-caption text-muted-foreground">
+      <span aria-hidden="true" className="h-px flex-1 bg-border" />
+      <span>Or continue with email</span>
+      <span aria-hidden="true" className="h-px flex-1 bg-border" />
+    </div>
+  );
+}
+
+export function LiveAuthUnavailable({ message }: { message?: string }) {
+  return (
+    <Notice
+      tone="warning"
+      role="status"
+      title="Account access is temporarily unavailable"
+      className="mb-6"
+    >
+      {message || "We can’t connect to account services right now. Please try again later."}
+    </Notice>
+  );
+}
+
+function ActionFeedback({ state, message }: { state: AuthActionState; message?: string }) {
+  if (state.success && state.message)
+    return (
+      <Notice key={state.submission} tone="success" role="status" className="mb-5">
+        {state.message}
+      </Notice>
+    );
+  return <AuthActionError key={state.submission} message={state.message ?? message ?? ""} />;
+}
+
+export function LiveSignInForm({ configured = true, message }: LiveAuthProps) {
+  const auth = useLiveAuth(signInAction);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [caps, setCaps] = useState(false);
+  const busy = auth.pending || auth.googlePending;
+  const errors = auth.state.errors ?? {};
+  return (
+    <>
+      <AuthHeading
+        title="Welcome back"
+        description="Sign in to your restaurant. Your account opens the workspace assigned to you."
+      />
+      {!configured && <LiveAuthUnavailable />}
+      <GoogleButtonForm
+        action={auth.googleSubmit}
+        state={auth.googleState}
+        pending={auth.googlePending}
+        disabled={!configured || busy}
+      />
+      <EmailDivider />
+      <ActionFeedback state={auth.state} message={message} />
+      <form action={auth.submit} noValidate className="grid gap-5">
+        <FormValidationSummary
+          errors={errors}
+          prefix="live-sign-in"
+          submission={auth.state.submission ?? 0}
+        />
+        <AuthField id="live-sign-in-email" label="Email address" error={errors.email}>
+          <Input
+            id="live-sign-in-email"
+            name="email"
+            type="email"
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            required
+            maxLength={120}
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            disabled={!configured || busy}
+            aria-invalid={!!errors.email}
+            aria-describedby={fieldDescription("live-sign-in-email", errors.email)}
+          />
+        </AuthField>
+        <AuthField id="live-sign-in-password" label="Password" error={errors.password}>
+          <PasswordInput
+            id="live-sign-in-password"
+            name="password"
+            autoComplete="current-password"
+            required
+            maxLength={128}
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            onKeyUp={(event) => setCaps(event.getModifierState("CapsLock"))}
+            onBlur={() => setCaps(false)}
+            disabled={!configured || busy}
+            aria-invalid={!!errors.password}
+            aria-describedby={fieldDescription("live-sign-in-password", errors.password)}
+          />
+        </AuthField>
+        {caps && (
+          <p className="text-caption text-restaurant-warning-ink" role="status">
+            Caps Lock is on.
+          </p>
+        )}
+        <div className="-mt-2 flex justify-end">
+          <Link className={authLinkClass} href="/forgot-password">
+            Forgot password?
+          </Link>
+        </div>
+        <Button
+          type="submit"
+          size="xl"
+          className="w-full"
+          disabled={!configured || auth.googlePending}
+          isLoading={auth.pending}
+          loadingText="Signing in"
+        >
+          Sign in to workspace
+          <IconArrowRight aria-hidden="true" />
+        </Button>
+      </form>
+      <p className="mt-6 text-body text-muted-foreground">
+        Opening a new restaurant?{" "}
+        <Link href="/sign-up" className={authLinkClass}>
+          Create owner account
+        </Link>
+      </p>
+      <p className="mt-5 flex items-start gap-2 text-xs/5 text-muted-foreground">
+        <IconShieldLock aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+        Use the email address on your restaurant account. Guests don’t need an account.
+      </p>
+    </>
+  );
+}
+
+export function LiveSignUpForm({ configured = true, message }: LiveAuthProps) {
+  const auth = useLiveAuth(signUpAction);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmation, setConfirmation] = useState("");
+  const busy = auth.pending || auth.googlePending;
+  const errors = auth.state.errors ?? {};
+  if (auth.state.success)
+    return (
+      <>
+        <span className="mb-6 grid size-14 place-items-center rounded-full bg-secondary text-primary">
+          <IconMail aria-hidden="true" className="size-7" />
+        </span>
+        <AuthHeading
+          title="Check your email"
+          description="Follow the verification link to continue to your restaurant setup."
+        />
+        <Notice tone="info" role="status">
+          {auth.state.message ||
+            "If this address can be registered, we’ll send a verification link. Check your inbox and spam folder."}
+        </Notice>
+        <p className="mt-5 text-body text-muted-foreground">
+          Already have an account?{" "}
+          <Link href="/sign-in" className={authLinkClass}>
+            Sign in
+          </Link>
+        </p>
+        <p className="mt-4">
+          <a href="/sign-up" className={authLinkClass}>
+            Use another email
+          </a>
+        </p>
+      </>
+    );
+  return (
+    <>
+      <AuthHeading
+        title="Create your owner account"
+        description="Start with your account, then add your restaurant, menu and tables."
+      />
+      {!configured && <LiveAuthUnavailable />}
+      <GoogleButtonForm
+        action={auth.googleSubmit}
+        state={auth.googleState}
+        pending={auth.googlePending}
+        disabled={!configured || busy}
+      />
+      <EmailDivider />
+      <ActionFeedback state={auth.state} message={message} />
+      <form action={auth.submit} noValidate className="grid gap-5">
+        <FormValidationSummary
+          errors={errors}
+          prefix="live-sign-up"
+          submission={auth.state.submission ?? 0}
+        />
+        <AuthField id="live-sign-up-name" label="Your full name" error={errors.name}>
+          <Input
+            id="live-sign-up-name"
+            name="name"
+            autoComplete="name"
+            required
+            maxLength={80}
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            disabled={!configured || busy}
+            aria-invalid={!!errors.name}
+            aria-describedby={fieldDescription("live-sign-up-name", errors.name)}
+          />
+        </AuthField>
+        <AuthField id="live-sign-up-email" label="Email address" error={errors.email}>
+          <Input
+            id="live-sign-up-email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            autoCapitalize="none"
+            spellCheck={false}
+            required
+            maxLength={120}
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            disabled={!configured || busy}
+            aria-invalid={!!errors.email}
+            aria-describedby={fieldDescription("live-sign-up-email", errors.email)}
+          />
+        </AuthField>
+        <AuthField
+          id="live-sign-up-password"
+          label="Password"
+          error={errors.password}
+          hint="Use 12–128 characters, with at least one letter and one number."
+        >
+          <PasswordInput
+            id="live-sign-up-password"
+            name="password"
+            autoComplete="new-password"
+            required
+            minLength={12}
+            maxLength={128}
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            disabled={!configured || busy}
+            aria-invalid={!!errors.password}
+            aria-describedby={fieldDescription("live-sign-up-password", errors.password, true)}
+          />
+        </AuthField>
+        <AuthField
+          id="live-sign-up-confirmation"
+          label="Confirm password"
+          error={errors.confirmation}
+        >
+          <PasswordInput
+            id="live-sign-up-confirmation"
+            name="confirmation"
+            visibilityLabel="password confirmation"
+            autoComplete="new-password"
+            required
+            maxLength={128}
+            value={confirmation}
+            onChange={(event) => setConfirmation(event.target.value)}
+            disabled={!configured || busy}
+            aria-invalid={!!errors.confirmation}
+            aria-describedby={fieldDescription("live-sign-up-confirmation", errors.confirmation)}
+          />
+        </AuthField>
+        <Button
+          type="submit"
+          size="xl"
+          className="w-full"
+          disabled={!configured || auth.googlePending}
+          isLoading={auth.pending}
+          loadingText="Creating account"
+        >
+          Create owner account
+          <IconArrowRight aria-hidden="true" />
+        </Button>
+      </form>
+      <p className="mt-6 text-body text-muted-foreground">
+        Already registered?{" "}
+        <Link href="/sign-in" className={authLinkClass}>
+          Sign in
+        </Link>
+      </p>
+    </>
+  );
+}
+
+export function LiveForgotPasswordForm({ configured = true, message }: LiveAuthProps) {
+  const [state, submit, pending] = useActionState(forgotPasswordAction, initialState);
+  const [email, setEmail] = useState("");
+  const errors = state.errors ?? {};
+  return (
+    <>
+      <AuthBackLink />
+      <AuthHeading
+        title={state.success ? "Check your email" : "Reset your password"}
+        description={
+          state.success
+            ? "If an account matches this address, you’ll receive a password reset link."
+            : "Enter your account email and we’ll send you a link to choose a new password."
+        }
+      />
+      {!configured && <LiveAuthUnavailable />}
+      <ActionFeedback state={state} message={message} />
+      {!state.success && (
+        <form action={submit} noValidate className="grid gap-5">
+          <FormValidationSummary
+            errors={errors}
+            prefix="live-recovery"
+            submission={state.submission ?? 0}
+          />
+          <AuthField id="live-recovery-email" label="Email address" error={errors.email}>
+            <Input
+              id="live-recovery-email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              autoCapitalize="none"
+              spellCheck={false}
+              required
+              maxLength={120}
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              disabled={!configured || pending}
+              aria-invalid={!!errors.email}
+              aria-describedby={fieldDescription("live-recovery-email", errors.email)}
+            />
+          </AuthField>
+          <Button
+            type="submit"
+            size="xl"
+            className="w-full"
+            disabled={!configured}
+            isLoading={pending}
+            loadingText="Requesting reset link"
+          >
+            Send reset link
+            <IconArrowRight aria-hidden="true" />
+          </Button>
+        </form>
+      )}
+      {state.success && (
+        <p className="mt-5 text-body text-muted-foreground">
+          Check your spam folder too. Use the most recent link, and open it in the browser where you
+          want to sign in.
+        </p>
+      )}
+    </>
+  );
+}
+
+export function LiveResetPasswordForm({
+  configured = true,
+  message,
+  sessionReady = true,
+}: LiveAuthProps & { sessionReady?: boolean }) {
+  const [state, submit, pending] = useActionState(updatePasswordAction, initialState);
+  const [password, setPassword] = useState("");
+  const [confirmation, setConfirmation] = useState("");
+  const errors = state.errors ?? {};
+  const unavailable = !configured || !sessionReady;
+  return (
+    <>
+      <AuthHeading
+        title={state.success ? "Password updated" : "Choose a new password"}
+        description={
+          state.success
+            ? "Your account password has been changed. Sign in with your new password to continue."
+            : "Use a new password that you don’t use for other accounts."
+        }
+      />
+      {!configured && <LiveAuthUnavailable />}
+      {!sessionReady && (
+        <Notice tone="warning" title="Open a current reset link" className="mb-5">
+          This reset link is unavailable or has expired. Request a new link to continue.
+          <Link href="/forgot-password" className={authLinkClass}>
+            Request a reset link
+          </Link>
+        </Notice>
+      )}
+      <ActionFeedback state={state} message={message} />
+      {state.success ? (
+        <Button className="w-full" nativeButton={false} render={<Link href="/sign-in" />}>
+          Back to sign in
+        </Button>
+      ) : (
+        <form action={submit} noValidate className="grid gap-5">
+          <FormValidationSummary
+            errors={errors}
+            prefix="live-reset"
+            submission={state.submission ?? 0}
+          />
+          <AuthField
+            id="live-reset-password"
+            label="New password"
+            error={errors.password}
+            hint="Use 12–128 characters, with at least one letter and one number."
+          >
+            <PasswordInput
+              id="live-reset-password"
+              name="password"
+              autoComplete="new-password"
+              required
+              minLength={12}
+              maxLength={128}
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              disabled={unavailable || pending}
+              aria-invalid={!!errors.password}
+              aria-describedby={fieldDescription("live-reset-password", errors.password, true)}
+            />
+          </AuthField>
+          <AuthField
+            id="live-reset-confirmation"
+            label="Confirm new password"
+            error={errors.confirmation}
+          >
+            <PasswordInput
+              id="live-reset-confirmation"
+              name="confirmation"
+              visibilityLabel="password confirmation"
+              autoComplete="new-password"
+              required
+              maxLength={128}
+              value={confirmation}
+              onChange={(event) => setConfirmation(event.target.value)}
+              disabled={unavailable || pending}
+              aria-invalid={!!errors.confirmation}
+              aria-describedby={fieldDescription("live-reset-confirmation", errors.confirmation)}
+            />
+          </AuthField>
+          <Button
+            type="submit"
+            size="xl"
+            className="w-full"
+            disabled={unavailable}
+            isLoading={pending}
+            loadingText="Updating password"
+          >
+            Update password
+            <IconArrowRight aria-hidden="true" />
+          </Button>
+        </form>
+      )}
+      {!state.success && (
+        <p className="mt-5">
+          <Link href="/sign-in" className={authLinkClass}>
+            Back to sign in
+          </Link>
+        </p>
+      )}
+    </>
+  );
+}
+
+export function LiveVerifyEmailForm({ configured = true, message }: LiveAuthProps) {
+  const [state, submit, pending] = useActionState(resendVerificationAction, initialState);
+  const [email, setEmail] = useState("");
+  const errors = state.errors ?? {};
+  return (
+    <>
+      <AuthBackLink />
+      <AuthHeading
+        title="Verify your email"
+        description="Open the latest confirmation link in your email to finish account verification. Need another link? Enter the email you registered with."
+      />
+      {!configured && <LiveAuthUnavailable />}
+      <ActionFeedback state={state} message={message} />
+      <form action={submit} noValidate className="grid gap-5">
+        <FormValidationSummary
+          errors={errors}
+          prefix="live-verify"
+          submission={state.submission ?? 0}
+        />
+        <AuthField id="live-verify-email" label="Email address" error={errors.email}>
+          <Input
+            id="live-verify-email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            autoCapitalize="none"
+            spellCheck={false}
+            required
+            maxLength={120}
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            disabled={!configured || pending}
+            aria-invalid={!!errors.email}
+            aria-describedby={fieldDescription("live-verify-email", errors.email)}
+          />
+        </AuthField>
+        <Button
+          type="submit"
+          size="xl"
+          className="w-full"
+          disabled={!configured}
+          isLoading={pending}
+          loadingText="Requesting verification email"
+        >
+          Send verification email
+          <IconArrowRight aria-hidden="true" />
+        </Button>
+      </form>
+      <p className="mt-5 text-body text-muted-foreground">
+        Check your spam folder and use the most recent email. Already verified?{" "}
+        <Link href="/sign-in" className={authLinkClass}>
+          Sign in
+        </Link>
+      </p>
+    </>
+  );
+}

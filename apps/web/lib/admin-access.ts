@@ -1,4 +1,8 @@
-import type { AdminStaffDraft, AdminStaffMember } from "../data/static/admin-staff";
+import type {
+  AdminStaffDraft,
+  AdminStaffMember,
+  ServiceResponsibility,
+} from "../data/static/admin-staff";
 // @ts-expect-error Native Node tests load TypeScript source directly.
 import * as staffFixtures from "../data/static/admin-staff.ts";
 import type { FloorTable } from "../data/static/floor-staff-dashboard";
@@ -6,6 +10,17 @@ import type { FloorTable } from "../data/static/floor-staff-dashboard";
 import type { RestaurantPreviewState } from "./restaurant-preview-model";
 
 const { adminCurrentStaffId, adminStaffOutlet, adminStaffRoles } = staffFixtures;
+
+/** Canonical duties, independent of a person's workspace-layout preference. */
+export function effectiveStaffResponsibilities(
+  member: Pick<AdminStaffDraft, "role" | "responsibilities">,
+): ServiceResponsibility[] {
+  const order: ServiceResponsibility[] = ["kitchen", "floor", "cashier"];
+  if (member.role === "owner") return order;
+  const assigned =
+    member.responsibilities ?? (member.role === "manager" ? ["floor", "cashier"] : [member.role]);
+  return order.filter((responsibility) => assigned.includes(responsibility));
+}
 
 export function staffContactKey(value: string) {
   const clean = value.trim();
@@ -35,6 +50,23 @@ export function validateStaffDraft(
   if (!adminStaffRoles.some((role: { value: string }) => role.value === draft.role))
     errors.role = "Choose a primary role.";
   if (draft.outlet !== adminStaffOutlet) errors.outlet = "Choose Main Outlet.";
+  if (draft.responsibilities !== undefined) {
+    const duties = draft.responsibilities;
+    if (
+      !Array.isArray(duties) ||
+      duties.length > 3 ||
+      new Set(duties).size !== duties.length ||
+      duties.some((duty) => !["kitchen", "floor", "cashier"].includes(duty))
+    )
+      errors.responsibilities = "Choose each service responsibility at most once.";
+    else if (
+      ["kitchen", "floor", "cashier"].includes(draft.role) &&
+      !duties.includes(draft.role as ServiceResponsibility)
+    )
+      errors.responsibilities = "Keep the primary role’s service responsibility selected.";
+    else if (draft.role === "owner" && duties.length !== 3)
+      errors.responsibilities = "The Owner keeps all service responsibilities.";
+  }
   return errors;
 }
 
@@ -64,6 +96,9 @@ export function saveStaffMember(
     throw new Error("This preview supports up to 100 staff accounts.");
   const saved: AdminStaffMember = {
     ...draft,
+    ...(draft.responsibilities !== undefined
+      ? { responsibilities: effectiveStaffResponsibilities(draft) }
+      : {}),
     name: draft.name.trim(),
     contact: draft.contact.trim(),
     revision: expectedRevision + 1,

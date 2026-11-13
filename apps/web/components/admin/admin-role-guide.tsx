@@ -1,18 +1,39 @@
 "use client";
 
-import Link from "next/link";
-
 import { IconArrowUpRight, IconCheck, IconMinus } from "@tabler/icons-react";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import { Notice } from "@workspace/ui/components/notice";
 
-import { type AdminStaffRole, adminStaffRoles } from "@/data/static/admin-staff";
+import { effectiveStaffResponsibilities } from "@/lib/admin-access";
+
+import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
+
+import {
+  type AdminStaffRole,
+  adminStaffRoles,
+  type ServiceResponsibility,
+  staffServiceResponsibilities,
+} from "@/data/static/admin-staff";
 
 import { AdminPanelHeading } from "./admin-ui";
 
-export function AdminRoleGuide({ role }: { role: AdminStaffRole }) {
+export function AdminRoleGuide({
+  role,
+  responsibilities,
+}: {
+  role: AdminStaffRole;
+  responsibilities?: ServiceResponsibility[];
+}) {
   const selected = adminStaffRoles.find((entry) => entry.value === role)!;
+  const duties = effectiveStaffResponsibilities({ role, responsibilities });
+  const restrictions = selected.restricted.filter(
+    (label) =>
+      !(
+        (/Payment settlement|Recording payments/.test(label) && duties.includes("cashier")) ||
+        (/Kitchen preparation/.test(label) && duties.includes("kitchen"))
+      ),
+  );
   return (
     <>
       <AdminPanelHeading
@@ -32,7 +53,7 @@ export function AdminRoleGuide({ role }: { role: AdminStaffRole }) {
           Open dashboard preview <IconArrowUpRight aria-hidden="true" />
         </Button>
       </div>
-      <h3 className="mt-6 text-label font-semibold">Can access</h3>
+      <h3 className="mt-6 text-label font-semibold">Primary role includes</h3>
       <ul className="mt-3 grid gap-3">
         {selected.allowed.map((label) => (
           <li key={label} className="flex gap-2 text-body">
@@ -41,9 +62,26 @@ export function AdminRoleGuide({ role }: { role: AdminStaffRole }) {
           </li>
         ))}
       </ul>
-      <h3 className="mt-6 text-label font-semibold">Outside this role</h3>
+      <h3 className="mt-6 text-label font-semibold">Combined service access</h3>
       <ul className="mt-3 grid gap-3">
-        {selected.restricted.map((label) => (
+        {staffServiceResponsibilities
+          .filter((duty) => duties.includes(duty.value))
+          .map((duty) => (
+            <li key={duty.value} className="flex gap-2 text-body">
+              <IconCheck
+                aria-hidden="true"
+                className="size-5 shrink-0 text-restaurant-success-ink"
+              />
+              <span>
+                <span className="font-semibold">{duty.label}: </span>
+                {duty.description}
+              </span>
+            </li>
+          ))}
+      </ul>
+      <h3 className="mt-6 text-label font-semibold">Outside assigned access</h3>
+      <ul className="mt-3 grid gap-3">
+        {restrictions.map((label) => (
           <li key={label} className="flex gap-2 text-body text-muted-foreground">
             <IconMinus aria-hidden="true" className="size-5 shrink-0" />
             {label}

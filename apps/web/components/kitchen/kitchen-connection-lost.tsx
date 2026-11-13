@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Link from "next/link";
 
 import {
   IconAlertCircle,
@@ -19,6 +18,7 @@ import { SlidingNumber } from "@workspace/ui/components/sliding-number";
 import { kitchenLane, kitchenNeedsAttention } from "@/lib/kitchen-queue";
 
 import { PreviewReference } from "@/components/preview-reference";
+import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
 
 import { kitchenConnectionPreview } from "@/data/static/kitchen-settings";
 

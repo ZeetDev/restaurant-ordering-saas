@@ -21,7 +21,7 @@ export function PasswordInput({
         type="button"
         variant="ghost"
         size="icon-sm"
-        className="absolute top-1/2 right-1 -translate-y-1/2 active:not-aria-[haspopup]:-translate-y-1/2"
+        className="absolute top-1/2 right-1 -translate-y-1/2 active:not-aria-[haspopup]:-translate-y-1/2 disabled:-translate-y-1/2"
         aria-label={`${visible ? "Hide" : "Show"} ${visibilityLabel}`}
         aria-pressed={visible}
         disabled={props.disabled}

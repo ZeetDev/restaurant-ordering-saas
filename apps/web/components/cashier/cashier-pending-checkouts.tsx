@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useContext, useState } from "react";
 import Link from "next/link";
 
 import { IconAlertCircle } from "@tabler/icons-react";
@@ -20,10 +20,16 @@ import { StatusBadge } from "@workspace/ui/components/status-badge";
 import { restaurantPreview } from "@/lib/restaurant-preview";
 import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
 
+import { useDedicatedActor } from "@/components/service/dedicated-workspace-boundary";
+import { OperationNavigation } from "@/components/service/operation-navigation";
+
 import { CashierValue } from "./cashier-value";
 import styles from "./cashier-workspace.module.css";
 
 export function CashierPendingCheckouts() {
+  const combinedActor = useContext(OperationNavigation);
+  const dedicatedActor = useDedicatedActor();
+  const actorId = combinedActor ?? dedicatedActor;
   const shared = useRestaurantPreview();
   const [selection, setSelection] = useState<{ checkoutId: string; visitId: string } | null>(null);
   const [verified, setVerified] = useState(false);
@@ -45,12 +51,15 @@ export function CashierPendingCheckouts() {
     if (!selected || !active || !verified || selectedPaid) return;
     setError("");
     try {
-      restaurantPreview.dispatch({
-        type: "resolveAbandonedCheckout",
-        checkoutId: selected.checkoutId,
-        visitId: selected.visitId,
-        noPaymentReceived: true,
-      });
+      restaurantPreview.dispatch(
+        {
+          type: "resolveAbandonedCheckout",
+          checkoutId: selected.checkoutId,
+          visitId: selected.visitId,
+          noPaymentReceived: true,
+        },
+        actorId ? { actorId, responsibility: "cashier" } : undefined,
+      );
       setSelection(null);
       setVerified(false);
     } catch (cause) {

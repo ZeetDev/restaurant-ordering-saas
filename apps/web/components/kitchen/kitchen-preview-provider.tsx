@@ -45,7 +45,13 @@ type KitchenPreview = KitchenPreviewState & {
 };
 const KitchenPreviewContext = createContext<KitchenPreview | null>(null);
 
-export function KitchenPreviewProvider({ children }: { children: ReactNode }) {
+export function KitchenPreviewProvider({
+  children,
+  actorId,
+}: {
+  children: ReactNode;
+  actorId?: string;
+}) {
   const pathname = usePathname();
   const shared = useRestaurantPreview();
   const tickets = useMemo(() => previewKitchenTickets(shared), [shared]);
@@ -77,7 +83,10 @@ export function KitchenPreviewProvider({ children }: { children: ReactNode }) {
     try {
       if (!workspaceActive)
         throw new Error("Reconnect or unlock the preview station before changing kitchen data.");
-      restaurantPreview.dispatch(command);
+      restaurantPreview.dispatch(
+        command,
+        actorId ? { actorId, responsibility: "kitchen" } : undefined,
+      );
       setActionError(null);
       return null;
     } catch (cause) {
@@ -113,7 +122,7 @@ export function KitchenPreviewProvider({ children }: { children: ReactNode }) {
       }}
     >
       <ActivityProvider
-        scope={`preview:spice-garden:demo-kitchen:kitchen:main-outlet:kitchen-a:queue-v1:${shared.epoch}`}
+        scope={`preview:spice-garden:${actorId ?? "demo-kitchen"}:kitchen:main-outlet:kitchen-a:queue-v1:${shared.epoch}`}
         events={[
           ...kitchenQueueActivity(
             tickets.filter(

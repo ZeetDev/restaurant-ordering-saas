@@ -3,7 +3,9 @@ import type { AdminStaffMember } from "../data/static/admin-staff";
 import { authDemoPassword } from "../data/static/auth.ts";
 
 // @ts-expect-error Native Node tests load TypeScript source directly.
-import { staffContactKey, validateStaffDraft } from "./admin-access.ts";
+import * as access from "./admin-access.ts";
+
+const { effectiveStaffResponsibilities, staffContactKey, validateStaffDraft } = access;
 
 export type PreviewAuthLink = {
   token: string;
@@ -12,6 +14,7 @@ export type PreviewAuthLink = {
   contact: string;
   role: AdminStaffMember["role"];
   outlet: string;
+  responsibilities?: AdminStaffMember["responsibilities"];
   createdAt: number;
   expiresAt: number;
   status: "pending" | "used" | "revoked";
@@ -103,7 +106,9 @@ export function inspectAuthLink(
   if (
     staffContactKey(member.contact) !== staffContactKey(link.contact) ||
     member.role !== link.role ||
-    member.outlet !== link.outlet
+    member.outlet !== link.outlet ||
+    JSON.stringify(effectiveStaffResponsibilities(member)) !==
+      JSON.stringify(effectiveStaffResponsibilities(link))
   )
     return { link, member, issue: "changed" };
   if (!Number.isFinite(at) || at >= link.expiresAt) return { link, member, issue: "expired" };
@@ -142,6 +147,7 @@ export function generateAuthLink<T extends AuthPreviewState>(
     contact: member.contact,
     role: member.role,
     outlet: member.outlet,
+    responsibilities: effectiveStaffResponsibilities(member),
     createdAt: input.at,
     expiresAt: input.at + (input.kind === "invite" ? 24 * 60 * 60_000 : 30 * 60_000),
     status: "pending",

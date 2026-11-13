@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 
 import {
   IconAlertCircle,
@@ -22,6 +21,8 @@ import { Pagination, PaginationContent, PaginationItem } from "@workspace/ui/com
 
 import { cashierCollectionTotals, cashierHistoryCsv } from "@/lib/cashier-history";
 import { cashierReceiptPreparationLines } from "@/lib/cashier-receipts";
+
+import Link from "@/components/service/operation-navigation";
 
 import { type CashierReceipt, cashierSnapshotDate } from "@/data/static/cashier-history";
 

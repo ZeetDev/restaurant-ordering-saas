@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 
 import {
   IconArrowLeft,
@@ -53,6 +52,8 @@ import {
 } from "@/lib/floor-manual-order";
 import { configuredItemId, itemConfiguration, resolveMenuItem } from "@/lib/menu-options";
 import { orderPricing, orderTaxLabel } from "@/lib/order-pricing";
+
+import Link from "@/components/service/operation-navigation";
 
 import type { FloorOrder } from "@/data/static/floor-staff-dashboard";
 

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 
 import { IconInfoCircle, IconPencil, IconPlus, IconPrinter, IconQrcode } from "@tabler/icons-react";
 import { ActivityRecord, useActivity, useActivityOpened } from "@workspace/ui/components/activity";
@@ -16,6 +15,8 @@ import { Surface } from "@workspace/ui/components/surface";
 import { tableName } from "@/lib/admin-access";
 import { tableQrPath } from "@/lib/admin-setup";
 import { useRestaurantPreview, useRestaurantPreviewReady } from "@/lib/use-restaurant-preview";
+
+import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
 
 import { adminTableAreas } from "@/data/static/admin-setup";
 

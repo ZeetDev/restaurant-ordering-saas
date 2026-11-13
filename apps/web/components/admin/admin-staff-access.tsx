@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 
 import { IconArrowLeft, IconCheck, IconKey, IconLink, IconShieldLock } from "@tabler/icons-react";
 import { useActivity, useActivityOpened } from "@workspace/ui/components/activity";
@@ -16,6 +15,7 @@ import { restaurantPreview } from "@/lib/restaurant-preview";
 import { useRestaurantPreview, useRestaurantPreviewReady } from "@/lib/use-restaurant-preview";
 
 import { AuthLinkTools } from "@/components/auth/auth-link-tools";
+import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
 
 import { adminStaffRoles } from "@/data/static/admin-staff";
 import { previewRestaurant } from "@/data/static/restaurant-preview";

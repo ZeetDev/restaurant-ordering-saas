@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
-
 import { IconArrowRight } from "@tabler/icons-react";
 import { useActivity } from "@workspace/ui/components/activity";
 import { Badge } from "@workspace/ui/components/badge";
 import { buttonVariants } from "@workspace/ui/components/button";
 import type { MouseEventHandler } from "react";
+
+import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
 
 import type { FloorTable } from "@/data/static/floor-staff-dashboard";
 

@@ -1,9 +1,9 @@
-import Link from "next/link";
-
 import { IconArrowLeft } from "@tabler/icons-react";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import { Surface } from "@workspace/ui/components/surface";
+
+import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
 
 import { type AdminPage, adminWorkspacePreview } from "@/data/static/admin";
 

@@ -1,13 +1,13 @@
 "use client";
 
-import Link from "next/link";
-
 import { IconClockHour3, IconReceipt, IconTicket } from "@tabler/icons-react";
 import { Badge } from "@workspace/ui/components/badge";
 import { SlidingNumber } from "@workspace/ui/components/sliding-number";
 import { StaffClock } from "@workspace/ui/components/staff-clock";
 import { StaffHeader } from "@workspace/ui/components/staff-header";
 import type { ReactNode } from "react";
+
+import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
 
 import { CashierActivityBadge } from "./cashier-activity";
 import { useCashierPreview } from "./cashier-preview-provider";

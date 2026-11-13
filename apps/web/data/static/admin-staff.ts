@@ -1,4 +1,27 @@
 export type AdminStaffRole = "kitchen" | "floor" | "cashier" | "manager" | "owner";
+export type ServiceResponsibility = "kitchen" | "floor" | "cashier";
+
+export const staffServiceResponsibilities: {
+  value: ServiceResponsibility;
+  label: string;
+  description: string;
+}[] = [
+  {
+    value: "kitchen",
+    label: "Kitchen",
+    description: "Accept and prepare orders; update availability.",
+  },
+  {
+    value: "floor",
+    label: "Floor service",
+    description: "Manage visits, guest requests, manual orders and serving.",
+  },
+  {
+    value: "cashier",
+    label: "Cashier",
+    description: "Review bills, verify payments and close visits.",
+  },
+];
 export type AdminStaffDraft = {
   id: string;
   name: string;
@@ -6,6 +29,8 @@ export type AdminStaffDraft = {
   role: AdminStaffRole;
   outlet: string;
   active: boolean;
+  /** Optional additional duties for the browser-local combined service preview. */
+  responsibilities?: ServiceResponsibility[];
 };
 export type AdminStaffMember = AdminStaffDraft & {
   /** Browser-local setup progress only; never an authorization claim. */

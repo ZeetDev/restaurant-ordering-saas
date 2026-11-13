@@ -11,6 +11,8 @@ import { adminActivity } from "@/lib/admin-activity";
 import type { AdminImportRow } from "@/lib/admin-setup";
 import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
 
+import { useDedicatedActor } from "@/components/service/dedicated-workspace-boundary";
+
 import type { AdminSetupDrafts, AdminSetupKind } from "@/data/static/admin-configuration";
 import type { AdminMenuDraft } from "@/data/static/admin-menu";
 import {
@@ -71,6 +73,7 @@ type AdminEdits = {
 const AdminEditsContext = createContext<AdminEdits | null>(null);
 
 export function AdminPreviewProvider({ children }: { children: ReactNode }) {
+  const actorId = useDedicatedActor();
   const state = useRestaurantPreview();
   const events = useMemo(() => adminActivity(state), [state]);
   const [edits, setEdits] = useState<AdminEdits["edits"]>({});
@@ -107,7 +110,14 @@ export function AdminPreviewProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("beforeunload", protect);
   }, [hasEdits]);
   return (
-    <ActivityProvider scope="preview:spice-garden:main-outlet:admin:aarav-demo" events={events}>
+    <ActivityProvider
+      scope={
+        actorId
+          ? `preview:spice-garden:main-outlet:admin:${actorId}:${state.epoch}`
+          : "preview:spice-garden:main-outlet:admin:aarav-demo"
+      }
+      events={events}
+    >
       <AdminEditsContext.Provider
         value={{
           setupEdits,

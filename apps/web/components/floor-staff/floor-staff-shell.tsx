@@ -26,14 +26,16 @@ import {
 } from "@/components/floor-staff/floor-staff-preview-provider";
 import { FloorStaffSidebar } from "@/components/floor-staff/floor-staff-sidebar";
 import { RestaurantRoleAlerts } from "@/components/restaurant-role-alerts";
+import { useDedicatedActor } from "@/components/service/dedicated-workspace-boundary";
 
 import { floorStaffHeaderPreview, floorStaffNavigation } from "@/data/static/floor-staff";
 
 import { FloorActivityBadge } from "./floor-staff-activity";
 
 export function FloorStaffShell({ children }: { children: ReactNode }) {
+  const actorId = useDedicatedActor();
   return (
-    <FloorStaffPreviewProvider>
+    <FloorStaffPreviewProvider actorId={actorId}>
       <FloorStaffShellContent>{children}</FloorStaffShellContent>
     </FloorStaffPreviewProvider>
   );

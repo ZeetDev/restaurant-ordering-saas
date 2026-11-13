@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Link from "next/link";
 
 import {
   IconAlertCircle,
@@ -18,6 +17,7 @@ import { Notice } from "@workspace/ui/components/notice";
 import { kitchenNeedsAttention } from "@/lib/kitchen-queue";
 
 import { PreviewReference } from "@/components/preview-reference";
+import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
 
 import { kitchenOrderContextPreview } from "@/data/static/kitchen-menu";
 import type { KitchenStatus, KitchenTicket } from "@/data/static/kitchen-queue";

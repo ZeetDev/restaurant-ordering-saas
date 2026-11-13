@@ -4,10 +4,15 @@ import { ActivityBadge, ActivityProvider, useActivity } from "@workspace/ui/comp
 import type { ReactNode } from "react";
 
 import { cashierReceiptActivityRevision } from "@/lib/cashier-history";
+import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
+
+import { useDedicatedActor } from "@/components/service/dedicated-workspace-boundary";
 
 import { useCashierPreview } from "./cashier-preview-provider";
 
 export function CashierActivityProvider({ children }: { children: ReactNode }) {
+  const actorId = useDedicatedActor();
+  const { epoch } = useRestaurantPreview();
   const { revisions, history, settlements, bills, openVisits, tokens } = useCashierPreview();
   const cashierPreviewActivity = [...bills, ...openVisits, ...tokens].map((record) => ({
     id: record.id,
@@ -46,7 +51,11 @@ export function CashierActivityProvider({ children }: { children: ReactNode }) {
   );
   return (
     <ActivityProvider
-      scope="preview:spice-garden:demo-amit:cashier:main-outlet:counter-1"
+      scope={
+        actorId
+          ? `preview:spice-garden:${actorId}:cashier:main-outlet:counter-1:${epoch}`
+          : "preview:spice-garden:demo-amit:cashier:main-outlet:counter-1"
+      }
       events={events}
     >
       {children}

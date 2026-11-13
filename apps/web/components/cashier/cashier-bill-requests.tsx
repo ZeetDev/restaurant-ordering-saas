@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 
 import {
   IconArrowLeft,
@@ -31,6 +30,8 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 
 import { cashierBalance } from "@/lib/cashier-bills";
+
+import Link from "@/components/service/operation-navigation";
 
 import {
   cashierBillFoodImages,

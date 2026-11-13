@@ -1,6 +1,9 @@
+import { previewMode } from "@/lib/deployment-mode";
 import { publicPageMetadata } from "@/lib/page-metadata";
+import { requireVerifiedUser } from "@/lib/supabase/server";
 
 import { AuthShell } from "@/components/auth/auth-shell";
+import { LiveResetPasswordForm } from "@/components/auth/live-auth-forms";
 import { PasswordSetup } from "@/components/auth/password-setup";
 
 export const metadata = publicPageMetadata("Reset password");
@@ -15,6 +18,14 @@ export default async function ResetPasswordPage({
   }>;
 }) {
   const query = await searchParams;
+  if (!previewMode) {
+    await requireVerifiedUser();
+    return (
+      <AuthShell>
+        <LiveResetPasswordForm />
+      </AuthShell>
+    );
+  }
   const token = typeof query.token === "string" ? query.token : "";
   const scenario = typeof query.preview === "string" ? query.preview : "";
   return (

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 
 import {
   IconArrowRight,
@@ -21,6 +20,7 @@ import { Notice } from "@workspace/ui/components/notice";
 import { billableOrderTotal } from "@/lib/order-pricing";
 
 import { PreviewReference } from "@/components/preview-reference";
+import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
 
 import type { FloorOrder, FloorTable } from "@/data/static/floor-staff-dashboard";
 

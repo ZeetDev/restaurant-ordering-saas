@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { customerPreviewTableNumber } from "@/lib/customer-table-preview";
+import { previewMode } from "@/lib/deployment-mode";
 
 import { CustomerActivityProvider } from "@/components/customer/customer-activity";
 import { CustomerVisitGate } from "@/components/customer/customer-visit-gate";
@@ -17,6 +18,7 @@ export default async function CustomerRestaurantLayout({
   params: Promise<{ restaurantSlug: string }>;
 }) {
   const { restaurantSlug } = await params;
+  if (!previewMode) notFound();
   if (!customerDesignPreview && restaurantSlug.startsWith("table-preview-")) notFound();
   try {
     customerPreviewTableNumber(restaurantSlug);

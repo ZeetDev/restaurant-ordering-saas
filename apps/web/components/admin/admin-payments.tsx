@@ -1,7 +1,5 @@
 "use client";
 
-import Link from "next/link";
-
 import { IconArrowLeft, IconArrowRight, IconSettings } from "@tabler/icons-react";
 import { ActivityRecord, useActivity, useActivityOpened } from "@workspace/ui/components/activity";
 import { Button } from "@workspace/ui/components/button";
@@ -12,6 +10,8 @@ import { adminDashboardSummary } from "@/lib/admin-dashboard";
 import { adminPaymentSummary, buildAdminPayments, filterAdminPayments } from "@/lib/admin-records";
 import { cashierCollectionTotals, cashierHistoryCsv } from "@/lib/cashier-history";
 import { useRestaurantPreview, useRestaurantPreviewReady } from "@/lib/use-restaurant-preview";
+
+import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
 
 import {
   adminPaymentStatuses,
