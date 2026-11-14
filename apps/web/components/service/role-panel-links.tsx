@@ -4,14 +4,14 @@ import Link from "next/link";
 
 import { IconArrowUpRight } from "@tabler/icons-react";
 
-import { serviceAccess } from "@/lib/service-workspace";
+import { canSwitchRolePanels } from "@/lib/service-workspace";
 import { useRestaurantPreview, useRestaurantPreviewReady } from "@/lib/use-restaurant-preview";
 
 import { rolePanels } from "@/data/static/role-panels";
 
 import { useDedicatedActor } from "./dedicated-workspace-boundary";
 
-/** Show only other panels this same sample person is allowed to open. */
+/** Keep the Owner identity while switching between operational panels. */
 export function RolePanelLinks({
   memberId,
   current,
@@ -25,14 +25,14 @@ export function RolePanelLinks({
   const state = useRestaurantPreview();
   const ready = useRestaurantPreviewReady();
   const member = state.staff.find((entry) => entry.id === (actorId ?? memberId));
-  const access = serviceAccess(member);
-  const panels = rolePanels.filter(
-    (panel) => panel.permission !== current && access[panel.permission],
-  );
-  if (!ready || !member || !panels.length) return null;
+  if (!ready || !canSwitchRolePanels(member) || !member) return null;
+  const panels = rolePanels.filter((panel) => panel.permission !== current);
   return (
-    <nav aria-label="Other role panels" className="border-t border-sidebar-border pt-4">
-      <p className="px-3 pb-2 text-caption text-sidebar-foreground/80">Role panels</p>
+    <nav aria-label="Owner panel switcher" className="border-t border-sidebar-border pt-4">
+      <p className="px-3 pb-2 text-caption text-sidebar-foreground/80">Switch panel · Owner</p>
+      <p className="px-3 pb-3 text-caption wrap-anywhere text-sidebar-foreground/80">
+        {member.name}
+      </p>
       {panels.map((panel) => (
         <Link
           key={panel.permission}

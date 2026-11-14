@@ -10,6 +10,21 @@ export type { ServiceResponsibility } from "../data/static/admin-staff";
 type ServiceMember = Pick<AdminStaffDraft, "role" | "active" | "responsibilities"> &
   Pick<Partial<AdminStaffMember>, "accessReady">;
 
+/** Only the main Owner account may move between role panels. */
+export function canSwitchRolePanels(member: ServiceMember | null | undefined) {
+  return !!member && member.role === "owner" && member.active && member.accessReady !== false;
+}
+
+/** Extra service duties never grant entry to another role's panel. */
+export function canOpenRolePanel(
+  member: ServiceMember | null | undefined,
+  panel: "manage" | "kitchen" | "floor" | "cashier",
+) {
+  if (!member || !member.active || member.accessReady === false) return false;
+  if (canSwitchRolePanels(member)) return true;
+  return panel === "manage" ? member.role === "manager" : member.role === panel;
+}
+
 export function defaultResponsibilities(role: AdminStaffRole) {
   return effectiveStaffResponsibilities({ role });
 }

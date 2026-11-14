@@ -6,7 +6,11 @@ import { runInNewContext } from "node:vm";
 
 import ts from "typescript";
 
-import { serviceAccess, serviceWorkspaceDestination } from "./service-workspace.ts";
+import {
+  canOpenRolePanel,
+  serviceAccess,
+  serviceWorkspaceDestination,
+} from "./service-workspace.ts";
 
 const require = createRequire(import.meta.url);
 const people = [
@@ -50,7 +54,7 @@ function boundary(query, responsibility, ready = true, staff = people) {
       useRestaurantPreview: () => ({ staff }),
       useRestaurantPreviewReady: () => ready,
     },
-    "@/lib/service-workspace": { serviceAccess, serviceWorkspaceDestination },
+    "@/lib/service-workspace": { canOpenRolePanel, serviceAccess, serviceWorkspaceDestination },
   });
   const suspense = component.DedicatedWorkspaceBoundary({
     responsibility,
@@ -63,14 +67,14 @@ function admitted(result) {
   return result.type === "ActorContext" && result.props.children === "protected-workspace";
 }
 
-test("explicit personas can open only dedicated panels covered by saved responsibilities", () => {
+test("only the Owner can enter every panel; staff stay in their primary panel", () => {
   const expected = {
     owner: ["floor", "kitchen", "cashier", "manage"],
     floor: ["floor"],
     cook: ["kitchen"],
     cashier: ["cashier"],
-    mixed: ["floor", "cashier"],
-    manager: ["floor", "cashier", "manage"],
+    mixed: ["floor"],
+    manager: ["manage"],
   };
   for (const [id, allowed] of Object.entries(expected))
     for (const responsibility of ["floor", "kitchen", "cashier", "manage"]) {
@@ -93,7 +97,8 @@ test("invalid, duplicate, inactive and unfinished selectors never become an unbo
 
 test("explicit personas wait for journal hydration and are removed on saved revocation", () => {
   assert.equal(admitted(boundary("staff=owner", "manage", false)), false);
-  assert.equal(admitted(boundary("staff=mixed", "cashier")), true);
+  assert.equal(admitted(boundary("staff=mixed", "floor")), true);
+  assert.equal(admitted(boundary("staff=mixed", "cashier")), false);
   const revoked = people.map((person) =>
     person.id === "mixed" ? { ...person, responsibilities: ["floor"] } : person,
   );
@@ -102,6 +107,14 @@ test("explicit personas wait for journal hydration and are removed on saved revo
     person.id === "owner" ? { ...person, active: false } : person,
   );
   assert.equal(admitted(boundary("staff=owner", "manage", true, deactivated)), false);
+  const demoted = people.map((person) =>
+    person.id === "owner"
+      ? { ...person, role: "manager", responsibilities: ["kitchen", "floor", "cashier"] }
+      : person,
+  );
+  assert.equal(admitted(boundary("staff=owner", "manage", true, demoted)), true);
+  for (const panel of ["kitchen", "floor", "cashier"])
+    assert.equal(admitted(boundary("staff=owner", panel, true, demoted)), false);
 });
 
 test("ordinary station demos keep their existing unbound behavior", () => {

@@ -4,10 +4,44 @@ import test from "node:test";
 import { adminStaffSeed } from "../data/static/admin-staff.ts";
 
 import {
+  canOpenRolePanel,
+  canSwitchRolePanels,
   defaultResponsibilities,
   serviceAccess,
   serviceWorkspaceDestination,
 } from "./service-workspace.ts";
+
+test("panel switching belongs exclusively to the active, set-up Owner account", () => {
+  const panels = ["manage", "kitchen", "floor", "cashier"];
+  for (const member of adminStaffSeed) {
+    assert.equal(
+      canSwitchRolePanels(member),
+      member.active && member.role === "owner" && member.accessReady !== false,
+    );
+    for (const panel of panels)
+      assert.equal(
+        canOpenRolePanel(member, panel),
+        member.active &&
+          member.accessReady !== false &&
+          (member.role === "owner" ||
+            (panel === "manage" ? member.role === "manager" : member.role === panel)),
+      );
+  }
+  for (const member of [
+    null,
+    undefined,
+    { role: "owner", active: false },
+    { role: "owner", active: true, accessReady: false },
+  ]) {
+    assert.equal(canSwitchRolePanels(member), false);
+    for (const panel of panels) assert.equal(canOpenRolePanel(member, panel), false);
+  }
+  const floor = { role: "floor", active: true, responsibilities: ["floor", "cashier", "kitchen"] };
+  assert.equal(canSwitchRolePanels(floor), false);
+  assert.equal(canOpenRolePanel(floor, "floor"), true);
+  for (const panel of ["manage", "kitchen", "cashier"])
+    assert.equal(canOpenRolePanel(floor, panel), false);
+});
 
 test("workspace destinations retain the chosen person and each dedicated role home", () => {
   const homes = {

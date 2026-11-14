@@ -29,7 +29,7 @@ export type AdminStaffDraft = {
   role: AdminStaffRole;
   outlet: string;
   active: boolean;
-  /** Optional additional duties for access to the separate role panels. */
+  /** Optional additional service duties; only the Owner can switch role panels. */
   responsibilities?: ServiceResponsibility[];
 };
 export type AdminStaffMember = AdminStaffDraft & {
@@ -99,11 +99,11 @@ export const adminStaffRoles = [
   {
     value: "manager",
     label: "Manager",
-    dashboard: "Admin + Cashier",
+    dashboard: "Admin",
     href: "/admin",
     description: "Day-to-day restaurant operations",
     allowed: [
-      "Operational dashboards and cashier workflow",
+      "Admin dashboard and service oversight",
       "Menu, tables and service oversight",
       "Order and payment history",
     ],

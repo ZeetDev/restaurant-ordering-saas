@@ -62,7 +62,12 @@ export function AdminRoleGuide({
           </li>
         ))}
       </ul>
-      <h3 className="mt-6 text-label font-semibold">Role panel access</h3>
+      <h3 className="mt-6 text-label font-semibold">Assigned service duties</h3>
+      <p className="mt-2 text-body text-muted-foreground">
+        {role === "owner"
+          ? "The Owner can switch between Admin, Kitchen, Floor service and Cashier."
+          : "This person uses their primary role panel. Only the Owner can switch between panels."}
+      </p>
       <ul className="mt-3 grid gap-3">
         {staffServiceResponsibilities
           .filter((duty) => duties.includes(duty.value))

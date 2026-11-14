@@ -31,8 +31,9 @@ export function AdminStaffResponsibilities({
     >
       <legend className="text-heading font-bold">Service responsibilities</legend>
       <p id={`${id}-help`} className="mt-2 text-body text-muted-foreground">
-        Choose the role panels this person can access. Their primary role stays included. Changing
-        the primary role restores its default duties.
+        Choose this person’s service duties. Their primary role stays included. Only the Owner can
+        switch between role panels; extra duties do not grant another panel. Changing the primary
+        role restores its default duties.
       </p>
       <div className="mt-3 divide-y divide-border">
         {staffServiceResponsibilities.map((duty) => {

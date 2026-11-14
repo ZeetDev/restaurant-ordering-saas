@@ -9,6 +9,7 @@ import { Notice } from "@workspace/ui/components/notice";
 import { Skeleton } from "@workspace/ui/components/skeleton";
 
 import {
+  canOpenRolePanel,
   serviceAccess,
   type ServiceResponsibility,
   serviceWorkspaceDestination,
@@ -39,7 +40,7 @@ function AccessLoading() {
   );
 }
 
-/** A saved sample persona may use only panels covered by its current duties. */
+/** The Owner can switch panels; every other person stays in their primary panel. */
 export function DedicatedWorkspaceBoundary(props: BoundaryProps) {
   return (
     <Suspense fallback={<AccessLoading />}>
@@ -61,7 +62,7 @@ function SavedPersonaBoundary({ children, responsibility }: BoundaryProps) {
   const member =
     selectors.length === 1 ? state.staff.find((entry) => entry.id === selectors[0]) : undefined;
   const access = serviceAccess(member);
-  if (member && access[responsibility])
+  if (member && canOpenRolePanel(member, responsibility))
     return (
       <DedicatedActorContext key={member.id} value={member.id}>
         {children}
@@ -72,7 +73,7 @@ function SavedPersonaBoundary({ children, responsibility }: BoundaryProps) {
     <main className="mx-auto min-h-dvh max-w-2xl px-5 py-12 sm:px-8">
       <Notice tone="warning" title="This panel is unavailable">
         {canReturn
-          ? "Your saved responsibilities do not include this panel. Return to your role panel to continue."
+          ? "Only the Owner can switch between role panels. Return to your assigned role panel to continue."
           : "This sample person is unavailable or the selection is invalid. Choose an active account with completed setup to continue."}
       </Notice>
       <div className="mt-6 flex flex-wrap gap-3">
