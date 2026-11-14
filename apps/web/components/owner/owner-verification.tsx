@@ -40,7 +40,7 @@ export function OwnerVerification() {
     );
   return (
     <>
-      <span className="mb-6 grid size-14 place-items-center rounded-full bg-secondary text-primary">
+      <span className="mb-6 grid size-14 place-items-center rounded-full bg-secondary-container text-primary">
         <IconMail aria-hidden="true" className="size-7" stroke={1.6} />
       </span>
       <AuthHeading

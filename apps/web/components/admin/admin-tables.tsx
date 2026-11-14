@@ -194,7 +194,7 @@ export function AdminTables() {
               {visible.map((entry) => (
                 <ActivityRecord key={entry.number} ids={[`table-setup:${entry.number}`]}>
                   <article
-                    className={`h-full rounded-inset border p-4 ${entry.number === selected ? "border-primary bg-secondary" : "border-border"}`}
+                    className={`h-full rounded-inset border p-4 ${entry.number === selected ? "border-primary bg-secondary-container" : "border-border"}`}
                   >
                     <button
                       type="button"

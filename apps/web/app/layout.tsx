@@ -1,5 +1,4 @@
 import "@workspace/ui/globals.css";
-import "./fonts.css";
 
 import Script from "next/script";
 
@@ -24,22 +23,6 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning className="font-sans">
-      <head>
-        <link
-          rel="preload"
-          href="/fonts/dm-sans-latin.woff2"
-          as="font"
-          type="font/woff2"
-          crossOrigin="anonymous"
-        />
-        <link
-          rel="preload"
-          href="/fonts/geist-mono-latin.woff2"
-          as="font"
-          type="font/woff2"
-          crossOrigin="anonymous"
-        />
-      </head>
       <body>
         <Script id="restaurant-color-theme" strategy="beforeInteractive">
           {COLOR_THEME_BOOT_SCRIPT}

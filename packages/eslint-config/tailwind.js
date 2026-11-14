@@ -15,8 +15,16 @@ export const tailwindConfig = defineConfig([
     rules: {
       ...betterTailwindcss.configs["recommended-error"].rules,
       "better-tailwindcss/enforce-consistent-variant-order": "error",
-      // Motion selectors are declared in tabs-motion.css, outside Tailwind's entry point.
-      "better-tailwindcss/no-unknown-classes": ["error", { ignore: ["^t-(tabs|tabs-pill|tab)$"] }],
+      // These selectors are real CSS classes in the imported M3E stylesheet.
+      "better-tailwindcss/no-unknown-classes": [
+        "error",
+        {
+          ignore: [
+            "^t-(tabs|tabs-pill|tab)$",
+            "^m3-(cp-(circle|rotate|spinner|left|right|wavy-spin|wave)|icon-(auto|outline|filled)|progress-bar-[12])$",
+          ],
+        },
+      ],
 
       // Prettier owns line wrapping; canonical classes cover the other disabled rules.
       "better-tailwindcss/enforce-consistent-important-position": "off",

@@ -22,6 +22,11 @@ empty, loading, and offline states. It does not define staff or administration l
 When existing code conflicts with this contract, preserve working product behavior but
 bring the touched UI toward this contract. Do not silently create a second visual system.
 
+The user-authorized application theme is shadcn M3E. Its shared tokens, components,
+Roboto Flex typography, color roles, shapes, and motion replace the former visual theme.
+The customer layout, interaction, accessibility, ordering, and preview-safety contracts
+below continue to apply.
+
 ## Product posture
 
 Approach every customer ordering task as a mobile product designer, not as a desktop SaaS
@@ -62,26 +67,31 @@ full-screen content merely because a large viewport is available.
 
 ## Spacing and shape
 
-- Use the 8 px spacing rhythm defined in `DESIGN.md`.
+- Use the 4 px base spacing rhythm defined in `DESIGN.md`, with 8, 12, 16, and 24 px
+  group spacing as appropriate.
 - Default page gutters are 20 px on mobile and 24 px on tablet. At very narrow widths,
   16 px is acceptable when needed to protect content.
 - Use tighter spacing within a related group and more space between unrelated sections.
   Do not apply the same padding to every element.
 - Touch targets must be at least 44 x 44 px. Standard buttons are at least 48 px high;
   checkout and primary submit actions may be 56 px high.
-- Use the app's fully rounded pill style for single-line controls and navigation selections, with
-  the shared 9999 px control radius. Keep the 20 px card radius and 14 px photo/inset
-  radius. Multiline textareas use square corners (0 radius). Use cards only when
-  their boundary communicates a useful grouping. Never place cards inside cards.
+- Use shared M3E component shapes: round or square buttons with their pressed-state
+  treatment, medium card corners, extra-small outlined field corners, and small chip
+  corners. Textareas follow the shared field variant. Use the shared shape tokens for
+  photo/inset surfaces and navigation selections instead of feature-specific radii.
+  Use cards only when their boundary communicates a useful grouping. Never place cards
+  inside cards.
 - Align text, imagery, prices, and actions to a consistent grid. Avoid isolated offsets
   that make the screen feel assembled from unrelated parts.
 
 ## Typography
 
-- Use DM Sans as the interface family. Do not introduce another font for a customer
-  ordering feature without an explicit product decision.
-- Use the type tokens in `DESIGN.md`: display 32/38, title 24/30, heading 18/24, body
-  14/21, label 14/19, and caption 12/18.
+- Use Roboto Flex Variable as the interface family and JetBrains Mono Variable where a
+  monospaced role is appropriate. Use the shared font stacks; do not add feature fonts.
+- Use the M3E type roles in `DESIGN.md` and `m3e.css`. Existing compatibility names map
+  display to headline-large (32/40), title to headline-small (24/32), heading to
+  title-large (22/28), body to body-medium (14/20), label to label-large (14/20), and
+  caption to body-small (12/16). New work may use the M3 role names directly.
 - Prefer title or heading sizes for mobile page hierarchy. Reserve display size for rare,
   short moments such as order confirmation, not routine section headings.
 - Never use interface text below 12 px. Do not reduce text size to make a layout fit.
@@ -94,11 +104,15 @@ full-screen content merely because a large viewport is available.
 
 ## Color and visual hierarchy
 
-- Follow the color roles in `DESIGN.md`. Use interactive sage for primary actions and
-  selection, action ink for high-emphasis text, and softly tinted neutrals for structure.
+- Follow the live M3 color roles in `DESIGN.md`: primary/on-primary for filled actions,
+  secondary-container/on-secondary-container for tonal selection, on-surface for
+  high-emphasis text, and the surface-container family for structure. The default is
+  the M3 Expressive purple baseline; light/dark mode and saved color choices use the
+  same role system.
 - Food photography and menu information are the visual focus. Brand color supports the
   task and must not compete with every item image or action.
-- Never use pure black or pure white when an established tinted neutral exists.
+- Use each surface's matching on-color, including the baseline's white on-primary where
+  defined. Do not replace semantic pairs with hardcoded foreground or background colors.
 - Never communicate availability, selection, validation, or order status by color alone.
   Pair color with clear text and, when useful, an icon.
 - Avoid decorative gradients, gradient text, glass effects, large ambient glows, and
@@ -145,9 +159,12 @@ Every interactive component must define and implement all relevant states:
 - Error: place a useful message near the source, explain how to recover, and move focus or
   announce the message when appropriate.
 
-Use state transitions between 150 and 250 ms with an ease-out curve. Animate opacity and
-transform where possible, not layout properties. Respect `prefers-reduced-motion` and do
-not use decorative page-load choreography, bounce, or elastic easing.
+Use the shared M3E spatial and effects motion tokens and component state treatments.
+The expressive defaults are 360/440/600 ms for fast/default/slow spatial motion and
+150/240/330 ms for effects. Prefer opacity and transform for content transitions;
+reuse deliberate M3 shape and indicator transitions where the shared component provides
+them. Preserve layout during action processing. Respect `prefers-reduced-motion` and
+avoid decorative page-load choreography or independent bouncing effects.
 
 ## Ordering flow expectations
 
@@ -166,6 +183,45 @@ not use decorative page-load choreography, bounce, or elastic easing.
   inline validation, and a clearly named final action that communicates payment intent.
 - Confirmation and tracking must state what happened, what happens next, and how the guest
   can get help. Never leave the customer guessing whether an order or payment succeeded.
+
+## Preview safety and authoritative outcomes
+
+- The customer flow remains a static, clickable design prototype while
+  `customerDesignPreview` is enabled. Keep sample data under `apps/web/data/static/`
+  and every feedback screen accessible through `/design-system/checkout`.
+- Preserve functional navigation, quantities, notes, selections, and preview transitions.
+  A preview action must never send a real order, service request, bill request, or payment.
+- Preserve the dedicated shared state-screen and visit-gate patterns. The theme change
+  does not remove billing, request confirmation/sent, connection recovery, ordering paused,
+  settlement locked, visit ended/reset/complete, payment outcomes, or unexpected-error
+  screens and their recovery actions.
+- Real operations must restore all conditions in `AGENTS.md` and replace preview adapters
+  with visit-scoped server-authorized commands and live state. The server determines
+  price, availability, acceptance, bill totals, payment settlement, locks, and success.
+  URL parameters, redirects, timers, and button-driven previews are never proof of success.
+- Keep idempotency and duplicate-action protection, visit privacy, and recovery that
+  preserves the cart, accepted orders, and last request. Expected action errors stay inline;
+  the route error boundary remains available for unexpected failures.
+- Preserve role boundaries: kitchen owns preparation, floor staff manage service and bill
+  handoff, and cashier owns settlement and visit closure. A visual component must never
+  grant a guest or staff role a command it is not authorized to perform.
+
+## Unseen activity
+
+- Reuse the shared activity provider, records, badge components, and acknowledgement hooks
+  from `@workspace/ui/components/activity`. Red activity markers mean unseen information,
+  independently of cart quantities, workflow status, or outstanding workload.
+- Use a red dot plus visible `New` text on ordinary markers. Compact icon controls need an
+  accessible label. Numeric unseen counts use `SlidingNumber` with a static screen-reader
+  value. Keep dynamically changing visible quantities on the same shared numeric pattern.
+- Acknowledge only when the user explicitly activates or opens the relevant item, page,
+  detail, tab, or loaded batch. An opening acknowledges its current snapshot; later
+  arrivals stay unseen. Never clear on hover, focus alone, scrolling, elapsed time,
+  viewport visibility, or an ordinary rerender.
+- Keep stable event/resource IDs and revisions, deduplicate repeated/reconnected events,
+  and isolate persisted reads by preview/live environment, restaurant, user, role, and
+  visit where required. Keep hidden, filtered, or unloaded records unseen. Follow the
+  complete storage, audience, and acknowledgement contract in `AGENTS.md`.
 
 ## Accessibility and mobile input
 
@@ -193,6 +249,8 @@ not use decorative page-load choreography, bounce, or elastic easing.
   depend on animation or hover.
 - Optimize menu images with stable dimensions and appropriate responsive sizes to prevent
   layout shift. Do not eagerly load the full menu's imagery.
+- Menu items with an image region must use a real local asset. Missing-image validation is
+  still required, but an empty box or broken remote image is not finished customer UI.
 - Keep client-side JavaScript focused. Do not move a component to the client only to add a
   visual effect that CSS can provide.
 - Preserve server and URL state where it improves recovery, sharing, or back navigation.

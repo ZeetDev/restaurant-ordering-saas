@@ -1,6 +1,6 @@
 :root {
-  --resize-dur: var(--duration-fast);
-  --resize-ease: var(--ease-smooth-out);
+  --resize-dur: var(--md-sys-motion-spring-default-spatial-duration);
+  --resize-ease: var(--md-sys-motion-spring-default-spatial);
 }
 
 .t-resize {

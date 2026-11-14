@@ -175,7 +175,7 @@ function EmptyCart({ restaurantSlug }: { restaurantSlug: string }) {
   return (
     <section className="grid min-h-[calc(100dvh-5rem-env(safe-area-inset-top))] place-items-center px-5 py-12 text-center sm:px-6">
       <div className="grid max-w-sm justify-items-center">
-        <span className="grid size-20 place-items-center rounded-full bg-secondary text-primary">
+        <span className="grid size-20 place-items-center rounded-full bg-secondary-container text-primary">
           <IconShoppingBag aria-hidden="true" className="size-8" stroke={1.75} />
         </span>
         <Text as="h1" variant="title" className="mt-6">
@@ -338,7 +338,7 @@ export function CustomerCartScreen({
                 aria-labelledby="clear-cart-title"
                 variant="flat"
               >
-                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-secondary text-primary">
+                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-secondary-container text-primary">
                   <IconTrash aria-hidden="true" className="size-4.5" />
                 </span>
                 <div className="min-w-0">
@@ -475,7 +475,7 @@ export function CustomerCartScreen({
               <div className="min-w-0 sm:sticky sm:top-28">
                 <Surface padding="default" variant="flat">
                   <div className="flex items-center gap-3">
-                    <span className="grid size-10 place-items-center rounded-full bg-secondary text-primary">
+                    <span className="grid size-10 place-items-center rounded-full bg-secondary-container text-primary">
                       <IconChefHat aria-hidden="true" className="size-5" />
                     </span>
                     <div>
@@ -543,7 +543,7 @@ export function CustomerCartScreen({
                     }}
                     type="button"
                   >
-                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-secondary text-primary">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-secondary-container text-primary">
                       <IconToolsKitchen2 aria-hidden="true" className="size-4.5" />
                     </span>
                     <span className="min-w-0 flex-1">
@@ -564,7 +564,7 @@ export function CustomerCartScreen({
                     </span>
                   </button>
 
-                  <p className="mt-5 flex items-start gap-2 rounded-inset bg-secondary p-3 text-caption text-secondary-foreground">
+                  <p className="mt-5 flex items-start gap-2 rounded-inset bg-secondary-container p-3 text-caption text-on-secondary-container">
                     <IconRefresh aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
                     Review your payment options next. Nothing has been sent to the kitchen yet.
                   </p>

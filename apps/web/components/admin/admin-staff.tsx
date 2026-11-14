@@ -121,7 +121,7 @@ export function AdminStaff() {
                       <div className="flex min-w-0 flex-wrap items-start gap-3">
                         <span
                           aria-hidden="true"
-                          className="grid size-11 shrink-0 place-items-center rounded-full bg-secondary text-label font-semibold"
+                          className="grid size-11 shrink-0 place-items-center rounded-full bg-secondary-container text-label font-semibold"
                         >
                           {member.name
                             .split(/\s+/)

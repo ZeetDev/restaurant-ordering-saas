@@ -16,7 +16,7 @@ export function AdminSectionPreview({ page }: { page: AdminPage }) {
     >
       <span
         aria-hidden="true"
-        className="grid size-14 place-items-center rounded-full bg-secondary text-lg font-bold text-secondary-foreground"
+        className="grid size-14 place-items-center rounded-full bg-secondary-container text-lg font-bold text-on-secondary-container"
       >
         {adminWorkspacePreview.restaurantInitials}
       </span>

@@ -8,42 +8,42 @@ const scale = [
   {
     name: "Display",
     variant: "display",
-    specification: "32 / 38 · 700",
+    specification: "32 / 40 · 700",
     sample: "Order confirmed",
     description: "Short, high-significance product moments.",
   },
   {
     name: "Title",
     variant: "title",
-    specification: "24 / 30 · 700",
+    specification: "24 / 32 · 700",
     sample: "Tonight’s service",
     description: "Page titles and primary content headings.",
   },
   {
     name: "Heading",
     variant: "heading",
-    specification: "18 / 24 · 700",
+    specification: "22 / 28 · 700",
     sample: "Orders needing attention",
     description: "Sections, panels, and prominent item names.",
   },
   {
     name: "Body",
     variant: "body",
-    specification: "14 / 21 · 400",
+    specification: "14 / 20 · 400",
     sample: "Clear supporting copy for every product surface.",
     description: "Default prose and interface information.",
   },
   {
     name: "Label",
     variant: "label",
-    specification: "14 / 19 · 600",
+    specification: "14 / 20 · 500",
     sample: "Payment method",
     description: "Controls, fields, navigation, and actions.",
   },
   {
     name: "Caption",
     variant: "caption",
-    specification: "12 / 18 · 400",
+    specification: "12 / 16 · 400",
     sample: "Updated a moment ago",
     description: "Metadata and quiet supporting context.",
   },
@@ -81,8 +81,8 @@ export default function TypographyPage() {
               One type system for every service moment
             </h1>
             <p className="mt-5 max-w-2xl text-base/7 text-muted-foreground sm:text-lg/8">
-              DM Sans keeps guest ordering calm on a phone and restaurant operations clear across
-              wide desktop workspaces.
+              Roboto Flex keeps guest ordering calm on a phone and restaurant operations clear
+              across wide desktop workspaces.
             </p>
           </div>
 
@@ -91,19 +91,19 @@ export default function TypographyPage() {
               Family
             </Text>
             <Text as="dd" variant="label">
-              DM Sans
+              Roboto Flex
             </Text>
             <Text as="dt" variant="caption" tone="muted">
               Base
             </Text>
             <Text as="dd" variant="label" numeric>
-              14 / 21
+              14 / 20
             </Text>
             <Text as="dt" variant="caption" tone="muted">
               Minimum
             </Text>
             <Text as="dd" variant="label" numeric>
-              12 / 18
+              12 / 16
             </Text>
           </dl>
         </header>
@@ -236,7 +236,7 @@ export default function TypographyPage() {
             Shared across customer, staff, and administration experiences.
           </Description>
           <Text variant="caption" tone="muted" numeric>
-            DM Sans · 12 px minimum · 70ch maximum prose
+            Roboto Flex · 12 px minimum · 70ch maximum prose
           </Text>
         </footer>
       </div>

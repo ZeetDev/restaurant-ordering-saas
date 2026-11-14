@@ -296,7 +296,7 @@ export function BusinessSetupWizard({
           <nav aria-label="Account and business setup">
             <ol className="flex gap-2 overflow-x-auto pb-3 lg:grid lg:gap-2">
               <li className="flex min-h-12 shrink-0 items-center gap-3 px-4 text-label text-muted-foreground">
-                <span className="flex size-7 items-center justify-center rounded-full bg-secondary text-primary">
+                <span className="flex size-7 items-center justify-center rounded-full bg-secondary-container text-primary">
                   <IconCheck aria-hidden="true" className="size-4" />
                 </span>
                 Account<span className="sr-only">complete</span>
@@ -308,7 +308,7 @@ export function BusinessSetupWizard({
                     disabled={disabled}
                     aria-current={entry.id === step ? "step" : undefined}
                     onClick={() => void navigate(entry.id)}
-                    className={`flex min-h-12 w-full items-center gap-3 rounded-control px-4 py-3 text-label outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60 ${entry.id === step ? "bg-secondary font-bold text-foreground" : "text-muted-foreground hover:bg-muted"}`}
+                    className={`flex min-h-12 w-full items-center gap-3 rounded-control px-4 py-3 text-label outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60 ${entry.id === step ? "bg-secondary-container font-bold text-foreground" : "text-muted-foreground hover:bg-muted"}`}
                   >
                     <span
                       className={`flex size-7 shrink-0 items-center justify-center rounded-full text-caption ${entry.id === step ? "bg-primary text-primary-foreground" : "border border-border"}`}

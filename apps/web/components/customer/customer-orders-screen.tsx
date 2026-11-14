@@ -108,7 +108,7 @@ export function CustomerOrdersScreen({ restaurantSlug }: { restaurantSlug: strin
             {unfinished ? (
               <Surface variant="flat" className="mt-6">
                 <div className="flex items-center gap-3">
-                  <span className="grid size-11 place-items-center rounded-full bg-secondary text-primary">
+                  <span className="grid size-11 place-items-center rounded-full bg-secondary-container text-primary">
                     <IconReceipt aria-hidden="true" className="size-5" />
                   </span>
                   <div className="min-w-0">
@@ -184,7 +184,7 @@ export function CustomerOrdersScreen({ restaurantSlug }: { restaurantSlug: strin
               </ul>
             ) : (
               <div className="py-12 text-center">
-                <span className="mx-auto grid size-16 place-items-center rounded-full bg-secondary text-primary">
+                <span className="mx-auto grid size-16 place-items-center rounded-full bg-secondary-container text-primary">
                   <IconChefHat aria-hidden="true" className="size-7" />
                 </span>
                 <Text as="h2" variant="heading" align="center" className="mt-5">
@@ -411,7 +411,7 @@ export function CustomerOrderScreen({
         <FullPreviewReference id={order.orderId} />
         <div className="py-3 text-center">
           <span
-            className={`mx-auto grid size-20 place-items-center rounded-full ${rejected ? "bg-restaurant-error-soft text-restaurant-error-ink" : "bg-secondary text-primary"}`}
+            className={`mx-auto grid size-20 place-items-center rounded-full ${rejected ? "bg-restaurant-error-soft text-restaurant-error-ink" : "bg-secondary-container text-primary"}`}
           >
             {confirmed ? (
               <IconCheck aria-hidden="true" className="size-9" />
@@ -465,7 +465,7 @@ export function CustomerOrderScreen({
                 ) : null}
                 <span
                   aria-hidden="true"
-                  className={`relative grid size-10 shrink-0 place-items-center rounded-full ${index <= stage ? "bg-secondary text-primary" : "bg-muted text-muted-foreground"}`}
+                  className={`relative grid size-10 shrink-0 place-items-center rounded-full ${index <= stage ? "bg-secondary-container text-primary" : "bg-muted text-muted-foreground"}`}
                 >
                   {index < stage || order.status === "served" ? (
                     <IconCheck className="size-4" />

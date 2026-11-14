@@ -104,7 +104,7 @@ export function PasswordRecoveryForm({ demoMode = false }: { demoMode?: boolean 
   if (sent)
     return (
       <>
-        <span className="mb-6 grid size-14 place-items-center rounded-full bg-secondary text-primary">
+        <span className="mb-6 grid size-14 place-items-center rounded-full bg-secondary-container text-primary">
           <IconMail aria-hidden="true" className="size-7" stroke={1.6} />
         </span>
         <div ref={confirmation} tabIndex={-1} className="outline-none">

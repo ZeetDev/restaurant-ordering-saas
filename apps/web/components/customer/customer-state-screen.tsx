@@ -12,7 +12,7 @@ import { useCustomerIdentity } from "./customer-activity";
 type StateTone = "brand" | "success" | "warning" | "error" | "info" | "neutral";
 
 const toneClasses: Record<StateTone, string> = {
-  brand: "bg-secondary text-primary",
+  brand: "bg-secondary-container text-primary",
   success: "bg-restaurant-success-soft text-restaurant-success-ink",
   warning: "bg-restaurant-warning-soft text-restaurant-warning-ink",
   error: "bg-restaurant-error-soft text-restaurant-error-ink",

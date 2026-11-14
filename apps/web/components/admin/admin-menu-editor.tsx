@@ -593,7 +593,7 @@ export function AdminMenuEditor({
                   setPhotoOpen(false);
                 }}
                 aria-pressed={draft.image === photo.src}
-                className="grid min-h-11 gap-2 rounded-inset border border-border p-3 text-left outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring aria-pressed:border-primary aria-pressed:bg-secondary"
+                className="grid min-h-11 gap-2 rounded-inset border border-border p-3 text-left outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring aria-pressed:border-primary aria-pressed:bg-secondary-container"
               >
                 <Image
                   src={photo.src}

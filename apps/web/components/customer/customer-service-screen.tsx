@@ -97,7 +97,7 @@ function ServiceChoice({
   return (
     <label
       htmlFor={`${idPrefix}-${option.id}`}
-      className={`relative cursor-pointer rounded-card border p-4 transition-[background-color,border-color] duration-200 ease-out active:border-primary has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-background ${wide ? "col-span-2 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 @max-[17rem]:col-span-1 @max-[17rem]:gap-2" : "flex min-h-36 flex-col items-start gap-2"} ${selected ? "border-primary bg-secondary" : "border-border bg-card [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted"}`}
+      className={`relative cursor-pointer rounded-card border p-4 transition-[background-color,border-color] duration-200 ease-out active:border-primary has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-background ${wide ? "col-span-2 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 @max-[17rem]:col-span-1 @max-[17rem]:gap-2" : "flex min-h-36 flex-col items-start gap-2"} ${selected ? "border-primary bg-secondary-container" : "border-border bg-card [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted"}`}
     >
       <ServiceIllustration
         option={option}

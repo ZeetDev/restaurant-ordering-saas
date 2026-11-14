@@ -1,16 +1,33 @@
 .t-tabs.customer-bottom-navigation {
+  position: relative;
+  isolation: isolate;
   display: flex;
   width: 100%;
   gap: 0;
   padding: calc(var(--spacing) * 2);
   border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
   border-radius: var(--radius-control);
-  --tabs-bar-bg: var(--card);
-  --tabs-pill-bg: color-mix(in srgb, var(--secondary) 55%, transparent);
+  align-items: center;
+  background: var(--md-sys-color-surface-container);
+  --tabs-dur: var(--md-sys-motion-spring-default-spatial-duration);
+  --tabs-ease: var(--md-sys-motion-spring-default-spatial);
 }
 
 .customer-bottom-navigation .t-tabs-pill {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  left: 0;
+  width: var(--active-tab-width, 0px);
+  height: var(--active-tab-height, 0px);
+  transform: translate(var(--active-tab-left, 0px), var(--active-tab-top, 0px));
+  pointer-events: none;
+  background: var(--md-sys-color-secondary-container);
   border-radius: var(--radius-control);
+  transition:
+    transform var(--tabs-dur) var(--tabs-ease),
+    width var(--tabs-dur) var(--tabs-ease),
+    height var(--tabs-dur) var(--tabs-ease);
 }
 
 .customer-bottom-navigation-link {
@@ -36,7 +53,7 @@
 }
 
 .customer-bottom-navigation-link[aria-current="page"] {
-  color: var(--secondary-foreground);
+  color: var(--md-sys-color-on-secondary-container);
 }
 
 .customer-bottom-navigation-link[aria-current="page"] svg {
@@ -82,6 +99,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .customer-bottom-navigation .t-tabs-pill,
   .customer-bottom-navigation-link {
     transition: none;
   }

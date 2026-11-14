@@ -73,9 +73,9 @@ export default function ColorsPage() {
           </div>
           <dl className="grid grid-cols-2 gap-x-8 gap-y-2 text-sm tabular-nums">
             <dt className="text-muted-foreground">Source</dt>
-            <dd className="font-medium">Penpot / OKLCH</dd>
+            <dd className="font-medium">Material 3 Expressive</dd>
             <dt className="text-muted-foreground">Token set</dt>
-            <dd className="font-medium">restaurant-core</dd>
+            <dd className="font-medium">M3E + operational roles</dd>
             <dt className="text-muted-foreground">Colors</dt>
             <dd className="font-medium">22</dd>
           </dl>
@@ -101,7 +101,7 @@ export default function ColorsPage() {
               </div>
 
               <ul className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {group.colors.map(([label, token, hex, variable]) => (
+                {group.colors.map(([label, token, _reference, variable]) => (
                   <li key={token}>
                     <div
                       className="h-32 rounded-2xl border border-black/5 shadow-[0_10px_28px_rgba(17,19,16,0.07)]"
@@ -113,7 +113,7 @@ export default function ColorsPage() {
                         <p className="mt-1 truncate text-sm text-muted-foreground">{token}</p>
                       </div>
                       <code className="shrink-0 rounded-md bg-muted px-2 py-1 font-mono text-xs text-foreground">
-                        {hex}
+                        {variable.replace("--restaurant-color-", "")}
                       </code>
                     </div>
                   </li>
@@ -124,8 +124,8 @@ export default function ColorsPage() {
         </div>
 
         <footer className="mt-20 border-t border-border pt-6 text-sm text-muted-foreground">
-          Brand presets use Tailwind’s modern color scale: 400 for primary, 500 for hover, and 50
-          for soft surfaces. Operational feedback colors stay consistent across every theme.
+          Brand presets generate complete light and dark Material color schemes from a seed.
+          Operational success and warning remain separate from brand selection.
         </footer>
       </div>
     </main>

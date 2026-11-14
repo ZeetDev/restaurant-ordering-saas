@@ -17,7 +17,7 @@ export function AdminMenuNav({
           key={page.id}
           href={page.href}
           aria-current={active === page.id ? "page" : undefined}
-          className={`inline-flex min-h-12 items-center rounded-control px-5 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring ${active === page.id ? "bg-secondary text-secondary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
+          className={`inline-flex min-h-12 items-center rounded-control px-5 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring ${active === page.id ? "bg-secondary-container text-on-secondary-container" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
         >
           {page.label}
         </Link>

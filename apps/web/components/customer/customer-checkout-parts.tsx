@@ -88,7 +88,7 @@ export function MissingCheckout({
 }) {
   return (
     <section className="mx-auto grid max-w-lg justify-items-center px-5 py-16 text-center sm:px-6">
-      <span className="grid size-20 place-items-center rounded-full bg-secondary text-primary">
+      <span className="grid size-20 place-items-center rounded-full bg-secondary-container text-primary">
         <IconShoppingBag aria-hidden="true" className="size-8" />
       </span>
       <Text as="h1" variant="title" align="center" className="mt-6">

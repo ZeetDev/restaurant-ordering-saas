@@ -1,6 +1,6 @@
 "use client";
 
-/* Custom selectors reuse tabs-motion.css and bottom-navigation.css. */
+/* Custom route-navigation selectors are provided by bottom-navigation.css. */
 /* eslint-disable better-tailwindcss/no-unknown-classes */
 
 import { type ComponentProps, type ReactNode, useEffect, useRef } from "react";

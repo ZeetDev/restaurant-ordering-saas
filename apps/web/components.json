@@ -19,5 +19,8 @@
   },
   "rtl": false,
   "menuColor": "default",
-  "menuAccent": "subtle"
+  "menuAccent": "subtle",
+  "registries": {
+    "@m3e": "https://shadcn-m3e.crystaworld.dev/r/{name}.json"
+  }
 }

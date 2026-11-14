@@ -558,7 +558,7 @@ export function CustomerPaymentScreen({
         ) : step === "token" || step === "waiting" ? (
           <>
             <div className="py-3 text-center">
-              <span className="mx-auto grid size-20 place-items-center rounded-full bg-secondary text-primary">
+              <span className="mx-auto grid size-20 place-items-center rounded-full bg-secondary-container text-primary">
                 <IconReceipt aria-hidden="true" className="size-8" />
               </span>
               <Text as="h1" id="payment-heading" variant="title" align="center" className="mt-6">
@@ -672,7 +672,7 @@ export function CustomerPaymentScreen({
         ) : (
           <>
             <div className="py-3 text-center">
-              <span className="mx-auto grid size-20 place-items-center rounded-full bg-secondary text-primary">
+              <span className="mx-auto grid size-20 place-items-center rounded-full bg-secondary-container text-primary">
                 <IconClockHour3 aria-hidden="true" className="size-8" />
               </span>
               <Text as="h1" id="payment-heading" variant="title" align="center" className="mt-6">

@@ -228,7 +228,7 @@ export function LiveSignUpForm({ configured = true, message }: LiveAuthProps) {
   if (auth.state.success)
     return (
       <>
-        <span className="mb-6 grid size-14 place-items-center rounded-full bg-secondary text-primary">
+        <span className="mb-6 grid size-14 place-items-center rounded-full bg-secondary-container text-primary">
           <IconMail aria-hidden="true" className="size-7" />
         </span>
         <AuthHeading

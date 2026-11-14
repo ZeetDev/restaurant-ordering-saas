@@ -8,7 +8,7 @@ import { serviceExample } from "@/data/static/public-site";
 
 export function ServiceExample() {
   return (
-    <div className="min-w-0 rounded-hero bg-secondary p-4 sm:p-7">
+    <div className="min-w-0 rounded-hero bg-secondary-container p-4 sm:p-7">
       <Tabs defaultValue="guest">
         <TabsList className="w-full" aria-label="Explore a sample table visit">
           <TabsTrigger value="guest" className="flex-1">

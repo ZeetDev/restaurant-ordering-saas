@@ -1,9 +1,10 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "./tabs-motion.css";
+@import "@fontsource-variable/roboto-flex";
+@import "@fontsource-variable/jetbrains-mono";
+@import "../lib/m3e/m3e.css";
 @import "./bottom-navigation.css";
-@import "./accordion.css";
 @import "./navigation-drawer.css";
 @import "./sidebar-motion.css";
 
@@ -12,21 +13,25 @@
 @source "../../../components/**/*.{ts,tsx}";
 @source "../**/*.{ts,tsx}";
 
+/* Compatibility names for product components; M3E owns the theme values. */
 @theme inline {
-  --font-sans: var(--font-dm-sans);
-  --font-heading: var(--font-dm-sans);
-  --text-display: 2rem;
-  --text-display--line-height: 2.375rem;
-  --text-title: 1.5rem;
-  --text-title--line-height: 1.875rem;
-  --text-heading: 1.125rem;
-  --text-heading--line-height: 1.5rem;
-  --text-body: 0.875rem;
-  --text-body--line-height: 1.3125rem;
-  --text-label: 0.875rem;
-  --text-label--line-height: 1.1875rem;
-  --text-caption: 0.75rem;
-  --text-caption--line-height: 1.125rem;
+  --text-display: var(--text-headline-large);
+  --text-display--line-height: var(--text-headline-large--line-height);
+  --text-title: var(--text-headline-small);
+  --text-title--line-height: var(--text-headline-small--line-height);
+  --text-heading: var(--text-title-large);
+  --text-heading--line-height: var(--text-title-large--line-height);
+  --text-body: var(--text-body-medium);
+  --text-body--line-height: var(--text-body-medium--line-height);
+  --text-label: var(--text-label-large);
+  --text-label--line-height: var(--text-label-large--line-height);
+  --text-caption: var(--text-body-small);
+  --text-caption--line-height: var(--text-body-small--line-height);
+  --radius-control: var(--md-sys-shape-corner-full);
+  --radius-inset: var(--md-sys-shape-corner-medium);
+  --radius-card: var(--md-sys-shape-corner-medium);
+  --radius-hero: var(--md-sys-shape-corner-extra-large);
+  --spacing-touch: var(--height-sm);
   --color-restaurant-primary: var(--restaurant-color-primary);
   --color-restaurant-hover: var(--restaurant-color-hover);
   --color-restaurant-soft: var(--restaurant-color-soft);
@@ -49,350 +54,75 @@
   --color-restaurant-error-ink: var(--restaurant-color-error-ink);
   --color-restaurant-error-soft: var(--restaurant-color-error-soft);
   --color-restaurant-coral-ink: var(--restaurant-color-coral-ink);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --color-foreground: var(--foreground);
-  --color-background: var(--background);
-  --radius-control: 9999px;
-  --radius-inset: 0.875rem;
-  --radius-card: 1.25rem;
-  --radius-hero: 1.75rem;
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
-  --spacing-touch: var(--height-sm);
 }
 
-:root {
-  /* Shared layout rhythm: use these for gaps between related UI groups. */
+:root,
+.dark {
   --space-xs: 0.25rem;
   --space-sm: 0.5rem;
   --space-md: 0.75rem;
   --space-lg: 1rem;
   --space-xl: 1.5rem;
-
+  --duration-fast: var(--md-sys-motion-spring-default-effects-duration);
+  --duration-quick: var(--md-sys-motion-spring-fast-effects-duration);
+  --ease-smooth-out: var(--md-sys-motion-easing-emphasized-decelerate);
+  --distance-micro: 4px;
+  /* Product-sized controls retain comfortable mobile hit areas. */
   --height-xs: 2.5rem;
   --height-sm: 2.75rem;
   --height-md: 3rem;
   --height-lg: 3.25rem;
   --height-xl: 3.5rem;
-
   --font-size-xs: 0.75rem;
   --font-size-sm: 0.8125rem;
   --font-size-md: 0.875rem;
   --font-size-lg: 0.9375rem;
   --font-size-xl: 1rem;
-
-  --font-weight-xs: 600;
-  --font-weight-sm: 600;
-  --font-weight-md: 600;
-  --font-weight-lg: 600;
-  --font-weight-xl: 600;
-
-  --restaurant-color-brand: oklch(56.87% 0.0529 126.2);
-  --restaurant-color-primary: oklch(50.15% 0.047 127.6);
-  --restaurant-color-hover: oklch(44% 0.043 127.6);
-  --restaurant-color-soft: oklch(94.26% 0.0143 128.6);
-  --restaurant-color-accent: #202020;
-  --restaurant-color-accent-soft: #f3efeb;
-  --restaurant-color-text: #202020;
-  --restaurant-color-secondary: #6b6763;
-  --restaurant-color-secondary-subtle: #7a756f;
-  --restaurant-color-bg: #fcfaf8;
-  --restaurant-color-surface: #fffdfb;
-  --restaurant-color-border: #e8e3de;
-  --restaurant-color-success: oklch(57.14% 0.1093 152.2);
-  --restaurant-color-warning: oklch(74.3% 0.1432 81.5);
-  --restaurant-color-error: oklch(59.35% 0.1526 27.5);
-  --restaurant-color-info: oklch(55.07% 0.0337 157.2);
-  --restaurant-color-info-soft: oklch(95.26% 0.0114 252.1);
-  --restaurant-color-success-ink: oklch(49.02% 0.0976 152);
-  --restaurant-color-success-soft: oklch(95.34% 0.0167 151.1);
-  --restaurant-color-warning-ink: oklch(51.25% 0.0997 79.2);
-  --restaurant-color-warning-soft: oklch(96.46% 0.0301 90.3);
-  --restaurant-color-error-ink: oklch(48.13% 0.1252 27.1);
-  --restaurant-color-error-soft: oklch(94.7% 0.0188 25.6);
-  --restaurant-color-coral-ink: oklch(52% 0.12 37);
-  --restaurant-color-on-primary: #fffdfb;
-  --restaurant-color-achromatic-primary: var(--color-stone-950);
-  --restaurant-color-achromatic-hover: var(--color-stone-700);
-  --restaurant-color-achromatic-soft: var(--color-stone-100);
-  --restaurant-color-achromatic-foreground: var(--color-stone-50);
-
-  --background: var(--restaurant-color-bg);
-  --foreground: var(--restaurant-color-text);
-  --card: var(--restaurant-color-surface);
-  --card-foreground: var(--restaurant-color-text);
-  --popover: var(--restaurant-color-surface);
-  --popover-foreground: var(--restaurant-color-text);
-  --primary: var(--restaurant-color-primary);
-  --primary-foreground: var(--restaurant-color-on-primary);
-  --secondary: var(--restaurant-color-soft);
-  --secondary-foreground: var(--restaurant-color-text);
-  --muted: var(--restaurant-color-accent-soft);
-  --muted-foreground: var(--restaurant-color-secondary);
-  --accent: var(--restaurant-color-soft);
-  --accent-foreground: var(--restaurant-color-text);
-  --destructive: var(--restaurant-color-error);
-  --border: var(--restaurant-color-border);
-  --input: var(--restaurant-color-border);
-  --ring: var(--restaurant-color-primary);
-  --chart-1: var(--restaurant-color-primary);
-  --chart-2: var(--restaurant-color-success);
-  --chart-3: var(--restaurant-color-warning);
-  --chart-4: var(--restaurant-color-info);
-  --chart-5: var(--restaurant-color-error);
-  --radius: 1.125rem;
-  --sidebar: oklch(17.5% 0.018 142);
-  --sidebar-foreground: oklch(96.5% 0.006 120);
-  --sidebar-primary: var(--restaurant-color-primary);
-  --sidebar-primary-foreground: var(--restaurant-color-on-primary);
-  --sidebar-accent: oklch(25% 0.025 140);
-  --sidebar-accent-foreground: oklch(98% 0.004 120);
-  --sidebar-border: oklch(28% 0.02 140);
-  --sidebar-ring: var(--restaurant-color-primary);
-}
-
-:root[data-color-theme="achromatic"] {
-  --restaurant-color-primary: var(--restaurant-color-achromatic-primary);
-  --restaurant-color-hover: var(--restaurant-color-achromatic-hover);
-  --restaurant-color-soft: var(--restaurant-color-achromatic-soft);
-  --restaurant-color-on-primary: var(--restaurant-color-achromatic-foreground);
-}
-
-:root[data-color-theme="red"] {
-  --restaurant-color-primary: var(--color-red-400);
-  --restaurant-color-hover: var(--color-red-500);
-  --restaurant-color-soft: var(--color-red-50);
-  --restaurant-color-on-primary: var(--color-slate-950);
-}
-
-:root[data-color-theme="rose"] {
-  --restaurant-color-primary: var(--color-rose-400);
-  --restaurant-color-hover: var(--color-rose-500);
-  --restaurant-color-soft: var(--color-rose-50);
-  --restaurant-color-on-primary: var(--color-slate-950);
-}
-
-:root[data-color-theme="orange"] {
-  --restaurant-color-primary: var(--color-orange-400);
-  --restaurant-color-hover: var(--color-orange-500);
-  --restaurant-color-soft: var(--color-orange-50);
-  --restaurant-color-on-primary: var(--color-slate-950);
-}
-
-:root[data-color-theme="amber"] {
-  --restaurant-color-primary: var(--color-amber-400);
-  --restaurant-color-hover: var(--color-amber-500);
-  --restaurant-color-soft: var(--color-amber-50);
-  --restaurant-color-on-primary: var(--color-slate-950);
-}
-
-:root[data-color-theme="lime"] {
-  --restaurant-color-primary: var(--color-lime-400);
-  --restaurant-color-hover: var(--color-lime-500);
-  --restaurant-color-soft: var(--color-lime-50);
-  --restaurant-color-on-primary: var(--color-slate-950);
-}
-
-:root[data-color-theme="emerald"] {
-  --restaurant-color-primary: var(--color-emerald-400);
-  --restaurant-color-hover: var(--color-emerald-500);
-  --restaurant-color-soft: var(--color-emerald-50);
-  --restaurant-color-on-primary: var(--color-slate-950);
-}
-
-:root[data-color-theme="teal"] {
-  --restaurant-color-primary: var(--color-teal-400);
-  --restaurant-color-hover: var(--color-teal-500);
-  --restaurant-color-soft: var(--color-teal-50);
-  --restaurant-color-on-primary: var(--color-slate-950);
-}
-
-:root[data-color-theme="sky"] {
-  --restaurant-color-primary: var(--color-sky-400);
-  --restaurant-color-hover: var(--color-sky-500);
-  --restaurant-color-soft: var(--color-sky-50);
-  --restaurant-color-on-primary: var(--color-slate-950);
-}
-
-:root[data-color-theme="blue"] {
-  --restaurant-color-primary: var(--color-blue-400);
-  --restaurant-color-hover: var(--color-blue-500);
-  --restaurant-color-soft: var(--color-blue-50);
-  --restaurant-color-on-primary: var(--color-slate-950);
-}
-
-:root[data-color-theme="violet"] {
-  --restaurant-color-primary: var(--color-violet-400);
-  --restaurant-color-hover: var(--color-violet-500);
-  --restaurant-color-soft: var(--color-violet-50);
-  --restaurant-color-on-primary: var(--color-slate-950);
-}
-
-:root[data-color-theme="fuchsia"] {
-  --restaurant-color-primary: var(--color-fuchsia-400);
-  --restaurant-color-hover: var(--color-fuchsia-500);
-  --restaurant-color-soft: var(--color-fuchsia-50);
-  --restaurant-color-on-primary: var(--color-slate-950);
-}
-
-:root[data-color-theme="slate"] {
-  --restaurant-color-primary: var(--color-slate-400);
-  --restaurant-color-hover: var(--color-slate-500);
-  --restaurant-color-soft: var(--color-slate-50);
-  --restaurant-color-on-primary: var(--color-slate-950);
+  --font-weight-xs: 500;
+  --font-weight-sm: 500;
+  --font-weight-md: 500;
+  --font-weight-lg: 500;
+  --font-weight-xl: 500;
+  --restaurant-color-brand: var(--md-sys-color-primary);
+  --restaurant-color-primary: var(--md-sys-color-primary);
+  --restaurant-color-hover: color-mix(
+    in srgb,
+    var(--md-sys-color-on-primary) 8%,
+    var(--md-sys-color-primary)
+  );
+  --restaurant-color-soft: var(--md-sys-color-primary-container);
+  --restaurant-color-accent: var(--md-sys-color-on-surface);
+  --restaurant-color-accent-soft: var(--md-sys-color-surface-container-highest);
+  --restaurant-color-text: var(--md-sys-color-on-surface);
+  --restaurant-color-secondary: var(--md-sys-color-on-surface-variant);
+  --restaurant-color-secondary-subtle: var(--md-sys-color-on-surface-variant);
+  --restaurant-color-bg: var(--md-sys-color-surface);
+  --restaurant-color-surface: var(--md-sys-color-surface-container-low);
+  --restaurant-color-border: var(--md-sys-color-outline-variant);
+  --restaurant-color-on-primary: var(--md-sys-color-on-primary);
+  --restaurant-color-error: var(--md-sys-color-error);
+  --restaurant-color-error-ink: var(--md-sys-color-on-error-container);
+  --restaurant-color-error-soft: var(--md-sys-color-error-container);
+  --restaurant-color-info: var(--md-sys-color-primary);
+  --restaurant-color-info-soft: var(--md-sys-color-primary-container);
+  --restaurant-color-coral-ink: var(--md-sys-color-tertiary);
+  /* Operational success/warning supplement Material's built-in error role. */
+  --restaurant-color-success: #146c2e;
+  --restaurant-color-success-ink: #0a531f;
+  --restaurant-color-success-soft: #d5f5d6;
+  --restaurant-color-warning: #795900;
+  --restaurant-color-warning-ink: #604600;
+  --restaurant-color-warning-soft: #ffdfa0;
+  --customer-nav-shadow: var(--shadow-elevation-2);
 }
 
 .dark {
-  --restaurant-color-success-soft: color-mix(
-    in oklch,
-    var(--restaurant-color-success) 18%,
-    #171c17
-  );
-  --restaurant-color-success-ink: color-mix(in oklch, var(--restaurant-color-success) 72%, #f1f4ed);
-  --restaurant-color-warning-soft: color-mix(
-    in oklch,
-    var(--restaurant-color-warning) 17%,
-    #1d1b14
-  );
-  --restaurant-color-warning-ink: color-mix(in oklch, var(--restaurant-color-warning) 74%, #f5f1e8);
-  --restaurant-color-error-soft: color-mix(in oklch, var(--restaurant-color-error) 18%, #1e1716);
-  --restaurant-color-error-ink: color-mix(in oklch, var(--restaurant-color-error) 68%, #f5efed);
-  --restaurant-color-info-soft: #1d292b;
-  --restaurant-color-info: #a4c6bd;
-  --restaurant-color-achromatic-primary: var(--color-stone-50);
-  --restaurant-color-achromatic-hover: var(--color-stone-200);
-  --restaurant-color-achromatic-soft: var(--color-stone-800);
-  --restaurant-color-achromatic-foreground: var(--color-stone-950);
-  --background: #101010;
-  --foreground: #f5f5f5;
-  --card: #1a1a1a;
-  --card-foreground: #f5f5f5;
-  --popover: #1a1a1a;
-  --popover-foreground: #f5f5f5;
-  --primary: var(--restaurant-color-primary);
-  --primary-foreground: var(--restaurant-color-on-primary);
-  --secondary: #222222;
-  --secondary-foreground: #f5f5f5;
-  --muted: #242424;
-  --muted-foreground: #b8b8b8;
-  --accent: #262626;
-  --accent-foreground: #f5f5f5;
-  --destructive: var(--restaurant-color-error);
-  --border: #333333;
-  --input: #3d3d3d;
-  --ring: var(--restaurant-color-primary);
-  --chart-1: var(--restaurant-color-primary);
-  --chart-2: var(--restaurant-color-success);
-  --chart-3: var(--restaurant-color-warning);
-  --chart-4: var(--restaurant-color-info);
-  --chart-5: var(--restaurant-color-error);
-  --sidebar: #0c0c0c;
-  --sidebar-foreground: #f5f5f5;
-  --sidebar-primary: var(--restaurant-color-primary);
-  --sidebar-primary-foreground: var(--restaurant-color-on-primary);
-  --sidebar-accent: #222222;
-  --sidebar-accent-foreground: #f5f5f5;
-  --sidebar-border: #2b2b2b;
-  --sidebar-ring: var(--restaurant-color-primary);
-}
-
-/* Customer ordering keeps the food-first sage identity as its default while
-   allowing every explicit color theme to drive the same semantic surface ramp. */
-:root[data-color-theme="achromatic"] [data-slot="customer-app-shell"] {
-  --restaurant-color-primary: oklch(50.15% 0.047 127.6);
-  --restaurant-color-hover: oklch(44% 0.043 127.6);
-  --restaurant-color-soft: oklch(94.26% 0.0143 128.6);
-  --restaurant-color-on-primary: #fffdfb;
-}
-
-[data-slot="customer-app-shell"] {
-  color-scheme: light;
-  --background: var(--restaurant-color-bg);
-  --foreground: #20231e;
-  --card: var(--restaurant-color-surface);
-  --card-foreground: var(--foreground);
-  --popover: var(--card);
-  --popover-foreground: var(--foreground);
-  --primary: var(--restaurant-color-primary);
-  --primary-foreground: var(--restaurant-color-on-primary);
-  --secondary: color-mix(in oklch, var(--restaurant-color-primary) 13%, #f7f3ee);
-  --secondary-foreground: color-mix(in oklch, var(--restaurant-color-primary) 36%, #262821);
-  --muted: color-mix(in oklch, var(--restaurant-color-primary) 7%, #f1ede8);
-  --muted-foreground: color-mix(in oklch, var(--restaurant-color-primary) 16%, #67645f);
-  --accent: color-mix(in oklch, var(--restaurant-color-primary) 14%, #f4f0eb);
-  --accent-foreground: var(--foreground);
-  --border: color-mix(in oklch, var(--restaurant-color-primary) 11%, #e5dfd9);
-  --input: color-mix(in oklch, var(--restaurant-color-primary) 14%, #ded8d2);
-  --ring: var(--restaurant-color-primary);
-  --customer-nav-shadow: 0 -4px 16px color-mix(in srgb, var(--foreground) 4%, transparent);
-}
-
-.dark [data-slot="customer-app-shell"] {
-  color-scheme: dark;
-  --background: color-mix(in oklch, var(--restaurant-color-primary) 1%, #10130f);
-  --foreground: color-mix(in oklch, var(--restaurant-color-primary) 3%, #f4f3ee);
-  --card: color-mix(in oklch, var(--restaurant-color-primary) 2%, #191c18);
-  --card-foreground: var(--foreground);
-  --popover: var(--card);
-  --popover-foreground: var(--foreground);
-  --secondary: color-mix(in oklch, var(--restaurant-color-primary) 18%, #20231f);
-  --secondary-foreground: color-mix(in oklch, var(--restaurant-color-primary) 9%, #f1f2ec);
-  --muted: color-mix(in oklch, var(--restaurant-color-primary) 11%, #252824);
-  --muted-foreground: color-mix(in oklch, var(--restaurant-color-primary) 9%, #bbbdb5);
-  --accent: color-mix(in oklch, var(--restaurant-color-primary) 20%, #252824);
-  --accent-foreground: var(--foreground);
-  --border: color-mix(in oklch, var(--restaurant-color-primary) 5%, #343832);
-  --input: var(--border);
-  --restaurant-color-success-soft: color-mix(
-    in oklch,
-    var(--restaurant-color-success) 18%,
-    #171c17
-  );
-  --restaurant-color-success-ink: color-mix(in oklch, var(--restaurant-color-success) 72%, #f1f4ed);
-  --restaurant-color-warning-soft: color-mix(
-    in oklch,
-    var(--restaurant-color-warning) 17%,
-    #1d1b14
-  );
-  --restaurant-color-warning-ink: color-mix(in oklch, var(--restaurant-color-warning) 74%, #f5f1e8);
-  --restaurant-color-error-soft: color-mix(in oklch, var(--restaurant-color-error) 18%, #1e1716);
-  --restaurant-color-error-ink: color-mix(in oklch, var(--restaurant-color-error) 68%, #f5efed);
-  --restaurant-color-info-soft: color-mix(in oklch, var(--restaurant-color-info) 20%, #171c1a);
-  --restaurant-color-info: color-mix(in oklch, var(--restaurant-color-primary) 35%, #cbd8d1);
-  --customer-nav-shadow: 0 -4px 16px rgb(0 0 0 / 12%);
+  --restaurant-color-success: #90d99b;
+  --restaurant-color-success-ink: #b7f1bd;
+  --restaurant-color-success-soft: #0a3d1a;
+  --restaurant-color-warning: #f5c45b;
+  --restaurant-color-warning-ink: #ffdfa0;
+  --restaurant-color-warning-soft: #493500;
 }
 
 @layer base {
@@ -404,29 +134,25 @@
     min-width: 320px;
   }
   ::selection {
-    background: var(--primary);
-    color: var(--primary-foreground);
+    background: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
   }
   html {
-    scrollbar-color: var(--muted-foreground) var(--background);
+    scrollbar-color: var(--md-sys-color-outline) var(--md-sys-color-surface);
   }
   button:not(:disabled) {
     @apply cursor-pointer;
   }
 }
-
 [data-slot="customer-menu-card"] {
   container-type: inline-size;
 }
-
 [data-slot="customer-menu-content"] {
   overflow-wrap: anywhere;
 }
-
 #menu-search::-webkit-search-cancel-button {
   appearance: none;
 }
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

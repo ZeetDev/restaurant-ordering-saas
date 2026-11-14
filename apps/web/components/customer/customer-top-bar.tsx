@@ -49,7 +49,7 @@ export function CustomerTopBar({
         <Link
           href={`/r/${restaurantSlug}`}
           aria-label={`Open ${restaurantName} menu`}
-          className="grid size-12 shrink-0 place-items-center rounded-control bg-secondary text-primary outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="grid size-12 shrink-0 place-items-center rounded-control bg-secondary-container text-primary outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           {profile.logo && restaurantSlug !== "checkout-preview" ? (
             <Image
@@ -67,7 +67,7 @@ export function CustomerTopBar({
         <div className="min-w-0">
           <p className="text-heading/tight font-bold wrap-anywhere">{restaurantName}</p>
           <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-caption">
-            <span className="inline-flex items-center gap-1 font-semibold text-secondary-foreground">
+            <span className="inline-flex items-center gap-1 font-semibold text-on-secondary-container">
               <IconMapPin aria-hidden="true" className="size-3.5 text-primary" />
               {tableLabel}
             </span>

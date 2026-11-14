@@ -2,6 +2,7 @@
 
 import * as React from "react";
 
+import { M3ThemeProvider, useM3Theme } from "@workspace/ui/components/m3e/m3-theme-provider";
 import { MotionConfig } from "motion/react";
 import { ThemeProvider as NextThemesProvider, useTheme } from "next-themes";
 
@@ -10,6 +11,7 @@ import {
   type ColorThemeId,
   DEFAULT_COLOR_THEME,
   isColorThemeId,
+  m3ThemeForColor,
 } from "@/components/theme/color-themes";
 
 type ColorThemeContextValue = {
@@ -34,12 +36,26 @@ function ThemeProvider({ children, ...props }: React.ComponentProps<typeof NextT
     >
       <MotionConfig reducedMotion="user">
         <ColorThemeProvider>
-          <ThemeHotkey />
-          {children}
+          <M3ThemeProvider persist={false}>
+            <M3ColorThemeSync />
+            <ThemeHotkey />
+            {children}
+          </M3ThemeProvider>
         </ColorThemeProvider>
       </MotionConfig>
     </NextThemesProvider>
   );
+}
+
+function M3ColorThemeSync() {
+  const { colorTheme } = useColorTheme();
+  const { updateTheme } = useM3Theme();
+
+  React.useLayoutEffect(() => {
+    updateTheme(m3ThemeForColor(colorTheme));
+  }, [colorTheme, updateTheme]);
+
+  return null;
 }
 
 function applyColorTheme(theme: ColorThemeId) {

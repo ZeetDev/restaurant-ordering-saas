@@ -211,7 +211,7 @@ export function AdminOptions({ initialItem }: { initialItem?: string }) {
                 type="button"
                 aria-pressed={entry.id === group?.id}
                 onClick={() => setSelectedGroup(entry.id)}
-                className="flex min-h-16 items-center justify-between gap-3 rounded-inset border border-border px-4 py-3 text-left outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring aria-pressed:border-primary aria-pressed:bg-secondary"
+                className="flex min-h-16 items-center justify-between gap-3 rounded-inset border border-border px-4 py-3 text-left outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring aria-pressed:border-primary aria-pressed:bg-secondary-container"
               >
                 <span className="min-w-0 wrap-anywhere">
                   <span className="block text-label font-semibold">

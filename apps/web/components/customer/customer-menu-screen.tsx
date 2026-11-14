@@ -253,7 +253,7 @@ function EmptyResults({ onClear }: { onClear: () => void }) {
   return (
     <div className="col-span-full grid min-h-72 place-items-center rounded-card border border-dashed border-border bg-card px-6 py-12 text-center">
       <div className="grid justify-items-center">
-        <span className="grid size-14 place-items-center rounded-full bg-secondary text-secondary-foreground">
+        <span className="grid size-14 place-items-center rounded-full bg-secondary-container text-on-secondary-container">
           <IconZoomCancel aria-hidden="true" className="size-6" />
         </span>
         <Text as="h3" variant="heading" className="mt-5">

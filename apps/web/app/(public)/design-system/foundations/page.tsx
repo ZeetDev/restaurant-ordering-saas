@@ -39,7 +39,7 @@ const typeSamples = [
 ] as const;
 
 const colorSamples = [
-  ["Interactive sage", "var(--restaurant-color-primary)"],
+  ["Material primary", "var(--restaurant-color-primary)"],
   ["Action ink", "var(--restaurant-color-accent)"],
   ["Background", "var(--restaurant-color-bg)"],
   ["Surface", "var(--restaurant-color-surface)"],
@@ -86,9 +86,9 @@ export default function FoundationsPage() {
           </div>
           <dl className="grid grid-cols-2 gap-x-8 gap-y-2 text-sm tabular-nums">
             <dt className="text-muted-foreground">Source</dt>
-            <dd className="font-semibold">Penpot</dd>
+            <dd className="font-semibold">shadcn M3E</dd>
             <dt className="text-muted-foreground">Type family</dt>
-            <dd className="font-semibold">DM Sans</dd>
+            <dd className="font-semibold">Roboto Flex</dd>
             <dt className="text-muted-foreground">Target</dt>
             <dd className="font-semibold">WCAG 2.2 AA</dd>
           </dl>
@@ -99,7 +99,7 @@ export default function FoundationsPage() {
         <section className="mt-16" aria-labelledby="foundation-color">
           <SectionHeading
             id="foundation-color"
-            description="Sage supports identity and primary actions. Semantic colors always appear with a label or icon."
+            description="Material color roles support identity and primary actions. Semantic colors always appear with a label or icon."
           >
             Color roles
           </SectionHeading>

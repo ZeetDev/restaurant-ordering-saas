@@ -23,7 +23,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
       >
         Skip to form
       </a>
-      <aside className="hidden flex-col justify-between border-r border-border bg-secondary p-10 lg:flex xl:px-16">
+      <aside className="hidden flex-col justify-between border-r border-border bg-secondary-container p-10 lg:flex xl:px-16">
         <ProductBrand />
         <div className="my-16 max-w-sm">
           <IconToolsKitchen2
