@@ -10,6 +10,8 @@ import {
   IconPrinter,
   IconShieldCheck,
 } from "@tabler/icons-react";
+import { Badge } from "@workspace/ui/components/badge";
+import { Button } from "@workspace/ui/components/button";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -19,13 +21,11 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@workspace/ui/components/alert-dialog";
-import { Badge } from "@workspace/ui/components/badge";
-import { Button } from "@workspace/ui/components/button";
-import { Checkbox } from "@workspace/ui/components/checkbox";
-import { Input } from "@workspace/ui/components/input";
+} from "@workspace/ui/components/m3e/alert-dialog";
+import { Checkbox } from "@workspace/ui/components/m3e/checkbox";
+import { Input } from "@workspace/ui/components/m3e/input";
+import { Switch } from "@workspace/ui/components/m3e/switch";
 import { Notice } from "@workspace/ui/components/notice";
-import { Switch } from "@workspace/ui/components/switch";
 
 import { cashierCollectionTotals } from "@/lib/cashier-history";
 

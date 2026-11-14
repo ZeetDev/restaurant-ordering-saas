@@ -15,9 +15,13 @@ import {
 import { useActivity, useActivityOpened } from "@workspace/ui/components/activity";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
-import { Input } from "@workspace/ui/components/input";
+import { Input } from "@workspace/ui/components/m3e/input";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+} from "@workspace/ui/components/m3e/pagination";
 import { Notice } from "@workspace/ui/components/notice";
-import { Pagination, PaginationContent, PaginationItem } from "@workspace/ui/components/pagination";
 
 import { cashierCollectionTotals, cashierHistoryCsv } from "@/lib/cashier-history";
 import { cashierReceiptPreparationLines } from "@/lib/cashier-receipts";

@@ -16,7 +16,7 @@ import {
 import { CustomerAppShell } from "@workspace/ui/components/app-shell";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
-import { Input } from "@workspace/ui/components/input";
+import { Input } from "@workspace/ui/components/m3e/input";
 import { QuantityControl } from "@workspace/ui/components/quantity-control";
 import { SlidingNumber } from "@workspace/ui/components/sliding-number";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";

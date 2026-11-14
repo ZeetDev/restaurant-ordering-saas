@@ -16,8 +16,6 @@
       // Installed for upcoming product features; new unused dependencies still fail the check.
       "ignoreDependencies": [
         "@hookform/resolvers",
-        "@hugeicons/core-free-icons",
-        "@hugeicons/react",
         "@tanstack/react-query",
         "date-fns",
         "react-hook-form",
@@ -28,8 +26,6 @@
     },
     "packages/ui": {
       "entry": ["src/lib/*.test.mjs"],
-      // Shared UI dependencies reserved for components that have not been added yet.
-      "ignoreDependencies": ["next-themes", "zod"],
     },
     "packages/typescript-config": {
       // Resolved by each consuming Next.js application, not by this config-only package.

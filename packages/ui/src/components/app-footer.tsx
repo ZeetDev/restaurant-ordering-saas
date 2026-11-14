@@ -1,4 +1,4 @@
-import { cn } from "cn";
+import { cn } from "@workspace/ui/lib/m3e/cn";
 import type { ComponentProps, ReactNode } from "react";
 
 type AppFooterProps = ComponentProps<"footer"> & {

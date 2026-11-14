@@ -6,7 +6,7 @@ import Image from "next/image";
 import { IconCheck, IconPhoto, IconPlus, IconTrash } from "@tabler/icons-react";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
-import { Input } from "@workspace/ui/components/input";
+import { Input } from "@workspace/ui/components/m3e/input";
 
 import { readPreviewImage } from "@/lib/admin-image";
 import { currencyDigits, parseBusinessPrice } from "@/lib/business-money";

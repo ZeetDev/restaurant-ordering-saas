@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { IconAlertCircle, IconArrowLeft, IconRefresh } from "@tabler/icons-react";
 import { Button } from "@workspace/ui/components/button";
-import { Skeleton } from "@workspace/ui/components/skeleton";
+import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
 
 import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
 

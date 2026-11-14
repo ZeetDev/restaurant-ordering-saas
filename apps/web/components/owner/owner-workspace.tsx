@@ -16,8 +16,8 @@ import {
 import { ActivityProvider } from "@workspace/ui/components/activity";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
+import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
 import { Notice } from "@workspace/ui/components/notice";
-import { Skeleton } from "@workspace/ui/components/skeleton";
 import { Surface } from "@workspace/ui/components/surface";
 
 import { ownerActivity } from "@/lib/owner-activity";

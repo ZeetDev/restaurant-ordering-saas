@@ -2,19 +2,25 @@
  * `cn` taught the M3 Expressive utilities, so it doesn't mistake
  * `text-label-large` (a font size) for a text color and drop `text-on-primary`.
  *
- * M3E components import it from here. Bare `import { cn } from "cn"` (what
- * `shadcn add` writes) is aliased to this module in vite.config.ts and
- * tsconfig, so components added later pick it up too.
+ * All shared product components use this helper too. Both shadcn registry
+ * configurations point their utility alias here, keeping future additions
+ * on the same class-merging rules without a Vite-only alias.
  */
 import { createCn } from "cn/config";
 
 const TYPE_ROLES = ["display", "headline", "title", "body", "label"];
 const TYPE_SIZES = ["large", "medium", "small"];
-const typeScale = TYPE_ROLES.flatMap((r) =>
-  TYPE_SIZES.flatMap((s) => [`${r}-${s}`, `${r}-${s}-emphasized`]),
-);
+const typeScale = [
+  ...TYPE_ROLES.flatMap((r) => TYPE_SIZES.flatMap((s) => [`${r}-${s}`, `${r}-${s}-emphasized`])),
+  "display",
+  "title",
+  "heading",
+  "body",
+  "label",
+  "caption",
+];
 
-export const cn = createCn({
+export const cn: ReturnType<typeof createCn> = createCn({
   extend: {
     classGroups: {
       "font-size": [{ text: typeScale }],

@@ -3,8 +3,8 @@
 import Link from "next/link";
 
 import { Button } from "@workspace/ui/components/button";
+import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
 import { Notice } from "@workspace/ui/components/notice";
-import { Skeleton } from "@workspace/ui/components/skeleton";
 
 import { applyOwnerBusinessCommand, ownerBusinessSnapshot } from "@/lib/business-setup-preview";
 import { ownerDestination } from "@/lib/owner-onboarding";

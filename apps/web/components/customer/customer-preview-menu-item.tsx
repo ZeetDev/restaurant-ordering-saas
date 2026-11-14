@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { IconToolsKitchen2 } from "@tabler/icons-react";
 import { Button } from "@workspace/ui/components/button";
-import { Skeleton } from "@workspace/ui/components/skeleton";
+import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
 
 import { useCustomerMenu, useCustomerSessionReady } from "@/lib/customer-cart";
 import { resolveMenuItem } from "@/lib/menu-options";

@@ -1,5 +1,5 @@
+import { cn } from "@workspace/ui/lib/m3e/cn";
 import { cva, type VariantProps } from "class-variance-authority";
-import { cn } from "cn";
 import type { ComponentProps, ReactNode } from "react";
 
 const noticeVariants = cva("flex gap-3 rounded-inset p-4 text-sm/6", {

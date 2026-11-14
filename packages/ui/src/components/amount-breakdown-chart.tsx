@@ -1,6 +1,10 @@
 "use client";
 
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@workspace/ui/components/chart";
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+} from "@workspace/ui/components/m3e/chart";
 import { SlidingNumber } from "@workspace/ui/components/sliding-number";
 import { formatMoney, roundMoney } from "@workspace/ui/lib/currency";
 import type { ReactNode } from "react";

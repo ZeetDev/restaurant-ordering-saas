@@ -26,16 +26,16 @@ import {
 } from "@tabler/icons-react";
 import { ActivityRecord, useActivityOpened } from "@workspace/ui/components/activity";
 import { Button } from "@workspace/ui/components/button";
-import { Field, FieldError, FieldLabel } from "@workspace/ui/components/field";
-import { Input } from "@workspace/ui/components/input";
-import { Notice } from "@workspace/ui/components/notice";
+import { Field, FieldError, FieldLabel } from "@workspace/ui/components/m3e/field";
+import { Input } from "@workspace/ui/components/m3e/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@workspace/ui/components/select";
+} from "@workspace/ui/components/m3e/select";
+import { Notice } from "@workspace/ui/components/notice";
 import { SlidingNumber } from "@workspace/ui/components/sliding-number";
 import { StatusBadge, type StatusBadgeProps } from "@workspace/ui/components/status-badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";

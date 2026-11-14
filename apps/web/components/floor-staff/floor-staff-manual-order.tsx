@@ -26,12 +26,10 @@ import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@workspace/ui/components/collapsible";
-import { Field, FieldLabel } from "@workspace/ui/components/field";
-import { Input } from "@workspace/ui/components/input";
-import { Notice } from "@workspace/ui/components/notice";
-import { QuantityControl } from "@workspace/ui/components/quantity-control";
-import { ScrollArea } from "@workspace/ui/components/scroll-area";
+} from "@workspace/ui/components/m3e/collapsible";
+import { Field, FieldLabel } from "@workspace/ui/components/m3e/field";
+import { Input } from "@workspace/ui/components/m3e/input";
+import { ScrollArea } from "@workspace/ui/components/m3e/scroll-area";
 import {
   Select,
   SelectContent,
@@ -41,7 +39,9 @@ import {
   SelectSeparator,
   SelectTrigger,
   SelectValue,
-} from "@workspace/ui/components/select";
+} from "@workspace/ui/components/m3e/select";
+import { Notice } from "@workspace/ui/components/notice";
+import { QuantityControl } from "@workspace/ui/components/quantity-control";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 import { TextareaField } from "@workspace/ui/components/textarea-field";
 

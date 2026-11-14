@@ -7,9 +7,9 @@ import { IconArrowRight, IconCheck, IconCircle, IconMail } from "@tabler/icons-r
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import { FormValidationSummary } from "@workspace/ui/components/form-validation-summary";
+import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
 import { Notice } from "@workspace/ui/components/notice";
 import { PasswordInput } from "@workspace/ui/components/password-input";
-import { Skeleton } from "@workspace/ui/components/skeleton";
 
 import {
   authEntryRoutes,

@@ -8,9 +8,9 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@workspace/ui/components/select";
+} from "@workspace/ui/components/m3e/select";
+import { Switch } from "@workspace/ui/components/m3e/switch";
 import { SlidingNumber } from "@workspace/ui/components/sliding-number";
-import { Switch } from "@workspace/ui/components/switch";
 import { formatMoney, roundMoney } from "@workspace/ui/lib/currency";
 
 export const adminMoney = formatMoney;

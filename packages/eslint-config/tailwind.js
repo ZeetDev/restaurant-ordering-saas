@@ -20,7 +20,6 @@ export const tailwindConfig = defineConfig([
         "error",
         {
           ignore: [
-            "^t-(tabs|tabs-pill|tab)$",
             "^m3-(cp-(circle|rotate|spinner|left|right|wavy-spin|wave)|icon-(auto|outline|filled)|progress-bar-[12])$",
           ],
         },

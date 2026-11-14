@@ -2,7 +2,7 @@
 
 import { type ComponentProps, useEffect, useRef, useState } from "react";
 
-import { cn } from "cn";
+import { cn } from "@workspace/ui/lib/m3e/cn";
 
 /** Fixed customer actions with a measured spacer so page content stays reachable. */
 function BottomActionBar({ children, className, ...props }: ComponentProps<"div">) {

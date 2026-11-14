@@ -24,11 +24,11 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@workspace/ui/components/dialog";
-import { Input } from "@workspace/ui/components/input";
+} from "@workspace/ui/components/m3e/dialog";
+import { Input } from "@workspace/ui/components/m3e/input";
+import { Switch } from "@workspace/ui/components/m3e/switch";
 import { Notice } from "@workspace/ui/components/notice";
 import { Surface } from "@workspace/ui/components/surface";
-import { Switch } from "@workspace/ui/components/switch";
 import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 
 import { adminDraftForItem, filterAdminMenu, isAdminMenuItemVisible } from "@/lib/admin-menu";

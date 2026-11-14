@@ -3,8 +3,9 @@
 import { useState } from "react";
 
 import { Button } from "@workspace/ui/components/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/components/card";
-import { Checkbox } from "@workspace/ui/components/checkbox";
+import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/components/m3e/card";
+import { Checkbox } from "@workspace/ui/components/m3e/checkbox";
+import { FilterChip } from "@workspace/ui/components/m3e/chip";
 import {
   Dialog,
   DialogContent,
@@ -12,11 +13,10 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@workspace/ui/components/dialog";
-import { FilterChip } from "@workspace/ui/components/m3e/chip";
+} from "@workspace/ui/components/m3e/dialog";
 import { LoadingIndicator } from "@workspace/ui/components/m3e/loading-indicator";
+import { Switch } from "@workspace/ui/components/m3e/switch";
 import { TextField } from "@workspace/ui/components/m3e/text-field";
-import { Switch } from "@workspace/ui/components/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 
 export function M3eShowcase() {

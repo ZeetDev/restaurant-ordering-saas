@@ -5,10 +5,10 @@ import { type ReactNode, useRef, useState } from "react";
 import { useActivity, useActivityOpened } from "@workspace/ui/components/activity";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
-import { Input } from "@workspace/ui/components/input";
+import { Input } from "@workspace/ui/components/m3e/input";
+import { Textarea } from "@workspace/ui/components/m3e/textarea";
 import { Notice } from "@workspace/ui/components/notice";
 import { Surface } from "@workspace/ui/components/surface";
-import { Textarea } from "@workspace/ui/components/textarea";
 
 import { validateAdminConfiguration } from "@/lib/admin-configuration";
 import { restaurantPreview } from "@/lib/restaurant-preview";

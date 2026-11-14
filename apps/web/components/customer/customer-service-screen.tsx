@@ -20,8 +20,8 @@ import {
 import { useActivityOpened } from "@workspace/ui/components/activity";
 import { CustomerAppShell } from "@workspace/ui/components/app-shell";
 import { Button } from "@workspace/ui/components/button";
+import { RadioGroup, RadioGroupItem } from "@workspace/ui/components/m3e/radio-group";
 import { Notice } from "@workspace/ui/components/notice";
-import { RadioGroup, RadioGroupItem } from "@workspace/ui/components/radio-group";
 import { Surface } from "@workspace/ui/components/surface";
 import { TextareaField } from "@workspace/ui/components/textarea-field";
 import { Description, Text } from "@workspace/ui/components/typography";

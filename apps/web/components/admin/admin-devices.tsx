@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { useActivityOpened } from "@workspace/ui/components/activity";
 import { Button } from "@workspace/ui/components/button";
-import { Input } from "@workspace/ui/components/input";
+import { Input } from "@workspace/ui/components/m3e/input";
 import { Notice } from "@workspace/ui/components/notice";
 import { Surface } from "@workspace/ui/components/surface";
 

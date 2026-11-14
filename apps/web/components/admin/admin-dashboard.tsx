@@ -25,7 +25,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@workspace/ui/components/dialog";
+} from "@workspace/ui/components/m3e/dialog";
 import { Notice } from "@workspace/ui/components/notice";
 import { Surface } from "@workspace/ui/components/surface";
 

@@ -24,7 +24,7 @@ import {
 } from "@workspace/ui/components/accordion";
 import { BottomActionBar } from "@workspace/ui/components/bottom-action-bar";
 import { Button } from "@workspace/ui/components/button";
-import { Input } from "@workspace/ui/components/input";
+import { Input } from "@workspace/ui/components/m3e/input";
 import { Notice } from "@workspace/ui/components/notice";
 import { StatusBadge } from "@workspace/ui/components/status-badge";
 import { Surface } from "@workspace/ui/components/surface";

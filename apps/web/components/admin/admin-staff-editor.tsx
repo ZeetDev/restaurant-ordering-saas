@@ -8,9 +8,9 @@ import { useActivity, useActivityOpened } from "@workspace/ui/components/activit
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import { FormValidationSummary } from "@workspace/ui/components/form-validation-summary";
-import { Input } from "@workspace/ui/components/input";
+import { Input } from "@workspace/ui/components/m3e/input";
+import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
 import { Notice } from "@workspace/ui/components/notice";
-import { Skeleton } from "@workspace/ui/components/skeleton";
 import { Surface } from "@workspace/ui/components/surface";
 
 import { effectiveStaffResponsibilities, validateStaffDraft } from "@/lib/admin-access";

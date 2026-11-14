@@ -1,8 +1,8 @@
 "use client";
 
-import { Input } from "@workspace/ui/components/input";
+import { Input } from "@workspace/ui/components/m3e/input";
+import { Textarea } from "@workspace/ui/components/m3e/textarea";
 import { SlidingNumber } from "@workspace/ui/components/sliding-number";
-import { Textarea } from "@workspace/ui/components/textarea";
 import type { ChangeEventHandler, ComponentProps, ReactNode } from "react";
 
 import { AuthField, fieldDescription } from "@/components/auth/auth-field";

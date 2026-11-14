@@ -11,9 +11,9 @@ import {
 } from "@tabler/icons-react";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
-import { Input } from "@workspace/ui/components/input";
+import { Input } from "@workspace/ui/components/m3e/input";
+import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
 import { Notice } from "@workspace/ui/components/notice";
-import { Skeleton } from "@workspace/ui/components/skeleton";
 
 import { invalidRecordRange } from "@/lib/admin-records";
 

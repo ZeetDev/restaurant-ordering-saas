@@ -6,8 +6,8 @@ import { IconArrowLeft, IconCheck, IconKey, IconLink, IconShieldLock } from "@ta
 import { useActivity, useActivityOpened } from "@workspace/ui/components/activity";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
+import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
 import { Notice } from "@workspace/ui/components/notice";
-import { Skeleton } from "@workspace/ui/components/skeleton";
 import { Surface } from "@workspace/ui/components/surface";
 
 import { authLinkPath, inspectAuthLink, type PreviewAuthLink } from "@/lib/auth-preview";

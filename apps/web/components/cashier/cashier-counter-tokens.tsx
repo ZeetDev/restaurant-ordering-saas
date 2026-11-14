@@ -18,6 +18,8 @@ import {
   IconX,
 } from "@tabler/icons-react";
 import { useActivity, useActivityOpened } from "@workspace/ui/components/activity";
+import { Badge } from "@workspace/ui/components/badge";
+import { Button } from "@workspace/ui/components/button";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -27,14 +29,12 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@workspace/ui/components/alert-dialog";
-import { Badge } from "@workspace/ui/components/badge";
-import { Button } from "@workspace/ui/components/button";
-import { Checkbox } from "@workspace/ui/components/checkbox";
-import { Field, FieldError, FieldLabel } from "@workspace/ui/components/field";
-import { Input } from "@workspace/ui/components/input";
+} from "@workspace/ui/components/m3e/alert-dialog";
+import { Checkbox } from "@workspace/ui/components/m3e/checkbox";
+import { Field, FieldError, FieldLabel } from "@workspace/ui/components/m3e/field";
+import { Input } from "@workspace/ui/components/m3e/input";
+import { RadioGroup, RadioGroupItem } from "@workspace/ui/components/m3e/radio-group";
 import { Notice } from "@workspace/ui/components/notice";
-import { RadioGroup, RadioGroupItem } from "@workspace/ui/components/radio-group";
 import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 
 import {

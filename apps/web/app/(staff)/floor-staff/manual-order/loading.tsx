@@ -1,4 +1,4 @@
-import { Skeleton } from "@workspace/ui/components/skeleton";
+import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
 
 import styles from "@/components/floor-staff/floor-staff-manual-order.module.css";
 

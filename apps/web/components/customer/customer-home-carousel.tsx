@@ -6,7 +6,7 @@ import Link from "next/link";
 
 import { Button } from "@workspace/ui/components/button";
 import { Carousel } from "@workspace/ui/components/carousel";
-import { Skeleton } from "@workspace/ui/components/skeleton";
+import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
 import { Text } from "@workspace/ui/components/typography";
 
 import { customerHomeBanners } from "@/data/static/customer-home";

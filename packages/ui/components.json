@@ -9,17 +9,14 @@
     "baseColor": "neutral",
     "cssVariables": true
   },
-  "iconLibrary": "hugeicons",
   "aliases": {
     "components": "@workspace/ui/components",
-    "utils": "@workspace/ui/lib/utils",
+    "utils": "@workspace/ui/lib/m3e/cn",
     "hooks": "@workspace/ui/hooks",
     "lib": "@workspace/ui/lib",
-    "ui": "@workspace/ui/components"
+    "ui": "@workspace/ui/components/m3e"
   },
   "rtl": false,
-  "menuColor": "default",
-  "menuAccent": "subtle",
   "registries": {
     "@m3e": "https://shadcn-m3e.crystaworld.dev/r/{name}.json"
   }

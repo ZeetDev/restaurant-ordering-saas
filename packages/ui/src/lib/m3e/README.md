@@ -39,8 +39,17 @@ scheme does not mean the optional extraction feature is enabled.
 | Icon bundling script                                                             | `packages/ui/scripts-m3e-icons.mjs`                                    |
 
 The shared package exports `@workspace/ui/components/m3e/*` for explicit library
-imports. Existing product paths such as `@workspace/ui/components/button` remain the
-preferred entry points where an adapter preserves established behavior.
+imports. Import library primitives directly from this namespace; redundant root
+re-export files have been removed. Product paths such as
+`@workspace/ui/components/button`, `tabs`, and `accordion` remain the preferred
+entry points where an adapter adds loading locks, product sizing, or other behavior.
+Activity, quantities, domain badges, and restaurant shells remain shared product
+components. The complete installed M3E library remains available.
+
+Both registry configurations target the M3E component namespace and its `cn` helper.
+The Base UI/Maia foundation and `@m3e` registry settings are required by M3E; the
+unused Hugeicons/menu-style settings, old font assets, and duplicate utility helper
+are removed. Password visibility uses bundled Material Symbols.
 
 The global stylesheet imports Tailwind CSS v4, the animation/shadcn styles, locally
 installed Roboto Flex and JetBrains Mono variable fonts, and then the M3E stylesheet.
@@ -58,7 +67,7 @@ Local adaptations to retain during updates:
 
 1. Imports were rewritten to the shared package's real relative paths rather than the
    upstream app's aliases.
-2. Interactive modules and product re-exports carry the client boundaries needed by
+2. Interactive modules and product adapters carry the client boundaries needed by
    Next.js React Server Components. Do not remove them by copying a source file blindly.
 3. Strict array/index handling was hardened for this workspace's TypeScript settings.
 4. Product wrappers retain their public variant/size APIs and action-processing behavior.

@@ -1,4 +1,4 @@
-.t-tabs.customer-bottom-navigation {
+.customer-bottom-navigation {
   position: relative;
   isolation: isolate;
   display: flex;
@@ -13,7 +13,7 @@
   --tabs-ease: var(--md-sys-motion-spring-default-spatial);
 }
 
-.customer-bottom-navigation .t-tabs-pill {
+.customer-bottom-navigation-indicator {
   position: absolute;
   z-index: 0;
   top: 0;
@@ -99,7 +99,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .customer-bottom-navigation .t-tabs-pill,
+  .customer-bottom-navigation-indicator,
   .customer-bottom-navigation-link {
     transition: none;
   }

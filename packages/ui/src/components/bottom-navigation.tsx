@@ -64,7 +64,7 @@ export function BottomNavigation({ items, activeItem, action, renderLink }: Bott
       {action}
       <div
         ref={barRef}
-        className="t-tabs customer-bottom-navigation"
+        className="customer-bottom-navigation"
         onClick={(event) => {
           if (
             event.button !== 0 ||
@@ -78,7 +78,7 @@ export function BottomNavigation({ items, activeItem, action, renderLink }: Bott
           if (link) moveTo(link, true);
         }}
       >
-        <span ref={pillRef} aria-hidden="true" className="t-tabs-pill" />
+        <span ref={pillRef} aria-hidden="true" className="customer-bottom-navigation-indicator" />
         {items.map((item) => (
           <div key={item.id} className="contents">
             {renderLink({

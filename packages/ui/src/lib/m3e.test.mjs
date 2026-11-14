@@ -4,6 +4,7 @@ import { registerHooks } from "node:module";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { cn } from "./m3e/cn.ts";
 import { SHAPE_NAMES, shapeClipPath } from "./m3e/shape-library.ts";
 import { getShapes, morphedShape } from "./m3e/shapes.ts";
 
@@ -22,6 +23,18 @@ registerHooks({
   },
 });
 const { generateScheme } = await import("./m3e/color.ts");
+
+test("shared class merging keeps Material and product type roles separate from text color", () => {
+  assert.deepEqual(
+    new Set(cn("text-body text-foreground", "text-primary").split(" ")),
+    new Set(["text-body", "text-primary"]),
+  );
+  assert.deepEqual(
+    new Set(cn("text-body text-foreground", "text-title-large text-primary").split(" ")),
+    new Set(["text-title-large", "text-primary"]),
+  );
+  assert.equal(cn("shadow-elevation-1", "shadow-elevation-3"), "shadow-elevation-3");
+});
 
 test("installed Material shapes produce finite paths throughout the loading cycle", () => {
   assert.equal(getShapes().length, 7);

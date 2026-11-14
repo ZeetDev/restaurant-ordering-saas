@@ -1,18 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { type ComponentProps, useState } from "react";
 
-import { ViewIcon, ViewOffSlashIcon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { Button } from "@workspace/ui/components/button";
-import { Input, type InputProps } from "@workspace/ui/components/input";
-import { cn } from "cn";
+import { Icon } from "@workspace/ui/components/m3e/icon";
+import { Input } from "@workspace/ui/components/m3e/input";
+import { cn } from "@workspace/ui/lib/m3e/cn";
 
 export function PasswordInput({
   className,
   visibilityLabel = "password",
   ...props
-}: Omit<InputProps, "type"> & { visibilityLabel?: string }) {
+}: Omit<ComponentProps<typeof Input>, "type"> & { visibilityLabel?: string }) {
   const [visible, setVisible] = useState(false);
   return (
     <div className="relative min-w-0">
@@ -27,11 +26,7 @@ export function PasswordInput({
         disabled={props.disabled}
         onClick={() => setVisible((previous) => !previous)}
       >
-        <HugeiconsIcon
-          icon={visible ? ViewOffSlashIcon : ViewIcon}
-          strokeWidth={1.75}
-          aria-hidden="true"
-        />
+        <Icon name={visible ? "visibility_off" : "visibility"} aria-hidden="true" />
       </Button>
     </div>
   );

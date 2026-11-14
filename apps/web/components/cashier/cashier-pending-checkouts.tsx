@@ -13,7 +13,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@workspace/ui/components/dialog";
+} from "@workspace/ui/components/m3e/dialog";
 import { Notice } from "@workspace/ui/components/notice";
 import { StatusBadge } from "@workspace/ui/components/status-badge";
 

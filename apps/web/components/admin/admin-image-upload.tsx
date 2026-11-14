@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 
-import { Input } from "@workspace/ui/components/input";
+import { Input } from "@workspace/ui/components/m3e/input";
 
 import { readPreviewImage } from "@/lib/admin-image";
 

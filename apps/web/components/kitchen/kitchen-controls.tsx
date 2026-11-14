@@ -10,8 +10,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@workspace/ui/components/select";
-import { Switch } from "@workspace/ui/components/switch";
+} from "@workspace/ui/components/m3e/select";
+import { Switch } from "@workspace/ui/components/m3e/switch";
 
 import styles from "./kitchen-workspace.module.css";
 

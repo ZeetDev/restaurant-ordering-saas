@@ -7,9 +7,9 @@ import { IconArrowLeft, IconInfoCircle, IconPrinter } from "@tabler/icons-react"
 import { useActivity, useActivityOpened } from "@workspace/ui/components/activity";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
-import { Input } from "@workspace/ui/components/input";
+import { Input } from "@workspace/ui/components/m3e/input";
+import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
 import { Notice } from "@workspace/ui/components/notice";
-import { Skeleton } from "@workspace/ui/components/skeleton";
 import { Surface } from "@workspace/ui/components/surface";
 
 import { tableName, tableRemovalIssue, validateTableDetails } from "@/lib/admin-access";

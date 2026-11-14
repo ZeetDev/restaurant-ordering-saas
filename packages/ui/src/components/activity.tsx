@@ -19,7 +19,7 @@ import {
   createActivityReadStore,
 } from "@workspace/ui/lib/activity-store";
 import { observeActivityActivation } from "@workspace/ui/lib/activity-view";
-import { cn } from "cn";
+import { cn } from "@workspace/ui/lib/m3e/cn";
 
 const stores = new Map<string, ReturnType<typeof createActivityReadStore>>();
 function getStore(scope: string) {

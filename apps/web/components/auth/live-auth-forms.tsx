@@ -7,7 +7,7 @@ import Link from "next/link";
 import { IconArrowRight, IconMail, IconShieldLock } from "@tabler/icons-react";
 import { Button } from "@workspace/ui/components/button";
 import { FormValidationSummary } from "@workspace/ui/components/form-validation-summary";
-import { Input } from "@workspace/ui/components/input";
+import { Input } from "@workspace/ui/components/m3e/input";
 import { Notice } from "@workspace/ui/components/notice";
 import { PasswordInput } from "@workspace/ui/components/password-input";
 

@@ -1,12 +1,12 @@
 "use client";
 
-import { type ReactNode, useId } from "react";
+import { type ComponentProps, type ReactNode, useId } from "react";
 
+import { Textarea } from "@workspace/ui/components/m3e/textarea";
 import { SlidingNumber } from "@workspace/ui/components/sliding-number";
-import { Textarea, type TextareaProps } from "@workspace/ui/components/textarea";
-import { cn } from "cn";
+import { cn } from "@workspace/ui/lib/m3e/cn";
 
-type TextareaFieldProps = Omit<TextareaProps, "value" | "defaultValue"> & {
+type TextareaFieldProps = Omit<ComponentProps<typeof Textarea>, "value" | "defaultValue"> & {
   value: string;
   label: ReactNode;
   description?: ReactNode;

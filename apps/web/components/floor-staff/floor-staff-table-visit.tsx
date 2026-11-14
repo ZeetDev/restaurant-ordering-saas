@@ -26,7 +26,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@workspace/ui/components/card";
+} from "@workspace/ui/components/m3e/card";
 import {
   Dialog,
   DialogContent,
@@ -34,11 +34,11 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@workspace/ui/components/dialog";
-import { Input } from "@workspace/ui/components/input";
+} from "@workspace/ui/components/m3e/dialog";
+import { Input } from "@workspace/ui/components/m3e/input";
+import { Textarea } from "@workspace/ui/components/m3e/textarea";
 import { Notice } from "@workspace/ui/components/notice";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
-import { Textarea } from "@workspace/ui/components/textarea";
 
 import { billableOrderTotal, isBillableOrder } from "@/lib/order-pricing";
 import { useRestaurantPreview } from "@/lib/use-restaurant-preview";

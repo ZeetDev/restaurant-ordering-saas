@@ -5,7 +5,7 @@ import Link from "next/link";
 
 import { IconCheck, IconCopy, IconExternalLink } from "@tabler/icons-react";
 import { Button } from "@workspace/ui/components/button";
-import { Input } from "@workspace/ui/components/input";
+import { Input } from "@workspace/ui/components/m3e/input";
 
 export function AuthLinkTools({ path, label = "Setup link" }: { path: string; label?: string }) {
   const [copied, setCopied] = useState(false);

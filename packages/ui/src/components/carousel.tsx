@@ -4,7 +4,7 @@ import { type KeyboardEvent, type ReactNode, useEffect, useId, useState } from "
 
 import { Button } from "@workspace/ui/components/button";
 import { SlidingNumber } from "@workspace/ui/components/sliding-number";
-import { cn } from "cn";
+import { cn } from "@workspace/ui/lib/m3e/cn";
 import useEmblaCarousel from "embla-carousel-react";
 import { useReducedMotion } from "motion/react";
 

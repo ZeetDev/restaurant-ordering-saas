@@ -6,8 +6,8 @@ import { useRouter } from "next/navigation";
 
 import { IconArrowRight, IconMail } from "@tabler/icons-react";
 import { Button } from "@workspace/ui/components/button";
+import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
 import { Notice } from "@workspace/ui/components/notice";
-import { Skeleton } from "@workspace/ui/components/skeleton";
 
 import { ownerDestination } from "@/lib/owner-onboarding";
 import { ownerSetup } from "@/lib/owner-setup-store";

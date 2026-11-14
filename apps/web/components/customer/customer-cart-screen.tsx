@@ -21,11 +21,11 @@ import { CustomerAppShell } from "@workspace/ui/components/app-shell";
 import { Badge } from "@workspace/ui/components/badge";
 import { BottomActionBar } from "@workspace/ui/components/bottom-action-bar";
 import { Button } from "@workspace/ui/components/button";
+import { Textarea } from "@workspace/ui/components/m3e/textarea";
 import { Notice } from "@workspace/ui/components/notice";
 import { QuantityControl } from "@workspace/ui/components/quantity-control";
 import { SlidingNumber } from "@workspace/ui/components/sliding-number";
 import { Surface } from "@workspace/ui/components/surface";
-import { Textarea } from "@workspace/ui/components/textarea";
 import { Description, Text } from "@workspace/ui/components/typography";
 
 import { useCustomerCart, useCustomerCheckout, useCustomerMenu } from "@/lib/customer-cart";

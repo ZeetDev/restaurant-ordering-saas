@@ -19,7 +19,7 @@ import { useActivity } from "@workspace/ui/components/activity";
 import { AmountBreakdownChart } from "@workspace/ui/components/amount-breakdown-chart";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
-import { Card, CardContent } from "@workspace/ui/components/card";
+import { Card, CardContent } from "@workspace/ui/components/m3e/card";
 import {
   Dialog,
   DialogClose,
@@ -28,8 +28,8 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@workspace/ui/components/dialog";
-import { Input } from "@workspace/ui/components/input";
+} from "@workspace/ui/components/m3e/dialog";
+import { Input } from "@workspace/ui/components/m3e/input";
 import { Notice } from "@workspace/ui/components/notice";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 import { useStickyColumns } from "@workspace/ui/hooks/use-sticky-columns";

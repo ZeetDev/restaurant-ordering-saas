@@ -20,6 +20,8 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import process from "node:process";
 
+import ts from "typescript";
+
 const args = process.argv.slice(2);
 const flag = (name, fallback) => {
   const i = args.indexOf(name);
@@ -148,13 +150,33 @@ export default data
 
 const keysOf = (file) => {
   if (!existsSync(file)) return null;
-  const s = readFileSync(file, "utf8");
-  try {
-    const json = JSON.parse(s.slice(s.indexOf("= ") + 2, s.lastIndexOf("\n\nexport default")));
-    return Object.keys(json.icons ?? {}).toSorted();
-  } catch {
+  // Generated data is TypeScript. Formatting removes JSON key quotes and adds
+  // trailing commas, so JSON.parse caused perpetual rewrites and failed checks.
+  const source = ts.createSourceFile(
+    file,
+    readFileSync(file, "utf8"),
+    ts.ScriptTarget.Latest,
+    true,
+  );
+  const data = source.statements
+    .filter(ts.isVariableStatement)
+    .flatMap((statement) => [...statement.declarationList.declarations])
+    .find((declaration) => ts.isIdentifier(declaration.name) && declaration.name.text === "data");
+  if (!data?.initializer || !ts.isObjectLiteralExpression(data.initializer)) return null;
+  const icons = data.initializer.properties.find(
+    (property) =>
+      ts.isPropertyAssignment(property) &&
+      (ts.isIdentifier(property.name) || ts.isStringLiteral(property.name)) &&
+      property.name.text === "icons",
+  );
+  if (!icons || !ts.isPropertyAssignment(icons) || !ts.isObjectLiteralExpression(icons.initializer))
     return null;
-  }
+  return icons.initializer.properties
+    .filter(ts.isPropertyAssignment)
+    .map((property) => property.name)
+    .filter((name) => ts.isIdentifier(name) || ts.isStringLiteral(name))
+    .map((name) => name.text)
+    .toSorted();
 };
 
 // --- run ------------------------------------------------------------------------

@@ -8,15 +8,15 @@ import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@workspace/ui/components/collapsible";
-import { Notice } from "@workspace/ui/components/notice";
+} from "@workspace/ui/components/m3e/collapsible";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@workspace/ui/components/select";
+} from "@workspace/ui/components/m3e/select";
+import { Notice } from "@workspace/ui/components/notice";
 import { TextareaField } from "@workspace/ui/components/textarea-field";
 
 import Link from "@/components/service/operation-navigation";

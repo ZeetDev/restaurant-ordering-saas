@@ -1,4 +1,4 @@
-import { Skeleton } from "@workspace/ui/components/skeleton";
+import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
 
 import { OwnerSetupFrame } from "@/components/owner/owner-setup-frame";
 export default function Loading() {

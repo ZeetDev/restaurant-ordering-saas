@@ -18,15 +18,15 @@ import {
 import { useActivity, useActivityOpened } from "@workspace/ui/components/activity";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
-import { Input } from "@workspace/ui/components/input";
-import { Notice } from "@workspace/ui/components/notice";
+import { Input } from "@workspace/ui/components/m3e/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@workspace/ui/components/select";
+} from "@workspace/ui/components/m3e/select";
+import { Notice } from "@workspace/ui/components/notice";
 import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 
 import { cashierBalance } from "@/lib/cashier-bills";

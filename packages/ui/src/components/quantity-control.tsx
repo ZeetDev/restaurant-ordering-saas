@@ -2,7 +2,7 @@
 
 import { Button } from "@workspace/ui/components/button";
 import { SlidingNumber } from "@workspace/ui/components/sliding-number";
-import { cn } from "cn";
+import { cn } from "@workspace/ui/lib/m3e/cn";
 
 type QuantityControlProps = {
   value: number;

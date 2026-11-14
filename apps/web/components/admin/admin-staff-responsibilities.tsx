@@ -1,6 +1,6 @@
 "use client";
 
-import { Checkbox } from "@workspace/ui/components/checkbox";
+import { Checkbox } from "@workspace/ui/components/m3e/checkbox";
 
 import { effectiveStaffResponsibilities } from "@/lib/admin-access";
 

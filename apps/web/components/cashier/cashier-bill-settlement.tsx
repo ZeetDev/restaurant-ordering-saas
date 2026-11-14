@@ -15,6 +15,8 @@ import {
   IconWifiOff,
 } from "@tabler/icons-react";
 import { useActivity } from "@workspace/ui/components/activity";
+import { Badge } from "@workspace/ui/components/badge";
+import { Button } from "@workspace/ui/components/button";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,21 +26,24 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@workspace/ui/components/alert-dialog";
-import { Badge } from "@workspace/ui/components/badge";
-import { Button } from "@workspace/ui/components/button";
-import { Checkbox } from "@workspace/ui/components/checkbox";
+} from "@workspace/ui/components/m3e/alert-dialog";
+import { Checkbox } from "@workspace/ui/components/m3e/checkbox";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@workspace/ui/components/dialog";
-import { Field, FieldDescription, FieldError, FieldLabel } from "@workspace/ui/components/field";
-import { Input } from "@workspace/ui/components/input";
+} from "@workspace/ui/components/m3e/dialog";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@workspace/ui/components/m3e/field";
+import { Input } from "@workspace/ui/components/m3e/input";
+import { RadioGroup, RadioGroupItem } from "@workspace/ui/components/m3e/radio-group";
 import { Notice } from "@workspace/ui/components/notice";
-import { RadioGroup, RadioGroupItem } from "@workspace/ui/components/radio-group";
 import { useStickyColumns } from "@workspace/ui/hooks/use-sticky-columns";
 
 import {

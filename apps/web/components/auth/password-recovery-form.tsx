@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { IconArrowRight, IconMail } from "@tabler/icons-react";
 import { Button } from "@workspace/ui/components/button";
 import { FormValidationSummary } from "@workspace/ui/components/form-validation-summary";
-import { Input } from "@workspace/ui/components/input";
+import { Input } from "@workspace/ui/components/m3e/input";
 import { Notice } from "@workspace/ui/components/notice";
 
 import { staffContactKey } from "@/lib/admin-access";

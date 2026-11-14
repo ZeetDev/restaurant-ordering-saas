@@ -4,14 +4,14 @@ import { useState } from "react";
 
 import { IconInfoCircle, IconSearch } from "@tabler/icons-react";
 import { Button } from "@workspace/ui/components/button";
-import { Notice } from "@workspace/ui/components/notice";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@workspace/ui/components/select";
+} from "@workspace/ui/components/m3e/select";
+import { Notice } from "@workspace/ui/components/notice";
 
 import { useCashierPreview } from "./cashier-preview-provider";
 

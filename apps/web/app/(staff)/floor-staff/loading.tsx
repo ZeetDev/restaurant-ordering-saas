@@ -1,5 +1,5 @@
-import { Card, CardContent, CardHeader } from "@workspace/ui/components/card";
-import { Skeleton } from "@workspace/ui/components/skeleton";
+import { Card, CardContent, CardHeader } from "@workspace/ui/components/m3e/card";
+import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
 
 export default function FloorStaffLoading() {
   return (

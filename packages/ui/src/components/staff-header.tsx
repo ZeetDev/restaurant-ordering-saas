@@ -1,5 +1,5 @@
 import { Description, Text } from "@workspace/ui/components/typography";
-import { cn } from "cn";
+import { cn } from "@workspace/ui/lib/m3e/cn";
 import type { ComponentProps, ReactNode } from "react";
 
 type StaffHeaderProps = Omit<ComponentProps<"header">, "title"> & {
