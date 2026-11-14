@@ -3,25 +3,28 @@
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from "react";
 
 import { IconCheck, IconX } from "@tabler/icons-react";
-import { ActivityProvider } from "@workspace/ui/components/activity";
-import { Button } from "@workspace/ui/components/button";
-import { Notice } from "@workspace/ui/components/notice";
+import { ActivityProvider } from "@workspace/ui/behavior/activity";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+} from "@workspace/ui/components/m3e/alert";
+import { Button } from "@workspace/ui/components/m3e/button";
 
 import { adminActivity } from "@/lib/admin-activity";
-import type { AdminImportRow } from "@/lib/admin-setup";
+import { type AdminImportRow } from "@/lib/admin-setup";
 import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
 
 import { useDedicatedActor } from "@/components/service/dedicated-workspace-boundary";
 
-import type { AdminSetupDrafts, AdminSetupKind } from "@/data/static/admin-configuration";
-import type { AdminMenuDraft } from "@/data/static/admin-menu";
+import { type AdminSetupDrafts, type AdminSetupKind } from "@/data/static/admin-configuration";
+import { type AdminMenuDraft } from "@/data/static/admin-menu";
 import {
   type AdminBillingSettings,
   type AdminRecordFilters,
   adminRecordFilterSeed,
 } from "@/data/static/admin-records";
-import type { AdminOptionGroup } from "@/data/static/admin-setup";
-import type { AdminStaffDraft } from "@/data/static/admin-staff";
+import { type AdminOptionGroup } from "@/data/static/admin-setup";
+import { type AdminStaffDraft } from "@/data/static/admin-staff";
 
 export type AdminTableSession = {
   number: string;
@@ -195,19 +198,15 @@ export function AdminFeedback() {
   const { feedback, setFeedback } = useAdminEdits();
   return feedback ? (
     <div className="mb-6 flex items-start gap-2 print:hidden">
-      <Notice
-        role="status"
-        tone="success"
-        className="flex-1"
-        icon={<IconCheck className="size-5" />}
-      >
-        {feedback}
-      </Notice>
+      <NativeM3Alert variant={"default"} role={"status"}>
+        {<IconCheck className="size-5" />}
+        <NativeM3AlertDescription>{feedback}</NativeM3AlertDescription>
+      </NativeM3Alert>
       <Button
-        variant="ghost"
-        size="icon-sm"
         aria-label="Dismiss save feedback"
         onClick={() => setFeedback("")}
+        variant={"ghost"}
+        size={"icon"}
       >
         <IconX aria-hidden="true" />
       </Button>

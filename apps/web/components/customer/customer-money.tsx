@@ -1,6 +1,6 @@
 "use client";
 
-import { SlidingNumber } from "@workspace/ui/components/sliding-number";
+import { SlidingNumber } from "@workspace/ui/behavior/sliding-number";
 import { formatMoney, roundMoney } from "@workspace/ui/lib/currency";
 
 import { customerCartPricing } from "@/data/static/customer-cart";

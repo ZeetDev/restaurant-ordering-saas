@@ -12,16 +12,20 @@ import {
   IconReceipt,
   IconRotateClockwise,
 } from "@tabler/icons-react";
-import { useActivity, useActivityOpened } from "@workspace/ui/components/activity";
-import { Badge } from "@workspace/ui/components/badge";
-import { Button } from "@workspace/ui/components/button";
+import { useActivity, useActivityOpened } from "@workspace/ui/behavior/activity";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+  AlertTitle as NativeM3AlertTitle,
+} from "@workspace/ui/components/m3e/alert";
+import { Badge } from "@workspace/ui/components/m3e/badge";
+import { Button } from "@workspace/ui/components/m3e/button";
 import { Input } from "@workspace/ui/components/m3e/input";
 import {
   Pagination,
   PaginationContent,
   PaginationItem,
 } from "@workspace/ui/components/m3e/pagination";
-import { Notice } from "@workspace/ui/components/notice";
 
 import { cashierCollectionTotals, cashierHistoryCsv } from "@/lib/cashier-history";
 import { cashierReceiptPreparationLines } from "@/lib/cashier-receipts";
@@ -53,15 +57,24 @@ function PaymentStatus({ status }: { status: CashierReceipt["status"] }) {
           : IconAlertCircle;
   return (
     <Badge
-      variant={
+      variant={((value: string) =>
+        value === "success" || value === "info" || value === "vegetarian" || value === "mild"
+          ? "secondary"
+          : value === "warning" || value === "medium"
+            ? "tertiary"
+            : value === "hot" || value === "nonVegetarian"
+              ? "destructive"
+              : value === "neutral"
+                ? "outline"
+                : "default")(
         status === "Completed"
           ? "success"
           : status === "Failed"
             ? "destructive"
             : status === "Pending"
               ? "warning"
-              : "neutral"
-      }
+              : "neutral",
+      )}
     >
       <Icon aria-hidden="true" className="size-4" />
       {status}
@@ -142,9 +155,9 @@ export function CashierPaymentHistory({ initialReceiptId }: { initialReceiptId?:
         selected ? (
           <>
             <Button
-              variant="outline"
               nativeButton={false}
               render={<Link href="/cashier/payment-history" />}
+              variant={"outline"}
             >
               <IconArrowLeft aria-hidden="true" />
               Back to history
@@ -154,7 +167,7 @@ export function CashierPaymentHistory({ initialReceiptId }: { initialReceiptId?:
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
                     <IconReceipt className="mb-4 size-8 text-primary" aria-hidden="true" />
-                    <h2 id="receipt-heading" className="text-title font-bold">
+                    <h2 id="receipt-heading" className="text-headline-small font-bold">
                       {selected.id}
                     </h2>
                     <p className="mt-2 text-sm text-muted-foreground">Spice Garden · Counter 1</p>
@@ -185,21 +198,22 @@ export function CashierPaymentHistory({ initialReceiptId }: { initialReceiptId?:
                         ? "Amount collected"
                         : "Attempted amount"}
                   </p>
-                  <p className="text-title font-bold">
+                  <p className="text-headline-small font-bold">
                     <CashierValue value={selected.amount} money />
                   </p>
                 </div>
                 <CashierActivityBadge id={`receipt:${selected.id}`} interactive />
                 {selected.status === "Pending" && (
-                  <Notice className="mt-4" tone="warning" title="Verify the existing payment first">
-                    This amount is excluded from collections. Check the existing payment outcome
-                    before taking another payment.
-                  </Notice>
+                  <NativeM3Alert variant={"tertiary"} role={"status"}>
+                    <NativeM3AlertTitle>{"Verify the existing payment first"}</NativeM3AlertTitle>
+                    <NativeM3AlertDescription>
+                      This amount is excluded from collections. Check the existing payment outcome
+                      before taking another payment.
+                    </NativeM3AlertDescription>
+                  </NativeM3Alert>
                 )}
                 {selected.resourceId && (
                   <Button
-                    className="mt-4 w-full"
-                    variant="outline"
                     nativeButton={false}
                     render={
                       <Link
@@ -210,6 +224,7 @@ export function CashierPaymentHistory({ initialReceiptId }: { initialReceiptId?:
                         }
                       />
                     }
+                    variant={"outline"}
                   >
                     Open source record
                     <IconArrowRight aria-hidden="true" />
@@ -222,7 +237,6 @@ export function CashierPaymentHistory({ initialReceiptId }: { initialReceiptId?:
                 )}
                 {["Completed", "Refunded"].includes(selected.status) && (
                   <Button
-                    className="mt-4 w-full"
                     onClick={() =>
                       download(
                         `${selected.id}.txt`,
@@ -255,19 +269,22 @@ export function CashierPaymentHistory({ initialReceiptId }: { initialReceiptId?:
             </section>
           </>
         ) : (
-          <Notice tone="warning" title="Payment record not found">
-            The sample may have been reset.{" "}
-            <Link href="/cashier/payment-history" className="underline">
-              Return to history
-            </Link>
-            .
-          </Notice>
+          <NativeM3Alert variant={"tertiary"} role={"status"}>
+            <NativeM3AlertTitle>{"Payment record not found"}</NativeM3AlertTitle>
+            <NativeM3AlertDescription>
+              The sample may have been reset.{" "}
+              <Link href="/cashier/payment-history" className="underline">
+                Return to history
+              </Link>
+              .
+            </NativeM3AlertDescription>
+          </NativeM3Alert>
         )
       ) : (
         <section className={styles.surface} aria-labelledby="history-heading">
           <div className={styles.toolbar}>
             <div>
-              <h2 id="history-heading" className="text-heading font-bold">
+              <h2 id="history-heading" className="text-title-large font-bold">
                 Payments & receipts
               </h2>
               <p className="mt-2 text-sm text-muted-foreground">
@@ -275,7 +292,6 @@ export function CashierPaymentHistory({ initialReceiptId }: { initialReceiptId?:
               </p>
             </div>
             <Button
-              variant="outline"
               disabled={!filtered.length || invalidRange}
               onClick={() =>
                 download(
@@ -284,6 +300,7 @@ export function CashierPaymentHistory({ initialReceiptId }: { initialReceiptId?:
                   "text/csv;charset=utf-8",
                 )
               }
+              variant={"outline"}
             >
               <IconDownload aria-hidden="true" />
               Export CSV
@@ -305,7 +322,7 @@ export function CashierPaymentHistory({ initialReceiptId }: { initialReceiptId?:
                   if (event.key === "Enter") changed();
                 }}
                 placeholder="Search payment records…"
-              />
+              ></Input>
             </label>
             <label className="grid gap-2 text-xs font-semibold text-muted-foreground">
               From date
@@ -319,7 +336,7 @@ export function CashierPaymentHistory({ initialReceiptId }: { initialReceiptId?:
                   setFrom(event.target.value);
                   changed();
                 }}
-              />
+              ></Input>
             </label>
             <label className="grid gap-2 text-xs font-semibold text-muted-foreground">
               To date
@@ -332,7 +349,7 @@ export function CashierPaymentHistory({ initialReceiptId }: { initialReceiptId?:
                   setTo(event.target.value);
                   changed();
                 }}
-              />
+              ></Input>
             </label>
             <CashierSelect
               label="Payment method"
@@ -377,7 +394,7 @@ export function CashierPaymentHistory({ initialReceiptId }: { initialReceiptId?:
               ]}
             />
             <div className="flex items-end">
-              <Button variant="ghost" className="w-full" onClick={reset}>
+              <Button onClick={reset} variant={"ghost"}>
                 Clear filters · All dates
               </Button>
             </div>
@@ -387,7 +404,7 @@ export function CashierPaymentHistory({ initialReceiptId }: { initialReceiptId?:
               Choose an end date on or after the start date.
             </p>
           )}
-          <dl className="my-6 grid grid-cols-1 gap-4 rounded-card bg-muted p-5 sm:grid-cols-3">
+          <dl className="my-6 grid grid-cols-1 gap-4 rounded-md bg-muted p-5 sm:grid-cols-3">
             {[
               ["Gross receipts", totals.gross],
               ["Refunds", totals.refunds],
@@ -395,7 +412,7 @@ export function CashierPaymentHistory({ initialReceiptId }: { initialReceiptId?:
             ].map(([label, amount]) => (
               <div key={label}>
                 <dt className="text-sm text-muted-foreground">{label}</dt>
-                <dd className="mt-2 text-title font-bold">
+                <dd className="mt-2 text-headline-small font-bold">
                   <CashierValue value={Number(amount)} money />
                 </dd>
               </div>
@@ -405,7 +422,7 @@ export function CashierPaymentHistory({ initialReceiptId }: { initialReceiptId?:
             Totals cover all filtered records across pages. Pending and failed attempts are
             excluded. Refund rows subtract from gross receipts on the refund date.
           </p>
-          <div className="overflow-hidden rounded-card border border-border bg-card">
+          <div className="overflow-hidden rounded-md border border-border bg-card">
             <div className={styles.head} aria-hidden="true">
               <span>Receipt & time</span>
               <span>Table & visit</span>
@@ -438,9 +455,6 @@ export function CashierPaymentHistory({ initialReceiptId }: { initialReceiptId?:
                   <div className={`${styles.action} grid justify-items-start gap-3`}>
                     <PaymentStatus status={row.status} />
                     <Button
-                      variant="outline"
-                      size="sm"
-                      className="w-full"
                       nativeButton={false}
                       render={
                         <Link
@@ -448,6 +462,7 @@ export function CashierPaymentHistory({ initialReceiptId }: { initialReceiptId?:
                         />
                       }
                       onClick={() => acknowledge([`receipt:${row.id}`])}
+                      variant={"outline"}
                     >
                       View details
                       <IconArrowRight aria-hidden="true" className="size-4" />
@@ -471,17 +486,16 @@ export function CashierPaymentHistory({ initialReceiptId }: { initialReceiptId?:
                 <CashierValue value={Math.min(currentPage * 6, filtered.length)} /> of{" "}
                 <CashierValue value={filtered.length} /> records
               </p>
-              <Pagination className="mx-0 w-auto" aria-label="Payment history pages">
+              <Pagination aria-label="Payment history pages">
                 <PaginationContent>
                   <PaginationItem>
                     <Button
-                      variant="outline"
-                      size="sm"
                       disabled={currentPage === 1}
                       onClick={() => {
                         setPage(currentPage - 1);
                         setOpening((n) => n + 1);
                       }}
+                      variant={"outline"}
                     >
                       <IconArrowLeft aria-hidden="true" />
                       Previous
@@ -495,13 +509,12 @@ export function CashierPaymentHistory({ initialReceiptId }: { initialReceiptId?:
                   </PaginationItem>
                   <PaginationItem>
                     <Button
-                      variant="outline"
-                      size="sm"
                       disabled={currentPage === pageCount}
                       onClick={() => {
                         setPage(currentPage + 1);
                         setOpening((n) => n + 1);
                       }}
+                      variant={"outline"}
                     >
                       Next
                       <IconArrowRight aria-hidden="true" />
@@ -515,7 +528,7 @@ export function CashierPaymentHistory({ initialReceiptId }: { initialReceiptId?:
             className="mt-8 border-t border-border pt-6"
             aria-labelledby="history-methods-heading"
           >
-            <h3 id="history-methods-heading" className="text-heading font-bold">
+            <h3 id="history-methods-heading" className="text-title-large font-bold">
               Gross receipts by method
             </h3>
             <p className="mt-2 text-sm text-muted-foreground">
@@ -540,7 +553,7 @@ export function CashierPaymentHistory({ initialReceiptId }: { initialReceiptId?:
         </section>
       )}
       {message && (
-        <p role="status" className="text-sm text-restaurant-success-ink">
+        <p role="status" className="text-sm text-on-secondary-container">
           {message}
         </p>
       )}

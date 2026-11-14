@@ -4,13 +4,15 @@ import { useState } from "react";
 import Image from "next/image";
 
 import { IconCheck, IconPhoto, IconPlus, IconTrash } from "@tabler/icons-react";
-import { Badge } from "@workspace/ui/components/badge";
-import { Button } from "@workspace/ui/components/button";
+import { Badge } from "@workspace/ui/components/m3e/badge";
+import { Button } from "@workspace/ui/components/m3e/button";
+import { Checkbox as NativeM3Checkbox } from "@workspace/ui/components/m3e/checkbox";
 import { Input } from "@workspace/ui/components/m3e/input";
+import { NativeSelectOption as NativeM3SelectOption } from "@workspace/ui/components/m3e/native-select";
 
 import { readPreviewImage } from "@/lib/admin-image";
 import { currencyDigits, parseBusinessPrice } from "@/lib/business-money";
-import type { BusinessMenuDraft, SetupMenuDetails } from "@/lib/business-setup";
+import { type BusinessMenuDraft, type SetupMenuDetails } from "@/lib/business-setup";
 
 import { AdminRule, AdminSelect } from "@/components/admin/admin-ui";
 
@@ -64,10 +66,10 @@ export function BusinessMenuEditor({
     >
       <fieldset disabled={disabled || imageBusy} className="grid min-w-0 gap-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-heading font-bold">
+          <h2 className="text-title-large font-bold">
             {editing ? "Edit menu item" : "Add a menu item"}
           </h2>
-          <Badge variant="neutral">{editing ? "Editing saved item" : "New item"}</Badge>
+          <Badge variant={"outline"}>{editing ? "Editing saved item" : "New item"}</Badge>
         </div>
         <OwnerField
           id="setup-name"
@@ -93,7 +95,7 @@ export function BusinessMenuEditor({
           />
           <datalist id="setup-menu-categories">
             {categories.map((category) => (
-              <option key={category} value={category} />
+              <NativeM3SelectOption key={category} value={category} />
             ))}
           </datalist>
           <OwnerField
@@ -123,14 +125,14 @@ export function BusinessMenuEditor({
           onChange={(event) => detail("shortDescription", event.target.value)}
         />
         <details
-          className="rounded-card border border-border p-5"
+          className="rounded-md border border-border p-5"
           open={!!details.image || !!errors.image || !!errors.fullDescription || undefined}
         >
-          <summary className="min-h-11 cursor-pointer content-center rounded-control text-label font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <summary className="min-h-11 cursor-pointer content-center rounded-full text-label-large font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring">
             Photo & item details
           </summary>
           <div className="mt-5 grid gap-5">
-            <p className="text-body text-muted-foreground">
+            <p className="text-body-medium text-muted-foreground">
               Optional, just like in your menu manager. Add a photo, dietary information and a
               little more detail.
             </p>
@@ -142,14 +144,14 @@ export function BusinessMenuEditor({
                   width={160}
                   height={120}
                   unoptimized={details.image.startsWith("data:")}
-                  className="h-30 w-40 rounded-inset bg-muted object-cover"
+                  className="h-30 w-40 rounded-md bg-muted object-cover"
                 />
-                <Button type="button" variant="ghost" onClick={() => detail("image", "")}>
+                <Button type="button" onClick={() => detail("image", "")} variant={"ghost"}>
                   Remove photo
                 </Button>
               </div>
             )}
-            <label className="grid gap-2 text-label font-semibold">
+            <label className="grid gap-2 text-label-large font-semibold">
               <span className="flex items-center gap-2">
                 <IconPhoto aria-hidden="true" className="size-5" />
                 {details.image ? "Change photo" : "Upload item photo"}
@@ -174,15 +176,15 @@ export function BusinessMenuEditor({
                     onBusyChange(false);
                   }
                 }}
-              />
+              ></Input>
             </label>
-            <p className="text-caption text-muted-foreground">
+            <p className="text-body-small text-muted-foreground">
               PNG, JPEG or WebP, up to 5 MB. Leave this empty for a text-only menu item.
             </p>
             {(imageBusy || imageError || errors.image) && (
               <p
                 role={imageError ? "alert" : "status"}
-                className="text-body text-restaurant-error-ink"
+                className="text-body-medium text-on-error-container"
               >
                 {imageBusy ? "Preparing your image…" : imageError || errors.image}
               </p>
@@ -228,10 +230,10 @@ export function BusinessMenuEditor({
           </div>
         </details>
         <details
-          className="rounded-card border border-border p-5"
+          className="rounded-md border border-border p-5"
           open={details.optionGroups.length > 0 || undefined}
         >
-          <summary className="min-h-11 cursor-pointer content-center rounded-control text-label font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <summary className="min-h-11 cursor-pointer content-center rounded-full text-label-large font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring">
             Options & add-ons{" "}
             {details.optionGroups.length > 0 && (
               <span className="ml-2 text-muted-foreground">
@@ -240,7 +242,7 @@ export function BusinessMenuEditor({
             )}
           </summary>
           <div className="mt-5 grid gap-5">
-            <p className="text-body text-muted-foreground">
+            <p className="text-body-medium text-muted-foreground">
               Let guests choose a size or add an extra. Prices here are added to the base price; use
               0 for an included choice.
             </p>
@@ -264,8 +266,6 @@ export function BusinessMenuEditor({
                   </div>
                   <Button
                     type="button"
-                    variant="ghost"
-                    size="icon"
                     aria-label={`Remove ${group.name || "option group"}`}
                     onClick={() =>
                       detail(
@@ -273,26 +273,24 @@ export function BusinessMenuEditor({
                         details.optionGroups.filter((entry) => entry.id !== group.id),
                       )
                     }
+                    variant={"ghost"}
+                    size={"icon"}
                   >
                     <IconTrash aria-hidden="true" />
                   </Button>
                 </div>
                 <div className="flex flex-wrap gap-x-8 gap-y-2">
-                  <label className="flex min-h-11 cursor-pointer items-center gap-3 text-body">
-                    <input
-                      type="checkbox"
-                      className="size-5 accent-primary"
+                  <label className="flex min-h-11 cursor-pointer items-center gap-3 text-body-medium">
+                    <NativeM3Checkbox
                       checked={group.required}
-                      onChange={(event) => groupChange(index, { required: event.target.checked })}
+                      onCheckedChange={(checked) => groupChange(index, { required: checked })}
                     />
                     Required choice
                   </label>
-                  <label className="flex min-h-11 cursor-pointer items-center gap-3 text-body">
-                    <input
-                      type="checkbox"
-                      className="size-5 accent-primary"
+                  <label className="flex min-h-11 cursor-pointer items-center gap-3 text-body-medium">
+                    <NativeM3Checkbox
                       checked={group.multiple}
-                      onChange={(event) => groupChange(index, { multiple: event.target.checked })}
+                      onCheckedChange={(checked) => groupChange(index, { multiple: checked })}
                     />
                     Allow multiple choices
                   </label>
@@ -333,15 +331,14 @@ export function BusinessMenuEditor({
                     />
                     <Button
                       type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="mt-7"
                       aria-label={`Remove ${choice.label || "choice"}`}
                       onClick={() =>
                         groupChange(index, {
                           choices: group.choices.filter((row) => row.id !== choice.id),
                         })
                       }
+                      variant={"ghost"}
+                      size={"icon"}
                     >
                       <IconTrash aria-hidden="true" />
                     </Button>
@@ -349,8 +346,6 @@ export function BusinessMenuEditor({
                 ))}
                 <Button
                   type="button"
-                  variant="ghost"
-                  className="w-fit"
                   disabled={group.choices.length >= 12}
                   onClick={() =>
                     groupChange(index, {
@@ -360,6 +355,7 @@ export function BusinessMenuEditor({
                       ],
                     })
                   }
+                  variant={"ghost"}
                 >
                   <IconPlus aria-hidden="true" />
                   Add a choice
@@ -368,8 +364,6 @@ export function BusinessMenuEditor({
             ))}
             <Button
               type="button"
-              variant="outline"
-              className="w-fit"
               disabled={details.optionGroups.length >= 8}
               onClick={() =>
                 detail("optionGroups", [
@@ -383,14 +377,15 @@ export function BusinessMenuEditor({
                   },
                 ])
               }
+              variant={"outline"}
             >
               <IconPlus aria-hidden="true" />
               Add an option group
             </Button>
           </div>
         </details>
-        <details className="rounded-card border border-border p-5">
-          <summary className="min-h-11 cursor-pointer content-center rounded-control text-label font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <details className="rounded-md border border-border p-5">
+          <summary className="min-h-11 cursor-pointer content-center rounded-full text-label-large font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring">
             Availability & ordering
           </summary>
           <div className="mt-3 divide-y divide-border">
@@ -416,8 +411,8 @@ export function BusinessMenuEditor({
         </details>
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-5">
           <div>
-            <p className="text-caption text-muted-foreground">Base price preview</p>
-            <p className="mt-2 text-heading font-bold">
+            <p className="text-body-small text-muted-foreground">Base price preview</p>
+            <p className="mt-2 text-title-large font-bold">
               {priceMinor !== null ? (
                 <BusinessMoneyValue
                   amount={priceMinor / 10 ** currencyDigits(currency)}
@@ -430,7 +425,7 @@ export function BusinessMenuEditor({
           </div>
           <div className="flex flex-wrap gap-3">
             {editing && (
-              <Button type="button" variant="ghost" onClick={onCancel}>
+              <Button type="button" onClick={onCancel} variant={"ghost"}>
                 Cancel editing
               </Button>
             )}

@@ -6,7 +6,7 @@ import {
   ActivityBadge,
   useActivity,
   useActivityAcknowledgement,
-} from "@workspace/ui/components/activity";
+} from "@workspace/ui/behavior/activity";
 
 export function FloorActivityBadge({
   group,
@@ -38,7 +38,7 @@ export function FloorActivityBadge({
         compact={compact}
         label="unseen updates"
         onAcknowledge={interactive ? () => markSeen(matching) : undefined}
-      />
+      ></ActivityBadge>
     </span>
   ) : null;
 }

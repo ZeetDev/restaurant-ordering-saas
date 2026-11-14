@@ -1,4 +1,5 @@
 "use client";
+
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 
@@ -17,18 +18,18 @@ import {
   IconUsers,
   IconX,
 } from "@tabler/icons-react";
-import { ActivityRecord, useActivity, useActivityOpened } from "@workspace/ui/components/activity";
-import { Badge } from "@workspace/ui/components/badge";
-import { Button } from "@workspace/ui/components/button";
+import { ActivityRecord, useActivity, useActivityOpened } from "@workspace/ui/behavior/activity";
+import { Badge } from "@workspace/ui/components/m3e/badge";
+import { Button } from "@workspace/ui/components/m3e/button";
 import { Input } from "@workspace/ui/components/m3e/input";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/m3e/tabs";
 
 import { billableOrderTotal } from "@/lib/order-pricing";
 
 import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
 
 import { floorBillHandoffImage } from "@/data/static/floor-staff";
-import type { FloorTable } from "@/data/static/floor-staff-dashboard";
+import { type FloorTable } from "@/data/static/floor-staff-dashboard";
 
 import { FloorActivityBadge } from "./floor-staff-activity";
 import styles from "./floor-staff-bill-queue.module.css";
@@ -85,9 +86,9 @@ export function FloorStaffBillQueue() {
     <div className="p-5 sm:p-6 lg:p-8">
       <div className={styles.surface}>
         <FloorPreviewNotice showFeedback={false} />
-        <Tabs value={status} onValueChange={changeStatus} className="gap-5">
+        <Tabs value={status} onValueChange={changeStatus}>
           <div className={styles.toolbar}>
-            <TabsList variant="tonal" aria-label="Bill handoff status" className="self-start">
+            <TabsList aria-label="Bill handoff status" variant={"segmented"}>
               <TabsTrigger
                 value="requested"
                 onClick={() => {
@@ -100,7 +101,7 @@ export function FloorStaffBillQueue() {
                 <span className={styles.tabCount}>
                   <FloorCount value={billCount} />
                 </span>
-                <FloorActivityBadge group="bills:requested" />
+                <FloorActivityBadge group="bills:requested"></FloorActivityBadge>
               </TabsTrigger>
               <TabsTrigger
                 value="settling"
@@ -114,7 +115,7 @@ export function FloorStaffBillQueue() {
                 <span className={styles.tabCount}>
                   <FloorCount value={cashierCount} />
                 </span>
-                <FloorActivityBadge group="bills:settling" />
+                <FloorActivityBadge group="bills:settling"></FloorActivityBadge>
               </TabsTrigger>
             </TabsList>
             <div className={styles.search}>
@@ -131,15 +132,13 @@ export function FloorStaffBillQueue() {
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Search table or visit"
-                className="pr-12 pl-11 [&::-webkit-search-cancel-button]:appearance-none"
-              />
+              ></Input>
               {search && (
                 <Button
-                  variant="ghost"
-                  size="icon-sm"
                   aria-label="Clear bill search"
-                  className="absolute top-1/2 right-1 -translate-y-1/2"
                   onClick={() => setSearch("")}
+                  variant={"ghost"}
+                  size={"icon"}
                 >
                   <IconX aria-hidden="true" />
                 </Button>
@@ -177,7 +176,7 @@ export function FloorStaffBillQueue() {
                         New ordering is locked. Cashier will handle payment and close the visit.
                       </p>
                     </div>
-                    <Button variant="outline" size="sm" onClick={() => changeStatus("settling")}>
+                    <Button onClick={() => changeStatus("settling")} variant={"outline"}>
                       View with cashier <IconArrowRight aria-hidden="true" />
                     </Button>
                   </div>
@@ -225,7 +224,9 @@ export function FloorStaffBillQueue() {
                                             aria-hidden="true"
                                             className="size-4 text-muted-foreground"
                                           />
-                                          <FloorActivityBadge id={`bill:${table.number}`} />
+                                          <FloorActivityBadge
+                                            id={`bill:${table.number}`}
+                                          ></FloorActivityBadge>
                                         </Link>
                                       </h2>
                                       <p className="text-xs wrap-anywhere text-muted-foreground">
@@ -246,14 +247,25 @@ export function FloorStaffBillQueue() {
                                   </div>
                                   <div className={styles.serviceStatus}>
                                     <Badge
-                                      variant={
+                                      variant={((value: string) =>
+                                        value === "success" ||
+                                        value === "info" ||
+                                        value === "vegetarian" ||
+                                        value === "mild"
+                                          ? "secondary"
+                                          : value === "warning" || value === "medium"
+                                            ? "tertiary"
+                                            : value === "hot" || value === "nonVegetarian"
+                                              ? "destructive"
+                                              : value === "neutral"
+                                                ? "outline"
+                                                : "default")(
                                         locked
                                           ? "info"
                                           : unserved || !tableOrders.length
                                             ? "warning"
-                                            : "success"
-                                      }
-                                      size="lg"
+                                            : "success",
+                                      )}
                                     >
                                       {locked ? (
                                         <IconLock aria-hidden="true" />
@@ -310,8 +322,6 @@ export function FloorStaffBillQueue() {
                                     </span>
                                   </div>
                                   <Button
-                                    variant="outline"
-                                    className={styles.reviewButton}
                                     aria-expanded={isExpanded}
                                     aria-controls={`bill-review-${table.number}`}
                                     aria-label={`${isExpanded ? "Close" : "Review"} bill for Table ${table.number}`}
@@ -319,6 +329,7 @@ export function FloorStaffBillQueue() {
                                       lastTrigger.current = event.currentTarget;
                                       setExpanded(isExpanded ? null : table.number);
                                     }}
+                                    variant={"outline"}
                                   >
                                     {isExpanded
                                       ? "Close review"
@@ -363,7 +374,7 @@ export function FloorStaffBillQueue() {
                         <IconReceipt aria-hidden="true" className="size-6" />
                       )}
                     </span>
-                    <h2 className="text-heading font-bold">
+                    <h2 className="text-title-large font-bold">
                       {search
                         ? "No matching bills"
                         : tab === "requested"
@@ -378,7 +389,7 @@ export function FloorStaffBillQueue() {
                           : "Bills you hand off will appear here while cashier handles payment."}
                     </p>
                     {search && (
-                      <Button variant="outline" className="mt-5" onClick={() => setSearch("")}>
+                      <Button onClick={() => setSearch("")} variant={"outline"}>
                         Clear search
                       </Button>
                     )}

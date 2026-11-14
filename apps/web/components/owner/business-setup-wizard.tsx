@@ -11,10 +11,15 @@ import {
   IconPencil,
   IconTrash,
 } from "@tabler/icons-react";
-import { Badge } from "@workspace/ui/components/badge";
-import { Button } from "@workspace/ui/components/button";
-import { FormValidationSummary } from "@workspace/ui/components/form-validation-summary";
-import { Notice } from "@workspace/ui/components/notice";
+import { FormValidationSummary } from "@workspace/ui/behavior/form-validation-summary";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+  AlertTitle as NativeM3AlertTitle,
+} from "@workspace/ui/components/m3e/alert";
+import { Badge } from "@workspace/ui/components/m3e/badge";
+import { Button } from "@workspace/ui/components/m3e/button";
+import { Item as NativeM3Item } from "@workspace/ui/components/m3e/item";
 
 import {
   businessMenuDraftSchema,
@@ -183,10 +188,9 @@ export function BusinessSetupWizard({
     <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6">
       <Button
         type="button"
-        variant="ghost"
         disabled={disabled}
         onClick={() => void navigate(businessSetupSteps[Math.max(0, index - 1)]!.id)}
-        className={index === 0 ? "invisible" : ""}
+        variant={"ghost"}
       >
         <IconArrowLeft aria-hidden="true" />
         Back
@@ -196,9 +200,9 @@ export function BusinessSetupWizard({
           <>
             <Button
               type="button"
-              variant="ghost"
               disabled={disabled}
               onClick={() => void navigate("tables")}
+              variant={"ghost"}
             >
               Set up later
             </Button>
@@ -223,43 +227,57 @@ export function BusinessSetupWizard({
         {step === "tables" && (
           <Button
             type="button"
-            disabled={disabled}
-            isLoading={busy}
-            loadingText="Saving tables"
             onClick={async () => {
               if (!validate(validateBusinessTables(rows))) return;
               if (await execute({ type: "tables", rows })) showStep("review");
             }}
+            disabled={disabled || busy}
+            aria-busy={busy}
           >
-            {rows.length ? "Save tables & review" : "Continue without tables"}
-            <IconArrowRight aria-hidden="true" />
+            {busy ? (
+              "Saving tables"
+            ) : (
+              <>
+                {rows.length ? "Save tables & review" : "Continue without tables"}
+                <IconArrowRight aria-hidden="true" />
+              </>
+            )}
           </Button>
         )}
         {step === "restaurant" && (
           <Button
             type="submit"
             form="business-profile-form"
-            disabled={disabled}
-            isLoading={busy}
-            loadingText="Saving details"
+            disabled={disabled || busy}
+            aria-busy={busy}
           >
-            Save & build your menu
-            <IconArrowRight aria-hidden="true" />
+            {busy ? (
+              "Saving details"
+            ) : (
+              <>
+                Save & build your menu
+                <IconArrowRight aria-hidden="true" />
+              </>
+            )}
           </Button>
         )}
         {step === "review" && (
           <Button
             type="button"
-            size="lg"
-            disabled={disabled}
-            isLoading={busy}
-            loadingText="Opening workspace"
             onClick={async () => {
               if (await execute({ type: "complete" })) router.push("/workspace");
             }}
+            disabled={disabled || busy}
+            aria-busy={busy}
           >
-            Open my workspace
-            <IconArrowRight aria-hidden="true" />
+            {busy ? (
+              "Opening workspace"
+            ) : (
+              <>
+                Open my workspace
+                <IconArrowRight aria-hidden="true" />
+              </>
+            )}
           </Button>
         )}
       </div>
@@ -269,7 +287,7 @@ export function BusinessSetupWizard({
     <div className="min-h-dvh bg-background">
       <a
         href="#setup-content"
-        className="sr-only fixed top-3 left-3 z-50 rounded-control bg-primary px-5 py-3 text-primary-foreground focus:not-sr-only"
+        className="sr-only fixed top-3 left-3 z-50 rounded-full bg-primary px-5 py-3 text-primary-foreground focus:not-sr-only"
       >
         Skip to setup
       </a>
@@ -277,16 +295,15 @@ export function BusinessSetupWizard({
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 p-5 sm:px-8">
           <ProductBrand />
           <div className="flex items-center gap-3">
-            {preview && <Badge variant="neutral">Design preview</Badge>}
+            {preview && <Badge variant={"outline"}>Design preview</Badge>}
             <Button
               type="button"
-              variant="ghost"
-              disabled={disabled}
               onClick={() => void saveExit()}
-              isLoading={busy}
-              loadingText="Saving"
+              variant={"ghost"}
+              disabled={disabled || busy}
+              aria-busy={busy}
             >
-              Save & exit
+              {busy ? "Saving" : <>Save & exit</>}
             </Button>
           </div>
         </div>
@@ -295,7 +312,7 @@ export function BusinessSetupWizard({
         <aside className="min-w-0">
           <nav aria-label="Account and business setup">
             <ol className="flex gap-2 overflow-x-auto pb-3 lg:grid lg:gap-2">
-              <li className="flex min-h-12 shrink-0 items-center gap-3 px-4 text-label text-muted-foreground">
+              <li className="flex min-h-12 shrink-0 items-center gap-3 px-4 text-label-large text-muted-foreground">
                 <span className="flex size-7 items-center justify-center rounded-full bg-secondary-container text-primary">
                   <IconCheck aria-hidden="true" className="size-4" />
                 </span>
@@ -303,32 +320,35 @@ export function BusinessSetupWizard({
               </li>
               {businessSetupSteps.map((entry, i) => (
                 <li key={entry.id} className="shrink-0">
-                  <button
-                    type="button"
-                    disabled={disabled}
-                    aria-current={entry.id === step ? "step" : undefined}
-                    onClick={() => void navigate(entry.id)}
-                    className={`flex min-h-12 w-full items-center gap-3 rounded-control px-4 py-3 text-label outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60 ${entry.id === step ? "bg-secondary-container font-bold text-foreground" : "text-muted-foreground hover:bg-muted"}`}
+                  <NativeM3Item
+                    render={
+                      <button
+                        type="button"
+                        disabled={disabled}
+                        aria-current={entry.id === step ? "step" : undefined}
+                        onClick={() => void navigate(entry.id)}
+                      />
+                    }
                   >
                     <span
-                      className={`flex size-7 shrink-0 items-center justify-center rounded-full text-caption ${entry.id === step ? "bg-primary text-primary-foreground" : "border border-border"}`}
+                      className={`flex size-7 shrink-0 items-center justify-center rounded-full text-body-small ${entry.id === step ? "bg-primary text-primary-foreground" : "border border-border"}`}
                     >
                       {i + 2}
                     </span>
                     {entry.label}
-                  </button>
+                  </NativeM3Item>
                 </li>
               ))}
             </ol>
           </nav>
           <div className="mt-8 hidden border-t border-border pt-6 lg:block">
-            <p className="text-label font-semibold wrap-anywhere">
+            <p className="text-label-large font-semibold wrap-anywhere">
               {profile.name || "Your food business"}
             </p>
-            <p className="mt-2 text-caption text-muted-foreground">
+            <p className="mt-2 text-body-small text-muted-foreground">
               A few useful steps. Your menu and team can grow with you.
             </p>
-            <p className="mt-4 text-caption text-muted-foreground">
+            <p className="mt-4 text-body-small text-muted-foreground">
               {preview ? "Saved in this browser." : "Saved to your business account."}
             </p>
           </div>
@@ -339,40 +359,41 @@ export function BusinessSetupWizard({
               <h1
                 ref={heading}
                 tabIndex={-1}
-                className="scroll-mt-6 text-display font-bold tracking-tight text-balance outline-none"
+                className="scroll-mt-6 text-headline-large font-bold tracking-tight text-balance outline-none"
               >
                 {section.title}
               </h1>
-              <p className="mt-3 text-body text-muted-foreground">{section.description}</p>
+              <p className="mt-3 text-body-medium text-muted-foreground">{section.description}</p>
             </div>
-            <span className="text-caption text-muted-foreground">
+            <span className="text-body-small text-muted-foreground">
               Step <SetupValue value={index + 2} /> of 5
             </span>
           </div>
           {storageIssue && (
-            <Notice tone="warning" className="mb-6">
-              {storageIssue}
-            </Notice>
+            <NativeM3Alert variant={"tertiary"} role={"status"}>
+              <NativeM3AlertDescription>{storageIssue}</NativeM3AlertDescription>
+            </NativeM3Alert>
           )}
           {error && (
-            <Notice tone="error" role="alert" className="mb-6">
-              {error}
-              <Button
-                type="button"
-                className="mt-3"
-                variant="outline"
-                disabled={disabled}
-                onClick={() => setReloadOpen(true)}
-              >
-                Review latest saved setup
-              </Button>
-            </Notice>
+            <NativeM3Alert variant={"destructive"} role={"alert"}>
+              <NativeM3AlertDescription>
+                {error}
+                <Button
+                  type="button"
+                  disabled={disabled}
+                  onClick={() => setReloadOpen(true)}
+                  variant={"outline"}
+                >
+                  Review latest saved setup
+                </Button>
+              </NativeM3AlertDescription>
+            </NativeM3Alert>
           )}
           <FormValidationSummary errors={errors} prefix="setup" submission={submission} />
           {message && (
             <p
               role="status"
-              className="mb-5 flex items-center gap-2 text-body text-restaurant-success-ink"
+              className="mb-5 flex items-center gap-2 text-body-medium text-on-secondary-container"
             >
               <IconCheck aria-hidden="true" className="size-5" />
               {message}
@@ -422,17 +443,17 @@ export function BusinessSetupWizard({
                 categories={[...new Set(saved.menu.map((item) => item.category))]}
               />
               <section
-                className="min-w-0 rounded-card border border-border bg-card p-5 sm:p-6"
+                className="min-w-0 rounded-md border border-border bg-card p-5 sm:p-6"
                 aria-labelledby="saved-menu-title"
               >
-                <h2 id="saved-menu-title" className="text-heading font-bold">
+                <h2 id="saved-menu-title" className="text-title-large font-bold">
                   Your menu{" "}
                   <span className="ml-2 text-muted-foreground">
                     <SetupValue value={saved.menu.length} />
                   </span>
                 </h2>
                 {!saved.menu.length ? (
-                  <p className="mt-4 text-body text-muted-foreground">
+                  <p className="mt-4 text-body-medium text-muted-foreground">
                     Your first item will appear here. Start with a bestseller or an everyday
                     favourite.
                   </p>
@@ -448,15 +469,17 @@ export function BusinessSetupWizard({
                               width={64}
                               height={64}
                               unoptimized={item.details.image.startsWith("data:")}
-                              className="size-16 rounded-inset object-cover"
+                              className="size-16 rounded-md object-cover"
                             />
                           )}
                           <div className="min-w-0 flex-1">
-                            <h3 className="text-label font-bold wrap-anywhere">{item.name}</h3>
-                            <p className="mt-1 text-caption wrap-anywhere text-muted-foreground">
+                            <h3 className="text-label-large font-bold wrap-anywhere">
+                              {item.name}
+                            </h3>
+                            <p className="mt-1 text-body-small wrap-anywhere text-muted-foreground">
                               {item.category}
                             </p>
-                            <p className="mt-2 text-body font-semibold">
+                            <p className="mt-2 text-body-medium font-semibold">
                               <BusinessMoneyValue
                                 amount={item.price}
                                 currency={saved.profile.currency}
@@ -465,19 +488,31 @@ export function BusinessSetupWizard({
                           </div>
                         </div>
                         {item.details.optionGroups.length > 0 && (
-                          <p className="mt-3 text-caption text-muted-foreground">
+                          <p className="mt-3 text-body-small text-muted-foreground">
                             <SetupValue value={item.details.optionGroups.length} /> option groups
                           </p>
                         )}
                         <div className="mt-3 flex flex-wrap items-center gap-2">
                           <Badge
-                            variant={
+                            variant={((value: string) =>
+                              value === "success" ||
+                              value === "info" ||
+                              value === "vegetarian" ||
+                              value === "mild"
+                                ? "secondary"
+                                : value === "warning" || value === "medium"
+                                  ? "tertiary"
+                                  : value === "hot" || value === "nonVegetarian"
+                                    ? "destructive"
+                                    : value === "neutral"
+                                      ? "outline"
+                                      : "default")(
                               !item.details.visible
                                 ? "neutral"
                                 : item.details.available
                                   ? "success"
-                                  : "warning"
-                            }
+                                  : "warning",
+                            )}
                           >
                             {!item.details.visible
                               ? "Hidden"
@@ -487,20 +522,20 @@ export function BusinessSetupWizard({
                           </Badge>
                           <Button
                             type="button"
-                            variant="ghost"
                             disabled={disabled}
                             onClick={() => editItem(item)}
                             aria-label={`Edit ${item.name}`}
+                            variant={"ghost"}
                           >
                             <IconPencil aria-hidden="true" />
                             Edit
                           </Button>
                           <Button
                             type="button"
-                            variant="ghost"
                             disabled={disabled}
                             onClick={() => setRemove(item)}
                             aria-label={`Remove ${item.name}`}
+                            variant={"ghost"}
                           >
                             <IconTrash aria-hidden="true" />
                             Remove
@@ -531,8 +566,10 @@ export function BusinessSetupWizard({
               <section className="border-y border-border py-6">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="min-w-0">
-                    <h2 className="text-title font-bold wrap-anywhere">{saved.profile.name}</h2>
-                    <p className="mt-2 text-body text-muted-foreground">
+                    <h2 className="text-headline-small font-bold wrap-anywhere">
+                      {saved.profile.name}
+                    </h2>
+                    <p className="mt-2 text-body-medium text-muted-foreground">
                       {
                         businessTypes.find((type) => type.value === saved.profile.businessType)
                           ?.label
@@ -542,9 +579,9 @@ export function BusinessSetupWizard({
                   </div>
                   <Button
                     type="button"
-                    variant="outline"
                     disabled={disabled}
                     onClick={() => void navigate("restaurant")}
+                    variant={"outline"}
                   >
                     Edit business
                   </Button>
@@ -563,28 +600,28 @@ export function BusinessSetupWizard({
                     ["Address", saved.profile.address],
                   ].map(([label, value]) => (
                     <div key={label}>
-                      <dt className="text-caption text-muted-foreground">{label}</dt>
-                      <dd className="mt-1 text-body wrap-anywhere">{value}</dd>
+                      <dt className="text-body-small text-muted-foreground">{label}</dt>
+                      <dd className="mt-1 text-body-medium wrap-anywhere">{value}</dd>
                     </div>
                   ))}
                 </dl>
               </section>
               <section>
                 <div className="flex items-center justify-between gap-4">
-                  <h2 className="text-heading font-bold">
+                  <h2 className="text-title-large font-bold">
                     Menu · <SetupValue value={saved.menu.length} /> items
                   </h2>
                   <Button
                     type="button"
-                    variant="ghost"
                     disabled={disabled}
                     onClick={() => void navigate("menu")}
+                    variant={"ghost"}
                   >
                     Edit menu
                   </Button>
                 </div>
                 {!saved.menu.length ? (
-                  <p className="mt-3 text-body text-muted-foreground">
+                  <p className="mt-3 text-body-medium text-muted-foreground">
                     Menu setup deferred. You can add items from your workspace.
                   </p>
                 ) : (
@@ -592,11 +629,11 @@ export function BusinessSetupWizard({
                     {saved.menu.map((item) => (
                       <li
                         key={item.id}
-                        className="flex flex-wrap justify-between gap-3 py-3 text-body"
+                        className="flex flex-wrap justify-between gap-3 py-3 text-body-medium"
                       >
                         <span className="min-w-0 flex-1 basis-40 wrap-anywhere">
                           {item.name}
-                          <span className="mt-1 block text-caption text-muted-foreground">
+                          <span className="mt-1 block text-body-small text-muted-foreground">
                             {item.category}
                           </span>
                         </span>
@@ -608,20 +645,20 @@ export function BusinessSetupWizard({
               </section>
               <section>
                 <div className="flex items-center justify-between gap-4">
-                  <h2 className="text-heading font-bold">
+                  <h2 className="text-title-large font-bold">
                     Tables · <SetupValue value={saved.tables.length} />
                   </h2>
                   <Button
                     type="button"
-                    variant="ghost"
                     disabled={disabled}
                     onClick={() => void navigate("tables")}
+                    variant={"ghost"}
                   >
                     Edit tables
                   </Button>
                 </div>
                 {!saved.tables.length ? (
-                  <p className="mt-3 text-body text-muted-foreground">
+                  <p className="mt-3 text-body-medium text-muted-foreground">
                     No tables added. Suitable for counter service, or add them later.
                   </p>
                 ) : (
@@ -629,7 +666,7 @@ export function BusinessSetupWizard({
                     {saved.tables.map((table) => (
                       <li
                         key={table.id}
-                        className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border py-3 text-body"
+                        className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border py-3 text-body-medium"
                       >
                         <span>Table {table.number}</span>
                         <span className="text-muted-foreground">{table.seats} seats</span>
@@ -638,15 +675,18 @@ export function BusinessSetupWizard({
                   </ul>
                 )}
               </section>
-              <Notice tone="info" title="Your setup is ready to keep building">
-                Your details, menu and table layout are saved. Invite your team from your workspace.
-                Live ordering and payment collection remain unavailable until service activation is
-                complete.
-              </Notice>
+              <NativeM3Alert variant={"info"} role={"status"}>
+                <NativeM3AlertTitle>{"Your setup is ready to keep building"}</NativeM3AlertTitle>
+                <NativeM3AlertDescription>
+                  Your details, menu and table layout are saved. Invite your team from your
+                  workspace. Live ordering and payment collection remain unavailable until service
+                  activation is complete.
+                </NativeM3AlertDescription>
+              </NativeM3Alert>
             </div>
           )}
           {footer}
-          <p className="mt-6 text-caption text-muted-foreground">
+          <p className="mt-6 text-body-small text-muted-foreground">
             {preview
               ? "Design preview. No real account, email, order or payment is created."
               : "Your business setup is saved to your account. Completing setup does not activate ordering or payments."}

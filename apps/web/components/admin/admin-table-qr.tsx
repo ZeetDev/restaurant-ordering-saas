@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 
-import { Button } from "@workspace/ui/components/button";
+import { Button } from "@workspace/ui/components/m3e/button";
 import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
 import QRCode from "qrcode";
 
@@ -58,7 +58,7 @@ export function AdminTableQr({
   const current = code?.number === number ? code : null;
   return (
     <div className="grid min-w-0 justify-items-center gap-3">
-      <div className="grid size-52 place-items-center overflow-hidden rounded-inset bg-white">
+      <div className="grid size-52 place-items-center overflow-hidden rounded-md bg-white">
         {current ? (
           <Image
             src={current.image}
@@ -68,23 +68,24 @@ export function AdminTableQr({
             unoptimized
           />
         ) : error ? (
-          <Button variant="outline" onClick={() => setAttempt((value) => value + 1)}>
+          <Button onClick={() => setAttempt((value) => value + 1)} variant={"outline"}>
             Retry QR
           </Button>
         ) : (
-          <Skeleton className="size-44" />
+          <Skeleton></Skeleton>
         )}
       </div>
-      <p className="max-w-full text-center text-label font-semibold wrap-anywhere">
+      <p className="max-w-full text-center text-label-large font-semibold wrap-anywhere">
         {name || `Table ${number}`}
       </p>
-      <p className="text-caption text-muted-foreground">Design preview · Permanent ID: {number}</p>
-      <p className="max-w-full text-center text-caption break-all text-muted-foreground">
+      <p className="text-body-small text-muted-foreground">
+        Design preview · Permanent ID: {number}
+      </p>
+      <p className="max-w-full text-center text-body-small break-all text-muted-foreground">
         {current?.url ?? tableQrPath(number)}
       </p>
       {downloadable && (
         <Button
-          variant="outline"
           disabled={!current}
           onClick={() => {
             if (!current) return;
@@ -94,6 +95,7 @@ export function AdminTableQr({
             link.click();
             downloaded();
           }}
+          variant={"outline"}
         >
           Download PNG
         </Button>
@@ -101,7 +103,6 @@ export function AdminTableQr({
       {tools && (
         <div className="flex flex-wrap justify-center gap-2">
           <Button
-            variant="outline"
             disabled={!current}
             onClick={async () => {
               if (!current) return;
@@ -124,11 +125,11 @@ export function AdminTableQr({
                 setFeedback("SVG could not be generated. Try again.");
               }
             }}
+            variant={"outline"}
           >
             Download SVG
           </Button>
           <Button
-            variant="outline"
             disabled={!current}
             onClick={async () => {
               if (!current) return;
@@ -139,6 +140,7 @@ export function AdminTableQr({
                 setFeedback("Copy unavailable. Select and copy the URL shown above.");
               }
             }}
+            variant={"outline"}
           >
             Copy QR URL
           </Button>
@@ -146,7 +148,7 @@ export function AdminTableQr({
       )}
       <AdminActivityBadge ids={[`qr:${number}`]} interactive />
       {feedback && (
-        <p role="status" className="text-center text-caption text-muted-foreground">
+        <p role="status" className="text-center text-body-small text-muted-foreground">
           {feedback}
         </p>
       )}

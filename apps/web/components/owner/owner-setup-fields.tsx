@@ -1,9 +1,10 @@
 "use client";
 
+import { type ChangeEventHandler, type ComponentProps, type ReactNode } from "react";
+
+import { SlidingNumber } from "@workspace/ui/behavior/sliding-number";
 import { Input } from "@workspace/ui/components/m3e/input";
 import { Textarea } from "@workspace/ui/components/m3e/textarea";
-import { SlidingNumber } from "@workspace/ui/components/sliding-number";
-import type { ChangeEventHandler, ComponentProps, ReactNode } from "react";
 
 import { AuthField, fieldDescription } from "@/components/auth/auth-field";
 
@@ -36,9 +37,9 @@ export function OwnerField({
   return (
     <AuthField id={id} label={label} error={error} hint={hint}>
       {multiline ? (
-        <Textarea {...common} rows={3} onChange={props.onChange} />
+        <Textarea {...common} rows={3} onChange={props.onChange}></Textarea>
       ) : (
-        <Input {...props} {...common} />
+        <Input {...props} {...common}></Input>
       )}
     </AuthField>
   );

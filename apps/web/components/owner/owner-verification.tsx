@@ -5,9 +5,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { IconArrowRight, IconMail } from "@tabler/icons-react";
-import { Button } from "@workspace/ui/components/button";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+  AlertTitle as NativeM3AlertTitle,
+} from "@workspace/ui/components/m3e/alert";
+import { Button } from "@workspace/ui/components/m3e/button";
 import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
-import { Notice } from "@workspace/ui/components/notice";
 
 import { ownerDestination } from "@/lib/owner-onboarding";
 import { ownerSetup } from "@/lib/owner-setup-store";
@@ -23,7 +27,7 @@ export function OwnerVerification() {
   if (!ready)
     return (
       <div role="status" aria-label="Loading your account setup">
-        <Skeleton className="h-60" />
+        <Skeleton></Skeleton>
       </div>
     );
   if (!state)
@@ -33,7 +37,7 @@ export function OwnerVerification() {
           title="Start with your owner account"
           description="Create your account before setting up your food business. If you already started on another device, sign in to continue."
         />
-        <Button size="xl" className="w-full" nativeButton={false} render={<Link href="/sign-up" />}>
+        <Button nativeButton={false} render={<Link href="/sign-up" />}>
           Create owner account
         </Button>
       </>
@@ -47,40 +51,37 @@ export function OwnerVerification() {
         title="Verify your email"
         description="Your email connects you to your business and helps you recover your account. In the live flow, you’ll open a verification link to continue."
       />
-      <p className="mb-6 text-label font-semibold wrap-anywhere">{state.owner.email}</p>
+      <p className="mb-6 text-label-large font-semibold wrap-anywhere">{state.owner.email}</p>
       <AuthActionError message={error} />
       {state.emailStep === "preview-confirmed" ? (
-        <Button
-          size="xl"
-          className="w-full"
-          nativeButton={false}
-          render={<Link href={ownerDestination(state)} />}
-        >
+        <Button nativeButton={false} render={<Link href={ownerDestination(state)} />}>
           Continue your setup
           <IconArrowRight aria-hidden="true" />
         </Button>
       ) : (
         <>
-          <Notice
-            tone="info"
-            className="mb-6"
-            title="Email delivery isn’t connected in this UI build"
-          >
-            No verification email was sent. Open the sample message below to continue through the
-            setup screens.
-          </Notice>
-          <details className="rounded-card border border-border p-5">
-            <summary className="min-h-11 cursor-pointer content-center rounded-control text-label font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <NativeM3Alert variant={"info"} role={"status"}>
+            <NativeM3AlertTitle>
+              {"Email delivery isn’t connected in this UI build"}
+            </NativeM3AlertTitle>
+            <NativeM3AlertDescription>
+              No verification email was sent. Open the sample message below to continue through the
+              setup screens.
+            </NativeM3AlertDescription>
+          </NativeM3Alert>
+          <details className="rounded-md border border-border p-5">
+            <summary className="min-h-11 cursor-pointer content-center rounded-full text-label-large font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring">
               Open verification message preview
             </summary>
             <div className="mt-4 border-t border-border pt-5">
-              <p className="text-heading font-bold">Welcome, {state.owner.name.split(/\s+/)[0]}</p>
+              <p className="text-title-large font-bold">
+                Welcome, {state.owner.name.split(/\s+/)[0]}
+              </p>
               <p className="mt-3 text-sm/6 text-muted-foreground">
                 Your next step is to add your business details. This sample message demonstrates
                 where the verified email link would take you.
               </p>
               <Button
-                className="mt-5 w-full"
                 onClick={() => {
                   try {
                     ownerSetup.dispatch({ type: "emailPreviewConfirmed" }, state.revision);

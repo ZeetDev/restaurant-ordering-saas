@@ -21,30 +21,36 @@ import {
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from "@workspace/ui/components/accordion";
-import { BottomActionBar } from "@workspace/ui/components/bottom-action-bar";
-import { Button } from "@workspace/ui/components/button";
+} from "@workspace/ui/components/m3e/accordion";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+  AlertTitle as NativeM3AlertTitle,
+} from "@workspace/ui/components/m3e/alert";
+import { Badge as NativeM3Badge } from "@workspace/ui/components/m3e/badge";
+import { Button } from "@workspace/ui/components/m3e/button";
+import {
+  Card as NativeM3Card,
+  CardContent as NativeM3CardContent,
+} from "@workspace/ui/components/m3e/card";
 import { Input } from "@workspace/ui/components/m3e/input";
-import { Notice } from "@workspace/ui/components/notice";
-import { StatusBadge } from "@workspace/ui/components/status-badge";
-import { Surface } from "@workspace/ui/components/surface";
-import { Description, Text } from "@workspace/ui/components/typography";
+import { RadioGroup } from "@workspace/ui/components/m3e/radio-group";
 
 import {
   isConnectedCustomerPreview,
   useCustomerCart,
   useCustomerCheckout,
 } from "@/lib/customer-cart";
-import { cartFingerprint, validateCheckout } from "@/lib/customer-checkout";
+import { cartFingerprint, type Checkout, validateCheckout } from "@/lib/customer-checkout";
 import { checkoutPreview, customerCheckoutAdapter } from "@/lib/customer-checkout-adapter";
 
+import { BottomActionBar } from "@/components/layout/bottom-action-bar";
 import { FullPreviewReference, PreviewReference } from "@/components/preview-reference";
 
 import { customerDesignPreview } from "@/data/static/customer-design-preview";
 import { customerMenu } from "@/data/static/customer-menu";
 import { customerPaymentMethods, customerUpiApps } from "@/data/static/customer-payment";
 
-import styles from "./customer-checkout.module.css";
 import {
   CheckoutChoice,
   CheckoutContext,
@@ -349,22 +355,25 @@ export function CustomerPaymentScreen({
         <CheckoutContext checkout={checkout} />
         {step === "options" ? (
           <>
-            <Text as="h1" id="payment-heading" variant="title" balance>
+            <h1 id="payment-heading" className={"text-headline-small"}>
               How would you like to pay?
-            </Text>
-            <Description className="mt-2">
-              One last step before your order goes to the team.
-            </Description>
+            </h1>
+            <p className={"text-body-medium"}>One last step before your order goes to the team.</p>
             <div className="mt-6 flex items-center justify-between gap-4 border-y border-border py-4">
-              <Text variant="body" tone="muted">
+              <p className={"text-body-medium"}>
                 This order · {checkout.itemCount} {checkout.itemCount === 1 ? "item" : "items"}
-              </Text>
-              <Text variant="heading" numeric>
+              </p>
+              <p className={"text-title-large"}>
                 <CheckoutMoney value={checkout.total} />
-              </Text>
+              </p>
             </div>
-            <fieldset className="mt-6 space-y-3" disabled={busy}>
-              <legend className="sr-only">Payment method</legend>
+            <RadioGroup
+              aria-label="Payment method"
+              name="payment-method"
+              value={checkout.method}
+              disabled={busy}
+              onValueChange={(value) => updateCheckout({ method: value as Checkout["method"] })}
+            >
               {customerPaymentMethods
                 .filter(
                   (option) =>
@@ -375,9 +384,9 @@ export function CustomerPaymentScreen({
                     key={option.id}
                     name="payment-method"
                     value={option.id}
-                    checked={checkout.method === option.id}
+
                     disabled={restrictedMethods && option.id !== "later"}
-                    onChange={() => updateCheckout({ method: option.id })}
+
                     title={option.label}
                     description={
                       restrictedMethods && option.id !== "later"
@@ -386,34 +395,28 @@ export function CustomerPaymentScreen({
                     }
                     badge={
                       option.id === "later" ? (
-                        <span className="rounded-control bg-card px-2 py-1 text-caption font-semibold text-primary">
+                        <span className="rounded-full bg-card px-2 py-1 text-body-small font-semibold text-primary">
                           Recommended
                         </span>
                       ) : undefined
                     }
                   />
                 ))}
-            </fieldset>
-            <Notice
-              className="mt-6"
-              title={
-                checkout.method === "later"
+            </RadioGroup>
+            <NativeM3Alert variant={"default"} role={"status"}>
+              {<IconShieldCheck className="size-5" />}
+              <NativeM3AlertTitle>
+                {checkout.method === "later"
                   ? "Enjoy now, settle later"
                   : checkout.method === "upi"
                     ? "Pay first, then send"
-                    : "Payment confirmed by the cashier"
-              }
-              icon={<IconShieldCheck className="size-5" />}
-            >
-              {method.note}
-            </Notice>
-            <Accordion
-              className={styles.orderDetailsAccordion}
-              size="sm"
-              aria-label="Order details"
-            >
+                    : "Payment confirmed by the cashier"}
+              </NativeM3AlertTitle>
+              <NativeM3AlertDescription>{method.note}</NativeM3AlertDescription>
+            </NativeM3Alert>
+            <Accordion aria-label="Order details">
               <AccordionItem value="order-details">
-                <AccordionTrigger headingLevel={2}>Review order details</AccordionTrigger>
+                <AccordionTrigger>Review order details</AccordionTrigger>
                 <AccordionContent>
                   <CheckoutSummary checkout={checkout} />
                 </AccordionContent>
@@ -422,47 +425,50 @@ export function CustomerPaymentScreen({
           </>
         ) : step === "summary" || step === "counter" ? (
           <>
-            <Text as="h1" id="payment-heading" variant="title">
+            <h1 id="payment-heading" className={"text-headline-small"}>
               {step === "counter" ? "A token for the counter" : "Review before you pay"}
-            </Text>
-            <Description className="mt-2">
+            </h1>
+            <p className={"text-body-medium"}>
               {step === "counter"
                 ? "Show your token to the cashier. Your order stays unsent until payment is confirmed."
                 : "Pay securely with UPI. Staff will confirm your table before preparing the order."}
-            </Description>
+            </p>
             <CheckoutSummary checkout={checkout} />
             <div className="mt-4 grid grid-cols-2 gap-3">
               <Button
-                variant="outline"
                 nativeButton={false}
                 role="link"
                 render={<Link href={`${base}/cart`} />}
+                variant={"outline"}
               >
                 Edit order
               </Button>
-              <Button variant="outline" onClick={() => go("options")}>
+              <Button onClick={() => go("options")} variant={"outline"}>
                 Change payment
               </Button>
             </div>
           </>
         ) : step === "upi" || step === "more" || step === "upi-id" ? (
           <>
-            <Text as="h1" id="payment-heading" variant="title">
+            <h1 id="payment-heading" className={"text-headline-small"}>
               {step === "upi-id"
                 ? "Enter your UPI ID"
                 : step === "more"
                   ? "More ways to pay"
                   : "Choose your UPI app"}
-            </Text>
-            <Description className="mt-2">
+            </h1>
+            <p className={"text-body-medium"}>
               Amount to pay now{" "}
               <span className="font-semibold text-foreground">
                 <CheckoutMoney value={checkout.total} />
               </span>
-            </Description>
+            </p>
             {step === "upi-id" ? (
               <div className="mt-6">
-                <label className="mb-2 block text-label font-semibold" htmlFor="checkout-upi-id">
+                <label
+                  className="mb-2 block text-label-large font-semibold"
+                  htmlFor="checkout-upi-id"
+                >
                   UPI ID
                 </label>
                 <Input
@@ -474,7 +480,6 @@ export function CustomerPaymentScreen({
                   spellCheck={false}
                   disabled={busy}
                   inputMode="email"
-                  className="text-base"
                   aria-invalid={!!upiError}
                   aria-describedby={upiError ? "upi-id-error" : "upi-id-description"}
                   value={upiId}
@@ -482,43 +487,47 @@ export function CustomerPaymentScreen({
                     setUpiId(event.target.value);
                     setUpiError("");
                   }}
-                />
-                <p id="upi-id-description" className="mt-2 text-caption text-muted-foreground">
+                ></Input>
+                <p id="upi-id-description" className="mt-2 text-body-small text-muted-foreground">
                   Enter only your UPI ID. Your PIN stays in your UPI app.
                 </p>
                 {upiError ? (
                   <p
                     id="upi-id-error"
                     role="alert"
-                    className="mt-2 text-caption text-restaurant-error-ink"
+                    className="mt-2 text-body-small text-on-error-container"
                   >
                     {upiError}
                   </p>
                 ) : null}
-                <Button variant="link" className="mt-3 px-0" onClick={() => go("upi")}>
+                <Button onClick={() => go("upi")} variant={"link"}>
                   Use a UPI app instead
                 </Button>
               </div>
             ) : (
               <>
-                <fieldset className="mt-6 space-y-3" disabled={busy}>
-                  <legend className="sr-only">UPI app</legend>
+                <RadioGroup
+                  aria-label="UPI app"
+                  name="upi-app"
+                  value={app.id}
+                  disabled={busy}
+                  onValueChange={(value) => updateCheckout({ upiApp: value as Checkout["upiApp"] })}
+                >
                   {visibleApps.map((option) => (
                     <CheckoutChoice
                       key={option.id}
                       name="upi-app"
                       value={option.id}
-                      checked={app.id === option.id}
-                      onChange={() => updateCheckout({ upiApp: option.id })}
+
                       title={option.label}
                       description={option.description}
-                      leading={<span className="text-heading font-bold">{option.initials}</span>}
+                      leading={
+                        <span className="text-title-large font-bold">{option.initials}</span>
+                      }
                     />
                   ))}
-                </fieldset>
+                </RadioGroup>
                 <Button
-                  className="mt-3 h-auto min-h-14 w-full justify-between px-5 py-3 whitespace-normal"
-                  variant="outline"
                   disabled={busy}
                   onClick={() => {
                     if (step === "upi") {
@@ -529,10 +538,11 @@ export function CustomerPaymentScreen({
                       go("upi-id");
                     }
                   }}
+                  variant={"outline"}
                 >
                   <span className="text-left">
                     {step === "upi" ? "Other UPI options" : "Enter a UPI ID"}
-                    <span className="mt-1 block text-caption font-normal text-muted-foreground">
+                    <span className="mt-1 block text-body-small font-normal text-muted-foreground">
                       {step === "upi"
                         ? "Paytm, BHIM or a UPI ID"
                         : "Use an address such as name@bank"}
@@ -542,17 +552,17 @@ export function CustomerPaymentScreen({
                 </Button>
               </>
             )}
-            <Notice
-              className="mt-6"
-              icon={<IconLock className="size-5" />}
-              title="Your PIN stays private"
-            >
-              We never ask for your UPI PIN. Your order is sent only after confirmed payment.
-            </Notice>
+            <NativeM3Alert variant={"default"} role={"status"}>
+              {<IconLock className="size-5" />}
+              <NativeM3AlertTitle>{"Your PIN stays private"}</NativeM3AlertTitle>
+              <NativeM3AlertDescription>
+                We never ask for your UPI PIN. Your order is sent only after confirmed payment.
+              </NativeM3AlertDescription>
+            </NativeM3Alert>
             {checkoutPreview ? (
-              <Description size="caption" className="mt-3">
+              <p className={"text-body-small"}>
                 In this preview, payment is simulated. No UPI app will open.
-              </Description>
+              </p>
             ) : null}
           </>
         ) : step === "token" || step === "waiting" ? (
@@ -561,113 +571,115 @@ export function CustomerPaymentScreen({
               <span className="mx-auto grid size-20 place-items-center rounded-full bg-secondary-container text-primary">
                 <IconReceipt aria-hidden="true" className="size-8" />
               </span>
-              <Text as="h1" id="payment-heading" variant="title" align="center" className="mt-6">
+              <h1 id="payment-heading" className={"text-headline-small"}>
                 {step === "token" ? "Show this at the counter" : "Waiting for the cashier"}
-              </Text>
-              <Description align="center" className="mx-auto mt-2 max-w-[40ch]">
+              </h1>
+              <p className={"text-body-medium"}>
                 {step === "token"
                   ? "The cashier will review your items and collect payment. This is not a kitchen order yet."
                   : "The cashier confirms the final items and payment before your order reaches the kitchen."}
-              </Description>
-            </div>
-            <Surface variant="flat" className="mt-6">
-              <Text variant="caption" tone="muted">
-                Counter token · {checkout.tableLabel}
-              </Text>
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                <Text variant="display" numeric className="min-w-0 break-all">
-                  <PreviewReference id={checkout.counterToken} />
-                </Text>
-                <StatusBadge tone="warning">
-                  <CheckoutMoney value={checkout.total} /> due
-                </StatusBadge>
-              </div>
-              <FullPreviewReference id={checkout.counterToken} />
-              <p className="mt-4 border-t border-border pt-4 text-caption text-muted-foreground">
-                Payment: awaiting cashier · Order: not sent
               </p>
-            </Surface>
-            <Notice
-              className="mt-6"
-              tone="warning"
-              title="Staff confirms payment"
-              icon={<IconLock className="size-5" />}
-            >
-              Tapping “I’m at the counter” doesn’t mark this order as paid. Please wait for the
-              cashier’s confirmation.
-            </Notice>
+            </div>
+            <NativeM3Card variant={"outlined"}>
+              <NativeM3CardContent>
+                <p className={"text-body-small"}>Counter token · {checkout.tableLabel}</p>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                  <p className={"text-headline-large"}>
+                    <PreviewReference id={checkout.counterToken} />
+                  </p>
+                  <NativeM3Badge variant={"tertiary"}>
+                    <CheckoutMoney value={checkout.total} /> due
+                  </NativeM3Badge>
+                </div>
+                <FullPreviewReference id={checkout.counterToken} />
+                <p className="mt-4 border-t border-border pt-4 text-body-small text-muted-foreground">
+                  Payment: awaiting cashier · Order: not sent
+                </p>
+              </NativeM3CardContent>
+            </NativeM3Card>
+            <NativeM3Alert variant={"tertiary"} role={"status"}>
+              {<IconLock className="size-5" />}
+              <NativeM3AlertTitle>{"Staff confirms payment"}</NativeM3AlertTitle>
+              <NativeM3AlertDescription>
+                Tapping “I’m at the counter” doesn’t mark this order as paid. Please wait for the
+                cashier’s confirmation.
+              </NativeM3AlertDescription>
+            </NativeM3Alert>
             {checkoutPreview ? (
-              <Description size="caption" className="mt-3">
+              <p className={"text-body-small"}>
                 {isConnectedCustomerPreview(restaurantSlug)
                   ? "Open Cashier in this browser to review the token and confirm the preview payment. This screen updates when the cashier finishes."
                   : "This isolated feedback preview keeps the token pending. It does not update the shared Cashier workspace."}
-              </Description>
+              </p>
             ) : null}
             <CheckoutSummary checkout={checkout} />
           </>
         ) : step === "paid" ? (
           <>
             <div className="py-3 text-center">
-              <span className="mx-auto grid size-20 place-items-center rounded-full bg-restaurant-success-soft text-restaurant-success-ink">
+              <span className="mx-auto grid size-20 place-items-center rounded-full bg-secondary-container text-on-secondary-container">
                 <IconCheck aria-hidden="true" className="size-9" />
               </span>
-              <Text as="h1" id="payment-heading" variant="title" align="center" className="mt-6">
+              <h1 id="payment-heading" className={"text-headline-small"}>
                 Payment confirmed
-              </Text>
-              <Text variant="title" align="center" numeric className="mt-2">
+              </h1>
+              <p className={"text-headline-small"}>
                 <CheckoutMoney value={checkout.total} /> paid
-              </Text>
-              <Description align="center" className="mx-auto mt-2 max-w-[40ch]">
+              </p>
+              <p className={"text-body-medium"}>
                 Your payment is complete. Send your order to the team, with no second payment.
-              </Description>
+              </p>
             </div>
-            <Surface variant="flat" className="mt-6">
-              <div className="flex flex-wrap justify-between gap-3">
-                <Text variant="label">
-                  {checkout.method === "counter" ? "Paid at counter" : "Paid with UPI"}
-                </Text>
-                <StatusBadge tone="success">Paid</StatusBadge>
-              </div>
-              <Description size="caption" className="mt-3 wrap-anywhere">
-                Reference: {checkout.paymentReference ?? checkout.counterToken}
-              </Description>
-            </Surface>
-            <Notice
-              className="mt-6"
-              icon={<IconShieldCheck className="size-5" />}
-              title="Next: staff acceptance"
-            >
-              Payment confirms the money. Your team still confirms the order and table before
-              preparation.
-            </Notice>
+            <NativeM3Card variant={"outlined"}>
+              <NativeM3CardContent>
+                <div className="flex flex-wrap justify-between gap-3">
+                  <p className={"text-label-large"}>
+                    {checkout.method === "counter" ? "Paid at counter" : "Paid with UPI"}
+                  </p>
+                  <NativeM3Badge variant={"secondary"}>Paid</NativeM3Badge>
+                </div>
+                <p className={"text-body-small"}>
+                  Reference: {checkout.paymentReference ?? checkout.counterToken}
+                </p>
+              </NativeM3CardContent>
+            </NativeM3Card>
+            <NativeM3Alert variant={"default"} role={"status"}>
+              {<IconShieldCheck className="size-5" />}
+              <NativeM3AlertTitle>{"Next: staff acceptance"}</NativeM3AlertTitle>
+              <NativeM3AlertDescription>
+                Payment confirms the money. Your team still confirms the order and table before
+                preparation.
+              </NativeM3AlertDescription>
+            </NativeM3Alert>
             <CheckoutSummary checkout={checkout} />
           </>
         ) : step === "failed" || step === "canceled" ? (
           <>
-            <Text as="h1" id="payment-heading" variant="title">
+            <h1 id="payment-heading" className={"text-headline-small"}>
               {counterCancellation
                 ? "Counter token canceled"
                 : step === "failed"
                   ? "Payment wasn’t completed"
                   : "Payment was canceled"}
-            </Text>
-            <Description className="mt-2">
+            </h1>
+            <p className={"text-body-medium"}>
               Your order hasn’t been sent. Your items and instructions are still saved.
-            </Description>
+            </p>
             {counterCancellation && (
-              <Description className="mt-2">Reason: {counterCancellation.reason}</Description>
+              <p className={"text-body-medium"}>Reason: {counterCancellation.reason}</p>
             )}
             <CheckoutSummary checkout={checkout} />
-            <Notice
-              className="mt-6"
-              tone="warning"
-              title={counterCancellation ? "No payment recorded" : "Check your UPI app first"}
-              icon={<IconCreditCard className="size-5" />}
-            >
-              {counterCancellation
-                ? "The cashier canceled this unpaid request. You can review your saved items and choose a payment method for a new request."
-                : "If your bank shows a debit or a pending payment, ask staff to check the payment before trying again."}
-            </Notice>
+            <NativeM3Alert variant={"tertiary"} role={"status"}>
+              {<IconCreditCard className="size-5" />}
+              <NativeM3AlertTitle>
+                {counterCancellation ? "No payment recorded" : "Check your UPI app first"}
+              </NativeM3AlertTitle>
+              <NativeM3AlertDescription>
+                {counterCancellation
+                  ? "The cashier canceled this unpaid request. You can review your saved items and choose a payment method for a new request."
+                  : "If your bank shows a debit or a pending payment, ask staff to check the payment before trying again."}
+              </NativeM3AlertDescription>
+            </NativeM3Alert>
           </>
         ) : (
           <>
@@ -675,104 +687,103 @@ export function CustomerPaymentScreen({
               <span className="mx-auto grid size-20 place-items-center rounded-full bg-secondary-container text-primary">
                 <IconClockHour3 aria-hidden="true" className="size-8" />
               </span>
-              <Text as="h1" id="payment-heading" variant="title" align="center" className="mt-6">
+              <h1 id="payment-heading" className={"text-headline-small"}>
                 {step === "processing"
                   ? "Confirming your payment"
                   : "Still waiting for confirmation"}
-              </Text>
-              <Description align="center" className="mx-auto mt-2 max-w-[40ch]">
+              </h1>
+              <p className={"text-body-medium"}>
                 Your order stays unsent while we check the payment result.
-              </Description>
+              </p>
             </div>
-            <Surface variant="flat" className="mt-6">
-              <div className="flex flex-wrap justify-between gap-3">
-                <Text variant="heading" numeric>
-                  <CheckoutMoney value={checkout.total} />
-                </Text>
-                <StatusBadge tone="warning">Payment pending</StatusBadge>
-              </div>
-              <Description size="caption" className="mt-3 wrap-anywhere">
-                Reference: {checkout.paymentReference}
-              </Description>
-              <Description className="mt-3">
-                You can return to this payment from Your orders. Your details are saved in this
-                browser tab.
-              </Description>
-            </Surface>
-            <Notice
-              className="mt-6"
-              tone="warning"
-              title="Please don’t pay twice"
-              icon={<IconShieldCheck className="size-5" />}
-            >
-              Wait for a confirmed result before making another payment. This screen checks
-              automatically while you’re online.
-            </Notice>
+            <NativeM3Card variant={"outlined"}>
+              <NativeM3CardContent>
+                <div className="flex flex-wrap justify-between gap-3">
+                  <p className={"text-title-large"}>
+                    <CheckoutMoney value={checkout.total} />
+                  </p>
+                  <NativeM3Badge variant={"tertiary"}>Payment pending</NativeM3Badge>
+                </div>
+                <p className={"text-body-small"}>Reference: {checkout.paymentReference}</p>
+                <p className={"text-body-medium"}>
+                  You can return to this payment from Your orders. Your details are saved in this
+                  browser tab.
+                </p>
+              </NativeM3CardContent>
+            </NativeM3Card>
+            <NativeM3Alert variant={"tertiary"} role={"status"}>
+              {<IconShieldCheck className="size-5" />}
+              <NativeM3AlertTitle>{"Please don’t pay twice"}</NativeM3AlertTitle>
+              <NativeM3AlertDescription>
+                Wait for a confirmed result before making another payment. This screen checks
+                automatically while you’re online.
+              </NativeM3AlertDescription>
+            </NativeM3Alert>
           </>
         )}
         {!isOnline ? (
-          <Notice
-            className="mt-6"
-            tone="error"
-            role="status"
-            title="You’re offline"
-            icon={<IconWifiOff className="size-5" />}
-          >
-            Your details are saved. Reconnect to continue or check payment status.
-          </Notice>
+          <NativeM3Alert variant={"destructive"} role={"status"}>
+            {<IconWifiOff className="size-5" />}
+            <NativeM3AlertTitle>{"You’re offline"}</NativeM3AlertTitle>
+            <NativeM3AlertDescription>
+              Your details are saved. Reconnect to continue or check payment status.
+            </NativeM3AlertDescription>
+          </NativeM3Alert>
         ) : null}
         {error ? (
-          <Notice className="mt-6" tone="error" role="alert" title="We couldn’t complete that">
-            {error}
-            {!locked ? (
-              <Button
-                className="mt-2 px-0"
-                variant="link"
-                nativeButton={false}
-                role="link"
-                render={<Link href={`${base}/cart`} />}
-              >
-                Review cart
-              </Button>
-            ) : (
-              <Button
-                className="mt-2 px-0"
-                variant="link"
-                nativeButton={false}
-                role="link"
-                render={<Link href={`${base}/request-service`} />}
-              >
-                Ask staff for help
-              </Button>
-            )}
-          </Notice>
+          <NativeM3Alert variant={"destructive"} role={"alert"}>
+            <NativeM3AlertTitle>{"We couldn’t complete that"}</NativeM3AlertTitle>
+            <NativeM3AlertDescription>
+              {error}
+              {!locked ? (
+                <Button
+                  nativeButton={false}
+                  role="link"
+                  render={<Link href={`${base}/cart`} />}
+                  variant={"link"}
+                >
+                  Review cart
+                </Button>
+              ) : (
+                <Button
+                  nativeButton={false}
+                  role="link"
+                  render={<Link href={`${base}/request-service`} />}
+                  variant={"link"}
+                >
+                  Ask staff for help
+                </Button>
+              )}
+            </NativeM3AlertDescription>
+          </NativeM3Alert>
         ) : null}
         <CheckoutPreviewNotice />
       </section>
       <BottomActionBar role="region" aria-label="Payment actions">
-        <Button
-          size="xl"
-          className="h-auto min-h-(--height-xl) w-full py-3 whitespace-normal"
-          onClick={action}
-          isLoading={busy}
-          loadingText={
-            step === "paid" || checkout.method === "later" ? "Sending order" : "Please wait"
-          }
-          disabled={!isOnline}
-        >
-          {step === "pending" || step === "processing" || step === "waiting" ? (
-            <IconRefresh aria-hidden="true" className="size-5" />
-          ) : null}
-          {actionLabel}
-          {showAmount ? (
+        <Button onClick={action} disabled={!isOnline || busy} aria-busy={busy}>
+          {busy ? (
+            step === "paid" || checkout.method === "later" ? (
+              "Sending order"
+            ) : (
+              "Please wait"
+            )
+          ) : (
             <>
-              <span aria-hidden="true">·</span>
-              <CheckoutMoney value={checkout.total} />
+              {step === "pending" || step === "processing" || step === "waiting" ? (
+                <IconRefresh aria-hidden="true" className="size-5" />
+              ) : null}
+              {actionLabel}
+              {showAmount ? (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <CheckoutMoney value={checkout.total} />
+                </>
+              ) : null}
+              <IconArrowRight aria-hidden="true" className="size-5" />
             </>
-          ) : null}
-          <IconArrowRight aria-hidden="true" className="size-5" />
+          )}
         </Button>
-        <p className="mt-2 text-center text-caption text-muted-foreground">
+        <p className="mt-2 text-center text-body-small text-muted-foreground">
           {locked
             ? step === "paid"
               ? "Paid · Order not sent yet"

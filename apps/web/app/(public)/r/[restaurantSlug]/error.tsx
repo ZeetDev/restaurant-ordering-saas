@@ -5,8 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { IconAlertTriangle } from "@tabler/icons-react";
-import { Button } from "@workspace/ui/components/button";
-import { Text } from "@workspace/ui/components/typography";
+import { Button } from "@workspace/ui/components/m3e/button";
 
 import { CustomerStateScreen } from "@/components/customer/customer-state-screen";
 
@@ -32,7 +31,7 @@ export default function CustomerOrderingError({
             nativeButton={false}
             role="link"
             render={<Link href={restaurantHome} />}
-            variant="outline"
+            variant={"outline"}
           >
             Return to the menu
           </Button>
@@ -44,7 +43,9 @@ export default function CustomerOrderingError({
       title="We couldn’t load this page"
       tone="error"
     >
-      <Text variant="body">If the problem continues, show this screen to a member of staff.</Text>
+      <p className={"text-body-medium"}>
+        If the problem continues, show this screen to a member of staff.
+      </p>
     </CustomerStateScreen>
   );
 }

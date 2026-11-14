@@ -15,18 +15,18 @@ import {
   IconTruck,
   IconX,
 } from "@tabler/icons-react";
-import { ActivityRecord, useActivity, useActivityOpened } from "@workspace/ui/components/activity";
-import { Badge } from "@workspace/ui/components/badge";
-import { Button } from "@workspace/ui/components/button";
+import { ActivityRecord, useActivity, useActivityOpened } from "@workspace/ui/behavior/activity";
+import { Badge } from "@workspace/ui/components/m3e/badge";
+import { Button } from "@workspace/ui/components/m3e/button";
 import { Input } from "@workspace/ui/components/m3e/input";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/m3e/tabs";
 
 import { previewReferenceSearch } from "@/lib/preview-reference";
 
 import { PreviewReference } from "@/components/preview-reference";
 import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
 
-import type { FloorOrder } from "@/data/static/floor-staff-dashboard";
+import { type FloorOrder } from "@/data/static/floor-staff-dashboard";
 import {
   type DeliveryStatus,
   floorDeliveryLanes,
@@ -59,7 +59,18 @@ function DeliveryTime({ order }: { order: FloorOrder }) {
   const timestamp = served ? order.servedAt : order.pickedUpAt;
   return (
     <div className={styles.timing}>
-      <Badge variant={order.status === "Picked up" ? "info" : "success"} size="lg">
+      <Badge
+        variant={((value: string) =>
+          value === "success" || value === "info" || value === "vegetarian" || value === "mild"
+            ? "secondary"
+            : value === "warning" || value === "medium"
+              ? "tertiary"
+              : value === "hot" || value === "nonVegetarian"
+                ? "destructive"
+                : value === "neutral"
+                  ? "outline"
+                  : "default")(order.status === "Picked up" ? "info" : "success")}
+      >
         {ready ? (
           <IconClockHour3 aria-hidden="true" />
         ) : served ? (
@@ -194,9 +205,9 @@ export function FloorStaffReadyQueue() {
     <div className="p-5 sm:p-6 lg:p-8">
       <div className={styles.surface}>
         <FloorPreviewNotice showFeedback={false} />
-        <Tabs value={selected} onValueChange={changeStage} className="gap-5">
+        <Tabs value={selected} onValueChange={changeStage}>
           <div className={styles.toolbar}>
-            <TabsList variant="tonal" aria-label="Delivery status" className="self-start">
+            <TabsList aria-label="Delivery status" variant={"segmented"}>
               {floorDeliveryLanes.map((stage) => {
                 const Icon = stageIcons[stage.status];
                 return (
@@ -218,7 +229,7 @@ export function FloorStaffReadyQueue() {
                         value={orders.filter((order) => order.status === stage.status).length}
                       />
                     </span>
-                    <FloorActivityBadge group={`delivery:${stage.status}`} />
+                    <FloorActivityBadge group={`delivery:${stage.status}`}></FloorActivityBadge>
                   </TabsTrigger>
                 );
               })}
@@ -237,15 +248,13 @@ export function FloorStaffReadyQueue() {
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Search table, order, or item"
-                className="pr-12 pl-11 [&::-webkit-search-cancel-button]:appearance-none"
-              />
+              ></Input>
               {search && (
                 <Button
-                  variant="ghost"
-                  size="icon-sm"
                   aria-label="Clear order search"
-                  className="absolute top-1/2 right-1 -translate-y-1/2"
                   onClick={() => setSearch("")}
+                  variant={"ghost"}
+                  size={"icon"}
                 >
                   <IconX aria-hidden="true" />
                 </Button>
@@ -319,7 +328,7 @@ export function FloorStaffReadyQueue() {
                                     : `Deliver to Table ${order.table}, then mark the order served.`}
                                 </p>
                               </div>
-                              <Button variant="outline" onClick={openDestination}>
+                              <Button onClick={openDestination} variant={"outline"}>
                                 View {lastMove?.to === "Served" ? "served" : "picked up"}
                                 <IconArrowRight aria-hidden="true" />
                               </Button>
@@ -347,7 +356,10 @@ export function FloorStaffReadyQueue() {
                                   </h2>
                                   <p className="flex flex-wrap items-center gap-2 text-xs/5 text-muted-foreground">
                                     #<PreviewReference id={order.id} />
-                                    <FloorActivityBadge id={`order:${order.id}`} interactive />
+                                    <FloorActivityBadge
+                                      id={`order:${order.id}`}
+                                      interactive
+                                    ></FloorActivityBadge>
                                   </p>
                                 </div>
                                 <div className={styles.items}>
@@ -386,11 +398,10 @@ export function FloorStaffReadyQueue() {
                                     </span>
                                   ) : (
                                     <Button
-                                      variant="outline"
-                                      className="w-full"
                                       disabled={!online}
                                       aria-label={`${order.status === "Ready" ? "Pick up" : "Mark served"} order ${order.id} for Table ${order.table}`}
                                       onClick={() => moveOrder(order)}
+                                      variant={"outline"}
                                     >
                                       {order.status === "Ready" ? (
                                         <IconHotelService aria-hidden="true" />
@@ -410,7 +421,6 @@ export function FloorStaffReadyQueue() {
                     {remaining > 0 && (
                       <div className={styles.loadMore}>
                         <Button
-                          variant="outline"
                           onClick={() =>
                             setLimits((current) => ({
                               ...current,
@@ -418,6 +428,7 @@ export function FloorStaffReadyQueue() {
                             }))
                           }
                           aria-controls={`${queueId}-orders-${selected.replaceAll(" ", "-")}`}
+                          variant={"outline"}
                         >
                           Load more
                           <IconArrowDown aria-hidden="true" />
@@ -437,7 +448,7 @@ export function FloorStaffReadyQueue() {
                         <EmptyIcon aria-hidden="true" className="size-6" />
                       )}
                     </span>
-                    <h2 className="text-heading font-bold">
+                    <h2 className="text-title-large font-bold">
                       {query ? "No matching orders" : lane.emptyTitle}
                     </h2>
                     <p className="mt-2 max-w-sm text-sm/6 text-muted-foreground">
@@ -446,7 +457,7 @@ export function FloorStaffReadyQueue() {
                         : lane.emptyDescription}
                     </p>
                     {query && (
-                      <Button variant="outline" className="mt-5" onClick={() => setSearch("")}>
+                      <Button onClick={() => setSearch("")} variant={"outline"}>
                         Clear search
                       </Button>
                     )}

@@ -9,41 +9,41 @@ export default function FloorHistoryLoading() {
       <div className={styles.surface} aria-hidden="true">
         <div className={styles.heading}>
           <div className="space-y-3">
-            <Skeleton className="h-8 w-48" />
-            <Skeleton className="h-5 w-80 max-w-full" />
+            <Skeleton></Skeleton>
+            <Skeleton></Skeleton>
           </div>
-          <Skeleton className="h-11 w-36 rounded-full" />
+          <Skeleton></Skeleton>
         </div>
         <div className={styles.categoryBar}>
-          <Skeleton className="h-12 w-full max-w-xl rounded-full" />
+          <Skeleton></Skeleton>
         </div>
         <div className={styles.filters}>
-          <Skeleton className={`${styles.search} h-12 w-full rounded-full`} />
-          <Skeleton className="h-12 w-full rounded-full" />
-          <Skeleton className="h-12 w-full rounded-full" />
+          <Skeleton></Skeleton>
+          <Skeleton></Skeleton>
+          <Skeleton></Skeleton>
         </div>
         <div className={styles.ledger}>
           <div className={styles.dayHeading}>
-            <Skeleton className="h-5 w-32" />
+            <Skeleton></Skeleton>
           </div>
           {[0, 1, 2, 3].map((row) => (
             <div key={row} className={`${styles.recordRow} border-b border-border`}>
-              <Skeleton className={`${styles.time} h-5 w-16`} />
+              <Skeleton></Skeleton>
               <div className={styles.activity}>
-                <Skeleton className="size-10 shrink-0 rounded-inset" />
+                <Skeleton></Skeleton>
                 <div className="w-full space-y-2">
-                  <Skeleton className="h-5 w-40 max-w-full" />
-                  <Skeleton className="h-4 w-full max-w-64" />
+                  <Skeleton></Skeleton>
+                  <Skeleton></Skeleton>
                 </div>
               </div>
-              <Skeleton className={`${styles.visit} h-12 w-24`} />
-              <Skeleton className={`${styles.outcome} h-7 w-24 rounded-full`} />
-              <Skeleton className={`${styles.detailButton} size-11 rounded-full`} />
+              <Skeleton></Skeleton>
+              <Skeleton></Skeleton>
+              <Skeleton></Skeleton>
             </div>
           ))}
           <div className={styles.pagination}>
-            <Skeleton className="h-5 w-28" />
-            <Skeleton className="h-11 w-48 rounded-full" />
+            <Skeleton></Skeleton>
+            <Skeleton></Skeleton>
           </div>
         </div>
       </div>

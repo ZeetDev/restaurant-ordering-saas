@@ -4,155 +4,20 @@
 @import "@fontsource-variable/roboto-flex";
 @import "@fontsource-variable/jetbrains-mono";
 @import "../lib/m3e/m3e.css";
-@import "./bottom-navigation.css";
-@import "./navigation-drawer.css";
-@import "./sidebar-motion.css";
 
 @custom-variant dark (&:is(.dark *));
 @source "../../../apps/**/*.{ts,tsx}";
-@source "../../../components/**/*.{ts,tsx}";
 @source "../**/*.{ts,tsx}";
-
-/* Compatibility names for product components; M3E owns the theme values. */
-@theme inline {
-  --text-display: var(--text-headline-large);
-  --text-display--line-height: var(--text-headline-large--line-height);
-  --text-title: var(--text-headline-small);
-  --text-title--line-height: var(--text-headline-small--line-height);
-  --text-heading: var(--text-title-large);
-  --text-heading--line-height: var(--text-title-large--line-height);
-  --text-body: var(--text-body-medium);
-  --text-body--line-height: var(--text-body-medium--line-height);
-  --text-label: var(--text-label-large);
-  --text-label--line-height: var(--text-label-large--line-height);
-  --text-caption: var(--text-body-small);
-  --text-caption--line-height: var(--text-body-small--line-height);
-  --radius-control: var(--md-sys-shape-corner-full);
-  --radius-inset: var(--md-sys-shape-corner-medium);
-  --radius-card: var(--md-sys-shape-corner-medium);
-  --radius-hero: var(--md-sys-shape-corner-extra-large);
-  --spacing-touch: var(--height-sm);
-  --color-restaurant-primary: var(--restaurant-color-primary);
-  --color-restaurant-hover: var(--restaurant-color-hover);
-  --color-restaurant-soft: var(--restaurant-color-soft);
-  --color-restaurant-accent: var(--restaurant-color-accent);
-  --color-restaurant-accent-soft: var(--restaurant-color-accent-soft);
-  --color-restaurant-text: var(--restaurant-color-text);
-  --color-restaurant-secondary: var(--restaurant-color-secondary);
-  --color-restaurant-bg: var(--restaurant-color-bg);
-  --color-restaurant-surface: var(--restaurant-color-surface);
-  --color-restaurant-border: var(--restaurant-color-border);
-  --color-restaurant-success: var(--restaurant-color-success);
-  --color-restaurant-warning: var(--restaurant-color-warning);
-  --color-restaurant-error: var(--restaurant-color-error);
-  --color-restaurant-info: var(--restaurant-color-info);
-  --color-restaurant-info-soft: var(--restaurant-color-info-soft);
-  --color-restaurant-success-ink: var(--restaurant-color-success-ink);
-  --color-restaurant-success-soft: var(--restaurant-color-success-soft);
-  --color-restaurant-warning-ink: var(--restaurant-color-warning-ink);
-  --color-restaurant-warning-soft: var(--restaurant-color-warning-soft);
-  --color-restaurant-error-ink: var(--restaurant-color-error-ink);
-  --color-restaurant-error-soft: var(--restaurant-color-error-soft);
-  --color-restaurant-coral-ink: var(--restaurant-color-coral-ink);
-}
-
-:root,
-.dark {
-  --space-xs: 0.25rem;
-  --space-sm: 0.5rem;
-  --space-md: 0.75rem;
-  --space-lg: 1rem;
-  --space-xl: 1.5rem;
-  --duration-fast: var(--md-sys-motion-spring-default-effects-duration);
-  --duration-quick: var(--md-sys-motion-spring-fast-effects-duration);
-  --ease-smooth-out: var(--md-sys-motion-easing-emphasized-decelerate);
-  --distance-micro: 4px;
-  /* Product-sized controls retain comfortable mobile hit areas. */
-  --height-xs: 2.5rem;
-  --height-sm: 2.75rem;
-  --height-md: 3rem;
-  --height-lg: 3.25rem;
-  --height-xl: 3.5rem;
-  --font-size-xs: 0.75rem;
-  --font-size-sm: 0.8125rem;
-  --font-size-md: 0.875rem;
-  --font-size-lg: 0.9375rem;
-  --font-size-xl: 1rem;
-  --font-weight-xs: 500;
-  --font-weight-sm: 500;
-  --font-weight-md: 500;
-  --font-weight-lg: 500;
-  --font-weight-xl: 500;
-  --restaurant-color-brand: var(--md-sys-color-primary);
-  --restaurant-color-primary: var(--md-sys-color-primary);
-  --restaurant-color-hover: color-mix(
-    in srgb,
-    var(--md-sys-color-on-primary) 8%,
-    var(--md-sys-color-primary)
-  );
-  --restaurant-color-soft: var(--md-sys-color-primary-container);
-  --restaurant-color-accent: var(--md-sys-color-on-surface);
-  --restaurant-color-accent-soft: var(--md-sys-color-surface-container-highest);
-  --restaurant-color-text: var(--md-sys-color-on-surface);
-  --restaurant-color-secondary: var(--md-sys-color-on-surface-variant);
-  --restaurant-color-secondary-subtle: var(--md-sys-color-on-surface-variant);
-  --restaurant-color-bg: var(--md-sys-color-surface);
-  --restaurant-color-surface: var(--md-sys-color-surface-container-low);
-  --restaurant-color-border: var(--md-sys-color-outline-variant);
-  --restaurant-color-on-primary: var(--md-sys-color-on-primary);
-  --restaurant-color-error: var(--md-sys-color-error);
-  --restaurant-color-error-ink: var(--md-sys-color-on-error-container);
-  --restaurant-color-error-soft: var(--md-sys-color-error-container);
-  --restaurant-color-info: var(--md-sys-color-primary);
-  --restaurant-color-info-soft: var(--md-sys-color-primary-container);
-  --restaurant-color-coral-ink: var(--md-sys-color-tertiary);
-  /* Operational success/warning supplement Material's built-in error role. */
-  --restaurant-color-success: #146c2e;
-  --restaurant-color-success-ink: #0a531f;
-  --restaurant-color-success-soft: #d5f5d6;
-  --restaurant-color-warning: #795900;
-  --restaurant-color-warning-ink: #604600;
-  --restaurant-color-warning-soft: #ffdfa0;
-  --customer-nav-shadow: var(--shadow-elevation-2);
-}
-
-.dark {
-  --restaurant-color-success: #90d99b;
-  --restaurant-color-success-ink: #b7f1bd;
-  --restaurant-color-success-soft: #0a3d1a;
-  --restaurant-color-warning: #f5c45b;
-  --restaurant-color-warning-ink: #ffdfa0;
-  --restaurant-color-warning-soft: #493500;
-}
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground antialiased;
-    min-width: 320px;
-  }
-  ::selection {
-    background: var(--md-sys-color-primary-container);
-    color: var(--md-sys-color-on-primary-container);
-  }
-  html {
-    scrollbar-color: var(--md-sys-color-outline) var(--md-sys-color-surface);
-  }
-  button:not(:disabled) {
-    @apply cursor-pointer;
+    @apply bg-surface text-on-surface font-sans;
   }
 }
-[data-slot="customer-menu-card"] {
-  container-type: inline-size;
-}
-[data-slot="customer-menu-content"] {
-  overflow-wrap: anywhere;
-}
-#menu-search::-webkit-search-cancel-button {
-  appearance: none;
-}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

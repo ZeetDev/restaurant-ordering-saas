@@ -13,9 +13,19 @@ import {
   IconPhoto,
   IconRefresh,
 } from "@tabler/icons-react";
-import { useActivityOpened } from "@workspace/ui/components/activity";
-import { Badge } from "@workspace/ui/components/badge";
-import { Button } from "@workspace/ui/components/button";
+import { useActivityOpened } from "@workspace/ui/behavior/activity";
+import { TextareaField } from "@workspace/ui/behavior/textarea-field";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+  AlertTitle as NativeM3AlertTitle,
+} from "@workspace/ui/components/m3e/alert";
+import { Badge } from "@workspace/ui/components/m3e/badge";
+import { Button } from "@workspace/ui/components/m3e/button";
+import {
+  Card as NativeM3Card,
+  CardContent as NativeM3CardContent,
+} from "@workspace/ui/components/m3e/card";
 import {
   Dialog,
   DialogClose,
@@ -26,10 +36,8 @@ import {
   DialogTitle,
 } from "@workspace/ui/components/m3e/dialog";
 import { Input } from "@workspace/ui/components/m3e/input";
+import { Item as NativeM3Item } from "@workspace/ui/components/m3e/item";
 import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
-import { Notice } from "@workspace/ui/components/notice";
-import { Surface } from "@workspace/ui/components/surface";
-import { TextareaField } from "@workspace/ui/components/textarea-field";
 
 import { adminDraftForItem, type AdminMenuErrors, validateAdminMenuDraft } from "@/lib/admin-menu";
 import { restaurantPreview } from "@/lib/restaurant-preview";
@@ -192,357 +200,409 @@ export function AdminMenuEditor({
   if (!ready)
     return (
       <div aria-label="Loading menu editor" aria-busy="true" className="grid gap-6">
-        <Skeleton className="h-12 w-44" />
-        <Skeleton className="h-20 w-full" />
+        <Skeleton></Skeleton>
+        <Skeleton></Skeleton>
         <div className={styles.editorLayout}>
-          <Skeleton className="h-160" />
-          <Skeleton className="h-112" />
+          <Skeleton></Skeleton>
+          <Skeleton></Skeleton>
         </div>
       </div>
     );
   if (itemId && !item && !savedDraft)
     return (
-      <Surface variant="flat" className="grid justify-items-start gap-4">
-        <h2 className="text-heading font-bold">Menu item not found</h2>
-        <p className="text-body text-muted-foreground">
-          This item is not in the current preview catalog. Your other menu items are safe.
-        </p>
-        <Button nativeButton={false} render={<Link href="/admin/menu" />}>
-          <IconArrowLeft aria-hidden="true" />
-          Back to menu
-        </Button>
-      </Surface>
+      <NativeM3Card variant={"outlined"}>
+        <NativeM3CardContent>
+          <h2 className="text-title-large font-bold">Menu item not found</h2>
+          <p className="text-body-medium text-muted-foreground">
+            This item is not in the current preview catalog. Your other menu items are safe.
+          </p>
+          <Button nativeButton={false} render={<Link href="/admin/menu" />}>
+            <IconArrowLeft aria-hidden="true" />
+            Back to menu
+          </Button>
+        </NativeM3CardContent>
+      </NativeM3Card>
     );
 
   return (
     <form ref={formRef} noValidate onSubmit={submit} className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Button type="button" variant="ghost" onClick={leave} className="-ml-3">
+        <Button type="button" onClick={leave} variant={"ghost"}>
           <IconArrowLeft aria-hidden="true" />
           Back to menu
         </Button>
-        <Badge variant={savedDraft || !item ? "info" : "success"}>
+        <Badge
+          variant={((value: string) =>
+            value === "success" || value === "info" || value === "vegetarian" || value === "mild"
+              ? "secondary"
+              : value === "warning" || value === "medium"
+                ? "tertiary"
+                : value === "hot" || value === "nonVegetarian"
+                  ? "destructive"
+                  : value === "neutral"
+                    ? "outline"
+                    : "default")(savedDraft || !item ? "info" : "success")}
+        >
           {savedDraft || !item ? "Draft item" : "Published in preview"}
         </Badge>
       </div>
-      <Notice
-        tone="info"
-        icon={<IconInfoCircle className="size-5" />}
-        title="Create one clear customer-facing item"
-      >
-        <p>
-          Required fields are marked *. Save an incomplete draft at any time. Photos are optional;
-          items without one use a text-only layout.
-        </p>
-      </Notice>
+      <NativeM3Alert variant={"info"} role={"status"}>
+        {<IconInfoCircle className="size-5" />}
+        <NativeM3AlertTitle>{"Create one clear customer-facing item"}</NativeM3AlertTitle>
+        <NativeM3AlertDescription>
+          <p>
+            Required fields are marked *. Save an incomplete draft at any time. Photos are optional;
+            items without one use a text-only layout.
+          </p>
+        </NativeM3AlertDescription>
+      </NativeM3Alert>
       {message && (
-        <Notice tone="error" role="alert" icon={<IconInfoCircle className="size-5" />}>
-          {message}
-        </Notice>
+        <NativeM3Alert variant={"destructive"} role={"alert"}>
+          {<IconInfoCircle className="size-5" />}
+          <NativeM3AlertDescription>{message}</NativeM3AlertDescription>
+        </NativeM3Alert>
       )}
       {conflict && (
-        <Notice
-          tone="warning"
-          title="This item changed in another screen"
-          icon={<IconInfoCircle className="size-5" />}
-        >
-          <p>
-            Your edits are preserved. Load the latest item before saving to avoid replacing newer
-            changes.
-          </p>
-          <Button
-            type="button"
-            variant="outline"
-            className="mt-3"
-            onClick={() => setDiscardAction("reload")}
-          >
-            <IconRefresh aria-hidden="true" />
-            Load latest item
-          </Button>
-        </Notice>
+        <NativeM3Alert variant={"tertiary"} role={"status"}>
+          {<IconInfoCircle className="size-5" />}
+          <NativeM3AlertTitle>{"This item changed in another screen"}</NativeM3AlertTitle>
+          <NativeM3AlertDescription>
+            <p>
+              Your edits are preserved. Load the latest item before saving to avoid replacing newer
+              changes.
+            </p>
+            <Button type="button" onClick={() => setDiscardAction("reload")} variant={"outline"}>
+              <IconRefresh aria-hidden="true" />
+              Load latest item
+            </Button>
+          </NativeM3AlertDescription>
+        </NativeM3Alert>
       )}
       <div className={styles.editorLayout}>
-        <Surface variant="flat" className="min-w-0">
-          <AdminPanelHeading
-            title="Basic information"
-            description="What customers see when browsing the menu."
-          />
-          <div className="grid gap-6">
-            <div className="grid gap-2">
-              <label htmlFor="admin-item-name" className="text-label font-semibold">
-                Item name *
-              </label>
-              <Input
-                id="admin-item-name"
-                name="name"
-                value={draft.name}
-                maxLength={adminMenuLimits.name}
-                autoComplete="off"
-                required
-                onChange={(event) => update("name", event.target.value)}
-                placeholder="e.g. Charred paneer tikka"
-                aria-invalid={!!errors.name || undefined}
-                aria-describedby={errors.name ? "admin-name-error" : undefined}
-              />
-              {errors.name && (
-                <p id="admin-name-error" className="text-caption text-restaurant-error-ink">
-                  {errors.name}
-                </p>
-              )}
-            </div>
-            <div className="grid gap-6 sm:grid-cols-2">
-              <div>
-                <AdminSelect
-                  id="admin-item-category"
-                  label="Category *"
-                  value={draft.category}
-                  options={adminMenuCategories.map((entry) => ({
-                    value: entry.id,
-                    label: entry.label,
-                  }))}
-                  onChange={(value) => update("category", value)}
-                  invalid={!!errors.category}
-                  describedBy={errors.category ? "admin-category-error" : undefined}
-                />
-                {errors.category && (
-                  <p
-                    id="admin-category-error"
-                    className="mt-2 text-caption text-restaurant-error-ink"
-                  >
-                    {errors.category}
+        <NativeM3Card variant={"outlined"}>
+          <NativeM3CardContent>
+            <AdminPanelHeading
+              title="Basic information"
+              description="What customers see when browsing the menu."
+            />
+            <div className="grid gap-6">
+              <div className="grid gap-2">
+                <label htmlFor="admin-item-name" className="text-label-large font-semibold">
+                  Item name *
+                </label>
+                <Input
+                  id="admin-item-name"
+                  name="name"
+                  value={draft.name}
+                  maxLength={adminMenuLimits.name}
+                  autoComplete="off"
+                  required
+                  onChange={(event) => update("name", event.target.value)}
+                  placeholder="e.g. Charred paneer tikka"
+                  aria-invalid={!!errors.name || undefined}
+                  aria-describedby={errors.name ? "admin-name-error" : undefined}
+                ></Input>
+                {errors.name && (
+                  <p id="admin-name-error" className="text-body-small text-on-error-container">
+                    {errors.name}
                   </p>
                 )}
               </div>
-              <div className="grid content-start gap-2">
-                <label htmlFor="admin-item-price" className="text-label font-semibold">
-                  Base price (₹) *
-                </label>
-                <Input
-                  id="admin-item-price"
-                  name="price"
-                  value={draft.price}
-                  inputMode="numeric"
-                  maxLength={6}
-                  required
-                  autoComplete="off"
-                  onChange={(event) => update("price", event.target.value)}
-                  placeholder="320"
-                  aria-invalid={!!errors.price || undefined}
-                  aria-describedby="admin-price-help"
-                />
-                <p
-                  id="admin-price-help"
-                  className={`text-caption ${errors.price ? "text-restaurant-error-ink" : "text-muted-foreground"}`}
-                >
-                  {errors.price ?? "Whole rupees · INR"}
-                </p>
+              <div className="grid gap-6 sm:grid-cols-2">
+                <div>
+                  <AdminSelect
+                    id="admin-item-category"
+                    label="Category *"
+                    value={draft.category}
+                    options={adminMenuCategories.map((entry) => ({
+                      value: entry.id,
+                      label: entry.label,
+                    }))}
+                    onChange={(value) => update("category", value)}
+                    invalid={!!errors.category}
+                    describedBy={errors.category ? "admin-category-error" : undefined}
+                  />
+                  {errors.category && (
+                    <p
+                      id="admin-category-error"
+                      className="mt-2 text-body-small text-on-error-container"
+                    >
+                      {errors.category}
+                    </p>
+                  )}
+                </div>
+                <div className="grid content-start gap-2">
+                  <label htmlFor="admin-item-price" className="text-label-large font-semibold">
+                    Base price (₹) *
+                  </label>
+                  <Input
+                    id="admin-item-price"
+                    name="price"
+                    value={draft.price}
+                    inputMode="numeric"
+                    maxLength={6}
+                    required
+                    autoComplete="off"
+                    onChange={(event) => update("price", event.target.value)}
+                    placeholder="320"
+                    aria-invalid={!!errors.price || undefined}
+                    aria-describedby="admin-price-help"
+                  ></Input>
+                  <p
+                    id="admin-price-help"
+                    className={`text-body-small ${errors.price ? "text-on-error-container" : "text-muted-foreground"}`}
+                  >
+                    {errors.price ?? "Whole rupees · INR"}
+                  </p>
+                </div>
               </div>
-            </div>
-            <TextareaField
-              id="admin-item-short-description"
-              label="Short description"
-              optional
-              value={draft.shortDescription}
-              rows={3}
-              maxLength={adminMenuLimits.shortDescription}
-              onChange={(event) => update("shortDescription", event.target.value)}
-              placeholder="A short, useful description of the dish."
-              aria-invalid={!!errors.shortDescription || undefined}
-              description={errors.shortDescription}
-            />
-            <div className="grid gap-6 sm:grid-cols-2">
+              <TextareaField
+                id="admin-item-short-description"
+                label="Short description"
+                optional
+                value={draft.shortDescription}
+                rows={3}
+                maxLength={adminMenuLimits.shortDescription}
+                onChange={(event) => update("shortDescription", event.target.value)}
+                placeholder="A short, useful description of the dish."
+                aria-invalid={!!errors.shortDescription || undefined}
+                description={errors.shortDescription}
+              ></TextareaField>
+              <div className="grid gap-6 sm:grid-cols-2">
+                <AdminSelect
+                  label="Food type"
+                  value={draft.dietaryLabel}
+                  options={[
+                    { value: "Vegetarian", label: "Vegetarian" },
+                    { value: "Non-vegetarian", label: "Non-vegetarian" },
+                  ]}
+                  onChange={(value) =>
+                    update("dietaryLabel", value as AdminMenuDraft["dietaryLabel"])
+                  }
+                />
+                <AdminSelect
+                  label="Spice level"
+                  value={draft.spiceLabel}
+                  options={[
+                    { value: "Mild", label: "Mild" },
+                    { value: "Medium", label: "Medium" },
+                    { value: "Hot", label: "Hot" },
+                  ]}
+                  onChange={(value) => update("spiceLabel", value as AdminMenuDraft["spiceLabel"])}
+                />
+              </div>
               <AdminSelect
-                label="Food type"
-                value={draft.dietaryLabel}
-                options={[
-                  { value: "Vegetarian", label: "Vegetarian" },
-                  { value: "Non-vegetarian", label: "Non-vegetarian" },
-                ]}
-                onChange={(value) =>
-                  update("dietaryLabel", value as AdminMenuDraft["dietaryLabel"])
-                }
+                label="Customer label"
+                value={draft.customerLabel}
+                options={adminMenuLabels.map((label) => ({
+                  value: label,
+                  label: label || "No label",
+                }))}
+                onChange={(value) => update("customerLabel", value)}
               />
-              <AdminSelect
-                label="Spice level"
-                value={draft.spiceLabel}
-                options={[
-                  { value: "Mild", label: "Mild" },
-                  { value: "Medium", label: "Medium" },
-                  { value: "Hot", label: "Hot" },
-                ]}
-                onChange={(value) => update("spiceLabel", value as AdminMenuDraft["spiceLabel"])}
-              />
-            </div>
-            <AdminSelect
-              label="Customer label"
-              value={draft.customerLabel}
-              options={adminMenuLabels.map((label) => ({
-                value: label,
-                label: label || "No label",
-              }))}
-              onChange={(value) => update("customerLabel", value)}
-            />
-            <TextareaField
-              id="admin-item-full-description"
-              label="Full description"
-              optional
-              value={draft.fullDescription}
-              rows={4}
-              maxLength={adminMenuLimits.fullDescription}
-              onChange={(event) => update("fullDescription", event.target.value)}
-              placeholder="Add ingredients, preparation details or helpful context."
-              aria-invalid={!!errors.fullDescription || undefined}
-              description={errors.fullDescription}
-            />
-            <section
-              aria-labelledby="admin-customer-preview"
-              className="border-t border-border pt-6"
-            >
-              <h3
-                id="admin-customer-preview"
-                className="mb-4 flex items-center gap-2 text-label font-semibold"
+              <TextareaField
+                id="admin-item-full-description"
+                label="Full description"
+                optional
+                value={draft.fullDescription}
+                rows={4}
+                maxLength={adminMenuLimits.fullDescription}
+                onChange={(event) => update("fullDescription", event.target.value)}
+                placeholder="Add ingredients, preparation details or helpful context."
+                aria-invalid={!!errors.fullDescription || undefined}
+                description={errors.fullDescription}
+              ></TextareaField>
+              <section
+                aria-labelledby="admin-customer-preview"
+                className="border-t border-border pt-6"
               >
-                <IconEye aria-hidden="true" className="size-5" />
-                Customer preview
-              </h3>
-              <div className="flex flex-wrap items-start gap-4">
-                {image && (
+                <h3
+                  id="admin-customer-preview"
+                  className="mb-4 flex items-center gap-2 text-label-large font-semibold"
+                >
+                  <IconEye aria-hidden="true" className="size-5" />
+                  Customer preview
+                </h3>
+                <div className="flex flex-wrap items-start gap-4">
+                  {image && (
+                    <Image
+                      src={image.src}
+                      alt={image.alt}
+                      width={96}
+                      height={96}
+                      className="size-24 rounded-md bg-muted object-contain p-2"
+                    />
+                  )}
+                  <div className="min-w-0 flex-1 basis-40">
+                    <p className="text-title-large font-bold wrap-anywhere">
+                      {draft.name.trim() || "Your item name"}
+                    </p>
+                    <p className="mt-2 text-body-medium wrap-anywhere text-muted-foreground">
+                      {draft.shortDescription || "Your short description will appear here."}
+                    </p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <Badge
+                        variant={((value: string) =>
+                          value === "success" ||
+                          value === "info" ||
+                          value === "vegetarian" ||
+                          value === "mild"
+                            ? "secondary"
+                            : value === "warning" || value === "medium"
+                              ? "tertiary"
+                              : value === "hot" || value === "nonVegetarian"
+                                ? "destructive"
+                                : value === "neutral"
+                                  ? "outline"
+                                  : "default")(
+                          draft.dietaryLabel === "Vegetarian" ? "vegetarian" : "nonVegetarian",
+                        )}
+                      >
+                        {draft.dietaryLabel}
+                      </Badge>
+                      {draft.customerLabel && (
+                        <Badge variant={"outline"}>{draft.customerLabel}</Badge>
+                      )}
+                      <Badge
+                        variant={((value: string) =>
+                          value === "success" ||
+                          value === "info" ||
+                          value === "vegetarian" ||
+                          value === "mild"
+                            ? "secondary"
+                            : value === "warning" || value === "medium"
+                              ? "tertiary"
+                              : value === "hot" || value === "nonVegetarian"
+                                ? "destructive"
+                                : value === "neutral"
+                                  ? "outline"
+                                  : "default")(
+                          !draft.visible ? "neutral" : draft.available ? "success" : "warning",
+                        )}
+                      >
+                        {!draft.visible ? "Hidden" : draft.available ? "Available" : "Sold out"}
+                      </Badge>
+                    </div>
+                    <p className="mt-3 text-title-large font-bold">
+                      {hasPrice ? (
+                        <AdminValue value={Number(draft.price)} money />
+                      ) : (
+                        "Price not set"
+                      )}
+                    </p>
+                    <p className="mt-2 text-body-small text-muted-foreground">{category?.label}</p>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </NativeM3CardContent>
+        </NativeM3Card>
+        <div className={styles.editorAside}>
+          <NativeM3Card variant={"outlined"}>
+            <NativeM3CardContent>
+              <AdminPanelHeading
+                title="Item photo"
+                description="Optional. Upload a photo or choose from the local library."
+              />
+              {image ? (
+                <div className="relative mb-4 aspect-4/3 overflow-hidden rounded-md bg-muted">
                   <Image
                     src={image.src}
                     alt={image.alt}
-                    width={96}
-                    height={96}
-                    className="size-24 rounded-inset bg-muted object-contain p-2"
+                    fill
+                    sizes="(max-width: 1279px) 70vw, 400px"
+                    className="object-contain p-5"
                   />
-                )}
-                <div className="min-w-0 flex-1 basis-40">
-                  <p className="text-heading font-bold wrap-anywhere">
-                    {draft.name.trim() || "Your item name"}
-                  </p>
-                  <p className="mt-2 text-body wrap-anywhere text-muted-foreground">
-                    {draft.shortDescription || "Your short description will appear here."}
-                  </p>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    <Badge
-                      variant={draft.dietaryLabel === "Vegetarian" ? "vegetarian" : "nonVegetarian"}
-                    >
-                      {draft.dietaryLabel}
-                    </Badge>
-                    {draft.customerLabel && <Badge variant="neutral">{draft.customerLabel}</Badge>}
-                    <Badge
-                      variant={!draft.visible ? "neutral" : draft.available ? "success" : "warning"}
-                    >
-                      {!draft.visible ? "Hidden" : draft.available ? "Available" : "Sold out"}
-                    </Badge>
-                  </div>
-                  <p className="mt-3 text-heading font-bold">
-                    {hasPrice ? <AdminValue value={Number(draft.price)} money /> : "Price not set"}
-                  </p>
-                  <p className="mt-2 text-caption text-muted-foreground">{category?.label}</p>
                 </div>
+              ) : (
+                <p className="mb-4 text-body-medium text-muted-foreground">
+                  This item will use a text-only layout until a photo is selected.
+                </p>
+              )}
+              <div className="flex flex-wrap gap-2">
+                <Button type="button" onClick={() => setPhotoOpen(true)} variant={"outline"}>
+                  <IconPhoto aria-hidden="true" />
+                  {image ? "Change photo" : "Choose photo"}
+                </Button>
+                {image && (
+                  <Button type="button" onClick={() => update("image", "")} variant={"ghost"}>
+                    Remove photo
+                  </Button>
+                )}
               </div>
-            </section>
-          </div>
-        </Surface>
-        <div className={styles.editorAside}>
-          <Surface variant="flat">
-            <AdminPanelHeading
-              title="Item photo"
-              description="Optional. Upload a photo or choose from the local library."
-            />
-            {image ? (
-              <div className="relative mb-4 aspect-4/3 overflow-hidden rounded-inset bg-muted">
-                <Image
-                  src={image.src}
-                  alt={image.alt}
-                  fill
-                  sizes="(max-width: 1279px) 70vw, 400px"
-                  className="object-contain p-5"
+              <AdminImageUpload onImage={(src) => update("image", src)} />
+              {errors.image && (
+                <p className="mt-2 text-body-small text-on-error-container">{errors.image}</p>
+              )}
+              <p className="mt-4 text-body-small text-muted-foreground">
+                File uploads will be connected during live development.
+              </p>
+            </NativeM3CardContent>
+          </NativeM3Card>
+          <NativeM3Card variant={"outlined"}>
+            <NativeM3CardContent>
+              <AdminPanelHeading
+                title="Ordering rules"
+                description="Changes take effect when you publish the item."
+              />
+              <div className="divide-y divide-border">
+                <AdminRule
+                  label="Available for ordering"
+                  description="Allow new orders for this item."
+                  checked={draft.available}
+                  onChange={(value) => update("available", value)}
+                />
+                <AdminRule
+                  label="Allow special instructions"
+                  description="Show an optional note field on the item detail."
+                  checked={draft.allowInstructions}
+                  onChange={(value) => update("allowInstructions", value)}
+                />
+                <AdminRule
+                  label="Show on customer menu"
+                  description="Keep the item visible while guests browse."
+                  checked={draft.visible}
+                  onChange={(value) => update("visible", value)}
                 />
               </div>
-            ) : (
-              <p className="mb-4 text-body text-muted-foreground">
-                This item will use a text-only layout until a photo is selected.
+              <div className="mt-4 border-t border-border pt-5">
+                <h3 className="text-label-large font-semibold">Options & add-ons</h3>
+                <p className="mt-2 text-body-medium text-muted-foreground">
+                  Configure simple choices and extras in the option editor after the first publish.
+                </p>
+                {item && (
+                  <Button
+                    type="button"
+                    nativeButton={false}
+                    render={
+                      <Link href={`/admin/menu/options?item=${encodeURIComponent(item.id)}`} />
+                    }
+                    variant={"outline"}
+                  >
+                    Configure options & add-ons
+                  </Button>
+                )}
+              </div>
+            </NativeM3CardContent>
+          </NativeM3Card>
+          <NativeM3Alert variant={"default"} role={"status"}>
+            {<IconDeviceFloppy className="size-5" />}
+            <NativeM3AlertTitle>
+              {savedDraft || !item ? "Draft item" : "Published preview item"}
+            </NativeM3AlertTitle>
+            <NativeM3AlertDescription>
+              <p>
+                {savedDraft || !item
+                  ? "Saving a draft keeps these changes away from customers. Publish when the item is ready."
+                  : "Customers and Floor Staff use the published version. Existing accepted orders keep their original details."}
               </p>
-            )}
-            <div className="flex flex-wrap gap-2">
-              <Button type="button" variant="outline" onClick={() => setPhotoOpen(true)}>
-                <IconPhoto aria-hidden="true" />
-                {image ? "Change photo" : "Choose photo"}
-              </Button>
-              {image && (
-                <Button type="button" variant="ghost" onClick={() => update("image", "")}>
-                  Remove photo
-                </Button>
-              )}
-            </div>
-            <AdminImageUpload onImage={(src) => update("image", src)} />
-            {errors.image && (
-              <p className="mt-2 text-caption text-restaurant-error-ink">{errors.image}</p>
-            )}
-            <p className="mt-4 text-caption text-muted-foreground">
-              File uploads will be connected during live development.
-            </p>
-          </Surface>
-          <Surface variant="flat">
-            <AdminPanelHeading
-              title="Ordering rules"
-              description="Changes take effect when you publish the item."
-            />
-            <div className="divide-y divide-border">
-              <AdminRule
-                label="Available for ordering"
-                description="Allow new orders for this item."
-                checked={draft.available}
-                onChange={(value) => update("available", value)}
-              />
-              <AdminRule
-                label="Allow special instructions"
-                description="Show an optional note field on the item detail."
-                checked={draft.allowInstructions}
-                onChange={(value) => update("allowInstructions", value)}
-              />
-              <AdminRule
-                label="Show on customer menu"
-                description="Keep the item visible while guests browse."
-                checked={draft.visible}
-                onChange={(value) => update("visible", value)}
-              />
-            </div>
-            <div className="mt-4 border-t border-border pt-5">
-              <h3 className="text-label font-semibold">Options & add-ons</h3>
-              <p className="mt-2 text-body text-muted-foreground">
-                Configure simple choices and extras in the option editor after the first publish.
-              </p>
-              {item && (
-                <Button
-                  className="mt-3"
-                  type="button"
-                  variant="outline"
-                  nativeButton={false}
-                  render={<Link href={`/admin/menu/options?item=${encodeURIComponent(item.id)}`} />}
-                >
-                  Configure options & add-ons
-                </Button>
-              )}
-            </div>
-          </Surface>
-          <Notice
-            tone={savedDraft || !item ? "warning" : "success"}
-            icon={<IconDeviceFloppy className="size-5" />}
-            title={savedDraft || !item ? "Draft item" : "Published preview item"}
-          >
-            <p>
-              {savedDraft || !item
-                ? "Saving a draft keeps these changes away from customers. Publish when the item is ready."
-                : "Customers and Floor Staff use the published version. Existing accepted orders keep their original details."}
-            </p>
-          </Notice>
+            </NativeM3AlertDescription>
+          </NativeM3Alert>
         </div>
       </div>
       <div className={styles.saveBar}>
         <div>
-          <p className="text-label font-semibold">
+          <p className="text-label-large font-semibold">
             {dirty
               ? "Unsaved changes"
               : savedDraft
@@ -551,19 +611,19 @@ export function AdminMenuEditor({
                   ? "Published in preview"
                   : "New draft"}
           </p>
-          <p className="mt-1 text-caption text-muted-foreground">
+          <p className="mt-1 text-body-small text-muted-foreground">
             Edits stay here while you navigate within Admin.
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <Button type="button" variant="outline" onClick={leave}>
+          <Button type="button" onClick={leave} variant={"outline"}>
             Cancel
           </Button>
           <Button
             type="button"
-            variant="outline"
             disabled={conflict || (!dirty && !!savedDraft)}
             onClick={() => save(false)}
+            variant={"outline"}
           >
             <IconDeviceFloppy aria-hidden="true" />
             Save as draft
@@ -575,7 +635,7 @@ export function AdminMenuEditor({
         </div>
       </div>
       <Dialog open={photoOpen} onOpenChange={setPhotoOpen}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent>
           <DialogHeader>
             <DialogTitle>Choose a preview photo</DialogTitle>
             <DialogDescription>
@@ -585,15 +645,18 @@ export function AdminMenuEditor({
           </DialogHeader>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {adminMenuImages.map((photo) => (
-              <button
+              <NativeM3Item
                 key={photo.src}
-                type="button"
-                onClick={() => {
-                  update("image", photo.src);
-                  setPhotoOpen(false);
-                }}
-                aria-pressed={draft.image === photo.src}
-                className="grid min-h-11 gap-2 rounded-inset border border-border p-3 text-left outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring aria-pressed:border-primary aria-pressed:bg-secondary-container"
+                render={
+                  <button
+                    type="button"
+                    onClick={() => {
+                      update("image", photo.src);
+                      setPhotoOpen(false);
+                    }}
+                    aria-pressed={draft.image === photo.src}
+                  />
+                }
               >
                 <Image
                   src={photo.src}
@@ -602,12 +665,12 @@ export function AdminMenuEditor({
                   height={90}
                   className="aspect-4/3 w-full object-contain"
                 />
-                <span className="text-caption font-semibold">{photo.label}</span>
-              </button>
+                <span className="text-body-small font-semibold">{photo.label}</span>
+              </NativeM3Item>
             ))}
           </div>
           <DialogFooter>
-            <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
+            <DialogClose render={<Button variant={"outline"}></Button>}>Cancel</DialogClose>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -629,8 +692,8 @@ export function AdminMenuEditor({
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <DialogClose render={<Button variant="outline" />}>Keep editing</DialogClose>
-            <Button variant="destructive" onClick={discard}>
+            <DialogClose render={<Button variant={"outline"}></Button>}>Keep editing</DialogClose>
+            <Button onClick={discard} variant={"destructive"}>
               {discardAction === "reload" ? "Load latest item" : "Discard changes"}
             </Button>
           </DialogFooter>

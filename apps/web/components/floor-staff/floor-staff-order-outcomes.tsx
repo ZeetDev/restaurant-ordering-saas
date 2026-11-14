@@ -7,9 +7,12 @@ import {
   IconInfoCircle,
   IconX,
 } from "@tabler/icons-react";
-import { Badge } from "@workspace/ui/components/badge";
-import { Button } from "@workspace/ui/components/button";
-import { Notice } from "@workspace/ui/components/notice";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+} from "@workspace/ui/components/m3e/alert";
+import { Badge } from "@workspace/ui/components/m3e/badge";
+import { Button } from "@workspace/ui/components/m3e/button";
 
 import { PreviewReference } from "@/components/preview-reference";
 import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
@@ -25,13 +28,13 @@ export function FloorStaffOrderOutcomes({ returnTable }: { returnTable?: number 
         render={<Link href={returnTable ? `/floor-staff/tables/${returnTable}` : "/floor-staff"} />}
         nativeButton={false}
         role="link"
-        variant="ghost"
+        variant={"ghost"}
       >
         <IconArrowLeft aria-hidden="true" />
         {returnTable ? `Back to Table ${returnTable}` : "Floor service"}
       </Button>
       <div>
-        <h2 id="order-outcomes-title" className="text-title font-bold">
+        <h2 id="order-outcomes-title" className="text-headline-small font-bold">
           Order outcome previews
         </h2>
         <p className="mt-2 max-w-2xl text-sm/6 text-muted-foreground">
@@ -39,10 +42,13 @@ export function FloorStaffOrderOutcomes({ returnTable }: { returnTable?: number 
           visits, counts, or bill totals.
         </p>
       </div>
-      <Notice tone="info" icon={<IconInfoCircle aria-hidden="true" className="size-4" />}>
-        Kitchen and managers own acceptance and cancellation. Floor staff see the result and help
-        the guest. These previews send no real operations.
-      </Notice>
+      <NativeM3Alert variant={"info"} role={"status"}>
+        {<IconInfoCircle aria-hidden="true" className="size-4" />}
+        <NativeM3AlertDescription>
+          Kitchen and managers own acceptance and cancellation. Floor staff see the result and help
+          the guest. These previews send no real operations.
+        </NativeM3AlertDescription>
+      </NativeM3Alert>
       <ul className="grid items-start gap-6 xl:grid-cols-3">
         {floorOrderOutcomePreviews.map((order) => {
           const Icon =
@@ -54,11 +60,25 @@ export function FloorStaffOrderOutcomes({ returnTable }: { returnTable?: number 
           return (
             <li
               key={order.id}
-              className="min-w-0 rounded-card border border-border bg-card p-5 sm:p-6"
+              className="min-w-0 rounded-md border border-border bg-card p-5 sm:p-6"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h3 className="text-base font-bold">{order.status}</h3>
-                <Badge variant={order.tone === "error" ? "destructive" : order.tone} size="lg">
+                <Badge
+                  variant={((value: string) =>
+                    value === "success" ||
+                    value === "info" ||
+                    value === "vegetarian" ||
+                    value === "mild"
+                      ? "secondary"
+                      : value === "warning" || value === "medium"
+                        ? "tertiary"
+                        : value === "hot" || value === "nonVegetarian"
+                          ? "destructive"
+                          : value === "neutral"
+                            ? "outline"
+                            : "default")(order.tone === "error" ? "destructive" : order.tone)}
+                >
                   <Icon aria-hidden="true" />
                   {order.status}
                 </Badge>

@@ -24,8 +24,14 @@ import {
   IconX,
   IconZoomCancel,
 } from "@tabler/icons-react";
-import { ActivityRecord, useActivityOpened } from "@workspace/ui/components/activity";
-import { Button } from "@workspace/ui/components/button";
+import { ActivityRecord, useActivityOpened } from "@workspace/ui/behavior/activity";
+import { SlidingNumber } from "@workspace/ui/behavior/sliding-number";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+} from "@workspace/ui/components/m3e/alert";
+import { Badge as NativeM3Badge } from "@workspace/ui/components/m3e/badge";
+import { Button } from "@workspace/ui/components/m3e/button";
 import { Field, FieldError, FieldLabel } from "@workspace/ui/components/m3e/field";
 import { Input } from "@workspace/ui/components/m3e/input";
 import {
@@ -35,11 +41,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/m3e/select";
-import { Notice } from "@workspace/ui/components/notice";
-import { SlidingNumber } from "@workspace/ui/components/sliding-number";
-import { StatusBadge, type StatusBadgeProps } from "@workspace/ui/components/status-badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
-import { Description, Text } from "@workspace/ui/components/typography";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/m3e/tabs";
 import { formatMoney } from "@workspace/ui/lib/currency";
 
 import {
@@ -115,7 +117,10 @@ const typeIcons = {
 
 const resultConfig: Record<
   FloorHistoryResult,
-  { tone: StatusBadgeProps["tone"]; icon: typeof IconCircleCheck }
+  {
+    tone: "neutral" | "brand" | "info" | "success" | "warning" | "error";
+    icon: typeof IconCircleCheck;
+  }
 > = {
   served: { tone: "success", icon: IconCircleCheck },
   completed: { tone: "success", icon: IconCheck },
@@ -127,14 +132,14 @@ const resultConfig: Record<
 function TypeMark({ record }: { record: FloorHistoryRecord }) {
   const Icon = typeIcons[record.type];
   const tone = {
-    order: "bg-restaurant-success-soft text-restaurant-success-ink",
-    service: "bg-restaurant-warning-soft text-restaurant-warning-ink",
-    bill: "bg-restaurant-info-soft text-restaurant-info",
+    order: "bg-secondary-container text-on-secondary-container",
+    service: "bg-tertiary-container text-on-tertiary-container",
+    bill: "bg-secondary-container text-secondary",
     visit: "bg-muted text-muted-foreground",
   }[record.type];
 
   return (
-    <span className={`grid size-10 shrink-0 place-items-center rounded-inset ${tone}`}>
+    <span className={`grid size-10 shrink-0 place-items-center rounded-md ${tone}`}>
       <Icon aria-hidden="true" className="size-4.5" />
       <span className="sr-only">{record.typeLabel}</span>
     </span>
@@ -145,9 +150,23 @@ function ResultBadge({ record }: { record: FloorHistoryRecord }) {
   const { tone, icon: Icon } = resultConfig[record.result];
 
   return (
-    <StatusBadge tone={tone} icon={<Icon aria-hidden="true" className="size-3.5" />}>
+    <NativeM3Badge
+      variant={
+        (
+          {
+            neutral: "outline",
+            brand: "default",
+            info: "secondary",
+            success: "secondary",
+            warning: "tertiary",
+            error: "destructive",
+          } as const
+        )[tone]
+      }
+    >
+      {<Icon aria-hidden="true" className="size-3.5" />}
       {record.resultLabel}
-    </StatusBadge>
+    </NativeM3Badge>
   );
 }
 
@@ -161,12 +180,12 @@ function RecordDetails({
   return (
     <div
       className={`grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(14rem,0.7fr)] ${
-        compact ? "border-t pt-4" : "rounded-inset bg-muted/55 p-4"
+        compact ? "border-t pt-4" : "rounded-md bg-muted/55 p-4"
       }`}
     >
       <div>
-        <Text variant="label">Service context</Text>
-        <Description className="mt-1">{record.context}</Description>
+        <p className={"text-label-large"}>Service context</p>
+        <p className={"text-body-medium"}>{record.context}</p>
         <ul className="mt-3 grid gap-1.5 text-sm text-muted-foreground">
           {record.details.map((detail) => (
             <li key={detail} className="flex gap-2">
@@ -254,12 +273,10 @@ function HistoryFilter({
   onChange: (value: string) => void;
 }) {
   return (
-    <Field className="min-w-0">
-      <FieldLabel htmlFor={id} className="text-xs text-muted-foreground">
-        {label}
-      </FieldLabel>
+    <Field>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <Select value={value} onValueChange={(next) => onChange(next || options[0]!.value)}>
-        <SelectTrigger id={id} className="w-full min-w-0 bg-card">
+        <SelectTrigger id={id}>
           <SelectValue>{options.find((option) => option.value === value)?.label}</SelectValue>
         </SelectTrigger>
         <SelectContent align="start" alignItemWithTrigger={false}>
@@ -502,17 +519,16 @@ export function FloorStaffHistory() {
         <FloorPreviewNotice showFeedback={false} />
         <div className={styles.heading}>
           <div>
-            <h2 className="text-title font-bold">Service history</h2>
+            <h2 className="text-headline-small font-bold">Service history</h2>
             <p className="mt-2 max-w-xl text-sm/6 text-muted-foreground">
               Orders, guest requests, and table visits. All the detail for a smooth handoff.
             </p>
           </div>
           <Button
-            variant="outline"
-            size="sm"
             onClick={exportHistory}
             disabled={!filteredRecords.length || invalidDateRange}
             aria-label={`Export all ${filteredRecords.length} matching history records as CSV`}
+            variant={"outline"}
           >
             <IconDownload aria-hidden="true" data-icon="inline-start" />
             Export CSV
@@ -520,23 +536,22 @@ export function FloorStaffHistory() {
         </div>
 
         {exportFeedback && (
-          <Notice
-            tone={exportFeedback.error ? "error" : "success"}
-            role={exportFeedback.error ? "alert" : "status"}
-            icon={<IconDownload className="size-4" />}
-          >
-            <div className="flex items-center justify-between gap-4">
-              <span>{exportFeedback.message}</span>
-              <Button
-                size="icon-sm"
-                variant="ghost"
-                aria-label="Dismiss export message"
-                onClick={() => setExportFeedback(null)}
-              >
-                <IconX aria-hidden="true" />
-              </Button>
-            </div>
-          </Notice>
+          <NativeM3Alert variant={"default"} role={exportFeedback.error ? "alert" : "status"}>
+            {<IconDownload className="size-4" />}
+            <NativeM3AlertDescription>
+              <div className="flex items-center justify-between gap-4">
+                <span>{exportFeedback.message}</span>
+                <Button
+                  aria-label="Dismiss export message"
+                  onClick={() => setExportFeedback(null)}
+                  variant={"ghost"}
+                  size={"icon"}
+                >
+                  <IconX aria-hidden="true" />
+                </Button>
+              </div>
+            </NativeM3AlertDescription>
+          </NativeM3Alert>
         )}
 
         <Tabs
@@ -546,14 +561,9 @@ export function FloorStaffHistory() {
             setPage(1);
             setExpandedRecord(null);
           }}
-          className="gap-0"
         >
           <div className={styles.categoryBar}>
-            <TabsList
-              variant="tonal"
-              aria-label="History activity type"
-              className="w-full sm:w-fit"
-            >
+            <TabsList aria-label="History activity type" variant={"segmented"}>
               {(["all", "order", "service", "bill", "visit"] as const).map((category) => {
                 const Icon = category === "all" ? IconHistory : typeIcons[category];
                 return (
@@ -583,7 +593,6 @@ export function FloorStaffHistory() {
               })}
             </TabsList>
           </div>
-
           <div className={styles.filters}>
             <div className={styles.search}>
               <label
@@ -606,18 +615,16 @@ export function FloorStaffHistory() {
                     setPage(1);
                   }}
                   placeholder="Table, visit, reference, or keyword"
-                  className="bg-card pr-12 pl-11 [&::-webkit-search-cancel-button]:appearance-none"
-                />
+                ></Input>
                 {search && (
                   <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    className="absolute top-1/2 right-0.5 min-h-11 min-w-11 -translate-y-1/2"
                     aria-label="Clear history search"
                     onClick={() => {
                       setSearch("");
                       setPage(1);
                     }}
+                    variant={"ghost"}
+                    size={"icon"}
                   >
                     <IconX aria-hidden="true" />
                   </Button>
@@ -639,11 +646,10 @@ export function FloorStaffHistory() {
               onChange={updateFilter((value) => setSort(value as SortOrder))}
             />
             <Button
-              variant={filtersOpen ? "secondary" : "outline"}
-              className={styles.filterButton}
               aria-expanded={filtersOpen}
               aria-controls="history-more-filters"
               onClick={() => setFiltersOpen(!filtersOpen)}
+              variant={filtersOpen ? "secondary" : "outline"}
             >
               <IconAdjustmentsHorizontal aria-hidden="true" data-icon="inline-start" />
               Filters {secondaryFilterCount > 0 && <Count value={secondaryFilterCount} />}
@@ -654,7 +660,6 @@ export function FloorStaffHistory() {
               )}
             </Button>
           </div>
-
           {filtersOpen && (
             <div id="history-more-filters" className={styles.moreFilters}>
               <HistoryFilter
@@ -691,7 +696,6 @@ export function FloorStaffHistory() {
               />
             </div>
           )}
-
           {datePreset === "custom" && (
             <div className={styles.customDates}>
               <Field>
@@ -707,7 +711,7 @@ export function FloorStaffHistory() {
                     setCustomStart(event.target.value);
                     setPage(1);
                   }}
-                />
+                ></Input>
               </Field>
               <Field>
                 <FieldLabel htmlFor="history-end-date">To date</FieldLabel>
@@ -723,42 +727,38 @@ export function FloorStaffHistory() {
                     setCustomEnd(event.target.value);
                     setPage(1);
                   }}
-                />
+                ></Input>
               </Field>
               {invalidDateRange && (
-                <FieldError id="history-date-error" role="alert" className="sm:col-span-2">
+                <FieldError id="history-date-error" role="alert">
                   The start date must be on or before the end date.
                 </FieldError>
               )}
             </div>
           )}
-
           {activeChips.length > 0 && (
             <div className={styles.activeFilters} aria-label="Active filters">
               {activeChips.map((chip) => (
                 <Button
                   key={chip.key}
-                  variant="secondary"
-                  size="sm"
                   aria-label={`Remove filter: ${chip.label}`}
-                  className="max-w-full"
                   onClick={() => {
                     chip.clear();
                     setPage(1);
                     setExpandedRecord(null);
                   }}
+                  variant={"secondary"}
                 >
                   <span className="truncate">{chip.label}</span>
                   <IconX aria-hidden="true" data-icon="inline-end" />
                 </Button>
               ))}
-              <Button variant="ghost" size="sm" onClick={resetFilters}>
+              <Button onClick={resetFilters} variant={"ghost"}>
                 Clear all
               </Button>
             </div>
           )}
-
-          <TabsContent value={type} className="mt-5">
+          <TabsContent value={type}>
             <div className={styles.context}>
               <p className="flex items-center gap-2">
                 <IconSortDescending aria-hidden="true" className="size-4" />
@@ -769,7 +769,6 @@ export function FloorStaffHistory() {
                 <Count value={filteredRecords.length} /> records
               </p>
             </div>
-
             {paginatedRecords.length ? (
               <div className={styles.ledger}>
                 {groups.map((group) => (
@@ -803,7 +802,10 @@ export function FloorStaffHistory() {
                                 <div className="min-w-0">
                                   <h4 className="flex flex-wrap items-center gap-2 text-sm font-semibold">
                                     {record.title}
-                                    <FloorActivityBadge id={`history:${record.id}`} interactive />
+                                    <FloorActivityBadge
+                                      id={`history:${record.id}`}
+                                      interactive
+                                    ></FloorActivityBadge>
                                   </h4>
                                   <p className="mt-1 text-sm/6 text-muted-foreground">
                                     {record.description}
@@ -829,13 +831,12 @@ export function FloorStaffHistory() {
                                 <ResultBadge record={record} />
                               </div>
                               <Button
-                                variant="ghost"
-                                size="icon-sm"
-                                className={styles.detailButton}
                                 aria-label={`${expanded ? "Hide" : "View"} audit details for ${record.referenceId}`}
                                 aria-expanded={expanded}
                                 aria-controls={`history-details-${record.id}`}
                                 onClick={() => setExpandedRecord(expanded ? null : record.id)}
+                                variant={"ghost"}
+                                size={"icon"}
                               >
                                 {expanded ? (
                                   <IconChevronUp aria-hidden="true" />
@@ -861,24 +862,22 @@ export function FloorStaffHistory() {
                   </p>
                   <div className="flex gap-2">
                     <Button
-                      variant="outline"
-                      size="sm"
                       disabled={currentPage === 1}
                       onClick={() => {
                         setExpandedRecord(null);
                         setPage(currentPage - 1);
                       }}
+                      variant={"outline"}
                     >
                       <IconChevronLeft aria-hidden="true" /> Previous
                     </Button>
                     <Button
-                      variant="outline"
-                      size="sm"
                       disabled={currentPage === totalPages}
                       onClick={() => {
                         setExpandedRecord(null);
                         setPage(currentPage + 1);
                       }}
+                      variant={"outline"}
                     >
                       Next <IconChevronRight aria-hidden="true" />
                     </Button>
@@ -888,18 +887,18 @@ export function FloorStaffHistory() {
             ) : (
               <div className={styles.empty}>
                 <IconZoomCancel aria-hidden="true" className="mb-4 size-8 text-muted-foreground" />
-                <Text as="h3" variant="heading">
+                <h3 className={"text-title-large"}>
                   {activeFilterCount ? "No matching activity" : "Your service history starts here"}
-                </Text>
-                <Description className="mt-2 max-w-sm">
+                </h3>
+                <p className={"text-body-medium"}>
                   {invalidDateRange
                     ? "Correct the date range above to see your records."
                     : activeFilterCount
                       ? "Try a different table or reference, widen the date range, or clear your filters."
                       : "Orders, requests, and table visits will appear here as service happens."}
-                </Description>
+                </p>
                 {activeFilterCount > 0 && (
-                  <Button variant="outline" size="sm" className="mt-5" onClick={resetFilters}>
+                  <Button onClick={resetFilters} variant={"outline"}>
                     <IconRotate aria-hidden="true" /> Clear filters
                   </Button>
                 )}

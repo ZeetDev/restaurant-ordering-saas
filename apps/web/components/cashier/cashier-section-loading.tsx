@@ -9,18 +9,18 @@ export function CashierSectionLoading({
 }) {
   return (
     <div role="status" aria-label={title} className="space-y-6 p-5 sm:p-6 lg:p-8">
-      <Skeleton className="h-20 rounded-inset" />
+      <Skeleton></Skeleton>
       <div className={settings ? "grid gap-6 xl:grid-cols-2" : "space-y-4"}>
         {settings ? (
           <>
-            <Skeleton className="h-96 rounded-card" />
-            <Skeleton className="h-96 rounded-card" />
+            <Skeleton></Skeleton>
+            <Skeleton></Skeleton>
           </>
         ) : (
           <>
-            <Skeleton className="h-32 rounded-card" />
+            <Skeleton></Skeleton>
             {[1, 2, 3].map((id) => (
-              <Skeleton key={id} className="h-36 rounded-card" />
+              <Skeleton key={id}></Skeleton>
             ))}
           </>
         )}

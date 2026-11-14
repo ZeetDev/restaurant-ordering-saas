@@ -1,10 +1,14 @@
 "use client";
 
 import { IconPlus, IconTable, IconTrash } from "@tabler/icons-react";
-import { Button } from "@workspace/ui/components/button";
-import { Notice } from "@workspace/ui/components/notice";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+  AlertTitle as NativeM3AlertTitle,
+} from "@workspace/ui/components/m3e/alert";
+import { Button } from "@workspace/ui/components/m3e/button";
 
-import type { BusinessTableDraft } from "@/lib/business-setup";
+import { type BusinessTableDraft } from "@/lib/business-setup";
 
 import { OwnerField, SetupValue } from "./owner-setup-fields";
 
@@ -30,12 +34,16 @@ export function BusinessTableEditor({
   }
   return (
     <div className="grid gap-6">
-      <Notice title="Your numbers, your layout">
-        Table 2 can seat two guests while Table 18 seats six. Numbers do not need to be consecutive.
-      </Notice>
+      <NativeM3Alert variant={"default"} role={"status"}>
+        <NativeM3AlertTitle>{"Your numbers, your layout"}</NativeM3AlertTitle>
+        <NativeM3AlertDescription>
+          Table 2 can seat two guests while Table 18 seats six. Numbers do not need to be
+          consecutive.
+        </NativeM3AlertDescription>
+      </NativeM3Alert>
       {rows.length ? (
         <>
-          <p className="text-body text-muted-foreground">
+          <p className="text-body-medium text-muted-foreground">
             <SetupValue value={rows.length} /> tables ·{" "}
             <SetupValue
               value={rows.reduce(
@@ -74,12 +82,11 @@ export function BusinessTableEditor({
                 />
                 <Button
                   type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="mt-7"
                   disabled={disabled}
                   aria-label={`Remove table ${row.number || index + 1}`}
                   onClick={() => onChange(rows.filter((entry) => entry.id !== row.id))}
+                  variant={"ghost"}
+                  size={"icon"}
                 >
                   <IconTrash aria-hidden="true" />
                 </Button>
@@ -88,10 +95,10 @@ export function BusinessTableEditor({
           </ul>
         </>
       ) : (
-        <div className="grid justify-items-start gap-4 rounded-card border border-dashed border-border p-6 sm:p-8">
+        <div className="grid justify-items-start gap-4 rounded-md border border-dashed border-border p-6 sm:p-8">
           <IconTable aria-hidden="true" className="size-8 text-primary" />
-          <h2 className="text-heading font-bold">Start with your first table</h2>
-          <p className="max-w-prose text-body text-muted-foreground">
+          <h2 className="text-title-large font-bold">Start with your first table</h2>
+          <p className="max-w-prose text-body-medium text-muted-foreground">
             Add only the tables you use. If you serve from a counter, stall or takeaway window, you
             can continue without tables.
           </p>
@@ -99,16 +106,15 @@ export function BusinessTableEditor({
       )}
       <Button
         type="button"
-        variant="outline"
-        className="w-fit"
         disabled={disabled || rows.length >= 100}
         onClick={add}
+        variant={"outline"}
       >
         <IconPlus aria-hidden="true" />
         Add a table
       </Button>
       {errors.tables && (
-        <p role="alert" className="text-body text-restaurant-error-ink">
+        <p role="alert" className="text-body-medium text-on-error-container">
           {errors.tables}
         </p>
       )}

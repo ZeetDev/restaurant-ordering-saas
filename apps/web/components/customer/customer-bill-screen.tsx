@@ -10,20 +10,26 @@ import {
   IconReceipt,
   IconShieldCheck,
 } from "@tabler/icons-react";
-import { useActivityOpened } from "@workspace/ui/components/activity";
-import { CustomerAppShell } from "@workspace/ui/components/app-shell";
-import { BottomActionBar } from "@workspace/ui/components/bottom-action-bar";
-import { Button } from "@workspace/ui/components/button";
-import { Notice } from "@workspace/ui/components/notice";
-import { SlidingNumber } from "@workspace/ui/components/sliding-number";
-import { StatusBadge } from "@workspace/ui/components/status-badge";
-import { Surface } from "@workspace/ui/components/surface";
-import { Description, Text } from "@workspace/ui/components/typography";
+import { useActivityOpened } from "@workspace/ui/behavior/activity";
+import { SlidingNumber } from "@workspace/ui/behavior/sliding-number";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+  AlertTitle as NativeM3AlertTitle,
+} from "@workspace/ui/components/m3e/alert";
+import { Badge as NativeM3Badge } from "@workspace/ui/components/m3e/badge";
+import { Button } from "@workspace/ui/components/m3e/button";
+import {
+  Card as NativeM3Card,
+  CardContent as NativeM3CardContent,
+} from "@workspace/ui/components/m3e/card";
 
 import { useCustomerCheckout, useCustomerVisit } from "@/lib/customer-cart";
 import { customerVisitAdapter } from "@/lib/customer-visit-adapter";
 import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
 
+import { CustomerAppShell } from "@/components/layout/app-shell";
+import { BottomActionBar } from "@/components/layout/bottom-action-bar";
 import { PreviewReference } from "@/components/preview-reference";
 
 import { CustomerActivityBadge } from "./customer-activity";
@@ -134,17 +140,17 @@ export function CustomerBillScreen({ restaurantSlug }: { restaurantSlug: string 
         actions={
           <>
             <Button
-              isLoading={isSubmitting}
-              loadingText="Checking bill"
               onClick={() => void checkBill()}
+              disabled={isSubmitting}
+              aria-busy={isSubmitting}
             >
-              Check bill status
+              {isSubmitting ? "Checking bill" : <>Check bill status</>}
             </Button>
             <Button
               nativeButton={false}
               role="link"
               render={<Link href={`${base}/request-service`} />}
-              variant="outline"
+              variant={"outline"}
             >
               Ask staff for help
             </Button>
@@ -157,15 +163,13 @@ export function CustomerBillScreen({ restaurantSlug }: { restaurantSlug: string 
         tone="success"
       >
         <div className="flex items-center justify-between gap-4">
-          <Text variant="body" tone="muted">
-            Balance due
-          </Text>
-          <Text variant="heading" numeric>
+          <p className={"text-body-medium"}>Balance due</p>
+          <p className={"text-title-large"}>
             <CheckoutMoney value={balance} />
-          </Text>
+          </p>
         </div>
         {error ? (
-          <p className="mt-3 text-caption text-restaurant-error-ink" role="alert">
+          <p className="mt-3 text-body-small text-on-error-container" role="alert">
             {error}
           </p>
         ) : null}
@@ -182,23 +186,18 @@ export function CustomerBillScreen({ restaurantSlug }: { restaurantSlug: string 
         tone="success"
         icon={<IconCheck className="size-9" />}
         actions={
-          <Button
-            className="sm:col-span-2"
-            isLoading={isSubmitting}
-            loadingText="Checking visit"
-            onClick={() => void checkBill()}
-          >
-            Check visit status
+          <Button onClick={() => void checkBill()} disabled={isSubmitting} aria-busy={isSubmitting}>
+            {isSubmitting ? "Checking visit" : <>Check visit status</>}
           </Button>
         }
       >
         <div className="flex justify-between gap-4">
-          <Text variant="body">Balance due</Text>
-          <Text variant="heading" numeric>
+          <p className={"text-body-medium"}>Balance due</p>
+          <p className={"text-title-large"}>
             <CheckoutMoney value={balance} />
-          </Text>
+          </p>
         </div>
-        <CustomerActivityBadge group="bill" interactive />
+        <CustomerActivityBadge group="bill" interactive></CustomerActivityBadge>
       </CustomerStateScreen>
     );
   }
@@ -209,17 +208,17 @@ export function CustomerBillScreen({ restaurantSlug }: { restaurantSlug: string 
         actions={
           <>
             <Button
-              isLoading={isSubmitting}
-              loadingText="Checking settlement"
               onClick={() => void checkBill()}
+              disabled={isSubmitting}
+              aria-busy={isSubmitting}
             >
-              Check settlement status
+              {isSubmitting ? "Checking settlement" : <>Check settlement status</>}
             </Button>
             <Button
               nativeButton={false}
               role="link"
               render={<Link href={`${base}/request-service`} />}
-              variant="outline"
+              variant={"outline"}
             >
               Ask staff for help
             </Button>
@@ -232,15 +231,13 @@ export function CustomerBillScreen({ restaurantSlug }: { restaurantSlug: string 
         tone="warning"
       >
         <div className="flex items-center justify-between gap-4">
-          <Text variant="body" tone="muted">
-            Balance due
-          </Text>
-          <Text variant="heading" numeric>
+          <p className={"text-body-medium"}>Balance due</p>
+          <p className={"text-title-large"}>
             <CheckoutMoney value={balance} />
-          </Text>
+          </p>
         </div>
         {error ? (
-          <p className="mt-3 text-caption text-restaurant-error-ink" role="alert">
+          <p className="mt-3 text-body-small text-on-error-container" role="alert">
             {error}
           </p>
         ) : null}
@@ -254,13 +251,17 @@ export function CustomerBillScreen({ restaurantSlug }: { restaurantSlug: string 
         actions={
           <>
             <Button
-              isLoading={isSubmitting}
-              loadingText="Requesting bill"
               onClick={() => void requestBill()}
+              disabled={isSubmitting}
+              aria-busy={isSubmitting}
             >
-              Yes, request the bill
+              {isSubmitting ? "Requesting bill" : <>Yes, request the bill</>}
             </Button>
-            <Button disabled={isSubmitting} onClick={() => setConfirming(false)} variant="outline">
+            <Button
+              disabled={isSubmitting}
+              onClick={() => setConfirming(false)}
+              variant={"outline"}
+            >
               Not yet
             </Button>
           </>
@@ -272,15 +273,13 @@ export function CustomerBillScreen({ restaurantSlug }: { restaurantSlug: string 
         tone="brand"
       >
         <div className="flex items-center justify-between gap-4">
-          <Text variant="body" tone="muted">
-            Balance to review
-          </Text>
-          <Text variant="heading" numeric>
+          <p className={"text-body-medium"}>Balance to review</p>
+          <p className={"text-title-large"}>
             <CheckoutMoney value={balance} />
-          </Text>
+          </p>
         </div>
         {error ? (
-          <p className="mt-3 text-caption text-restaurant-error-ink" role="alert">
+          <p className="mt-3 text-body-small text-on-error-container" role="alert">
             {error}
           </p>
         ) : null}
@@ -303,10 +302,10 @@ export function CustomerBillScreen({ restaurantSlug }: { restaurantSlug: string 
         <section className="px-5 pt-4 pb-6 sm:px-6" aria-labelledby="table-bill-heading">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <Text as="h1" id="table-bill-heading" variant="title">
+              <h1 id="table-bill-heading" className={"text-headline-small"}>
                 Your table bill
-              </Text>
-              <Description className="mt-2">
+              </h1>
+              <p className={"text-body-medium"}>
                 <span className="sr-only">{totals.itemCount}</span>
                 <span aria-hidden="true" className="inline-flex">
                   <SlidingNumber value={totals.itemCount} />
@@ -317,114 +316,110 @@ export function CustomerBillScreen({ restaurantSlug }: { restaurantSlug: string 
                   <SlidingNumber value={billOrders.length} />
                 </span>{" "}
                 {billOrders.length === 1 ? "order" : "orders"}.
-              </Description>
+              </p>
             </div>
-            <StatusBadge tone="brand" icon={<IconClockHour3 className="size-3.5" />}>
-              Open visit
-            </StatusBadge>
-            {visit.visitId && <CustomerActivityBadge id={`bill:${visit.visitId}`} interactive />}
+            <NativeM3Badge variant={"default"}>
+              {<IconClockHour3 className="size-3.5" />}Open visit
+            </NativeM3Badge>
+            {visit.visitId && (
+              <CustomerActivityBadge
+                id={`bill:${visit.visitId}`}
+                interactive
+              ></CustomerActivityBadge>
+            )}
           </div>
 
-          <Surface variant="flat" className="mt-6">
-            <Text as="h2" variant="heading">
-              Accepted orders
-            </Text>
-            <ul className="mt-4 divide-y divide-border" aria-label="Orders on this table bill">
-              {billOrders.map((order) => (
-                <li
-                  key={order.orderId}
-                  className="flex items-center justify-between gap-4 py-4 first:pt-0 last:pb-0"
-                >
-                  <div className="min-w-0">
-                    <Link
-                      href={`${base}/orders/${order.orderId}`}
-                      className="text-label font-semibold underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                    >
-                      Order #<PreviewReference id={order.orderId} />
-                    </Link>
-                    <Description size="caption" className="mt-1">
-                      <span className="sr-only">{order.itemCount}</span>
-                      <span aria-hidden="true" className="inline-flex">
-                        <SlidingNumber value={order.itemCount} />
-                      </span>{" "}
-                      {order.itemCount === 1 ? "item" : "items"}
-                    </Description>
+          <NativeM3Card variant={"outlined"}>
+            <NativeM3CardContent>
+              <h2 className={"text-title-large"}>Accepted orders</h2>
+              <ul className="mt-4 divide-y divide-border" aria-label="Orders on this table bill">
+                {billOrders.map((order) => (
+                  <li
+                    key={order.orderId}
+                    className="flex items-center justify-between gap-4 py-4 first:pt-0 last:pb-0"
+                  >
+                    <div className="min-w-0">
+                      <Link
+                        href={`${base}/orders/${order.orderId}`}
+                        className="text-label-large font-semibold underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                      >
+                        Order #<PreviewReference id={order.orderId} />
+                      </Link>
+                      <p className={"text-body-small"}>
+                        <span className="sr-only">{order.itemCount}</span>
+                        <span aria-hidden="true" className="inline-flex">
+                          <SlidingNumber value={order.itemCount} />
+                        </span>{" "}
+                        {order.itemCount === 1 ? "item" : "items"}
+                      </p>
+                    </div>
+                    <p className={"text-label-large"}>
+                      <CheckoutMoney value={order.total} />
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </NativeM3CardContent>
+          </NativeM3Card>
+
+          <NativeM3Card variant={"outlined"}>
+            <NativeM3CardContent>
+              <h2 className={"text-title-large"}>Bill summary</h2>
+              <dl className="mt-5 space-y-3">
+                {[
+                  ["Item subtotal", totals.subtotal],
+                  ["Service charges", totals.serviceFee],
+                  ...(totals.roundOff ? [["Round off", totals.roundOff]] : []),
+                  ["Taxes", totals.taxes],
+                  ["Payments recorded", totals.paid],
+                ].map(([label, value]) => (
+                  <div key={String(label)} className="flex justify-between gap-4">
+                    <dt className={"text-body-medium"}>{label}</dt>
+                    <dd className={"text-body-medium"}>
+                      <CheckoutMoney value={Number(value)} />
+                    </dd>
                   </div>
-                  <Text variant="label" numeric className="shrink-0">
-                    <CheckoutMoney value={order.total} />
-                  </Text>
-                </li>
-              ))}
-            </ul>
-          </Surface>
-
-          <Surface variant="flat" className="mt-5">
-            <Text as="h2" variant="heading">
-              Bill summary
-            </Text>
-            <dl className="mt-5 space-y-3">
-              {[
-                ["Item subtotal", totals.subtotal],
-                ["Service charges", totals.serviceFee],
-                ...(totals.roundOff ? [["Round off", totals.roundOff]] : []),
-                ["Taxes", totals.taxes],
-                ["Payments recorded", totals.paid],
-              ].map(([label, value]) => (
-                <div key={String(label)} className="flex justify-between gap-4">
-                  <Text as="dt" variant="body" tone="muted">
-                    {label}
-                  </Text>
-                  <Text as="dd" variant="body" numeric>
-                    <CheckoutMoney value={Number(value)} />
-                  </Text>
+                ))}
+                <div className="flex justify-between gap-4 border-t border-border pt-4">
+                  <dt className={"text-title-large"}>Table total</dt>
+                  <dd className={"text-title-large"}>
+                    <CheckoutMoney value={totals.total} />
+                  </dd>
                 </div>
-              ))}
-              <div className="flex justify-between gap-4 border-t border-border pt-4">
-                <Text as="dt" variant="heading">
-                  Table total
-                </Text>
-                <Text as="dd" variant="heading" numeric>
-                  <CheckoutMoney value={totals.total} />
-                </Text>
-              </div>
-              <div className="flex justify-between gap-4 border-t border-border pt-4">
-                <Text as="dt" variant="heading">
-                  Balance due
-                </Text>
-                <Text as="dd" variant="heading" numeric>
-                  <CheckoutMoney value={balance} />
-                </Text>
-              </div>
-            </dl>
-          </Surface>
+                <div className="flex justify-between gap-4 border-t border-border pt-4">
+                  <dt className={"text-title-large"}>Balance due</dt>
+                  <dd className={"text-title-large"}>
+                    <CheckoutMoney value={balance} />
+                  </dd>
+                </div>
+              </dl>
+            </NativeM3CardContent>
+          </NativeM3Card>
 
-          <Notice
-            className="mt-5"
-            icon={<IconShieldCheck className="size-5" />}
-            title="Staff confirms the final bill"
-            tone="neutral"
-          >
-            Only accepted orders are included. Staff will review adjustments and payments before
-            closing the visit.
-          </Notice>
+          <NativeM3Alert variant={"default"} role={"status"}>
+            {<IconShieldCheck className="size-5" />}
+            <NativeM3AlertTitle>{"Staff confirms the final bill"}</NativeM3AlertTitle>
+            <NativeM3AlertDescription>
+              Only accepted orders are included. Staff will review adjustments and payments before
+              closing the visit.
+            </NativeM3AlertDescription>
+          </NativeM3Alert>
           {!billRequestsEnabled && (
-            <Notice className="mt-5" tone="info">
-              Please ask Floor Staff for your bill. Guest bill requests are disabled.
-            </Notice>
+            <NativeM3Alert variant={"info"} role={"status"}>
+              <NativeM3AlertDescription>
+                Please ask Floor Staff for your bill. Guest bill requests are disabled.
+              </NativeM3AlertDescription>
+            </NativeM3Alert>
           )}
           {error ? (
-            <Notice className="mt-5" role="alert" title="We couldn’t request the bill" tone="error">
-              {error}
-            </Notice>
+            <NativeM3Alert variant={"destructive"} role={"alert"}>
+              <NativeM3AlertTitle>{"We couldn’t request the bill"}</NativeM3AlertTitle>
+              <NativeM3AlertDescription>{error}</NativeM3AlertDescription>
+            </NativeM3Alert>
           ) : null}
         </section>
         <BottomActionBar role="region" aria-label="Bill actions">
-          <Button
-            className="w-full"
-            disabled={!billRequestsEnabled}
-            onClick={() => setConfirming(true)}
-            size="xl"
-          >
+          <Button disabled={!billRequestsEnabled} onClick={() => setConfirming(true)}>
             {balance === 0 ? (
               "Request final bill · Already paid"
             ) : (

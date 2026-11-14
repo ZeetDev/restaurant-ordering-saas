@@ -1,4 +1,5 @@
 "use client";
+
 import { useRef, useState } from "react";
 
 import {
@@ -17,9 +18,14 @@ import {
   IconTable,
   IconUsers,
 } from "@tabler/icons-react";
-import { ActivityRecord, useActivity, useActivityOpened } from "@workspace/ui/components/activity";
-import { Badge } from "@workspace/ui/components/badge";
-import { Button } from "@workspace/ui/components/button";
+import { ActivityRecord, useActivity, useActivityOpened } from "@workspace/ui/behavior/activity";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+  AlertTitle as NativeM3AlertTitle,
+} from "@workspace/ui/components/m3e/alert";
+import { Badge } from "@workspace/ui/components/m3e/badge";
+import { Button } from "@workspace/ui/components/m3e/button";
 import {
   Card,
   CardContent,
@@ -36,9 +42,8 @@ import {
   DialogTitle,
 } from "@workspace/ui/components/m3e/dialog";
 import { Input } from "@workspace/ui/components/m3e/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/m3e/tabs";
 import { Textarea } from "@workspace/ui/components/m3e/textarea";
-import { Notice } from "@workspace/ui/components/notice";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 
 import { billableOrderTotal, isBillableOrder } from "@/lib/order-pricing";
 import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
@@ -46,7 +51,7 @@ import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
 import { PreviewReference } from "@/components/preview-reference";
 import Link from "@/components/service/operation-navigation";
 
-import type { FloorOrder, FloorTable } from "@/data/static/floor-staff-dashboard";
+import { type FloorOrder, type FloorTable } from "@/data/static/floor-staff-dashboard";
 
 import { FloorActivityBadge } from "./floor-staff-activity";
 import { useFloorStaffPreview } from "./floor-staff-preview-provider";
@@ -77,7 +82,7 @@ function VisitOrder({ order }: { order: FloorOrder }) {
         <div className={styles.orderHeader}>
           <h3 className="flex flex-wrap items-center gap-2 text-base font-bold tabular-nums">
             #<PreviewReference id={order.id} />
-            <FloorActivityBadge id={`order:${order.id}`} interactive />
+            <FloorActivityBadge id={`order:${order.id}`} interactive></FloorActivityBadge>
           </h3>
           <FloorOrderStatus status={order.status} />
         </div>
@@ -113,13 +118,13 @@ function VisitOrder({ order }: { order: FloorOrder }) {
           </div>
           {actionable ? (
             <Button
-              variant="outline"
               disabled={!online}
               onClick={() => {
                 acknowledge([`order:${order.id}`]);
                 advanceOrder(order.id);
               }}
               aria-label={`${order.status === "Ready" ? "Pick up" : "Mark served"} order ${order.id}`}
+              variant={"outline"}
             >
               {order.status === "Ready" ? (
                 <IconHotelService aria-hidden="true" />
@@ -137,16 +142,15 @@ function VisitOrder({ order }: { order: FloorOrder }) {
         </div>
       </article>
       {["New", "Accepted", "Preparing"].includes(order.status) && (
-        <div className="mx-5 mb-5 flex flex-wrap items-center justify-between gap-3 rounded-inset bg-muted p-4">
+        <div className="mx-5 mb-5 flex flex-wrap items-center justify-between gap-3 rounded-md bg-muted p-4">
           <p className="min-w-0 flex-1 text-xs/5 text-muted-foreground">
             Kitchen manages acceptance and preparation. This order updates here when Kitchen marks
             it ready.
           </p>
           <Button
-            variant="outline"
-            size="sm"
             nativeButton={false}
             render={<Link href={`/kitchen/orders/${encodeURIComponent(order.id)}`} />}
+            variant={"outline"}
           >
             View in Kitchen
             <IconArrowRight aria-hidden="true" />
@@ -168,8 +172,7 @@ export function FloorStaffTableVisit({ tableNumber }: { tableNumber: number }) {
           render={<Link href="/floor-staff" />}
           nativeButton={false}
           role="link"
-          variant="outline"
-          className="mt-4"
+          variant={"outline"}
         >
           View dashboard
         </Button>
@@ -237,9 +240,7 @@ function TableVisit({ table }: { table: FloorTable }) {
         render={<Link href="/floor-staff" />}
         nativeButton={false}
         role="link"
-        variant="ghost"
-        size="sm"
-        className={styles.back}
+        variant={"ghost"}
       >
         <IconArrowLeft aria-hidden="true" />
         Floor service
@@ -253,17 +254,28 @@ function TableVisit({ table }: { table: FloorTable }) {
             </span>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-3">
-                <h2 className="text-title font-bold">Table {table.number}</h2>
-                <FloorActivityBadge id={`visit:${table.number}`} interactive />
+                <h2 className="text-headline-small font-bold">Table {table.number}</h2>
+                <FloorActivityBadge id={`visit:${table.number}`} interactive></FloorActivityBadge>
                 <Badge
-                  size="lg"
-                  variant={
+                  variant={((value: string) =>
+                    value === "success" ||
+                    value === "info" ||
+                    value === "vegetarian" ||
+                    value === "mild"
+                      ? "secondary"
+                      : value === "warning" || value === "medium"
+                        ? "tertiary"
+                        : value === "hot" || value === "nonVegetarian"
+                          ? "destructive"
+                          : value === "neutral"
+                            ? "outline"
+                            : "default")(
                     !table.visitId
                       ? "neutral"
                       : locked || table.bill === "requested"
                         ? "warning"
-                        : "info"
-                  }
+                        : "info",
+                  )}
                 >
                   <IconTable aria-hidden="true" className="size-3.5" />
                   {!table.visitId
@@ -296,9 +308,9 @@ function TableVisit({ table }: { table: FloorTable }) {
           {table.visitId &&
             (foodLocked ? (
               <Button
-                variant="outline"
                 disabled
                 title="The final bill was requested. New food orders are locked."
+                variant={"outline"}
               >
                 <IconLock aria-hidden="true" />
                 Ordering locked
@@ -308,8 +320,8 @@ function TableVisit({ table }: { table: FloorTable }) {
                 render={<Link href="/floor-staff/manual-order" />}
                 nativeButton={false}
                 role="link"
-                variant="outline"
                 onClick={() => setManualOrderTable(table.number)}
+                variant={"outline"}
               >
                 <IconPlus aria-hidden="true" />
                 Add manual order
@@ -318,10 +330,10 @@ function TableVisit({ table }: { table: FloorTable }) {
         </div>
       </ActivityRecord>
       {!table.visitId ? (
-        <Card className="max-w-xl rounded-card ring-border">
+        <Card>
           <CardHeader>
             <CardTitle>
-              <h3 className="text-heading font-bold">Welcome the next guests</h3>
+              <h3 className="text-title-large font-bold">Welcome the next guests</h3>
             </CardTitle>
             <CardDescription>
               Start a visit before adding any food orders to this table.
@@ -348,11 +360,10 @@ function TableVisit({ table }: { table: FloorTable }) {
                   onChange={(event) => setGuests(event.target.value)}
                   aria-invalid={invalidGuests}
                   aria-describedby="guest-help"
-                  className="mt-2"
-                />
+                ></Input>
                 <p
                   id="guest-help"
-                  className={`mt-2 text-sm ${invalidGuests ? "text-restaurant-error-ink" : "text-muted-foreground"}`}
+                  className={`mt-2 text-sm ${invalidGuests ? "text-on-error-container" : "text-muted-foreground"}`}
                 >
                   Enter 1–{table.seats} guests.
                 </p>
@@ -373,7 +384,7 @@ function TableVisit({ table }: { table: FloorTable }) {
               ) : ready > 0 ? (
                 <IconHotelService
                   aria-hidden="true"
-                  className="size-4 text-restaurant-success-ink"
+                  className="size-4 text-on-secondary-container"
                 />
               ) : (
                 <IconChecks aria-hidden="true" className="size-4 text-primary" />
@@ -405,37 +416,46 @@ function TableVisit({ table }: { table: FloorTable }) {
             </div>
           </div>
           {locked && (
-            <Notice
-              tone="info"
-              icon={<IconLock className="size-4" />}
-              title="Bill with cashier · ordering locked"
-            >
-              Cashier will settle payment and close this visit. Guest service requests can still be
-              completed.
-            </Notice>
+            <NativeM3Alert variant={"info"} role={"status"}>
+              {<IconLock className="size-4" />}
+              <NativeM3AlertTitle>{"Bill with cashier · ordering locked"}</NativeM3AlertTitle>
+              <NativeM3AlertDescription>
+                Cashier will settle payment and close this visit. Guest service requests can still
+                be completed.
+              </NativeM3AlertDescription>
+            </NativeM3Alert>
           )}
           {table.bill === "requested" && (
-            <Notice tone="info" title="Final bill requested · food ordering locked">
-              Finish preparing and serving existing orders, then hand the bill to Cashier. Guest
-              service remains available.
-            </Notice>
+            <NativeM3Alert variant={"info"} role={"status"}>
+              <NativeM3AlertTitle>
+                {"Final bill requested · food ordering locked"}
+              </NativeM3AlertTitle>
+              <NativeM3AlertDescription>
+                Finish preparing and serving existing orders, then hand the bill to Cashier. Guest
+                service remains available.
+              </NativeM3AlertDescription>
+            </NativeM3Alert>
           )}
           <div className={styles.layout}>
             <div className={styles.ledger}>
-              <Tabs value={tab} onValueChange={setTab} className="gap-0">
+              <Tabs value={tab} onValueChange={setTab}>
                 <div className={styles.tabs}>
-                  <TabsList variant="tonal" aria-label="Visit details" className="max-w-full">
-                    <TabsTrigger value="orders" className="gap-2">
+                  <TabsList aria-label="Visit details" variant={"segmented"}>
+                    <TabsTrigger value="orders">
                       <IconReceipt aria-hidden="true" />
                       Orders
                       <FloorCount value={tableOrders.length} />
-                      <FloorActivityBadge group={`table-orders:${table.number}`} />
+                      <FloorActivityBadge
+                        group={`table-orders:${table.number}`}
+                      ></FloorActivityBadge>
                     </TabsTrigger>
-                    <TabsTrigger value="requests" className="gap-2">
+                    <TabsTrigger value="requests">
                       <IconBellRinging aria-hidden="true" />
                       Guest requests
                       <FloorCount value={openRequests.length} />
-                      <FloorActivityBadge group={`table-requests:${table.number}`} />
+                      <FloorActivityBadge
+                        group={`table-requests:${table.number}`}
+                      ></FloorActivityBadge>
                     </TabsTrigger>
                   </TabsList>
                 </div>
@@ -479,9 +499,26 @@ function TableVisit({ table }: { table: FloorTable }) {
                                 <h4 className="flex items-center gap-2 text-sm font-semibold">
                                   <IconBellRinging aria-hidden="true" className="size-4" />
                                   {request.label}
-                                  <FloorActivityBadge id={`request:${request.id}`} interactive />
+                                  <FloorActivityBadge
+                                    id={`request:${request.id}`}
+                                    interactive
+                                  ></FloorActivityBadge>
                                 </h4>
-                                <Badge variant={request.completed ? "success" : "warning"}>
+                                <Badge
+                                  variant={((value: string) =>
+                                    value === "success" ||
+                                    value === "info" ||
+                                    value === "vegetarian" ||
+                                    value === "mild"
+                                      ? "secondary"
+                                      : value === "warning" || value === "medium"
+                                        ? "tertiary"
+                                        : value === "hot" || value === "nonVegetarian"
+                                          ? "destructive"
+                                          : value === "neutral"
+                                            ? "outline"
+                                            : "default")(request.completed ? "success" : "warning")}
+                                >
                                   {request.completed ? (
                                     <IconCheck aria-hidden="true" className="size-3.5" />
                                   ) : (
@@ -497,14 +534,13 @@ function TableVisit({ table }: { table: FloorTable }) {
                                 </span>
                                 {!request.completed && (
                                   <Button
-                                    size="sm"
-                                    variant="outline"
                                     disabled={!online}
                                     onClick={() => {
                                       acknowledge([`request:${request.id}`]);
                                       completeRequest(request.id);
                                     }}
                                     aria-label={`Complete request: ${request.label}`}
+                                    variant={"outline"}
                                   >
                                     <IconCheck aria-hidden="true" />
                                     Complete request
@@ -534,11 +570,14 @@ function TableVisit({ table }: { table: FloorTable }) {
                     <h3
                       id="running-bill-heading"
                       tabIndex={-1}
-                      className="flex flex-wrap items-center gap-2 text-heading font-bold"
+                      className="flex flex-wrap items-center gap-2 text-title-large font-bold"
                     >
                       <IconReceipt aria-hidden="true" className="size-5 text-muted-foreground" />
                       Running bill
-                      <FloorActivityBadge id={`bill:${table.number}`} interactive />
+                      <FloorActivityBadge
+                        id={`bill:${table.number}`}
+                        interactive
+                      ></FloorActivityBadge>
                     </h3>
                     <p className="mt-2 text-sm/6 text-muted-foreground">
                       {locked
@@ -585,7 +624,6 @@ function TableVisit({ table }: { table: FloorTable }) {
                   ) : (
                     <>
                       <Button
-                        className="w-full"
                         disabled={!online || !!blocker}
                         aria-describedby="bill-handoff-help"
                         onClick={() => {
@@ -616,10 +654,9 @@ function TableVisit({ table }: { table: FloorTable }) {
                       </p>
                       {blocker && (
                         <Button
-                          className="mt-3 h-auto min-h-11 w-full py-3 whitespace-normal"
-                          variant="outline"
                           nativeButton={false}
                           render={<Link href={blocker.href} />}
+                          variant={"outline"}
                         >
                           {blocker.action}
                         </Button>
@@ -629,27 +666,25 @@ function TableVisit({ table }: { table: FloorTable }) {
                 </div>
                 {table.bill === "requested" && (
                   <Button
-                    className="mt-3 w-full"
-                    variant="outline"
                     disabled={!online}
                     onClick={() => {
                       setHandoffError("");
                       setConfirmReopen(true);
                     }}
+                    variant={"outline"}
                   >
                     Cancel bill request & reopen ordering
                   </Button>
                 )}
                 {!tableOrders.length && (
                   <Button
-                    className="mt-3 w-full"
-                    variant="outline"
                     nativeButton={false}
                     render={
                       <Link
                         href={`/cashier/unpaid-visits?visit=${encodeURIComponent(`bill:${table.visitId}`)}`}
                       />
                     }
+                    variant={"outline"}
                   >
                     Ask Cashier to close unused visit
                   </Button>
@@ -667,7 +702,10 @@ function TableVisit({ table }: { table: FloorTable }) {
                   >
                     <IconNote aria-hidden="true" className="size-5 text-muted-foreground" />
                     Visit note
-                    <FloorActivityBadge id={`note:${table.number}`} interactive />
+                    <FloorActivityBadge
+                      id={`note:${table.number}`}
+                      interactive
+                    ></FloorActivityBadge>
                   </h3>
                   <p className="mt-2 mb-4 text-sm/6 text-muted-foreground">
                     Keep the next person looking after this table informed.
@@ -680,23 +718,21 @@ function TableVisit({ table }: { table: FloorTable }) {
                     value={note}
                     onChange={(event) => setNoteDraft(table.number, event.target.value)}
                     maxLength={500}
-                    className="min-h-28"
                     placeholder="Guest preferences, allergies, or a service handoff…"
                     aria-describedby="table-note-help"
-                  />
+                  ></Textarea>
                   <div className={styles.noteFooter}>
                     <p id="table-note-help" className="text-xs/5 text-muted-foreground">
                       For the floor team · <FloorCount value={note.length} />
                       /500 characters
                     </p>
                     <Button
-                      size="sm"
-                      variant="outline"
                       disabled={!online || note.trim() === table.note}
                       onClick={() => {
                         acknowledge([`note:${table.number}`]);
                         saveNote(table.number, note.trim());
                       }}
+                      variant={"outline"}
                     >
                       Save note
                       <IconCheck aria-hidden="true" />
@@ -714,15 +750,14 @@ function TableVisit({ table }: { table: FloorTable }) {
           render={<Link href={`/floor-staff/design-states?table=${table.number}`} />}
           nativeButton={false}
           role="link"
-          variant="link"
-          size="sm"
+          variant={"link"}
         >
           Preview other order outcomes
           <IconArrowRight aria-hidden="true" />
         </Button>
       </div>
       <Dialog open={confirmReopen} onOpenChange={setConfirmReopen}>
-        <DialogContent className="max-w-md">
+        <DialogContent>
           <DialogHeader>
             <DialogTitle>Cancel Table {table.number}’s bill request?</DialogTitle>
             <DialogDescription>
@@ -732,12 +767,12 @@ function TableVisit({ table }: { table: FloorTable }) {
             </DialogDescription>
           </DialogHeader>
           {handoffError && (
-            <Notice role="alert" tone="error">
-              {handoffError}
-            </Notice>
+            <NativeM3Alert variant={"destructive"} role={"alert"}>
+              <NativeM3AlertDescription>{handoffError}</NativeM3AlertDescription>
+            </NativeM3Alert>
           )}
           <DialogFooter>
-            <Button variant="outline" onClick={() => setConfirmReopen(false)}>
+            <Button onClick={() => setConfirmReopen(false)} variant={"outline"}>
               Keep bill request
             </Button>
             <Button
@@ -760,17 +795,17 @@ function TableVisit({ table }: { table: FloorTable }) {
         </DialogContent>
       </Dialog>
       <Dialog open={confirmBill} onOpenChange={setConfirmBill}>
-        <DialogContent className="max-w-md">
+        <DialogContent>
           <DialogHeader>
             <DialogTitle>Hand off Table {table.number} bill?</DialogTitle>
             <DialogDescription>
               Confirm the guest is ready to settle. Cashier will handle payment and close the visit.
             </DialogDescription>
           </DialogHeader>
-          <div className="rounded-inset bg-muted p-4">
+          <div className="rounded-md bg-muted p-4">
             <div className="flex items-center justify-between gap-3">
               <span className="text-sm">Visit total</span>
-              <span className="text-title font-bold tabular-nums">
+              <span className="text-headline-small font-bold tabular-nums">
                 <FloorMoney value={total} />
               </span>
             </div>
@@ -779,27 +814,31 @@ function TableVisit({ table }: { table: FloorTable }) {
               New food ordering will be locked. Guest service can continue.
             </p>
           </div>
-          {!online && <Notice tone="warning">Reconnect before handing off the bill.</Notice>}
+          {!online && (
+            <NativeM3Alert variant={"tertiary"} role={"status"}>
+              <NativeM3AlertDescription>
+                Reconnect before handing off the bill.
+              </NativeM3AlertDescription>
+            </NativeM3Alert>
+          )}
           {blocker && (
-            <Notice tone="warning" title="Before bill handoff">
-              <p>{blocker.message}</p>
-              <Button
-                variant="link"
-                className="h-auto min-h-11 max-w-full py-3 whitespace-normal"
-                nativeButton={false}
-                render={<Link href={blocker.href} />}
-              >
-                {blocker.action}
-              </Button>
-            </Notice>
+            <NativeM3Alert variant={"tertiary"} role={"status"}>
+              <NativeM3AlertTitle>{"Before bill handoff"}</NativeM3AlertTitle>
+              <NativeM3AlertDescription>
+                <p>{blocker.message}</p>
+                <Button nativeButton={false} render={<Link href={blocker.href} />} variant={"link"}>
+                  {blocker.action}
+                </Button>
+              </NativeM3AlertDescription>
+            </NativeM3Alert>
           )}
           {handoffError && (
-            <Notice tone="error" role="alert">
-              {handoffError}
-            </Notice>
+            <NativeM3Alert variant={"destructive"} role={"alert"}>
+              <NativeM3AlertDescription>{handoffError}</NativeM3AlertDescription>
+            </NativeM3Alert>
           )}
           <DialogFooter>
-            <Button variant="outline" onClick={() => setConfirmBill(false)}>
+            <Button onClick={() => setConfirmBill(false)} variant={"outline"}>
               Keep visit open
             </Button>
             <Button

@@ -17,28 +17,37 @@ import {
   IconSparkles,
   IconToolsKitchen2,
 } from "@tabler/icons-react";
-import { useActivityOpened } from "@workspace/ui/components/activity";
-import { CustomerAppShell } from "@workspace/ui/components/app-shell";
-import { Button } from "@workspace/ui/components/button";
+import { useActivityOpened } from "@workspace/ui/behavior/activity";
+import { TextareaField } from "@workspace/ui/behavior/textarea-field";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+  AlertTitle as NativeM3AlertTitle,
+} from "@workspace/ui/components/m3e/alert";
+import { Button } from "@workspace/ui/components/m3e/button";
+import {
+  Card as NativeM3Card,
+  CardContent as NativeM3CardContent,
+} from "@workspace/ui/components/m3e/card";
 import { RadioGroup, RadioGroupItem } from "@workspace/ui/components/m3e/radio-group";
-import { Notice } from "@workspace/ui/components/notice";
-import { Surface } from "@workspace/ui/components/surface";
-import { TextareaField } from "@workspace/ui/components/textarea-field";
-import { Description, Text } from "@workspace/ui/components/typography";
 
 import { useCustomerVisit } from "@/lib/customer-cart";
 import { useCustomerServiceDraft } from "@/lib/customer-service";
 import { customerVisitAdapter } from "@/lib/customer-visit-adapter";
 import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
 
+import { CustomerAppShell } from "@/components/layout/app-shell";
+
 import { customerDesignPreview } from "@/data/static/customer-design-preview";
 import { customerMenu } from "@/data/static/customer-menu";
-import type { CustomerServiceId } from "@/data/static/customer-service";
-import { customerServiceOptions, customerServiceSettings } from "@/data/static/customer-service";
+import {
+  type CustomerServiceId,
+  customerServiceOptions,
+  customerServiceSettings,
+} from "@/data/static/customer-service";
 
 import { CustomerActivityBadge, useCustomerIdentity } from "./customer-activity";
 import { CustomerBottomBar } from "./customer-bottom-bar";
-import styles from "./customer-service-screen.module.css";
 import { CustomerStateScreen } from "./customer-state-screen";
 import { CustomerTopBar } from "./customer-top-bar";
 
@@ -97,7 +106,7 @@ function ServiceChoice({
   return (
     <label
       htmlFor={`${idPrefix}-${option.id}`}
-      className={`relative cursor-pointer rounded-card border p-4 transition-[background-color,border-color] duration-200 ease-out active:border-primary has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-background ${wide ? "col-span-2 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 @max-[17rem]:col-span-1 @max-[17rem]:gap-2" : "flex min-h-36 flex-col items-start gap-2"} ${selected ? "border-primary bg-secondary-container" : "border-border bg-card [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted"}`}
+      className={`relative cursor-pointer rounded-md border p-4 transition-[background-color,border-color] duration-200 ease-out active:border-primary has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-background ${wide ? "col-span-2 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 @max-[17rem]:col-span-1 @max-[17rem]:gap-2" : "flex min-h-36 flex-col items-start gap-2"} ${selected ? "border-primary bg-secondary-container" : "border-border bg-card [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted"}`}
     >
       <ServiceIllustration
         option={option}
@@ -108,13 +117,13 @@ function ServiceChoice({
       >
         <span
           id={`${idPrefix}-${option.id}-label`}
-          className="block text-label font-semibold wrap-anywhere"
+          className="block text-label-large font-semibold wrap-anywhere"
         >
           {option.label}
         </span>
         <span
           id={`${idPrefix}-${option.id}-description`}
-          className="mt-1 block text-caption wrap-anywhere text-muted-foreground"
+          className="mt-1 block text-body-small wrap-anywhere text-muted-foreground"
         >
           {option.description}
         </span>
@@ -125,8 +134,7 @@ function ServiceChoice({
         value={option.id}
         aria-labelledby={`${idPrefix}-${option.id}-label`}
         aria-describedby={`${idPrefix}-${option.id}-description`}
-        className={`size-5 ${wide ? "col-start-3 row-start-1" : "absolute top-4 right-4"}`}
-      />
+      ></RadioGroupItem>
     </label>
   );
 }
@@ -202,7 +210,7 @@ export function CustomerServiceScreen({
               nativeButton={false}
               role="link"
               render={<Link href={`/r/${restaurantSlug}/bill`} />}
-              variant="outline"
+              variant={"outline"}
             >
               View table bill
             </Button>
@@ -220,12 +228,12 @@ export function CustomerServiceScreen({
         }
         tone="success"
       >
-        <Text variant="label">{request.label}</Text>
-        <CustomerActivityBadge group="service" interactive />
-        <Description size="caption" className="mt-1">
+        <p className={"text-label-large"}>{request.label}</p>
+        <CustomerActivityBadge group="service" interactive></CustomerActivityBadge>
+        <p className={"text-body-small"}>
           {tableLabel}
           {request.message ? ` · “${request.message}”` : ""}
-        </Description>
+        </p>
       </CustomerStateScreen>
     );
   }
@@ -233,7 +241,6 @@ export function CustomerServiceScreen({
   return (
     <div className="min-h-dvh bg-muted/45">
       <CustomerAppShell
-        className={styles.shell}
         header={
           <CustomerTopBar
             cartSource="service"
@@ -251,8 +258,6 @@ export function CustomerServiceScreen({
             action={
               <div className="mx-auto max-w-xl sm:px-6">
                 <Button
-                  className="h-auto min-h-(--height-xl) w-full flex-wrap py-4 whitespace-normal"
-                  size="xl"
                   type="button"
                   onClick={
                     customerDesignPreview
@@ -261,19 +266,24 @@ export function CustomerServiceScreen({
                         ? editRequest
                         : showRequest
                   }
-                  disabled={!requestsEnabled}
-                  isLoading={isSubmitting}
-                  loadingText="Sending request"
-                  variant={presenting ? "outline" : "default"}
                   aria-describedby={presenting ? undefined : "service-availability"}
+                  variant={presenting ? "outline" : "default"}
+                  disabled={!requestsEnabled || isSubmitting}
+                  aria-busy={isSubmitting}
                 >
-                  {presenting ? <IconArrowLeft aria-hidden="true" /> : null}
-                  {customerDesignPreview
-                    ? "Send request"
-                    : presenting
-                      ? "Change request"
-                      : "Show request to staff"}
-                  {!presenting ? <IconArrowRight aria-hidden="true" /> : null}
+                  {isSubmitting ? (
+                    "Sending request"
+                  ) : (
+                    <>
+                      {presenting ? <IconArrowLeft aria-hidden="true" /> : null}
+                      {customerDesignPreview
+                        ? "Send request"
+                        : presenting
+                          ? "Change request"
+                          : "Show request to staff"}
+                      {!presenting ? <IconArrowRight aria-hidden="true" /> : null}
+                    </>
+                  )}
                 </Button>
               </div>
             }
@@ -282,49 +292,51 @@ export function CustomerServiceScreen({
       >
         <div className="mx-auto max-w-xl px-5 pt-6 pb-8 sm:px-6">
           {!requestsEnabled && (
-            <Notice tone="info" title="Please speak with the table team">
-              Online service requests are disabled for this restaurant.
-            </Notice>
+            <NativeM3Alert variant={"info"} role={"status"}>
+              <NativeM3AlertTitle>{"Please speak with the table team"}</NativeM3AlertTitle>
+              <NativeM3AlertDescription>
+                Online service requests are disabled for this restaurant.
+              </NativeM3AlertDescription>
+            </NativeM3Alert>
           )}
-          {rules.message && <p className="mb-4 text-body text-muted-foreground">{rules.message}</p>}
+          {rules.message && (
+            <p className="mb-4 text-body-medium text-muted-foreground">{rules.message}</p>
+          )}
           {presenting ? (
             <section aria-labelledby="service-presentation-title">
               <h1
                 ref={presentationTitle}
                 tabIndex={-1}
                 id="service-presentation-title"
-                className="text-title font-bold outline-none"
+                className="text-headline-small font-bold outline-none"
               >
                 Ready to show our team
               </h1>
-              <Description className="mt-2">This request has not been sent online.</Description>
-              <Surface className="mt-6 text-center" variant="flat" padding="lg">
-                <Text as="p" variant="heading" numeric>
-                  {tableLabel}
-                </Text>
-                <ServiceIllustration
-                  key={selectedOption.id}
-                  option={selectedOption}
-                  className="mx-auto mt-4 size-36"
-                />
-                <Text as="h2" variant="title" className="mt-4">
-                  {selectedOption.label}
-                </Text>
-                {draft.message.trim() ? (
-                  <p className="mt-5 border-t border-border pt-5 text-left text-body wrap-anywhere whitespace-pre-wrap">
-                    {draft.message.trim()}
-                  </p>
-                ) : null}
-              </Surface>
-              <p className="mt-5 text-body text-muted-foreground">
+              <p className={"text-body-medium"}>This request has not been sent online.</p>
+              <NativeM3Card variant={"outlined"}>
+                <NativeM3CardContent>
+                  <p className={"text-title-large"}>{tableLabel}</p>
+                  <ServiceIllustration
+                    key={selectedOption.id}
+                    option={selectedOption}
+                    className="mx-auto mt-4 size-36"
+                  />
+                  <h2 className={"text-headline-small"}>{selectedOption.label}</h2>
+                  {draft.message.trim() ? (
+                    <p className="mt-5 border-t border-border pt-5 text-left text-body-medium wrap-anywhere whitespace-pre-wrap">
+                      {draft.message.trim()}
+                    </p>
+                  ) : null}
+                </NativeM3CardContent>
+              </NativeM3Card>
+              <p className="mt-5 text-body-medium text-muted-foreground">
                 Show this screen to a member of staff so they can help with your request.
               </p>
               <Button
-                className="mt-6 w-full"
-                variant="ghost"
                 nativeButton={false}
                 role="link"
                 render={<Link href={`/r/${restaurantSlug}`} />}
+                variant={"ghost"}
               >
                 Back to the menu
                 <IconArrowRight aria-hidden="true" />
@@ -340,15 +352,13 @@ export function CustomerServiceScreen({
               }}
               aria-labelledby="service-title"
             >
-              <Text as="h1" variant="title" id="service-title">
+              <h1 id="service-title" className={"text-headline-small"}>
                 Make yourself comfortable.
-              </Text>
-              <Description className="mt-2">
-                A little help, or something for your table?
-              </Description>
+              </h1>
+              <p className={"text-body-medium"}>A little help, or something for your table?</p>
               <p
                 id="service-availability"
-                className="mt-5 flex items-start gap-2 text-caption text-muted-foreground"
+                className="mt-5 flex items-start gap-2 text-body-small text-muted-foreground"
               >
                 <IconInfoCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
                 <span>
@@ -361,7 +371,6 @@ export function CustomerServiceScreen({
               <fieldset className="@container mt-6 min-w-0">
                 <legend className="sr-only">Choose a service request</legend>
                 <RadioGroup
-                  className="grid-cols-2 gap-3 @max-[17rem]:grid-cols-1"
                   value={draft.selected}
                   aria-label="Choose a service request"
                   onValueChange={(value) => {
@@ -385,58 +394,53 @@ export function CustomerServiceScreen({
                 </RadioGroup>
               </fieldset>
 
-              <Surface className="mt-6" variant="flat">
-                <TextareaField
-                  id={`${formId}-message`}
-                  label="Add a note"
-                  optional
-                  rows={3}
-                  maxLength={customerServiceSettings.messageLimit}
-                  value={draft.message}
-                  onChange={(event) => updateDraft({ message: event.target.value })}
-                  placeholder={selectedOption.placeholder}
-                  description="For allergies or urgent help, speak to staff directly."
-                  className="scroll-mb-52"
-                />
-              </Surface>
+              <NativeM3Card variant={"outlined"}>
+                <NativeM3CardContent>
+                  <TextareaField
+                    id={`${formId}-message`}
+                    label="Add a note"
+                    optional
+                    rows={3}
+                    maxLength={customerServiceSettings.messageLimit}
+                    value={draft.message}
+                    onChange={(event) => updateDraft({ message: event.target.value })}
+                    placeholder={selectedOption.placeholder}
+                    description="For allergies or urgent help, speak to staff directly."
+                  ></TextareaField>
+                </NativeM3CardContent>
+              </NativeM3Card>
             </form>
           )}
         </div>
-
-        <Surface variant="flat" className="mt-6 flex items-center justify-between gap-4">
-          <div className="min-w-0">
-            <Text variant="label">Ready to leave?</Text>
-            <Description id="service-description" size="caption" className="mt-1">
-              Review accepted orders before requesting the bill.
-            </Description>
-          </div>
-          <Button
-            nativeButton={false}
-            role="link"
-            render={<Link href={`/r/${restaurantSlug}/bill`} />}
-            size="sm"
-            variant="outline"
-          >
-            <IconReceipt aria-hidden="true" className="size-4" />
-            View bill
-          </Button>
-        </Surface>
-
+        <NativeM3Card variant={"outlined"}>
+          <NativeM3CardContent>
+            <div className="min-w-0">
+              <p className={"text-label-large"}>Ready to leave?</p>
+              <p id="service-description" className={"text-body-small"}>
+                Review accepted orders before requesting the bill.
+              </p>
+            </div>
+            <Button
+              nativeButton={false}
+              role="link"
+              render={<Link href={`/r/${restaurantSlug}/bill`} />}
+              variant={"outline"}
+            >
+              <IconReceipt aria-hidden="true" className="size-4" />
+              View bill
+            </Button>
+          </NativeM3CardContent>
+        </NativeM3Card>
         {error ? (
-          <Notice
-            className="mt-5"
-            id="service-error"
-            role="alert"
-            title="Request not sent"
-            tone="error"
-          >
-            {error}
-          </Notice>
+          <NativeM3Alert id="service-error" variant={"destructive"} role={"alert"}>
+            <NativeM3AlertTitle>{"Request not sent"}</NativeM3AlertTitle>
+            <NativeM3AlertDescription>{error}</NativeM3AlertDescription>
+          </NativeM3Alert>
         ) : null}
         <p className="sr-only" role="status" aria-live="polite">
           {announcement}
         </p>
-        <p className="mt-3 text-center text-caption text-muted-foreground">
+        <p className="mt-3 text-center text-body-small text-muted-foreground">
           {selectedOption?.label} · {tableLabel}
         </p>
       </CustomerAppShell>

@@ -34,7 +34,7 @@
 .filterButton {
   grid-column: 1 / -1;
   justify-self: start;
-  min-height: var(--height-md);
+  min-height: 2.5rem;
 }
 .moreFilters,
 .customDates {
@@ -67,7 +67,7 @@
 .ledger {
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: var(--radius-card);
+  border-radius: var(--md-sys-shape-corner-medium);
   background: var(--card);
 }
 .dayHeading {
@@ -147,7 +147,7 @@
   align-items: center;
   justify-content: center;
   border: 1px solid var(--border);
-  border-radius: var(--radius-card);
+  border-radius: var(--md-sys-shape-corner-medium);
   padding: 2.5rem 1.25rem;
   background: var(--card);
   text-align: center;

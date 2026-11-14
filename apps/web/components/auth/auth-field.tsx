@@ -3,7 +3,16 @@
 import { type ReactNode, useEffect, useRef } from "react";
 
 import { IconAlertCircle } from "@tabler/icons-react";
-import { Notice } from "@workspace/ui/components/notice";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+} from "@workspace/ui/components/m3e/alert";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@workspace/ui/components/m3e/field";
 
 export function AuthField({
   id,
@@ -19,22 +28,12 @@ export function AuthField({
   children: ReactNode;
 }) {
   return (
-    <div className="grid min-w-0 gap-2">
-      <label htmlFor={id} className="text-label font-semibold">
-        {label}
-      </label>
+    <Field data-invalid={!!error}>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
       {children}
-      {hint && (
-        <div id={`${id}-help`} className="text-caption text-muted-foreground">
-          {hint}
-        </div>
-      )}
-      {error && (
-        <p id={`${id}-error`} className="text-caption text-restaurant-error-ink">
-          {error}
-        </p>
-      )}
-    </div>
+      {hint && <FieldDescription id={`${id}-help`}>{hint}</FieldDescription>}
+      {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
+    </Field>
   );
 }
 
@@ -49,15 +48,9 @@ export function AuthActionError({ message }: { message: string }) {
   }, [message]);
   if (!message) return null;
   return (
-    <Notice
-      ref={target}
-      tabIndex={-1}
-      role="alert"
-      tone="error"
-      icon={<IconAlertCircle className="size-5" />}
-      className="mb-5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-    >
-      {message}
-    </Notice>
+    <NativeM3Alert ref={target} tabIndex={-1} variant={"destructive"} role={"alert"}>
+      {<IconAlertCircle className="size-5" />}
+      <NativeM3AlertDescription>{message}</NativeM3AlertDescription>
+    </NativeM3Alert>
   );
 }

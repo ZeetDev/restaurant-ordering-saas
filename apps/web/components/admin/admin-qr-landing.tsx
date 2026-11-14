@@ -1,14 +1,17 @@
 "use client";
 
 import { IconQrcode } from "@tabler/icons-react";
-import { CustomerAppShell } from "@workspace/ui/components/app-shell";
-import { Button } from "@workspace/ui/components/button";
-import { Surface } from "@workspace/ui/components/surface";
+import { Button } from "@workspace/ui/components/m3e/button";
+import {
+  Card as NativeM3Card,
+  CardContent as NativeM3CardContent,
+} from "@workspace/ui/components/m3e/card";
 
 import { tableName } from "@/lib/admin-access";
 import { customerTablePreviewSlug } from "@/lib/customer-table-preview";
 import { useRestaurantPreview, useRestaurantPreviewReady } from "@/lib/use-restaurant-preview";
 
+import { CustomerAppShell } from "@/components/layout/app-shell";
 import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
 
 export function AdminQrLanding({ number }: { number: number }) {
@@ -20,14 +23,14 @@ export function AdminQrLanding({ number }: { number: number }) {
     <CustomerAppShell>
       <div className="grid min-h-dvh content-center gap-5 p-5 sm:p-6">
         <IconQrcode aria-hidden="true" className="size-10 text-primary" />
-        <h1 className="text-title font-bold">
+        <h1 className="text-headline-small font-bold">
           {!ready
             ? "Checking preview code…"
             : exists
               ? `${state.adminSetupDrafts.profile.value.name} · ${tableName(table)}`
               : "Table preview not found"}
         </h1>
-        <p className="max-w-prose text-body text-muted-foreground">
+        <p className="max-w-prose text-body-medium text-muted-foreground">
           {!ready
             ? "Loading this browser’s restaurant preview."
             : exists
@@ -43,17 +46,18 @@ export function AdminQrLanding({ number }: { number: number }) {
             nativeButton={false}
             role="link"
             render={<Link href={`/r/${customerTablePreviewSlug(number)}`} />}
-            className="justify-self-start"
           >
             Open {tableName(table)} preview
           </Button>
         )}
-        <Surface variant="soft">
-          <p className="text-body">
-            Design preview · Shared only with panels in this browser. No real order, payment or
-            visit is created.
-          </p>
-        </Surface>
+        <NativeM3Card variant={"filled"}>
+          <NativeM3CardContent>
+            <p className="text-body-medium">
+              Design preview · Shared only with panels in this browser. No real order, payment or
+              visit is created.
+            </p>
+          </NativeM3CardContent>
+        </NativeM3Card>
       </div>
     </CustomerAppShell>
   );

@@ -23,7 +23,7 @@
   min-height: 104px;
   padding: 20px;
   border: 1px solid var(--border);
-  border-radius: var(--radius-card);
+  border-radius: var(--md-sys-shape-corner-medium);
   background: var(--card);
   text-align: left;
   cursor: pointer;
@@ -76,7 +76,7 @@
   gap: 16px;
   padding: 16px;
   border: 1px solid var(--border);
-  border-radius: var(--radius-card);
+  border-radius: var(--md-sys-shape-corner-medium);
   background: var(--card);
 }
 
@@ -128,7 +128,7 @@
   gap: 8px;
   min-height: 56px;
   padding: 12px 16px;
-  border-radius: var(--radius-inset);
+  border-radius: var(--md-sys-shape-corner-medium);
 }
 
 .laneList {
@@ -147,12 +147,12 @@
   gap: 16px;
   padding: 20px;
   border: 1px solid var(--border);
-  border-radius: var(--radius-card);
+  border-radius: var(--md-sys-shape-corner-medium);
   background: var(--card);
 }
 
 .ticket[data-attention="true"] {
-  border-color: var(--restaurant-color-error);
+  border-color: var(--md-sys-color-error);
 }
 
 .ticketHeading {
@@ -199,9 +199,9 @@
   gap: 8px;
   margin-top: 6px;
   padding: 10px 12px;
-  border-radius: var(--radius-inset);
-  background: var(--restaurant-color-warning-soft);
-  color: var(--restaurant-color-warning-ink);
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-tertiary-container);
+  color: var(--md-sys-color-on-tertiary-container);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -217,7 +217,7 @@
   min-width: 0;
   max-width: 100%;
   height: auto;
-  min-height: var(--height-md);
+  min-height: 2.5rem;
   padding-block: 0.75rem;
   white-space: normal;
 }
@@ -236,7 +236,7 @@
 .queueFoot button {
   max-width: 100%;
   height: auto;
-  min-height: var(--height-sm);
+  min-height: 2.5rem;
   padding-block: 0.75rem;
   white-space: normal;
 }

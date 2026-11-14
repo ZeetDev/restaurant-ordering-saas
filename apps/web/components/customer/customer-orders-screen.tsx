@@ -14,20 +14,26 @@ import {
   IconRefresh,
   IconShieldCheck,
 } from "@tabler/icons-react";
-import { useActivityOpened } from "@workspace/ui/components/activity";
-import { CustomerAppShell } from "@workspace/ui/components/app-shell";
-import { BottomActionBar } from "@workspace/ui/components/bottom-action-bar";
-import { Button } from "@workspace/ui/components/button";
-import { Notice } from "@workspace/ui/components/notice";
-import { StatusBadge } from "@workspace/ui/components/status-badge";
-import { Surface } from "@workspace/ui/components/surface";
-import { Description, Text } from "@workspace/ui/components/typography";
+import { useActivityOpened } from "@workspace/ui/behavior/activity";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+  AlertTitle as NativeM3AlertTitle,
+} from "@workspace/ui/components/m3e/alert";
+import { Badge as NativeM3Badge } from "@workspace/ui/components/m3e/badge";
+import { Button } from "@workspace/ui/components/m3e/button";
+import {
+  Card as NativeM3Card,
+  CardContent as NativeM3CardContent,
+} from "@workspace/ui/components/m3e/card";
 
 import { useCustomerCheckout } from "@/lib/customer-cart";
 import { type CustomerOrder, customerOrderPaymentLabel } from "@/lib/customer-checkout";
 import { customerCheckoutAdapter } from "@/lib/customer-checkout-adapter";
 import { previewReference } from "@/lib/preview-reference";
 
+import { CustomerAppShell } from "@/components/layout/app-shell";
+import { BottomActionBar } from "@/components/layout/bottom-action-bar";
 import { FullPreviewReference, PreviewReference } from "@/components/preview-reference";
 
 import { customerCartPricing } from "@/data/static/customer-cart";
@@ -63,11 +69,22 @@ const statusLabels = {
 
 function OrderPaymentBadge({ order }: { order: CustomerOrder }) {
   return (
-    <StatusBadge
-      tone={order.refundStatus ? "warning" : order.paymentStatus === "paid" ? "success" : "neutral"}
+    <NativeM3Badge
+      variant={
+        (
+          {
+            neutral: "outline",
+            brand: "default",
+            info: "secondary",
+            success: "secondary",
+            warning: "tertiary",
+            error: "destructive",
+          } as const
+        )[order.refundStatus ? "warning" : order.paymentStatus === "paid" ? "success" : "neutral"]
+      }
     >
       {customerOrderPaymentLabel(order)}
-    </StatusBadge>
+    </NativeM3Badge>
   );
 }
 
@@ -99,42 +116,43 @@ export function CustomerOrdersScreen({ restaurantSlug }: { restaurantSlug: strin
           <CheckoutLoading />
         ) : (
           <section className="px-5 pt-4 pb-6 sm:px-6" aria-labelledby="orders-heading">
-            <Text as="h1" variant="title" id="orders-heading">
+            <h1 id="orders-heading" className={"text-headline-small"}>
               Your orders
-            </Text>
-            <Description className="mt-2">
+            </h1>
+            <p className={"text-body-medium"}>
               Orders for this table visit, with payment and preparation status.
-            </Description>
+            </p>
             {unfinished ? (
-              <Surface variant="flat" className="mt-6">
-                <div className="flex items-center gap-3">
-                  <span className="grid size-11 place-items-center rounded-full bg-secondary-container text-primary">
-                    <IconReceipt aria-hidden="true" className="size-5" />
-                  </span>
-                  <div className="min-w-0">
-                    <Text variant="label">
-                      {checkout.counterToken
-                        ? `Counter token ${previewReference(checkout.counterToken)}`
-                        : checkout.paymentStatus === "paid"
-                          ? "Payment confirmed, order not sent"
-                          : "Payment awaiting confirmation"}
-                    </Text>
-                    <Description size="caption" className="mt-1">
-                      <CheckoutMoney value={checkout.total} /> · {checkout.tableLabel}
-                    </Description>
+              <NativeM3Card variant={"outlined"}>
+                <NativeM3CardContent>
+                  <div className="flex items-center gap-3">
+                    <span className="grid size-11 place-items-center rounded-full bg-secondary-container text-primary">
+                      <IconReceipt aria-hidden="true" className="size-5" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className={"text-label-large"}>
+                        {checkout.counterToken
+                          ? `Counter token ${previewReference(checkout.counterToken)}`
+                          : checkout.paymentStatus === "paid"
+                            ? "Payment confirmed, order not sent"
+                            : "Payment awaiting confirmation"}
+                      </p>
+                      <p className={"text-body-small"}>
+                        <CheckoutMoney value={checkout.total} /> · {checkout.tableLabel}
+                      </p>
+                    </div>
                   </div>
-                </div>
-                <Button
-                  className="mt-4 w-full"
-                  variant="outline"
-                  nativeButton={false}
-                  role="link"
-                  render={<Link href={`${base}/payment`} />}
-                >
-                  Resume checkout
-                  <IconArrowRight aria-hidden="true" className="size-4" />
-                </Button>
-              </Surface>
+                  <Button
+                    nativeButton={false}
+                    role="link"
+                    render={<Link href={`${base}/payment`} />}
+                    variant={"outline"}
+                  >
+                    Resume checkout
+                    <IconArrowRight aria-hidden="true" className="size-4" />
+                  </Button>
+                </NativeM3CardContent>
+              </NativeM3Card>
             ) : null}
             {orders.length ? (
               <ul className="mt-6 space-y-4" aria-label="Your submitted orders">
@@ -142,38 +160,51 @@ export function CustomerOrdersScreen({ restaurantSlug }: { restaurantSlug: strin
                   <li key={order.id}>
                     <Link
                       href={`${base}/orders/${order.orderId}`}
-                      className="block rounded-card border border-border bg-card p-5 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:bg-muted"
+                      className="block rounded-md border border-border bg-card p-5 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:bg-muted"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-3">
-                        <Text as="h2" variant="heading" numeric>
+                        <h2 className={"text-title-large"}>
                           #<PreviewReference id={order.orderId} />
-                        </Text>
-                        <StatusBadge
-                          tone={
-                            order.status === "rejected"
-                              ? "error"
-                              : order.status === "served"
-                                ? "success"
-                                : "brand"
+                        </h2>
+                        <NativeM3Badge
+                          variant={
+                            (
+                              {
+                                neutral: "outline",
+                                brand: "default",
+                                info: "secondary",
+                                success: "secondary",
+                                warning: "tertiary",
+                                error: "destructive",
+                              } as const
+                            )[
+                              order.status === "rejected"
+                                ? "error"
+                                : order.status === "served"
+                                  ? "success"
+                                  : "brand"
+                            ]
                           }
                         >
                           {statusLabels[order.status]}
-                        </StatusBadge>
-                        <CustomerActivityBadge id={`order:${order.orderId}`} />
+                        </NativeM3Badge>
+                        <CustomerActivityBadge
+                          id={`order:${order.orderId}`}
+                        ></CustomerActivityBadge>
                       </div>
-                      <Description size="caption" className="mt-2">
+                      <p className={"text-body-small"}>
                         {order.tableLabel} ·{" "}
                         {new Intl.DateTimeFormat("en-IN", {
                           hour: "numeric",
                           minute: "2-digit",
                         }).format(order.submittedAt)}
-                      </Description>
-                      <p className="mt-4 text-body">
+                      </p>
+                      <p className="mt-4 text-body-medium">
                         {order.lines.map((line) => `${line.name} × ${line.quantity}`).join(", ")}
                       </p>
                       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
                         <OrderPaymentBadge order={order} />
-                        <span className="inline-flex items-center gap-3 text-label font-bold">
+                        <span className="inline-flex items-center gap-3 text-label-large font-bold">
                           <CheckoutMoney value={order.total} />
                           <IconChevronRight aria-hidden="true" className="size-4" />
                         </span>
@@ -187,46 +218,36 @@ export function CustomerOrdersScreen({ restaurantSlug }: { restaurantSlug: strin
                 <span className="mx-auto grid size-16 place-items-center rounded-full bg-secondary-container text-primary">
                   <IconChefHat aria-hidden="true" className="size-7" />
                 </span>
-                <Text as="h2" variant="heading" align="center" className="mt-5">
-                  Your next meal starts here
-                </Text>
-                <Description align="center" className="mx-auto mt-2 max-w-[34ch]">
+                <h2 className={"text-title-large"}>Your next meal starts here</h2>
+                <p className={"text-body-medium"}>
                   Sent orders will appear here, with payment and preparation status.
-                </Description>
-                <Button
-                  className="mt-6"
-                  nativeButton={false}
-                  role="link"
-                  render={<Link href={base} />}
-                >
+                </p>
+                <Button nativeButton={false} role="link" render={<Link href={base} />}>
                   Explore the menu
                 </Button>
               </div>
             )}
             {orders.length ? (
-              <Surface
-                variant="flat"
-                className="mt-6 flex flex-wrap items-center justify-between gap-4"
-              >
-                <div className="min-w-0">
-                  <Text as="h2" variant="label">
-                    Ready to settle the table?
-                  </Text>
-                  <Description size="caption" className="mt-1">
-                    Review accepted orders, taxes, fees, and the table total.
-                  </Description>
-                </div>
-                <Button
-                  nativeButton={false}
-                  role="link"
-                  render={<Link href={`${base}/bill`} />}
-                  variant="outline"
-                >
-                  <IconReceipt aria-hidden="true" className="size-4" />
-                  View table bill
-                  <CustomerActivityBadge group="bill" />
-                </Button>
-              </Surface>
+              <NativeM3Card variant={"outlined"}>
+                <NativeM3CardContent>
+                  <div className="min-w-0">
+                    <h2 className={"text-label-large"}>Ready to settle the table?</h2>
+                    <p className={"text-body-small"}>
+                      Review accepted orders, taxes, fees, and the table total.
+                    </p>
+                  </div>
+                  <Button
+                    nativeButton={false}
+                    role="link"
+                    render={<Link href={`${base}/bill`} />}
+                    variant={"outline"}
+                  >
+                    <IconReceipt aria-hidden="true" className="size-4" />
+                    View table bill
+                    <CustomerActivityBadge group="bill"></CustomerActivityBadge>
+                  </Button>
+                </NativeM3CardContent>
+              </NativeM3Card>
             ) : null}
             <CheckoutPreviewNotice />
           </section>
@@ -331,8 +352,8 @@ export function CustomerOrderScreen({
             <Button
               nativeButton={false}
               role="link"
-              variant="outline"
               render={<Link href={`${base}/orders/${order.orderId}`} />}
+              variant={"outline"}
             >
               View order status
             </Button>
@@ -342,17 +363,15 @@ export function CustomerOrderScreen({
         <CheckoutContext checkout={order} />
         <FullPreviewReference id={order.orderId} />
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Text variant="heading" numeric>
+          <p className={"text-title-large"}>
             #<PreviewReference id={order.orderId} />
-          </Text>
+          </p>
           <OrderPaymentBadge order={order} />
         </div>
-        <Text variant="heading" numeric className="mt-4">
+        <p className={"text-title-large"}>
           <CheckoutMoney value={order.total} />
-        </Text>
-        <Description size="caption" className="mt-3">
-          Design preview · No real payment or order was created.
-        </Description>
+        </p>
+        <p className={"text-body-small"}>Design preview · No real payment or order was created.</p>
       </CustomerStateScreen>
     );
   }
@@ -411,7 +430,7 @@ export function CustomerOrderScreen({
         <FullPreviewReference id={order.orderId} />
         <div className="py-3 text-center">
           <span
-            className={`mx-auto grid size-20 place-items-center rounded-full ${rejected ? "bg-restaurant-error-soft text-restaurant-error-ink" : "bg-secondary-container text-primary"}`}
+            className={`mx-auto grid size-20 place-items-center rounded-full ${rejected ? "bg-error-container text-on-error-container" : "bg-secondary-container text-primary"}`}
           >
             {confirmed ? (
               <IconCheck aria-hidden="true" className="size-9" />
@@ -419,36 +438,53 @@ export function CustomerOrderScreen({
               <IconChefHat aria-hidden="true" className="size-8" />
             )}
           </span>
-          <Text as="h1" id="order-heading" variant="title" align="center" balance className="mt-6">
+          <h1 id="order-heading" className={"text-headline-small"}>
             {heading}
-          </Text>
-          <Description align="center" className="mx-auto mt-2 max-w-[42ch]">
-            {description}
-          </Description>
+          </h1>
+          <p className={"text-body-medium"}>{description}</p>
         </div>
-        <Surface variant="flat" className="mt-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <Text variant="heading" numeric>
-              #<PreviewReference id={order.orderId} />
-            </Text>
-            <StatusBadge
-              tone={rejected ? "error" : order.status === "served" ? "success" : "brand"}
-            >
-              {statusLabels[order.status]}
-            </StatusBadge>
-            <CustomerActivityBadge id={`order:${order.orderId}`} interactive />
-          </div>
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-            <OrderPaymentBadge order={order} />
-            <Text variant="label" numeric>
-              <CheckoutMoney value={order.total} />
-            </Text>
-          </div>
-        </Surface>
+        <NativeM3Card variant={"outlined"}>
+          <NativeM3CardContent>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className={"text-title-large"}>
+                #<PreviewReference id={order.orderId} />
+              </p>
+              <NativeM3Badge
+                variant={
+                  (
+                    {
+                      neutral: "outline",
+                      brand: "default",
+                      info: "secondary",
+                      success: "secondary",
+                      warning: "tertiary",
+                      error: "destructive",
+                    } as const
+                  )[rejected ? "error" : order.status === "served" ? "success" : "brand"]
+                }
+              >
+                {statusLabels[order.status]}
+              </NativeM3Badge>
+              <CustomerActivityBadge
+                id={`order:${order.orderId}`}
+                interactive
+              ></CustomerActivityBadge>
+            </div>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+              <OrderPaymentBadge order={order} />
+              <p className={"text-label-large"}>
+                <CheckoutMoney value={order.total} />
+              </p>
+            </div>
+          </NativeM3CardContent>
+        </NativeM3Card>
         {rejected ? (
-          <Notice className="mt-6" tone="error" title="A note from the restaurant">
-            {order.rejectionReason ?? "Please ask your table team for details."}
-          </Notice>
+          <NativeM3Alert variant={"destructive"} role={"status"}>
+            <NativeM3AlertTitle>{"A note from the restaurant"}</NativeM3AlertTitle>
+            <NativeM3AlertDescription>
+              {order.rejectionReason ?? "Please ask your table team for details."}
+            </NativeM3AlertDescription>
+          </NativeM3Alert>
         ) : !confirmed ? (
           <ol className="mt-6 space-y-0" aria-label="Order progress">
             {customerOrderStages.map((item, index) => (
@@ -472,60 +508,62 @@ export function CustomerOrderScreen({
                   ) : index === stage ? (
                     <IconClockHour3 className="size-4" />
                   ) : (
-                    <span className="text-caption font-semibold">{index + 1}</span>
+                    <span className="text-body-small font-semibold">{index + 1}</span>
                   )}
                 </span>
                 <div className="pt-1">
-                  <Text variant="label">
+                  <p className={"text-label-large"}>
                     {item.label}
                     {index === stage ? (
-                      <span className="ml-2 text-caption font-normal text-primary">
+                      <span className="ml-2 text-body-small font-normal text-primary">
                         {order.status === "served" ? "Complete" : "Current"}
                       </span>
                     ) : null}
-                  </Text>
-                  <Description size="caption" className="mt-1">
-                    {item.description}
-                  </Description>
+                  </p>
+                  <p className={"text-body-small"}>{item.description}</p>
                 </div>
               </li>
             ))}
           </ol>
         ) : null}
-        <Notice
-          className="mt-6"
-          title={
-            order.refundStatus === "refunded"
+        <NativeM3Alert variant={"default"} role={"status"}>
+          {<IconShieldCheck className="size-5" />}
+          <NativeM3AlertTitle>
+            {order.refundStatus === "refunded"
               ? "Refund completed"
               : order.refundStatus === "pending"
                 ? "Your refund is processing"
                 : order.method === "later" && order.paymentStatus !== "paid"
                   ? "Settle once after your meal"
-                  : "No second payment needed"
-          }
-          icon={<IconShieldCheck className="size-5" />}
-          tone={order.refundStatus === "pending" ? "warning" : "neutral"}
-        >
-          {order.refundStatus === "refunded"
-            ? "The payment was returned to the original account. Ask staff for the refund reference if you need help."
-            : order.refundStatus === "pending"
-              ? "Your payment is being returned to the original account. Timing depends on your bank or payment provider."
-              : rejected && order.method === "later"
-                ? "This order won’t be added to your table bill."
-                : order.method === "later" && order.paymentStatus !== "paid"
-                  ? "Only accepted orders join your table bill. Ask staff for the bill when you’re ready to leave."
-                  : "This order is already paid. You can keep ordering from the menu."}
-        </Notice>
+                  : "No second payment needed"}
+          </NativeM3AlertTitle>
+          <NativeM3AlertDescription>
+            {order.refundStatus === "refunded"
+              ? "The payment was returned to the original account. Ask staff for the refund reference if you need help."
+              : order.refundStatus === "pending"
+                ? "Your payment is being returned to the original account. Timing depends on your bank or payment provider."
+                : rejected && order.method === "later"
+                  ? "This order won’t be added to your table bill."
+                  : order.method === "later" && order.paymentStatus !== "paid"
+                    ? "Only accepted orders join your table bill. Ask staff for the bill when you’re ready to leave."
+                    : "This order is already paid. You can keep ordering from the menu."}
+          </NativeM3AlertDescription>
+        </NativeM3Alert>
         <CheckoutSummary checkout={order} />
         <div className="mt-5 grid gap-3 min-[430px]:grid-cols-2">
-          <Button variant="outline" nativeButton={false} role="link" render={<Link href={base} />}>
+          <Button
+            nativeButton={false}
+            role="link"
+            render={<Link href={base} />}
+            variant={"outline"}
+          >
             Order more
           </Button>
           <Button
-            variant="outline"
             nativeButton={false}
             role="link"
             render={<Link href={`${base}/request-service`} />}
+            variant={"outline"}
           >
             <IconBell aria-hidden="true" className="size-4" />
             Request service
@@ -535,7 +573,7 @@ export function CustomerOrderScreen({
         <p
           role="status"
           aria-live="polite"
-          className={announcement ? "mt-4 text-caption text-muted-foreground" : "sr-only"}
+          className={announcement ? "mt-4 text-body-small text-muted-foreground" : "sr-only"}
         >
           {announcement}
         </p>
@@ -543,8 +581,6 @@ export function CustomerOrderScreen({
       <BottomActionBar role="region" aria-label="Order actions">
         {confirmed ? (
           <Button
-            size="xl"
-            className="w-full"
             nativeButton={false}
             role="link"
             render={<Link href={`${base}/orders/${order.orderId}`} />}
@@ -554,15 +590,19 @@ export function CustomerOrderScreen({
           </Button>
         ) : (
           <Button
-            size="xl"
-            className="w-full"
-            variant="outline"
             onClick={() => void checkOrder()}
-            isLoading={checking}
-            loadingText="Checking status"
+            variant={"outline"}
+            disabled={checking}
+            aria-busy={checking}
           >
-            <IconRefresh aria-hidden="true" className="size-5" />
-            {order.refundStatus ? "Check refund status" : "Check order status"}
+            {checking ? (
+              "Checking status"
+            ) : (
+              <>
+                <IconRefresh aria-hidden="true" className="size-5" />
+                {order.refundStatus ? "Check refund status" : "Check order status"}
+              </>
+            )}
           </Button>
         )}
       </BottomActionBar>

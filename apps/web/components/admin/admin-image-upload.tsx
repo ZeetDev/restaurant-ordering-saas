@@ -1,4 +1,5 @@
 "use client";
+
 import { useState } from "react";
 
 import { Input } from "@workspace/ui/components/m3e/input";
@@ -16,7 +17,7 @@ export function AdminImageUpload({
   const [message, setMessage] = useState("");
   return (
     <div className="grid gap-2">
-      <label className="grid gap-2 text-label font-semibold">
+      <label className="grid gap-2 text-label-large font-semibold">
         {logo ? "Upload restaurant logo" : "Upload item photo"}
         <Input
           type="file"
@@ -45,12 +46,12 @@ export function AdminImageUpload({
               setBusy(false);
             }
           }}
-        />
+        ></Input>
       </label>
-      <p className="text-caption text-muted-foreground">
+      <p className="text-body-small text-muted-foreground">
         Up to 5 MB. Images are resized for browser preview storage.
       </p>
-      <p role="status" className="text-body">
+      <p role="status" className="text-body-medium">
         {busy ? "Preparing image…" : message}
       </p>
     </div>

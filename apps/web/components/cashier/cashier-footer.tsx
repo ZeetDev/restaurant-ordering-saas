@@ -1,4 +1,4 @@
-import { AppFooter } from "@workspace/ui/components/app-footer";
+import { AppFooter } from "@/components/layout/app-footer";
 
 import { cashierStationPreview } from "@/data/static/cashier";
 

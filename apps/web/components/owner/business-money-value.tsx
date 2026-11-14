@@ -1,6 +1,6 @@
 "use client";
 
-import { SlidingNumber } from "@workspace/ui/components/sliding-number";
+import { SlidingNumber } from "@workspace/ui/behavior/sliding-number";
 
 import { currencyDigits, formatBusinessMoney } from "@/lib/business-money";
 

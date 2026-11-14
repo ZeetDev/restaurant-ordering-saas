@@ -3,7 +3,7 @@
 import Link from "next/link";
 
 import { IconToolsKitchen2 } from "@tabler/icons-react";
-import { Button } from "@workspace/ui/components/button";
+import { Button } from "@workspace/ui/components/m3e/button";
 import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
 
 import { useCustomerMenu, useCustomerSessionReady } from "@/lib/customer-cart";
@@ -33,9 +33,9 @@ export function CustomerPreviewMenuItem({
   if (!hydrated || !cartReady)
     return (
       <div className="grid gap-5 p-5" aria-busy="true" aria-label="Loading dish details">
-        <Skeleton className="h-12 w-40" />
-        <Skeleton className="aspect-4/3 w-full" />
-        <Skeleton className="h-32 w-full" />
+        <Skeleton></Skeleton>
+        <Skeleton></Skeleton>
+        <Skeleton></Skeleton>
       </div>
     );
   if (!item)

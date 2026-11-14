@@ -8,12 +8,12 @@ export function FloorStaffQueueLoading({ label }: { label: string }) {
       <span className="sr-only">{label}…</span>
       <div className={styles.surface} aria-hidden="true">
         <div className={styles.toolbar}>
-          <Skeleton className="h-12 w-80 max-w-full rounded-full" />
-          <Skeleton className="h-12 w-full rounded-full" />
+          <Skeleton></Skeleton>
+          <Skeleton></Skeleton>
         </div>
         <div className={styles.queueContext}>
-          <Skeleton className="h-4 w-40" />
-          <Skeleton className="h-4 w-24" />
+          <Skeleton></Skeleton>
+          <Skeleton></Skeleton>
         </div>
         <div className={styles.queue}>
           <div className={styles.columnLabels}>
@@ -26,19 +26,19 @@ export function FloorStaffQueueLoading({ label }: { label: string }) {
             {[0, 1].map((row) => (
               <div key={row} className={styles.row}>
                 <div className={styles.visit}>
-                  <Skeleton className="size-12 shrink-0 rounded-inset" />
+                  <Skeleton></Skeleton>
                   <div className="w-full space-y-2">
-                    <Skeleton className="h-6 w-24" />
-                    <Skeleton className="h-4 w-20" />
-                    <Skeleton className="h-4 w-32 max-w-full" />
+                    <Skeleton></Skeleton>
+                    <Skeleton></Skeleton>
+                    <Skeleton></Skeleton>
                   </div>
                 </div>
                 <div className={styles.serviceStatus}>
-                  <Skeleton className="h-7 w-36 rounded-full" />
-                  <Skeleton className="mt-2 h-4 w-32" />
+                  <Skeleton></Skeleton>
+                  <Skeleton></Skeleton>
                 </div>
-                <Skeleton className={`${styles.amount} h-7 w-20`} />
-                <Skeleton className={`${styles.reviewButton} h-12 rounded-full`} />
+                <Skeleton></Skeleton>
+                <Skeleton></Skeleton>
               </div>
             ))}
           </div>

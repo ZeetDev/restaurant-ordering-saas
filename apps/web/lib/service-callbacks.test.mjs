@@ -62,7 +62,7 @@ function providerHarness(store) {
       require(name) {
         if (name === "react") return react;
         if (name === "react/jsx-runtime") return require(name);
-        if (name === "@workspace/ui/components/activity")
+        if (name === "@workspace/ui/behavior/activity")
           return { ActivityProvider: "ActivityProvider" };
         if (name === "@workspace/ui/hooks/use-idle-timeout") return { useIdleTimeout() {} };
         if (name === "@/lib/restaurant-preview" || name === "./restaurant-preview")

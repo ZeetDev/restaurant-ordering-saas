@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 
-import { useActivityOpened } from "@workspace/ui/components/activity";
-import { Button } from "@workspace/ui/components/button";
+import { useActivityOpened } from "@workspace/ui/behavior/activity";
+import { Button } from "@workspace/ui/components/m3e/button";
 import QRCode from "qrcode";
 
 import { tableName } from "@/lib/admin-access";
@@ -65,19 +65,18 @@ export function AdminTablePrint({ selectedNumbers }: { selectedNumbers?: number[
   return (
     <div className={styles.sheet}>
       <div className={styles.controls}>
-        <h2 className="text-heading font-bold">Table QR print preview</h2>
-        <p className="mt-2 text-body text-muted-foreground">
+        <h2 className="text-title-large font-bold">Table QR print preview</h2>
+        <p className="mt-2 text-body-medium text-muted-foreground">
           Preview only. Verify the public restaurant domain before printing for service.
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
-          <Button variant="outline" nativeButton={false} render={<Link href="/admin/tables" />}>
+          <Button nativeButton={false} render={<Link href="/admin/tables" />} variant={"outline"}>
             Back to tables
           </Button>
           <Button disabled={!ready || missing || !rows?.length} onClick={() => window.print()}>
             Print preview sheet
           </Button>
           <Button
-            variant="outline"
             disabled={!ready || missing || !rows?.length}
             onClick={() => {
               try {
@@ -94,17 +93,18 @@ export function AdminTablePrint({ selectedNumbers }: { selectedNumbers?: number[
                 setFeedback(cause instanceof Error ? cause.message : "Could not record the check.");
               }
             }}
+            variant={"outline"}
           >
             I checked the printed previews
           </Button>
           {error && (
-            <Button variant="outline" onClick={() => setAttempt((value) => value + 1)}>
+            <Button onClick={() => setAttempt((value) => value + 1)} variant={"outline"}>
               Retry QR generation
             </Button>
           )}
         </div>
         {feedback && (
-          <p role="status" className="mt-4 text-body">
+          <p role="status" className="mt-4 text-body-medium">
             {feedback}
           </p>
         )}

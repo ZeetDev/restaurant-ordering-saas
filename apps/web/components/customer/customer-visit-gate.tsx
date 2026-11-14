@@ -12,8 +12,7 @@ import {
   IconRosetteDiscountCheck,
   IconWifiOff,
 } from "@tabler/icons-react";
-import { Button } from "@workspace/ui/components/button";
-import { Text } from "@workspace/ui/components/typography";
+import { Button } from "@workspace/ui/components/m3e/button";
 
 import {
   finishCustomerPreview,
@@ -109,18 +108,14 @@ export function CustomerVisitGate({
   if (!isOnline) {
     return (
       <CustomerStateScreen
-        actions={
-          <Button className="sm:col-span-2" onClick={() => void checkConnection()}>
-            Try again
-          </Button>
-        }
+        actions={<Button onClick={() => void checkConnection()}>Try again</Button>}
         description="Your cart and order details are saved on this device. Reconnect before sending a request, order, or payment."
         icon={<IconWifiOff className="size-8" />}
         statusLabel="Connection lost"
         title="You’re offline"
         tone="error"
       >
-        <Text variant="body">Nothing has been sent twice. It is safe to try again.</Text>
+        <p className={"text-body-medium"}>Nothing has been sent twice. It is safe to try again.</p>
         <p className="sr-only" role="status" aria-live="polite">
           {announcement}
         </p>
@@ -138,20 +133,16 @@ export function CustomerVisitGate({
       <CustomerStateScreen
         actions={
           <>
-            <Button
-              isLoading={isChecking}
-              loadingText="Checking table"
-              onClick={() => void checkVisit()}
-            >
-              Check again
+            <Button onClick={() => void checkVisit()} disabled={isChecking} aria-busy={isChecking}>
+              {isChecking ? "Checking table" : <>Check again</>}
             </Button>
             <Button
-              variant="outline"
               onClick={() =>
                 setAnnouncement(
                   "Please speak to a nearby team member and ask them to reset this table. No service request has been sent. The previous visit’s details stay private.",
                 )
               }
+              variant={"outline"}
             >
               How to get staff help
             </Button>
@@ -163,11 +154,11 @@ export function CustomerVisitGate({
         title="This table will be ready shortly"
         tone="info"
       >
-        <Text variant="body">
+        <p className={"text-body-medium"}>
           If you have just arrived, ask staff to prepare this table for a new visit. Previous orders
           and bills stay private.
-        </Text>
-        <p className="mt-2 text-caption text-muted-foreground" role="status" aria-live="polite">
+        </p>
+        <p className="mt-2 text-body-small text-muted-foreground" role="status" aria-live="polite">
           {announcement}
         </p>
       </CustomerStateScreen>
@@ -185,7 +176,6 @@ export function CustomerVisitGate({
                 nativeButton={false}
                 role="link"
                 render={<Link href={base} />}
-                variant="outline"
                 onClick={() =>
                   isConnectedCustomerPreview(restaurantSlug)
                     ? finishCustomerPreview(restaurantSlug)
@@ -195,6 +185,7 @@ export function CustomerVisitGate({
                         lastServiceRequest: undefined,
                       })
                 }
+                variant={"outline"}
               >
                 Finish visit
               </Button>
@@ -207,10 +198,10 @@ export function CustomerVisitGate({
         title="You’re all settled"
         tone="success"
       >
-        <Text variant="body">
+        <p className={"text-body-medium"}>
           Open your orders to show an order or payment reference to staff before finishing your
           visit.
-        </Text>
+        </p>
       </CustomerStateScreen>
     );
   }
@@ -225,9 +216,9 @@ export function CustomerVisitGate({
         title="This visit is no longer active"
         tone="neutral"
       >
-        <Text variant="body">
+        <p className={"text-body-medium"}>
           Still at the table? Ask a member of staff to reopen the visit before ordering again.
-        </Text>
+        </p>
       </CustomerStateScreen>
     );
   }
@@ -253,7 +244,9 @@ export function CustomerVisitGate({
         title="Ordering will resume soon"
         tone="warning"
       >
-        <Text variant="body">You can still check an existing order or contact the table team.</Text>
+        <p className={"text-body-medium"}>
+          You can still check an existing order or contact the table team.
+        </p>
       </CustomerStateScreen>
     );
   }

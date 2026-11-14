@@ -9,12 +9,12 @@ export default function CashierLoading() {
     >
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {[1, 2, 3, 4].map((key) => (
-          <Skeleton key={key} className="h-32 rounded-card" />
+          <Skeleton key={key}></Skeleton>
         ))}
       </div>
       <div className="grid gap-6 xl:grid-cols-4">
-        <Skeleton className="h-96 rounded-card xl:col-span-3" />
-        <Skeleton className="h-96 rounded-card" />
+        <Skeleton></Skeleton>
+        <Skeleton></Skeleton>
       </div>
       <span className="sr-only">Loading cashier dashboard</span>
     </div>

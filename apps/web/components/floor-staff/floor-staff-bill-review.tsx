@@ -12,17 +12,22 @@ import {
   IconMessage,
   IconX,
 } from "@tabler/icons-react";
-import { ActivityRecord, useActivity, useActivityOpened } from "@workspace/ui/components/activity";
-import { Badge } from "@workspace/ui/components/badge";
-import { Button } from "@workspace/ui/components/button";
-import { Notice } from "@workspace/ui/components/notice";
+import { ActivityRecord, useActivity, useActivityOpened } from "@workspace/ui/behavior/activity";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+  AlertTitle as NativeM3AlertTitle,
+} from "@workspace/ui/components/m3e/alert";
+import { Badge } from "@workspace/ui/components/m3e/badge";
+import { Button } from "@workspace/ui/components/m3e/button";
+import { Checkbox as NativeM3Checkbox } from "@workspace/ui/components/m3e/checkbox";
 
 import { billableOrderTotal } from "@/lib/order-pricing";
 
 import { PreviewReference } from "@/components/preview-reference";
 import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
 
-import type { FloorOrder, FloorTable } from "@/data/static/floor-staff-dashboard";
+import { type FloorOrder, type FloorTable } from "@/data/static/floor-staff-dashboard";
 
 import { FloorActivityBadge } from "./floor-staff-activity";
 import styles from "./floor-staff-bill-queue.module.css";
@@ -74,7 +79,7 @@ export function FloorStaffBillReview({
     >
       <header className={styles.reviewHeader}>
         <div>
-          <h3 id={`bill-review-title-${table.number}`} className="text-heading font-bold">
+          <h3 id={`bill-review-title-${table.number}`} className="text-title-large font-bold">
             {locked ? "Bill details" : "Review before handoff"}
           </h3>
           <p className="mt-1 text-sm/6 text-muted-foreground">
@@ -82,7 +87,18 @@ export function FloorStaffBillReview({
           </p>
         </div>
         <div className={styles.reviewHeaderActions}>
-          <Badge size="lg" variant={locked ? "info" : canHandoff ? "success" : "warning"}>
+          <Badge
+            variant={((value: string) =>
+              value === "success" || value === "info" || value === "vegetarian" || value === "mild"
+                ? "secondary"
+                : value === "warning" || value === "medium"
+                  ? "tertiary"
+                  : value === "hot" || value === "nonVegetarian"
+                    ? "destructive"
+                    : value === "neutral"
+                      ? "outline"
+                      : "default")(locked ? "info" : canHandoff ? "success" : "warning")}
+          >
             {locked ? (
               <IconLock aria-hidden="true" />
             ) : canHandoff ? (
@@ -93,10 +109,10 @@ export function FloorStaffBillReview({
             {locked ? "With cashier" : canHandoff ? "Ready for handoff" : "Needs attention"}
           </Badge>
           <Button
-            variant="ghost"
-            size="icon-sm"
             aria-label={`Close bill review for Table ${table.number}`}
             onClick={onClose}
+            variant={"ghost"}
+            size={"icon"}
           >
             <IconX aria-hidden="true" />
           </Button>
@@ -120,7 +136,7 @@ export function FloorStaffBillReview({
                         #<PreviewReference id={order.id} />
                       </span>
                       <FloorOrderStatus status={order.status} />
-                      <FloorActivityBadge id={`order:${order.id}`} interactive />
+                      <FloorActivityBadge id={`order:${order.id}`} interactive></FloorActivityBadge>
                     </div>
                     <span className="text-sm font-semibold tabular-nums">
                       <span className="sr-only">Order total </span>
@@ -171,14 +187,14 @@ export function FloorStaffBillReview({
           </span>
         </div>
         {locked ? (
-          <Notice
-            tone="info"
-            icon={<IconLock aria-hidden="true" className="size-4" />}
-            title="With cashier for settlement"
-          >
-            New food ordering is locked. Cashier handles payment and visit closure; guest service
-            can continue.
-          </Notice>
+          <NativeM3Alert variant={"info"} role={"status"}>
+            {<IconLock aria-hidden="true" className="size-4" />}
+            <NativeM3AlertTitle>{"With cashier for settlement"}</NativeM3AlertTitle>
+            <NativeM3AlertDescription>
+              New food ordering is locked. Cashier handles payment and visit closure; guest service
+              can continue.
+            </NativeM3AlertDescription>
+          </NativeM3Alert>
         ) : (
           <>
             <p id={`bill-lock-help-${table.number}`} className={styles.lockExplanation}>
@@ -188,36 +204,35 @@ export function FloorStaffBillReview({
               </span>
             </p>
             {!canHandoff && (
-              <Notice
-                tone="warning"
-                icon={<IconInfoCircle aria-hidden="true" className="size-4" />}
-              >
-                {blocker ? (
-                  blocker.message
-                ) : unserved > 0 ? (
-                  <>
-                    Serve <FloorCount value={unserved} /> outstanding{" "}
-                    {unserved === 1 ? "order" : "orders"} before handoff.
-                  </>
-                ) : (
-                  "A bill can be handed off after this visit has food orders."
-                )}
-                <Link
-                  href={blocker?.href ?? `/floor-staff/tables/${table.number}`}
-                  className={styles.recoveryLink}
-                >
-                  {blocker?.action ?? "Open table"}{" "}
-                  <IconArrowUpRight aria-hidden="true" className="size-4" />
-                </Link>
-              </Notice>
+              <NativeM3Alert variant={"tertiary"} role={"status"}>
+                {<IconInfoCircle aria-hidden="true" className="size-4" />}
+                <NativeM3AlertDescription>
+                  {blocker ? (
+                    blocker.message
+                  ) : unserved > 0 ? (
+                    <>
+                      Serve <FloorCount value={unserved} /> outstanding{" "}
+                      {unserved === 1 ? "order" : "orders"} before handoff.
+                    </>
+                  ) : (
+                    "A bill can be handed off after this visit has food orders."
+                  )}
+                  <Link
+                    href={blocker?.href ?? `/floor-staff/tables/${table.number}`}
+                    className={styles.recoveryLink}
+                  >
+                    {blocker?.action ?? "Open table"}{" "}
+                    <IconArrowUpRight aria-hidden="true" className="size-4" />
+                  </Link>
+                </NativeM3AlertDescription>
+              </NativeM3Alert>
             )}
             <label className={styles.guestConfirmation} data-checked={guestReady}>
-              <input
-                type="checkbox"
+              <NativeM3Checkbox
                 checked={guestReady}
                 disabled={!canHandoff}
-                onChange={(event) => {
-                  setGuestReady(event.target.checked);
+                onCheckedChange={(checked) => {
+                  setGuestReady(checked);
                   setError("");
                 }}
                 aria-describedby={`bill-lock-help-${table.number}`}
@@ -235,16 +250,15 @@ export function FloorStaffBillReview({
               </p>
             )}
             {error && (
-              <Notice tone="error" role="alert">
-                {error}
-              </Notice>
+              <NativeM3Alert variant={"destructive"} role={"alert"}>
+                <NativeM3AlertDescription>{error}</NativeM3AlertDescription>
+              </NativeM3Alert>
             )}
             <div className={styles.reviewActions}>
-              <Button variant="link" onClick={onClose}>
+              <Button onClick={onClose} variant={"link"}>
                 Keep visit open
               </Button>
               <Button
-                size="lg"
                 disabled={!online || !canHandoff || !guestReady}
                 aria-describedby={`bill-lock-help-${table.number}`}
                 onClick={() => {

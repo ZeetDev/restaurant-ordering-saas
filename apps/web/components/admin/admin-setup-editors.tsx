@@ -4,10 +4,17 @@ import { useState } from "react";
 import Image from "next/image";
 
 import { IconBell, IconCheck, IconDeviceDesktop } from "@tabler/icons-react";
-import { Badge } from "@workspace/ui/components/badge";
-import { Button } from "@workspace/ui/components/button";
-import { Notice } from "@workspace/ui/components/notice";
-import { Surface } from "@workspace/ui/components/surface";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+  AlertTitle as NativeM3AlertTitle,
+} from "@workspace/ui/components/m3e/alert";
+import { Badge } from "@workspace/ui/components/m3e/badge";
+import { Button } from "@workspace/ui/components/m3e/button";
+import {
+  Card as NativeM3Card,
+  CardContent as NativeM3CardContent,
+} from "@workspace/ui/components/m3e/card";
 
 import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
 
@@ -25,55 +32,59 @@ export function AdminRestaurantProfile() {
       title="Restaurant profile"
       description="Update the restaurant identity shown in the customer preview. Permanent table QR addresses retain their restaurant identity."
       preview={(value) => (
-        <Surface variant="flat">
-          <AdminPanelHeading
-            title="Profile preview"
-            description="Identity shown on the customer menu after saving."
-          />
-          <div className="flex min-w-0 items-start gap-4">
-            <span className="grid size-16 shrink-0 place-items-center rounded-full bg-primary text-xl font-bold text-primary-foreground">
-              {value.logo ? (
-                <Image
-                  width={64}
-                  height={64}
-                  unoptimized
-                  src={value.logo}
-                  alt="Restaurant logo"
-                  className="size-16 rounded-full object-contain"
-                />
-              ) : (
-                value.initials || "SG"
-              )}
-            </span>
-            <div className="min-w-0">
-              <p className="text-title font-bold wrap-anywhere">
-                {value.name || "Restaurant name"}
-              </p>
-              <p className="mt-2 text-body wrap-anywhere text-muted-foreground">
-                {value.outlet || "Outlet name"}
-              </p>
-            </div>
-          </div>
-          <dl className="mt-6 grid gap-5">
-            {[
-              ["Address", value.address],
-              ["Email", value.email],
-              ["Phone", value.phone],
-              ["Currency / time zone", "INR · Asia/Kolkata"],
-            ].map(([label, text]) => (
-              <div key={label}>
-                <dt className="text-caption text-muted-foreground">{label}</dt>
-                <dd className="mt-2 text-body wrap-anywhere whitespace-pre-wrap">
-                  {text || "Not entered"}
-                </dd>
+        <NativeM3Card variant={"outlined"}>
+          <NativeM3CardContent>
+            <AdminPanelHeading
+              title="Profile preview"
+              description="Identity shown on the customer menu after saving."
+            />
+            <div className="flex min-w-0 items-start gap-4">
+              <span className="grid size-16 shrink-0 place-items-center rounded-full bg-primary text-xl font-bold text-primary-foreground">
+                {value.logo ? (
+                  <Image
+                    width={64}
+                    height={64}
+                    unoptimized
+                    src={value.logo}
+                    alt="Restaurant logo"
+                    className="size-16 rounded-full object-contain"
+                  />
+                ) : (
+                  value.initials || "SG"
+                )}
+              </span>
+              <div className="min-w-0">
+                <p className="text-headline-small font-bold wrap-anywhere">
+                  {value.name || "Restaurant name"}
+                </p>
+                <p className="mt-2 text-body-medium wrap-anywhere text-muted-foreground">
+                  {value.outlet || "Outlet name"}
+                </p>
               </div>
-            ))}
-          </dl>
-          <Notice className="mt-6" tone="info">
-            The logo is optional. Uploaded images are stored in the local preview; a public URL
-            needs deployment.
-          </Notice>
-        </Surface>
+            </div>
+            <dl className="mt-6 grid gap-5">
+              {[
+                ["Address", value.address],
+                ["Email", value.email],
+                ["Phone", value.phone],
+                ["Currency / time zone", "INR · Asia/Kolkata"],
+              ].map(([label, text]) => (
+                <div key={label}>
+                  <dt className="text-body-small text-muted-foreground">{label}</dt>
+                  <dd className="mt-2 text-body-medium wrap-anywhere whitespace-pre-wrap">
+                    {text || "Not entered"}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <NativeM3Alert variant={"info"} role={"status"}>
+              <NativeM3AlertDescription>
+                The logo is optional. Uploaded images are stored in the local preview; a public URL
+                needs deployment.
+              </NativeM3AlertDescription>
+            </NativeM3Alert>
+          </NativeM3CardContent>
+        </NativeM3Card>
       )}
     >
       {(value, onChange, errors) => (
@@ -133,7 +144,7 @@ export function AdminRestaurantProfile() {
           />
           <AdminImageUpload logo onImage={(logo) => onChange({ ...value, logo })} />
           {value.logo && (
-            <Button variant="outline" onClick={() => onChange({ ...value, logo: "" })}>
+            <Button onClick={() => onChange({ ...value, logo: "" })} variant={"outline"}>
               Remove logo
             </Button>
           )}
@@ -146,10 +157,13 @@ export function AdminRestaurantProfile() {
             onChange={(welcome) => onChange({ ...value, welcome })}
             multiline
           />
-          <Notice title="Fixed preview context">
-            Currency is INR and the restaurant time zone is Asia/Kolkata. This prototype supports
-            one outlet.
-          </Notice>
+          <NativeM3Alert variant={"default"} role={"status"}>
+            <NativeM3AlertTitle>{"Fixed preview context"}</NativeM3AlertTitle>
+            <NativeM3AlertDescription>
+              Currency is INR and the restaurant time zone is Asia/Kolkata. This prototype supports
+              one outlet.
+            </NativeM3AlertDescription>
+          </NativeM3Alert>
         </>
       )}
     </AdminConfigurationEditor>
@@ -164,62 +178,64 @@ export function AdminOrderingRules() {
       description="Apply ordering controls across the shared preview. Settlement locks and Cashier visit closure remain enforced."
       preview={(value) => (
         <>
-          <Surface variant="flat">
-            <AdminPanelHeading
-              title="Visit flow"
-              description="Current configuration; no visit is created here."
-            />
-            <ol className="grid list-decimal gap-5 pl-5 text-body">
-              <li>Floor Staff confirms and activates the table visit.</li>
-              <li>
-                {value.guestCount === "ask"
-                  ? "Ask for guest count within the table’s seating limit."
-                  : "Use table seating as the proposed party-size default."}
-              </li>
-              <li>
-                {value.requireAcceptance
-                  ? "Staff accepts guest orders before preparation."
-                  : "Guest orders are accepted automatically in this preview."}{" "}
-                Kitchen owns preparation.
-              </li>
-              <li>Floor Staff picks up and serves food, then hands the final bill to Cashier.</li>
-              <li>Cashier verifies settlement and closes the visit.</li>
-            </ol>
-            <p className="mt-6 text-body wrap-anywhere whitespace-pre-wrap text-muted-foreground">
-              {value.message}
-            </p>
-          </Surface>
-          <Surface variant="flat">
-            <AdminPanelHeading title="Required safeguards" />
-            <ul className="grid gap-4">
-              {adminVisitSafeguards.map((text) => (
-                <li key={text} className="flex gap-3 text-body">
-                  <IconCheck
-                    aria-hidden="true"
-                    className="size-5 shrink-0 text-restaurant-success-ink"
-                  />
-                  {text}
+          <NativeM3Card variant={"outlined"}>
+            <NativeM3CardContent>
+              <AdminPanelHeading
+                title="Visit flow"
+                description="Current configuration; no visit is created here."
+              />
+              <ol className="grid list-decimal gap-5 pl-5 text-body-medium">
+                <li>Floor Staff confirms and activates the table visit.</li>
+                <li>
+                  {value.guestCount === "ask"
+                    ? "Ask for guest count within the table’s seating limit."
+                    : "Use table seating as the proposed party-size default."}
                 </li>
-              ))}
-            </ul>
-            <Button
-              variant="outline"
-              className="mt-5"
-              nativeButton={false}
-              render={<Link href="/admin" />}
-            >
-              Open ordering pause control
-            </Button>
-          </Surface>
+                <li>
+                  {value.requireAcceptance
+                    ? "Staff accepts guest orders before preparation."
+                    : "Guest orders are accepted automatically in this preview."}{" "}
+                  Kitchen owns preparation.
+                </li>
+                <li>Floor Staff picks up and serves food, then hands the final bill to Cashier.</li>
+                <li>Cashier verifies settlement and closes the visit.</li>
+              </ol>
+              <p className="mt-6 text-body-medium wrap-anywhere whitespace-pre-wrap text-muted-foreground">
+                {value.message}
+              </p>
+            </NativeM3CardContent>
+          </NativeM3Card>
+          <NativeM3Card variant={"outlined"}>
+            <NativeM3CardContent>
+              <AdminPanelHeading title="Required safeguards" />
+              <ul className="grid gap-4">
+                {adminVisitSafeguards.map((text) => (
+                  <li key={text} className="flex gap-3 text-body-medium">
+                    <IconCheck
+                      aria-hidden="true"
+                      className="size-5 shrink-0 text-on-secondary-container"
+                    />
+                    {text}
+                  </li>
+                ))}
+              </ul>
+              <Button nativeButton={false} render={<Link href="/admin" />} variant={"outline"}>
+                Open ordering pause control
+              </Button>
+            </NativeM3CardContent>
+          </NativeM3Card>
         </>
       )}
     >
       {(value, onChange, errors) => (
         <>
-          <Notice title="Staff activates each visit">
-            A printed QR identifies the table. Floor Staff opens the visit; guests then join its
-            ordering flow. Scanning alone never activates a table.
-          </Notice>
+          <NativeM3Alert variant={"default"} role={"status"}>
+            <NativeM3AlertTitle>{"Staff activates each visit"}</NativeM3AlertTitle>
+            <NativeM3AlertDescription>
+              A printed QR identifies the table. Floor Staff opens the visit; guests then join its
+              ordering flow. Scanning alone never activates a table.
+            </NativeM3AlertDescription>
+          </NativeM3Alert>
           <AdminSelect
             label="Guest count"
             id="setup-guestCount"
@@ -280,10 +296,12 @@ export function AdminOrderingRules() {
             error={errors.message}
             onChange={(message) => onChange({ ...value, message })}
           />
-          <Notice tone="warning">
-            Saving applies the controls to new preview actions. Existing orders and locked bills
-            retain their recorded state.
-          </Notice>
+          <NativeM3Alert variant={"tertiary"} role={"status"}>
+            <NativeM3AlertDescription>
+              Saving applies the controls to new preview actions. Existing orders and locked bills
+              retain their recorded state.
+            </NativeM3AlertDescription>
+          </NativeM3Alert>
         </>
       )}
     </AdminConfigurationEditor>
@@ -301,107 +319,110 @@ export function AdminNotificationsDevices() {
       description="Review alert preferences and station labels. These drafts do not connect hardware, request browser permissions or change another role’s station preferences."
       preview={(value) => (
         <>
-          <Surface variant="flat">
-            <AdminPanelHeading
-              title="Alert layout preview"
-              description="Samples appear only after you press the test button."
-            />
-            <AdminSelect
-              label="Sample alert"
-              value={sampleKind}
-              onChange={(kind) => {
-                setSampleKind(kind);
-                setSample("");
-              }}
-              options={[
-                { value: "newOrders", label: "Kitchen · New order" },
-                { value: "kitchenAttention", label: "Kitchen · Attention warning" },
-                { value: "counterTokens", label: "Cashier · Counter token" },
-                { value: "readyOrders", label: "Ready to serve" },
-                { value: "serviceRequests", label: "Guest service request" },
-                { value: "billHandoffs", label: "Bill handoff" },
-              ]}
-            />
-            <Button
-              variant="outline"
-              className="mt-4"
-              onClick={() =>
-                setSample(
-                  value[
-                    sampleKind as
-                      | "newOrders"
-                      | "kitchenAttention"
-                      | "counterTokens"
-                      | "readyOrders"
-                      | "serviceRequests"
-                      | "billHandoffs"
-                  ]
-                    ? "Example alert: open the matching role queue to review the record. No new activity or service request was created."
-                    : "This alert is disabled in this form.",
-                )
-              }
-            >
-              <IconBell aria-hidden="true" />
-              Show sample alert
-            </Button>
-            {sample && (
-              <Notice role="status" className="mt-4" tone="info" title="Manually opened sample">
-                {sample}
-              </Notice>
-            )}
-            <p className="mt-4 text-body text-muted-foreground">
-              Persistent red New markers remain available independently of optional alert banners or
-              sounds.
-            </p>
-            <p className="mt-3 text-body">
-              Ready reminder:{" "}
-              {/^\d+$/.test(value.reminderMinutes) && Number(value.reminderMinutes) <= 30 ? (
-                <AdminValue value={Number(value.reminderMinutes)} />
-              ) : (
-                "—"
-              )}{" "}
-              minutes
-            </p>
-          </Surface>
+          <NativeM3Card variant={"outlined"}>
+            <NativeM3CardContent>
+              <AdminPanelHeading
+                title="Alert layout preview"
+                description="Samples appear only after you press the test button."
+              />
+              <AdminSelect
+                label="Sample alert"
+                value={sampleKind}
+                onChange={(kind) => {
+                  setSampleKind(kind);
+                  setSample("");
+                }}
+                options={[
+                  { value: "newOrders", label: "Kitchen · New order" },
+                  { value: "kitchenAttention", label: "Kitchen · Attention warning" },
+                  { value: "counterTokens", label: "Cashier · Counter token" },
+                  { value: "readyOrders", label: "Ready to serve" },
+                  { value: "serviceRequests", label: "Guest service request" },
+                  { value: "billHandoffs", label: "Bill handoff" },
+                ]}
+              />
+              <Button
+                onClick={() =>
+                  setSample(
+                    value[
+                      sampleKind as
+                        | "newOrders"
+                        | "kitchenAttention"
+                        | "counterTokens"
+                        | "readyOrders"
+                        | "serviceRequests"
+                        | "billHandoffs"
+                    ]
+                      ? "Example alert: open the matching role queue to review the record. No new activity or service request was created."
+                      : "This alert is disabled in this form.",
+                  )
+                }
+                variant={"outline"}
+              >
+                <IconBell aria-hidden="true" />
+                Show sample alert
+              </Button>
+              {sample && (
+                <NativeM3Alert variant={"info"} role={"status"}>
+                  <NativeM3AlertTitle>{"Manually opened sample"}</NativeM3AlertTitle>
+                  <NativeM3AlertDescription>{sample}</NativeM3AlertDescription>
+                </NativeM3Alert>
+              )}
+              <p className="mt-4 text-body-medium text-muted-foreground">
+                Persistent red New markers remain available independently of optional alert banners
+                or sounds.
+              </p>
+              <p className="mt-3 text-body-medium">
+                Ready reminder:{" "}
+                {/^\d+$/.test(value.reminderMinutes) && Number(value.reminderMinutes) <= 30 ? (
+                  <AdminValue value={Number(value.reminderMinutes)} />
+                ) : (
+                  "—"
+                )}{" "}
+                minutes
+              </p>
+            </NativeM3CardContent>
+          </NativeM3Card>
           <AdminDevices />
-          <Surface variant="flat">
-            <AdminPanelHeading
-              title="Stations"
-              description="Preview destinations, not connected device status."
-            />
-            <ul className="divide-y divide-border">
-              {(
-                [
-                  [value.kitchenLabel, "/kitchen"],
-                  [value.floorLabel, "/floor-staff"],
-                  [value.cashierLabel, "/cashier"],
-                ] as const
-              ).map(([label, href]) => (
-                <li key={href} className="flex flex-wrap items-center justify-between gap-3 py-4">
-                  <span className="flex min-w-0 flex-1 items-center gap-2 text-body wrap-anywhere">
-                    <IconDeviceDesktop aria-hidden="true" className="size-5 shrink-0" />
-                    {label || "Station"}
-                  </span>
-                  <Button
-                    variant="outline"
-                    nativeButton={false}
-                    render={<Link href={href} target="_blank" rel="noopener noreferrer" />}
-                  >
-                    Open station
-                  </Button>
-                </li>
-              ))}
-            </ul>
-            <Badge variant="neutral">Hardware not connected</Badge>
-            <Button
-              variant="outline"
-              className="mt-4"
-              nativeButton={false}
-              render={<Link href="/cashier/settings" />}
-            >
-              Receipt printer preferences
-            </Button>
-          </Surface>
+          <NativeM3Card variant={"outlined"}>
+            <NativeM3CardContent>
+              <AdminPanelHeading
+                title="Stations"
+                description="Preview destinations, not connected device status."
+              />
+              <ul className="divide-y divide-border">
+                {(
+                  [
+                    [value.kitchenLabel, "/kitchen"],
+                    [value.floorLabel, "/floor-staff"],
+                    [value.cashierLabel, "/cashier"],
+                  ] as const
+                ).map(([label, href]) => (
+                  <li key={href} className="flex flex-wrap items-center justify-between gap-3 py-4">
+                    <span className="flex min-w-0 flex-1 items-center gap-2 text-body-medium wrap-anywhere">
+                      <IconDeviceDesktop aria-hidden="true" className="size-5 shrink-0" />
+                      {label || "Station"}
+                    </span>
+                    <Button
+                      nativeButton={false}
+                      render={<Link href={href} target="_blank" rel="noopener noreferrer" />}
+                      variant={"outline"}
+                    >
+                      Open station
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+              <Badge variant={"outline"}>Hardware not connected</Badge>
+              <Button
+                nativeButton={false}
+                render={<Link href="/cashier/settings" />}
+                variant={"outline"}
+              >
+                Receipt printer preferences
+              </Button>
+            </NativeM3CardContent>
+          </NativeM3Card>
         </>
       )}
     >
@@ -463,7 +484,6 @@ export function AdminNotificationsDevices() {
           <div>
             <Button
               type="button"
-              variant="outline"
               disabled={!value.sound || !/^\d+$/.test(value.volume) || Number(value.volume) > 100}
               onClick={async () => {
                 try {
@@ -487,16 +507,17 @@ export function AdminNotificationsDevices() {
                   );
                 }
               }}
+              variant={"outline"}
             >
               Test sound
             </Button>
             {audioMessage && (
-              <p role="status" className="mt-2 text-body text-muted-foreground">
+              <p role="status" className="mt-2 text-body-medium text-muted-foreground">
                 {audioMessage}
               </p>
             )}
           </div>
-          <h3 className="border-t border-border pt-5 text-heading font-bold">Station labels</h3>
+          <h3 className="border-t border-border pt-5 text-title-large font-bold">Station labels</h3>
           <AdminConfigurationField
             name="kitchenLabel"
             label="Kitchen station"

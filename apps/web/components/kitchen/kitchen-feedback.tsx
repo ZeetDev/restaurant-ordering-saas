@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { IconAlertCircle, IconArrowLeft, IconRefresh } from "@tabler/icons-react";
-import { Button } from "@workspace/ui/components/button";
+import { Button } from "@workspace/ui/components/m3e/button";
 import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
 
 import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
@@ -20,15 +20,14 @@ export function KitchenLoadingScreen({ preview = false }: { preview?: boolean })
       {preview && (
         <div>
           <Button
-            variant="outline"
-            size="sm"
             render={<Link href="/kitchen/design-states" />}
             nativeButton={false}
+            variant={"outline"}
           >
             <IconArrowLeft aria-hidden="true" className="size-4" />
             Back to preview screens
           </Button>
-          <p className="mt-4 text-caption text-muted-foreground">
+          <p className="mt-4 text-body-small text-muted-foreground">
             Static loading preview · Use the link above to leave this state.
           </p>
         </div>
@@ -37,31 +36,31 @@ export function KitchenLoadingScreen({ preview = false }: { preview?: boolean })
       <div className={styles.metrics}>
         {[0, 1, 2, 3].map((key) => (
           <div key={key} className={styles.metric}>
-            <Skeleton className="h-4 w-20" />
-            <Skeleton className="mt-2 h-8 w-14" />
-            <Skeleton className="mt-2 h-3 w-24" />
+            <Skeleton></Skeleton>
+            <Skeleton></Skeleton>
+            <Skeleton></Skeleton>
           </div>
         ))}
       </div>
       <div className={styles.panel}>
-        <Skeleton className="h-11 w-full" />
+        <Skeleton></Skeleton>
       </div>
       <div className={styles.recoveryGrid}>
         <div className={`${styles.panel} grid gap-5`}>
-          <Skeleton className="h-6 w-36" />
+          <Skeleton></Skeleton>
           {[0, 1, 2].map((key) => (
             <div key={key} className="grid gap-3 border-t border-border py-4">
-              <Skeleton className="h-4 w-1/2" />
-              <Skeleton className="h-4 w-3/4" />
-              <Skeleton className="h-11 w-full" />
+              <Skeleton></Skeleton>
+              <Skeleton></Skeleton>
+              <Skeleton></Skeleton>
             </div>
           ))}
         </div>
         <div className={`${styles.panel} grid gap-5`}>
-          <Skeleton className="h-6 w-32" />
-          <Skeleton className="h-4 w-full" />
-          <Skeleton className="h-4 w-3/4" />
-          <Skeleton className="h-11 w-full" />
+          <Skeleton></Skeleton>
+          <Skeleton></Skeleton>
+          <Skeleton></Skeleton>
+          <Skeleton></Skeleton>
         </div>
       </div>
     </section>
@@ -83,18 +82,18 @@ export function KitchenErrorScreen({
     >
       <IconAlertCircle
         aria-hidden="true"
-        className="size-10 text-restaurant-error-ink"
+        className="size-10 text-on-error-container"
         stroke={1.5}
       />
-      <h2 id="kitchen-error-title" className="text-title font-bold">
+      <h2 id="kitchen-error-title" className="text-headline-small font-bold">
         Something went wrong
       </h2>
-      <p className="text-body text-muted-foreground">
+      <p className="text-body-medium text-muted-foreground">
         We couldn’t display this kitchen screen. Try again to reload it. Your current preview
         tickets, menu edits, and preferences remain in the workspace while it recovers.
       </p>
       {preview && (
-        <p className="text-caption text-muted-foreground">
+        <p className="text-body-small text-muted-foreground">
           Error-state design preview · No render error has been triggered.
         </p>
       )}
@@ -109,9 +108,9 @@ export function KitchenErrorScreen({
           {preview ? "Try preview retry" : "Try again"}
         </Button>
         <Button
-          variant="outline"
           render={<Link href={preview ? "/kitchen/design-states" : "/kitchen"} />}
           nativeButton={false}
+          variant={"outline"}
         >
           <IconArrowLeft aria-hidden="true" className="size-4" />
           {preview ? "Back to preview screens" : "Back to queue"}

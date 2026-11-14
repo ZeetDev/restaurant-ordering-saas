@@ -17,9 +17,15 @@ import {
   useActivity,
   useActivityAcknowledgement,
   useActivityOpened,
-} from "@workspace/ui/components/activity";
-import { Badge } from "@workspace/ui/components/badge";
-import { Button } from "@workspace/ui/components/button";
+} from "@workspace/ui/behavior/activity";
+import { SlidingNumber } from "@workspace/ui/behavior/sliding-number";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+  AlertTitle as NativeM3AlertTitle,
+} from "@workspace/ui/components/m3e/alert";
+import { Badge } from "@workspace/ui/components/m3e/badge";
+import { Button } from "@workspace/ui/components/m3e/button";
 import {
   Dialog,
   DialogClose,
@@ -38,14 +44,12 @@ import {
   SelectValue,
 } from "@workspace/ui/components/m3e/select";
 import { Switch } from "@workspace/ui/components/m3e/switch";
-import { Notice } from "@workspace/ui/components/notice";
-import { SlidingNumber } from "@workspace/ui/components/sliding-number";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/m3e/tabs";
 
 import { filterKitchenMenu } from "@/lib/kitchen-menu";
 import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
 
-import type { KitchenMenuItem } from "@/data/static/kitchen-menu";
+import { type KitchenMenuItem } from "@/data/static/kitchen-menu";
 
 import { KitchenActivityBadge } from "./kitchen-activity";
 import { useKitchenPreview } from "./kitchen-preview-provider";
@@ -76,7 +80,7 @@ function MenuSelect({
   const id = useId();
   return (
     <div className="grid gap-2">
-      <label id={id} className="text-label">
+      <label id={id} className="text-label-large">
         {label}
       </label>
       <Select
@@ -86,8 +90,8 @@ function MenuSelect({
           if (next !== null) onChange(next);
         }}
       >
-        <SelectTrigger aria-labelledby={id} className="w-full">
-          <SelectValue />
+        <SelectTrigger aria-labelledby={id}>
+          <SelectValue></SelectValue>
         </SelectTrigger>
         <SelectContent>
           {options.map((option) => (
@@ -120,7 +124,7 @@ function MenuRow({
       <td role="cell">
         <span className={styles.itemName}>{item.name}</span>
         <span
-          className={`mt-1 block text-caption ${item.available ? "text-muted-foreground" : "text-restaurant-error-ink"}`}
+          className={`mt-1 block text-body-small ${item.available ? "text-muted-foreground" : "text-on-error-container"}`}
         >
           {when ? `Changed ${when.toLowerCase()}` : "Sample menu item"}
         </span>
@@ -136,7 +140,18 @@ function MenuRow({
       <td role="cell">
         <div className={styles.statusGroup}>
           <KitchenActivityBadge id={item.id} resource="menu" interactive />
-          <Badge variant={item.available ? "success" : "destructive"}>
+          <Badge
+            variant={((value: string) =>
+              value === "success" || value === "info" || value === "vegetarian" || value === "mild"
+                ? "secondary"
+                : value === "warning" || value === "medium"
+                  ? "tertiary"
+                  : value === "hot" || value === "nonVegetarian"
+                    ? "destructive"
+                    : value === "neutral"
+                      ? "outline"
+                      : "default")(item.available ? "success" : "destructive")}
+          >
             <span className="flex items-center gap-1">
               {item.available ? (
                 <IconCheck aria-hidden="true" className="size-3.5" />
@@ -155,8 +170,7 @@ function MenuRow({
               id={`menu-switch-${item.id}`}
               checked={item.available}
               onCheckedChange={() => onToggle(item)}
-              className={styles.availabilitySwitch}
-            />
+            ></Switch>
           </label>
         </div>
       </td>
@@ -254,15 +268,15 @@ export function KitchenAvailability() {
               </span>
             </p>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-caption text-muted-foreground">{metric.hint}</p>
+              <p className="text-body-small text-muted-foreground">{metric.hint}</p>
               <KitchenActivityBadge group={metric.group} resource="menu" />
             </div>
           </div>
         ))}
         <div className={styles.metric}>
           <p className={styles.metricLabel}>Last change</p>
-          <p className="text-heading font-bold">{menu.changes[0]?.when ?? "No changes"}</p>
-          <p className="text-caption text-muted-foreground">
+          <p className="text-title-large font-bold">{menu.changes[0]?.when ?? "No changes"}</p>
+          <p className="text-body-small text-muted-foreground">
             {menu.changes[0]?.name ?? "Sample menu"}
           </p>
         </div>
@@ -272,7 +286,7 @@ export function KitchenAvailability() {
         <div className={styles.toolbar}>
           <div className={styles.searchRow}>
             <div className="grid min-w-0 flex-[1_1_18rem] gap-2">
-              <label htmlFor={searchId} className="text-label">
+              <label htmlFor={searchId} className="text-label-large">
                 Search menu
               </label>
               <div className="relative">
@@ -286,18 +300,16 @@ export function KitchenAvailability() {
                   value={query}
                   placeholder="Search menu items…"
                   onChange={(event) => changeView(category, event.target.value)}
-                  className="px-12"
-                />
+                ></Input>
                 {query && (
                   <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    className="absolute top-0.5 right-1"
                     aria-label="Clear menu search"
                     onClick={() => {
                       changeView(category, "");
                       document.getElementById(searchId)?.focus();
                     }}
+                    variant={"ghost"}
+                    size={"icon"}
                   >
                     <IconX aria-hidden="true" className="size-4" />
                   </Button>
@@ -305,19 +317,19 @@ export function KitchenAvailability() {
               </div>
             </div>
             <Button
-              variant={soldOutOnly ? "secondary" : "outline"}
               aria-pressed={soldOutOnly}
               onClick={() => changeView(category, query, !soldOutOnly)}
+              variant={soldOutOnly ? "secondary" : "outline"}
             >
               <IconAlertCircle aria-hidden="true" className="size-4" />
               Sold out only
             </Button>
-            <Button variant="outline" onClick={openBulk}>
+            <Button onClick={openBulk} variant={"outline"}>
               <IconLayersIntersect aria-hidden="true" className="size-4" />
               Bulk actions
             </Button>
           </div>
-          <TabsList variant="tonal" aria-label="Menu categories">
+          <TabsList aria-label="Menu categories" variant={"segmented"}>
             <TabsTrigger
               value="all"
               onClick={() => {
@@ -341,7 +353,6 @@ export function KitchenAvailability() {
             ))}
           </TabsList>
         </div>
-
         <TabsContent value={category}>
           <div className={styles.menuGrid}>
             <section
@@ -350,14 +361,14 @@ export function KitchenAvailability() {
             >
               <div className="flex flex-wrap items-center justify-between gap-3 p-5">
                 <div>
-                  <h2 id="kitchen-menu-heading" className="text-heading font-bold">
+                  <h2 id="kitchen-menu-heading" className="text-title-large font-bold">
                     Menu items
                   </h2>
-                  <p className="mt-1 text-caption text-muted-foreground">
+                  <p className="mt-1 text-body-small text-muted-foreground">
                     Read-only sample prices · Availability controls only
                   </p>
                 </div>
-                <Badge variant="neutral">
+                <Badge variant={"outline"}>
                   <span aria-hidden="true">
                     <SlidingNumber value={shown.length} />
                   </span>
@@ -397,11 +408,11 @@ export function KitchenAvailability() {
               ) : (
                 <div className="grid justify-items-center gap-3 px-5 py-14 text-center">
                   <IconSearch aria-hidden="true" className="size-8 text-muted-foreground" />
-                  <h3 className="text-heading font-semibold">No menu items match</h3>
-                  <p className="text-body text-muted-foreground">
+                  <h3 className="text-title-large font-semibold">No menu items match</h3>
+                  <p className="text-body-medium text-muted-foreground">
                     Try another search or clear the category and sold-out filters.
                   </p>
-                  <Button variant="outline" onClick={() => changeView("all", "", false)}>
+                  <Button onClick={() => changeView("all", "", false)} variant={"outline"}>
                     Clear filters
                   </Button>
                 </div>
@@ -412,18 +423,18 @@ export function KitchenAvailability() {
               aria-label="Availability guidance and recent changes"
             >
               <div>
-                <h2 className="text-heading font-bold">Kitchen controls</h2>
-                <p className="mt-2 text-body text-muted-foreground">
+                <h2 className="text-title-large font-bold">Kitchen controls</h2>
+                <p className="mt-2 text-body-medium text-muted-foreground">
                   Keep availability up to date during service.
                 </p>
               </div>
-              <Notice
-                tone="warning"
-                title="A whole category sold out?"
-                icon={<IconLayersIntersect className="size-4" />}
-              >
-                Use bulk actions to update a category together.
-              </Notice>
+              <NativeM3Alert variant={"tertiary"} role={"status"}>
+                {<IconLayersIntersect className="size-4" />}
+                <NativeM3AlertTitle>{"A whole category sold out?"}</NativeM3AlertTitle>
+                <NativeM3AlertDescription>
+                  Use bulk actions to update a category together.
+                </NativeM3AlertDescription>
+              </NativeM3Alert>
               <section aria-labelledby="menu-recent-changes">
                 <h3
                   id="menu-recent-changes"
@@ -444,13 +455,13 @@ export function KitchenAvailability() {
                         <ActivityRecord ids={[`menu:${change.itemId}`]}>
                           <div className="flex items-start justify-between gap-3">
                             <p className="text-sm font-semibold wrap-anywhere">{change.name}</p>
-                            <span className="shrink-0 text-caption text-muted-foreground">
+                            <span className="shrink-0 text-body-small text-muted-foreground">
                               {change.when}
                             </span>
                           </div>
                           <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                             <p
-                              className={`text-caption ${change.available ? "text-restaurant-success-ink" : "text-restaurant-error-ink"}`}
+                              className={`text-body-small ${change.available ? "text-on-secondary-container" : "text-on-error-container"}`}
                             >
                               {change.available ? "Available" : "Sold out"}
                             </p>
@@ -461,14 +472,14 @@ export function KitchenAvailability() {
                     ))}
                 </ul>
               </section>
-              <Notice
-                tone="neutral"
-                title="Existing tickets stay unchanged"
-                icon={<IconInfoCircle className="size-4" />}
-              >
-                This separate sample menu controls future ordering availability only. Accepted
-                tickets retain their items.
-              </Notice>
+              <NativeM3Alert variant={"default"} role={"status"}>
+                {<IconInfoCircle className="size-4" />}
+                <NativeM3AlertTitle>{"Existing tickets stay unchanged"}</NativeM3AlertTitle>
+                <NativeM3AlertDescription>
+                  This separate sample menu controls future ordering availability only. Accepted
+                  tickets retain their items.
+                </NativeM3AlertDescription>
+              </NativeM3Alert>
             </aside>
           </div>
         </TabsContent>
@@ -482,23 +493,23 @@ export function KitchenAvailability() {
         className="outline-none"
       >
         {feedback && (
-          <Notice tone="success" icon={<IconCheck className="size-4" />}>
-            {feedback}
-          </Notice>
+          <NativeM3Alert variant={"default"} role={"status"}>
+            {<IconCheck className="size-4" />}
+            <NativeM3AlertDescription>{feedback}</NativeM3AlertDescription>
+          </NativeM3Alert>
         )}
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-3 text-caption text-muted-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-3 text-body-small text-muted-foreground">
         <p>
           Design preview · Availability changes affect all restaurant role previews in this browser.
         </p>
         <Button
-          variant="ghost"
-          size="sm"
           onClick={() => {
             if (resetMenu()) return;
             changeView("all", "", false);
             setFeedback("Sample menu restored. Existing tickets are unchanged.");
           }}
+          variant={"ghost"}
         >
           <IconRefresh aria-hidden="true" className="size-4" />
           Reset sample menu
@@ -532,20 +543,19 @@ export function KitchenAvailability() {
             options={availabilityOptions}
             onChange={setBulkAction}
           />
-          <Notice
-            tone={bulkAction === "sold-out" ? "warning" : "neutral"}
-            icon={<IconInfoCircle className="size-4" />}
-          >
-            <span aria-hidden="true">
-              <SlidingNumber value={bulkChanges.length} />
-            </span>
-            <span className="sr-only">{bulkChanges.length}</span> of {bulkTargets.length} items will
-            change. This includes items hidden by search and filters.
-          </Notice>
+          <NativeM3Alert variant={"default"} role={"status"}>
+            {<IconInfoCircle className="size-4" />}
+            <NativeM3AlertDescription>
+              <span aria-hidden="true">
+                <SlidingNumber value={bulkChanges.length} />
+              </span>
+              <span className="sr-only">{bulkChanges.length}</span> of {bulkTargets.length} items
+              will change. This includes items hidden by search and filters.
+            </NativeM3AlertDescription>
+          </NativeM3Alert>
           <DialogFooter>
-            <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
+            <DialogClose render={<Button variant={"outline"}></Button>}>Cancel</DialogClose>
             <Button
-              variant={bulkAction === "sold-out" ? "destructive" : "default"}
               disabled={!bulkChanges.length}
               onClick={() => {
                 bulkSubmitted.current = true;
@@ -560,6 +570,7 @@ export function KitchenAvailability() {
                 );
                 setBulkOpen(false);
               }}
+              variant={bulkAction === "sold-out" ? "destructive" : "default"}
             >
               Confirm update
             </Button>

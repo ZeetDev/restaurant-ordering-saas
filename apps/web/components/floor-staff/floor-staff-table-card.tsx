@@ -1,14 +1,15 @@
 "use client";
 
+import { type MouseEventHandler } from "react";
+
 import { IconArrowRight } from "@tabler/icons-react";
-import { useActivity } from "@workspace/ui/components/activity";
-import { Badge } from "@workspace/ui/components/badge";
-import { buttonVariants } from "@workspace/ui/components/button";
-import type { MouseEventHandler } from "react";
+import { useActivity } from "@workspace/ui/behavior/activity";
+import { Badge } from "@workspace/ui/components/m3e/badge";
+import { Item as NativeM3Item } from "@workspace/ui/components/m3e/item";
 
 import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
 
-import type { FloorTable } from "@/data/static/floor-staff-dashboard";
+import { type FloorTable } from "@/data/static/floor-staff-dashboard";
 
 import { FloorActivityBadge } from "./floor-staff-activity";
 import { FloorCount, formatFloorMoney } from "./floor-staff-service-shared";
@@ -37,15 +38,13 @@ export function FloorStaffTableCard({
   const { unseen } = useActivity();
   const hasNew = unseen.some((event) => event.groups.includes(`table:${table.number}`));
   const label = `Open Table ${table.number}, ${status}${hasNew ? ", new activity" : ""}`;
-  const className =
-    "group flex size-full min-w-0 flex-col overflow-hidden rounded-card border border-border bg-card text-left font-normal text-card-foreground outline-none hover:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
   const content = (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4 sm:px-5 sm:pt-5">
         <div className="min-w-0">
           <h3 className="flex flex-wrap items-center gap-2 text-lg font-bold tracking-tight">
             Table {table.number}
-            <FloorActivityBadge group={`table:${table.number}`} />
+            <FloorActivityBadge group={`table:${table.number}`}></FloorActivityBadge>
           </h3>
           <p className="flex flex-wrap items-center gap-x-1.5 text-xs/5 text-muted-foreground">
             <span>Floor A</span>
@@ -56,7 +55,18 @@ export function FloorStaffTableCard({
             </span>
           </p>
         </div>
-        <Badge variant={tone}>
+        <Badge
+          variant={((value: string) =>
+            value === "success" || value === "info" || value === "vegetarian" || value === "mild"
+              ? "secondary"
+              : value === "warning" || value === "medium"
+                ? "tertiary"
+                : value === "hot" || value === "nonVegetarian"
+                  ? "destructive"
+                  : value === "neutral"
+                    ? "outline"
+                    : "default")(tone)}
+        >
           <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
           {status}
         </Badge>
@@ -107,13 +117,7 @@ export function FloorStaffTableCard({
         ) : (
           <span className="text-sm text-muted-foreground">Ready for guests</span>
         )}
-        <span
-          className={buttonVariants({
-            variant: "link",
-            size: "sm",
-            className: "px-0 group-hover:underline",
-          })}
-        >
+        <span>
           {table.visitId ? "View visit" : "Start a visit"}
           <IconArrowRight aria-hidden="true" className="size-4" />
         </span>
@@ -122,16 +126,12 @@ export function FloorStaffTableCard({
   );
 
   if (href) {
-    return (
-      <Link href={href} className={className} aria-label={label}>
-        {content}
-      </Link>
-    );
+    return <NativeM3Item render={<Link href={href} aria-label={label} />}>{content}</NativeM3Item>;
   }
 
   return (
-    <button type="button" className={className} onClick={onClick} aria-label={label}>
+    <NativeM3Item render={<button type="button" onClick={onClick} aria-label={label} />}>
       {content}
-    </button>
+    </NativeM3Item>
   );
 }

@@ -19,9 +19,17 @@ import {
   IconUsers,
   IconX,
 } from "@tabler/icons-react";
-import { ActivityRecord } from "@workspace/ui/components/activity";
-import { Badge } from "@workspace/ui/components/badge";
-import { Button } from "@workspace/ui/components/button";
+import { ActivityRecord } from "@workspace/ui/behavior/activity";
+import { QuantityControl } from "@workspace/ui/behavior/quantity-control";
+import { TextareaField } from "@workspace/ui/behavior/textarea-field";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+  AlertTitle as NativeM3AlertTitle,
+} from "@workspace/ui/components/m3e/alert";
+import { Badge } from "@workspace/ui/components/m3e/badge";
+import { Button } from "@workspace/ui/components/m3e/button";
+import { Checkbox as NativeM3Checkbox } from "@workspace/ui/components/m3e/checkbox";
 import {
   Collapsible,
   CollapsibleContent,
@@ -40,10 +48,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/m3e/select";
-import { Notice } from "@workspace/ui/components/notice";
-import { QuantityControl } from "@workspace/ui/components/quantity-control";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
-import { TextareaField } from "@workspace/ui/components/textarea-field";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/m3e/tabs";
 
 import {
   floorManualOrderLimits,
@@ -55,7 +60,7 @@ import { orderPricing, orderTaxLabel } from "@/lib/order-pricing";
 
 import Link from "@/components/service/operation-navigation";
 
-import type { FloorOrder } from "@/data/static/floor-staff-dashboard";
+import { type FloorOrder } from "@/data/static/floor-staff-dashboard";
 
 import { FloorActivityBadge } from "./floor-staff-activity";
 import styles from "./floor-staff-manual-order.module.css";
@@ -195,13 +200,13 @@ export function FloorStaffManualOrder() {
               <IconChecks aria-hidden="true" className="size-7" />
             </span>
             <div className="flex flex-wrap items-center justify-center gap-2">
-              <Badge variant="info" size="lg">
+              <Badge variant={"secondary"}>
                 <IconChecks aria-hidden="true" />
                 Accepted
               </Badge>
-              <FloorActivityBadge id={`order:${submission.id}`} interactive />
+              <FloorActivityBadge id={`order:${submission.id}`} interactive></FloorActivityBadge>
             </div>
-            <h2 className="mt-4 text-title font-bold">Preview order accepted</h2>
+            <h2 className="mt-4 text-headline-small font-bold">Preview order accepted</h2>
             <p className="mt-2 text-sm/6 text-muted-foreground">
               Order #{submission.id} for Table {submission.table} is ready for kitchen preparation
               in this preview.
@@ -233,7 +238,7 @@ export function FloorStaffManualOrder() {
                 View table
                 <IconArrowRight aria-hidden="true" />
               </Button>
-              <Button variant="outline" onClick={() => setSubmission(null)}>
+              <Button onClick={() => setSubmission(null)} variant={"outline"}>
                 Start another order
                 <IconPlus aria-hidden="true" />
               </Button>
@@ -243,13 +248,8 @@ export function FloorStaffManualOrder() {
       ) : (
         <>
           <section className={styles.tableContext} aria-label="Choose a table visit">
-            <Field className={styles.tableField}>
-              <FieldLabel
-                htmlFor="manual-order-table"
-                className="text-xs font-semibold text-muted-foreground"
-              >
-                Ordering for
-              </FieldLabel>
+            <Field>
+              <FieldLabel htmlFor="manual-order-table">Ordering for</FieldLabel>
               <Select
                 items={tableOptions}
                 value={manualOrderTable === null ? null : String(manualOrderTable)}
@@ -259,12 +259,8 @@ export function FloorStaffManualOrder() {
                   setError("");
                 }}
               >
-                <SelectTrigger
-                  id="manual-order-table"
-                  aria-describedby="manual-table-help"
-                  className="w-full bg-card font-semibold"
-                >
-                  <SelectValue placeholder="Choose a table" />
+                <SelectTrigger id="manual-order-table" aria-describedby="manual-table-help">
+                  <SelectValue placeholder="Choose a table"></SelectValue>
                 </SelectTrigger>
                 <SelectContent align="start" alignItemWithTrigger={false}>
                   <SelectGroup>
@@ -284,7 +280,7 @@ export function FloorStaffManualOrder() {
                   </SelectGroup>
                   {tableOptions.some((entry) => !entry.available) && (
                     <>
-                      <SelectSeparator />
+                      <SelectSeparator></SelectSeparator>
                       <SelectGroup>
                         <SelectLabel>Unavailable for ordering</SelectLabel>
                         {tableOptions
@@ -321,7 +317,21 @@ export function FloorStaffManualOrder() {
             </div>
             {table?.visitId && (
               <div className={styles.tableStatus}>
-                <Badge variant={canOrder ? "success" : "warning"} size="lg">
+                <Badge
+                  variant={((value: string) =>
+                    value === "success" ||
+                    value === "info" ||
+                    value === "vegetarian" ||
+                    value === "mild"
+                      ? "secondary"
+                      : value === "warning" || value === "medium"
+                        ? "tertiary"
+                        : value === "hot" || value === "nonVegetarian"
+                          ? "destructive"
+                          : value === "neutral"
+                            ? "outline"
+                            : "default")(canOrder ? "success" : "warning")}
+                >
                   {canOrder ? <IconChecks aria-hidden="true" /> : <IconLock aria-hidden="true" />}
                   {canOrder ? "Active visit" : "Ordering locked"}
                 </Badge>
@@ -329,34 +339,37 @@ export function FloorStaffManualOrder() {
             )}
           </section>
           {table && !canOrder && (
-            <Notice
-              tone="warning"
-              icon={<IconLock aria-hidden="true" className="size-4" />}
-              title="This table cannot receive orders"
-            >
-              {!table.visitId
-                ? "Open a table visit from Floor Service first."
-                : orderingPaused
-                  ? "Kitchen has paused new food orders. Your draft is preserved."
-                  : "Cashier is settling this visit. Your draft is preserved; new food orders are locked."}
-              <Link href={`/floor-staff/tables/${table.number}`} className={styles.contextLink}>
-                View table
-                <IconArrowRight aria-hidden="true" className="size-4" />
-              </Link>
-            </Notice>
+            <NativeM3Alert variant={"tertiary"} role={"status"}>
+              {<IconLock aria-hidden="true" className="size-4" />}
+              <NativeM3AlertTitle>{"This table cannot receive orders"}</NativeM3AlertTitle>
+              <NativeM3AlertDescription>
+                {!table.visitId
+                  ? "Open a table visit from Floor Service first."
+                  : orderingPaused
+                    ? "Kitchen has paused new food orders. Your draft is preserved."
+                    : "Cashier is settling this visit. Your draft is preserved; new food orders are locked."}
+                <Link href={`/floor-staff/tables/${table.number}`} className={styles.contextLink}>
+                  View table
+                  <IconArrowRight aria-hidden="true" className="size-4" />
+                </Link>
+              </NativeM3AlertDescription>
+            </NativeM3Alert>
           )}
           {!tables.some((entry) => entry.visitId && entry.bill === "open") && (
-            <Notice tone="info" title="No tables are taking orders">
-              Open an active visit from Floor Service before creating an order.
-              <Link href="/floor-staff" className={styles.contextLink}>
-                Go to Floor Service
-                <IconArrowRight aria-hidden="true" className="size-4" />
-              </Link>
-            </Notice>
+            <NativeM3Alert variant={"info"} role={"status"}>
+              <NativeM3AlertTitle>{"No tables are taking orders"}</NativeM3AlertTitle>
+              <NativeM3AlertDescription>
+                Open an active visit from Floor Service before creating an order.
+                <Link href="/floor-staff" className={styles.contextLink}>
+                  Go to Floor Service
+                  <IconArrowRight aria-hidden="true" className="size-4" />
+                </Link>
+              </NativeM3AlertDescription>
+            </NativeM3Alert>
           )}
           <div className={styles.layout}>
             <section className="min-w-0" aria-label="Restaurant menu">
-              <Tabs value={category} onValueChange={setCategory} className="gap-5">
+              <Tabs value={category} onValueChange={setCategory}>
                 <div className={styles.menuToolbar}>
                   <div className="relative">
                     <label htmlFor="manual-menu-search" className="sr-only">
@@ -372,21 +385,19 @@ export function FloorStaffManualOrder() {
                       placeholder="Search dishes or ingredients"
                       value={search}
                       onChange={(event) => setSearch(event.target.value)}
-                      className="pr-12 pl-11 [&::-webkit-search-cancel-button]:appearance-none"
-                    />
+                    ></Input>
                     {search && (
                       <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        className="absolute top-1/2 right-1 -translate-y-1/2"
                         aria-label="Clear menu search"
                         onClick={() => setSearch("")}
+                        variant={"ghost"}
+                        size={"icon"}
                       >
                         <IconX aria-hidden="true" />
                       </Button>
                     )}
                   </div>
-                  <TabsList variant="tonal" size="sm" aria-label="Menu categories">
+                  <TabsList aria-label="Menu categories" variant={"segmented"}>
                     {floorMenuCategories.map((entry) => (
                       <TabsTrigger key={entry.id} value={entry.id}>
                         {entry.label}
@@ -395,7 +406,7 @@ export function FloorStaffManualOrder() {
                   </TabsList>
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-heading font-bold">
+                  <h2 className="text-title-large font-bold">
                     {category === "all"
                       ? "Browse the menu"
                       : floorMenuCategories.find((entry) => entry.id === category)?.label}
@@ -431,7 +442,7 @@ export function FloorStaffManualOrder() {
                                     <div className="flex flex-wrap items-center gap-2">
                                       <h3 className="text-base font-semibold">{item.name}</h3>
                                       {!item.available && (
-                                        <Badge variant="warning">
+                                        <Badge variant={"tertiary"}>
                                           <IconInfoCircle aria-hidden="true" />
                                           Sold out
                                         </Badge>
@@ -442,15 +453,41 @@ export function FloorStaffManualOrder() {
                                     </p>
                                     <div className="mt-2 flex flex-wrap items-center gap-1.5">
                                       <Badge
-                                        variant={
+                                        variant={((value: string) =>
+                                          value === "success" ||
+                                          value === "info" ||
+                                          value === "vegetarian" ||
+                                          value === "mild"
+                                            ? "secondary"
+                                            : value === "warning" || value === "medium"
+                                              ? "tertiary"
+                                              : value === "hot" || value === "nonVegetarian"
+                                                ? "destructive"
+                                                : value === "neutral"
+                                                  ? "outline"
+                                                  : "default")(
                                           item.dietaryLabel === "Vegetarian"
                                             ? "vegetarian"
-                                            : "nonVegetarian"
-                                        }
+                                            : "nonVegetarian",
+                                        )}
                                       >
                                         {item.dietaryLabel}
                                       </Badge>
-                                      <Badge variant={spiceBadgeVariants[item.spiceLabel]}>
+                                      <Badge
+                                        variant={((value: string) =>
+                                          value === "success" ||
+                                          value === "info" ||
+                                          value === "vegetarian" ||
+                                          value === "mild"
+                                            ? "secondary"
+                                            : value === "warning" || value === "medium"
+                                              ? "tertiary"
+                                              : value === "hot" || value === "nonVegetarian"
+                                                ? "destructive"
+                                                : value === "neutral"
+                                                  ? "outline"
+                                                  : "default")(spiceBadgeVariants[item.spiceLabel])}
+                                      >
                                         {item.spiceLabel}
                                       </Badge>
                                     </div>
@@ -467,10 +504,10 @@ export function FloorStaffManualOrder() {
                                       </span>
                                     ) : (
                                       <Button
-                                        variant="outline"
                                         disabled={!canOrder || !item.available}
                                         aria-label={`Add ${item.name}`}
                                         onClick={() => changeQuantity(item.id, 1)}
+                                        variant={"outline"}
                                       >
                                         <IconPlus aria-hidden="true" />
                                         {item.available ? "Add" : "Sold out"}
@@ -493,12 +530,11 @@ export function FloorStaffManualOrder() {
                             Try another name or browse all items.
                           </p>
                           <Button
-                            variant="outline"
-                            className="mt-5"
                             onClick={() => {
                               setSearch("");
                               setCategory("all");
                             }}
+                            variant={"outline"}
                           >
                             Reset menu filters
                           </Button>
@@ -514,14 +550,14 @@ export function FloorStaffManualOrder() {
               className={styles.summary}
               aria-labelledby="manual-order-summary-title"
             >
-              <ScrollArea className={styles.summaryScroll}>
+              <ScrollArea>
                 <div className={styles.summaryHeader}>
                   <div>
                     <h2
                       ref={summaryRef}
                       tabIndex={-1}
                       id="manual-order-summary-title"
-                      className="text-heading font-bold"
+                      className="text-title-large font-bold"
                     >
                       {reviewing ? "Review order" : "Your order"}
                     </h2>
@@ -565,7 +601,7 @@ export function FloorStaffManualOrder() {
                             </span>
                           </div>
                           {!line.item.available && (
-                            <p className="mt-2 text-sm text-restaurant-warning-ink">
+                            <p className="mt-2 text-sm text-on-tertiary-container">
                               Sold out. Remove before sending.
                             </p>
                           )}
@@ -599,13 +635,12 @@ export function FloorStaffManualOrder() {
                                       ? floorManualOrderLimits.quantity
                                       : line.quantity
                                   }
-                                  size="sm"
-                                />
+                                ></QuantityControl>
                                 <Button
-                                  variant="ghost"
-                                  size="icon-sm"
                                   aria-label={`Remove ${line.item.name} from order`}
                                   onClick={() => changeQuantity(line.itemId, 0)}
+                                  variant={"ghost"}
+                                  size={"icon"}
                                 >
                                   <IconTrash aria-hidden="true" />
                                 </Button>
@@ -621,20 +656,18 @@ export function FloorStaffManualOrder() {
                                       key={option.id}
                                       className="flex min-h-12 items-center gap-3 py-2 text-sm"
                                     >
-                                      <input
-                                        type="checkbox"
-                                        className="size-5 accent-primary"
+                                      <NativeM3Checkbox
                                         checked={
                                           line.item.optionSelections?.[group.id]?.includes(
                                             option.id,
                                           ) ?? false
                                         }
-                                        onChange={(event) => {
+                                        onCheckedChange={(checked) => {
                                           const selections = line.item.optionSelections ?? {};
                                           const ids = selections[group.id] ?? [];
                                           const next = {
                                             ...selections,
-                                            [group.id]: event.target.checked
+                                            [group.id]: checked
                                               ? group.max === 1
                                                 ? [option.id]
                                                 : [...ids, option.id]
@@ -673,16 +706,8 @@ export function FloorStaffManualOrder() {
                                   ))}
                                 </fieldset>
                               ))}
-                              <Collapsible className={styles.itemNote}>
-                                <CollapsibleTrigger
-                                  render={
-                                    <Button
-                                      variant="ghost"
-                                      size="sm"
-                                      className={styles.noteTrigger}
-                                    />
-                                  }
-                                >
+                              <Collapsible>
+                                <CollapsibleTrigger render={<Button variant={"ghost"}></Button>}>
                                   <IconPlus aria-hidden="true" />
                                   {line.note ? "Edit kitchen note" : "Add kitchen note"}
                                   <IconChevronDown
@@ -690,14 +715,13 @@ export function FloorStaffManualOrder() {
                                     className={styles.noteChevron}
                                   />
                                 </CollapsibleTrigger>
-                                <CollapsibleContent className="pt-2">
+                                <CollapsibleContent>
                                   <TextareaField
                                     label={`Note for ${line.item.name}`}
                                     optional
                                     value={line.note}
                                     maxLength={floorManualOrderLimits.itemNote}
                                     rows={2}
-                                    className="min-h-20"
                                     placeholder="For example, no onion"
                                     onChange={(event) =>
                                       updateDraft({
@@ -708,7 +732,7 @@ export function FloorStaffManualOrder() {
                                         ),
                                       })
                                     }
-                                  />
+                                  ></TextareaField>
                                 </CollapsibleContent>
                               </Collapsible>
                             </>
@@ -733,10 +757,9 @@ export function FloorStaffManualOrder() {
                           value={draft.note}
                           maxLength={floorManualOrderLimits.orderNote}
                           rows={2}
-                          className="min-h-20"
                           placeholder="Anything the kitchen should know?"
                           onChange={(event) => updateDraft({ note: event.target.value })}
-                        />
+                        ></TextareaField>
                       )}
                       <dl className="space-y-2 px-5 py-4 text-sm">
                         <div className="flex justify-between">
@@ -773,14 +796,14 @@ export function FloorStaffManualOrder() {
                             <FloorCount value={quantity} /> {quantity === 1 ? "item" : "items"}
                           </p>
                         </div>
-                        <span className="text-title font-bold">
+                        <span className="text-headline-small font-bold">
                           <FloorMoney value={total} />
                         </span>
                       </div>
                       {error && (
-                        <Notice tone="error" role="alert">
-                          {error}
-                        </Notice>
+                        <NativeM3Alert variant={"destructive"} role={"alert"}>
+                          <NativeM3AlertDescription>{error}</NativeM3AlertDescription>
+                        </NativeM3Alert>
                       )}
                       {!canOrder && (
                         <p className="text-sm/6 text-muted-foreground">
@@ -793,7 +816,6 @@ export function FloorStaffManualOrder() {
                         </p>
                       )}
                       <Button
-                        className="w-full"
                         disabled={!canOrder || (reviewing && !online)}
                         onClick={reviewing ? sendOrder : reviewOrder}
                       >
@@ -807,12 +829,11 @@ export function FloorStaffManualOrder() {
                       </Button>
                       {reviewing && (
                         <Button
-                          variant="ghost"
-                          className="w-full"
                           onClick={() => {
                             setReviewing(false);
                             setError("");
                           }}
+                          variant={"ghost"}
                         >
                           <IconArrowLeft aria-hidden="true" />
                           Edit order
@@ -837,9 +858,9 @@ export function FloorStaffManualOrder() {
                         : "Choose an active table, then add dishes from the menu."}
                     </p>
                     {error && (
-                      <Notice tone="error" role="alert">
-                        {error}
-                      </Notice>
+                      <NativeM3Alert variant={"destructive"} role={"alert"}>
+                        <NativeM3AlertDescription>{error}</NativeM3AlertDescription>
+                      </NativeM3Alert>
                     )}
                   </div>
                 )}
@@ -847,23 +868,22 @@ export function FloorStaffManualOrder() {
             </aside>
           </div>
           {quantity > 0 && (
-            <a
-              href="#manual-order-summary"
-              className={styles.mobileOrder}
-              onClick={() => summaryRef.current?.focus({ preventScroll: true })}
-            >
-              <span className="flex items-center gap-2">
+            <div className={styles.mobileOrder}>
+              <Button
+                nativeButton={false}
+                render={
+                  <a
+                    href="#manual-order-summary"
+                    onClick={() => summaryRef.current?.focus({ preventScroll: true })}
+                  />
+                }
+              >
                 <IconShoppingBag aria-hidden="true" className="size-5" />
-                View order{" "}
-                <span className="text-sm opacity-80">
-                  (<FloorCount value={quantity} />)
-                </span>
-              </span>
-              <span className="flex items-center gap-3">
+                View order (<FloorCount value={quantity} />) ·
                 <FloorMoney value={total} />
                 <IconArrowRight aria-hidden="true" className="size-5" />
-              </span>
-            </a>
+              </Button>
+            </div>
           )}
         </>
       )}

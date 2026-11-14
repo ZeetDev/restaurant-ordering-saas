@@ -1,6 +1,6 @@
 "use client";
 
-import type { BusinessProfile } from "@/lib/business-setup";
+import { type BusinessProfile } from "@/lib/business-setup";
 
 import { AdminSelect } from "@/components/admin/admin-ui";
 
@@ -24,7 +24,7 @@ export function BusinessProfileFields({
   return (
     <div className="grid gap-8">
       <section className="grid gap-5" aria-labelledby="business-location-title">
-        <h2 id="business-location-title" className="text-heading font-bold">
+        <h2 id="business-location-title" className="text-title-large font-bold">
           Where you do business
         </h2>
         <SignupLocationFields
@@ -36,7 +36,7 @@ export function BusinessProfileFields({
           currencyLocked={currencyLocked}
         />
         {currencyLocked && (
-          <p className="text-caption text-muted-foreground">
+          <p className="text-body-small text-muted-foreground">
             Your currency is fixed while your menu has saved prices. Remove those items before
             choosing another currency.
           </p>
@@ -46,7 +46,7 @@ export function BusinessProfileFields({
         className="grid gap-5 border-t border-border pt-8"
         aria-labelledby="business-identity-title"
       >
-        <h2 id="business-identity-title" className="text-heading font-bold">
+        <h2 id="business-identity-title" className="text-title-large font-bold">
           Your business
         </h2>
         <div>
@@ -62,7 +62,7 @@ export function BusinessProfileFields({
           {errors.businessType && (
             <p
               id="setup-businessType-error"
-              className="mt-2 text-caption text-restaurant-error-ink"
+              className="mt-2 text-body-small text-on-error-container"
             >
               {errors.businessType}
             </p>
@@ -104,7 +104,7 @@ export function BusinessProfileFields({
         className="grid gap-5 border-t border-border pt-8"
         aria-labelledby="business-contact-title"
       >
-        <h2 id="business-contact-title" className="text-heading font-bold">
+        <h2 id="business-contact-title" className="text-title-large font-bold">
           How to find and contact you
         </h2>
         <div className="grid gap-5 sm:grid-cols-2">

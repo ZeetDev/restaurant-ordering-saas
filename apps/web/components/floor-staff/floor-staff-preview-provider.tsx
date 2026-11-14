@@ -2,7 +2,7 @@
 
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from "react";
 
-import { ActivityProvider } from "@workspace/ui/components/activity";
+import { ActivityProvider } from "@workspace/ui/behavior/activity";
 
 import { type BillHandoffIssue, billHandoffIssue } from "@/lib/floor-bill-handoff";
 import {
@@ -14,12 +14,15 @@ import { floorStaffActivity } from "@/lib/floor-staff-activity";
 import { billableOrderTotal } from "@/lib/order-pricing";
 import { previewCustomerMenu } from "@/lib/restaurant-kitchen";
 import { restaurantPreview } from "@/lib/restaurant-preview";
-import type { PreviewCommand } from "@/lib/restaurant-preview-model";
+import { type PreviewCommand } from "@/lib/restaurant-preview-model";
 import { serviceAccess } from "@/lib/service-workspace";
-import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
-import { useFloorPreviewDraft, useFloorPreviewRows } from "@/lib/use-restaurant-preview";
+import {
+  useFloorPreviewDraft,
+  useFloorPreviewRows,
+  useRestaurantPreview,
+} from "@/lib/use-restaurant-preview";
 
-import type { AdminBillingSettings } from "@/data/static/admin-records";
+import { type AdminBillingSettings } from "@/data/static/admin-records";
 import {
   type FloorOrder,
   type FloorRequest,
@@ -29,7 +32,7 @@ import {
   type FloorHistoryRecord,
   floorHistoryReferenceDate,
 } from "@/data/static/floor-staff-history";
-import type { FloorMenuItem } from "@/data/static/floor-staff-menu";
+import { type FloorMenuItem } from "@/data/static/floor-staff-menu";
 import {
   type FloorRequestDraft,
   floorRequestMessageLimit,

@@ -4,7 +4,13 @@ import { useState } from "react";
 import Link from "next/link";
 
 import { IconAlertCircle } from "@tabler/icons-react";
-import { Button } from "@workspace/ui/components/button";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+} from "@workspace/ui/components/m3e/alert";
+import { Badge as NativeM3Badge } from "@workspace/ui/components/m3e/badge";
+import { Button } from "@workspace/ui/components/m3e/button";
+import { Checkbox as NativeM3Checkbox } from "@workspace/ui/components/m3e/checkbox";
 import {
   Dialog,
   DialogClose,
@@ -14,8 +20,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/m3e/dialog";
-import { Notice } from "@workspace/ui/components/notice";
-import { StatusBadge } from "@workspace/ui/components/status-badge";
 
 import { restaurantPreview } from "@/lib/restaurant-preview";
 import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
@@ -66,7 +70,7 @@ export function CashierPendingCheckouts() {
 
   return (
     <section className={styles.section} aria-labelledby="pending-checkouts-heading">
-      <h2 id="pending-checkouts-heading" className="text-heading font-bold">
+      <h2 id="pending-checkouts-heading" className="text-title-large font-bold">
         Unfinished guest checkouts
       </h2>
       <p className="mt-2 text-sm/6 text-muted-foreground">
@@ -82,7 +86,7 @@ export function CashierPendingCheckouts() {
             <li key={checkoutId} className="py-5 first:pt-0 last:pb-0">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="min-w-0">
-                  <h3 className="text-label font-semibold">
+                  <h3 className="text-label-large font-semibold">
                     {table ? (
                       <>
                         Table <CashierValue value={table.number} />
@@ -98,13 +102,26 @@ export function CashierPendingCheckouts() {
                 </div>
                 <div className="grid justify-items-end gap-2">
                   {checkout && (
-                    <strong className="text-heading tabular-nums">
+                    <strong className="text-title-large tabular-nums">
                       <CashierValue value={checkout.total} money />
                     </strong>
                   )}
-                  <StatusBadge tone={paid ? "success" : "warning"}>
+                  <NativeM3Badge
+                    variant={
+                      (
+                        {
+                          neutral: "outline",
+                          brand: "default",
+                          info: "secondary",
+                          success: "secondary",
+                          warning: "tertiary",
+                          error: "destructive",
+                        } as const
+                      )[paid ? "success" : "warning"]
+                    }
+                  >
                     {paid ? "Paid · Order not sent" : "Payment needs verification"}
-                  </StatusBadge>
+                  </NativeM3Badge>
                 </div>
               </div>
               <p className="mt-3 text-sm break-all text-muted-foreground">
@@ -123,10 +140,10 @@ export function CashierPendingCheckouts() {
               <div className="mt-4 flex flex-wrap gap-3">
                 {table?.number === 7 ? (
                   <Button
-                    variant="outline"
                     nativeButton={false}
                     render={<Link href="/r/spice-garden/payment" />}
                     disabled={!active}
+                    variant={"outline"}
                   >
                     Resume guest checkout
                   </Button>
@@ -137,13 +154,13 @@ export function CashierPendingCheckouts() {
                 )}
                 {!paid && (
                   <Button
-                    variant="outline"
                     disabled={!active}
                     onClick={() => {
                       setSelection({ checkoutId, visitId });
                       setVerified(false);
                       setError("");
                     }}
+                    variant={"outline"}
                   >
                     Review unpaid checkout
                   </Button>
@@ -172,17 +189,18 @@ export function CashierPendingCheckouts() {
             </DialogDescription>
           </DialogHeader>
           {selectedPaid ? (
-            <Notice tone="warning" icon={<IconAlertCircle className="size-4" />}>
-              Payment was confirmed while this review was open. Resume the paid checkout and send
-              its order instead.
-            </Notice>
+            <NativeM3Alert variant={"tertiary"} role={"status"}>
+              {<IconAlertCircle className="size-4" />}
+              <NativeM3AlertDescription>
+                Payment was confirmed while this review was open. Resume the paid checkout and send
+                its order instead.
+              </NativeM3AlertDescription>
+            </NativeM3Alert>
           ) : (
             <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-semibold">
-              <input
-                type="checkbox"
+              <NativeM3Checkbox
                 checked={verified}
-                onChange={(event) => setVerified(event.target.checked)}
-                className="size-5 shrink-0 accent-primary"
+                onCheckedChange={(checked) => setVerified(checked)}
               />
               I verified no payment was received
             </label>
@@ -193,7 +211,7 @@ export function CashierPendingCheckouts() {
             </p>
           )}
           <DialogFooter>
-            <DialogClose render={<Button variant="outline" />}>Keep checkout</DialogClose>
+            <DialogClose render={<Button variant={"outline"}></Button>}>Keep checkout</DialogClose>
             <Button disabled={!verified || selectedPaid || !active} onClick={resolveCheckout}>
               Clear unpaid checkout
             </Button>

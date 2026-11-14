@@ -3,16 +3,22 @@
 import { useEffect, useState } from "react";
 
 import { IconKey, IconUsers } from "@tabler/icons-react";
-import { ActivityRecord, useActivity, useActivityOpened } from "@workspace/ui/components/activity";
-import { Badge } from "@workspace/ui/components/badge";
-import { Button } from "@workspace/ui/components/button";
-import { FormValidationSummary } from "@workspace/ui/components/form-validation-summary";
-import { Notice } from "@workspace/ui/components/notice";
-import { Surface } from "@workspace/ui/components/surface";
+import { ActivityRecord, useActivity, useActivityOpened } from "@workspace/ui/behavior/activity";
+import { FormValidationSummary } from "@workspace/ui/behavior/form-validation-summary";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+} from "@workspace/ui/components/m3e/alert";
+import { Badge } from "@workspace/ui/components/m3e/badge";
+import { Button } from "@workspace/ui/components/m3e/button";
+import {
+  Card as NativeM3Card,
+  CardContent as NativeM3CardContent,
+} from "@workspace/ui/components/m3e/card";
 
 import { validateStaffDraft } from "@/lib/admin-access";
 import { authLinkPath, inspectAuthLink } from "@/lib/auth-preview";
-import type { OwnerSetupState } from "@/lib/owner-onboarding";
+import { type OwnerSetupState } from "@/lib/owner-onboarding";
 import { ownerSetup } from "@/lib/owner-setup-store";
 
 import { AdminActivityBadge } from "@/components/admin/admin-activity";
@@ -22,8 +28,7 @@ import { AdminSelect } from "@/components/admin/admin-ui";
 import { AuthActionError } from "@/components/auth/auth-field";
 import { AuthLinkTools } from "@/components/auth/auth-link-tools";
 
-import type { AdminStaffDraft } from "@/data/static/admin-staff";
-import { adminStaffRoles } from "@/data/static/admin-staff";
+import { type AdminStaffDraft, adminStaffRoles } from "@/data/static/admin-staff";
 
 import { OwnerField } from "./owner-setup-fields";
 
@@ -64,7 +69,7 @@ export function OwnerTeamAccess({ state }: { state: OwnerSetupState }) {
     <section className="mt-8" aria-labelledby="owner-team-title">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 id="owner-team-title" className="text-title font-bold">
+          <h2 id="owner-team-title" className="text-headline-small font-bold">
             Your team & access
           </h2>
           <p className="mt-3 text-sm/6 text-muted-foreground">
@@ -81,14 +86,14 @@ export function OwnerTeamAccess({ state }: { state: OwnerSetupState }) {
         <AuthActionError message={error} />
       </div>
       {feedback && (
-        <Notice tone="success" role="status" className="mb-6">
-          {feedback}
-        </Notice>
+        <NativeM3Alert variant={"default"} role={"status"}>
+          <NativeM3AlertDescription>{feedback}</NativeM3AlertDescription>
+        </NativeM3Alert>
       )}
       {adding && (
         <form
           noValidate
-          className="mb-8 grid gap-5 rounded-card border border-border bg-card p-5 sm:p-6"
+          className="mb-8 grid gap-5 rounded-md border border-border bg-card p-5 sm:p-6"
           onSubmit={(event) => {
             event.preventDefault();
             const next = validateStaffDraft(state.staffDraft, state.staff);
@@ -108,7 +113,7 @@ export function OwnerTeamAccess({ state }: { state: OwnerSetupState }) {
             }
           }}
         >
-          <h3 className="text-heading font-bold">Add a team member</h3>
+          <h3 className="text-title-large font-bold">Add a team member</h3>
           <FormValidationSummary errors={errors} prefix="owner-team" submission={submission} />
           <OwnerField
             id="owner-team-name"
@@ -147,7 +152,7 @@ export function OwnerTeamAccess({ state }: { state: OwnerSetupState }) {
           />
           <div className="flex flex-wrap gap-3">
             <Button type="submit">Save team member</Button>
-            <Button type="button" variant="ghost" onClick={() => setAdding(false)}>
+            <Button type="button" onClick={() => setAdding(false)} variant={"ghost"}>
               Keep draft for later
             </Button>
           </div>
@@ -162,80 +167,84 @@ export function OwnerTeamAccess({ state }: { state: OwnerSetupState }) {
           return (
             <li key={member.id}>
               <ActivityRecord ids={[`owner-staff:${member.id}`]}>
-                <Surface variant="flat" className="min-w-0">
-                  <div className="flex flex-wrap items-start justify-between gap-4">
-                    <div className="min-w-0">
-                      <h3 className="text-heading font-bold wrap-anywhere">
-                        {member.name}
-                        {member.id === state.id && (
-                          <span className="ml-2 text-caption text-muted-foreground">You</span>
-                        )}
-                      </h3>
-                      <p className="mt-2 text-body wrap-anywhere text-muted-foreground">
-                        {member.contact}
-                      </p>
-                      <p className="mt-2 text-caption text-muted-foreground">{role.description}</p>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <Badge variant="info">{role.label}</Badge>
-                      <AdminActivityBadge ids={[`owner-staff:${member.id}`]} interactive />
-                    </div>
-                  </div>
-                  {member.id !== state.id && (
-                    <div className="mt-5 border-t border-border pt-5">
-                      <p className="mb-4 text-body">
-                        {issue === "used"
-                          ? "Staff setup completed"
-                          : issue === "expired"
-                            ? "Setup link expired"
-                            : issue === "revoked"
-                              ? "Setup link revoked"
-                              : available
-                                ? "Personal setup link ready"
-                                : "Account setup pending"}
-                      </p>
-                      {available && (
-                        <AuthLinkTools
-                          key={link.token}
-                          path={`${authLinkPath(link)}&workspace=${state.id}`}
-                          label="Personal staff setup link"
-                        />
-                      )}
-                      <div className="mt-4 flex flex-wrap gap-3">
-                        <Button
-                          variant="outline"
-                          onClick={() => {
-                            setError("");
-                            setConfirm({
-                              action: "generate",
-                              id: member.id,
-                              revision: state.revision,
-                              token: link?.token ?? "",
-                            });
-                          }}
-                        >
-                          <IconKey aria-hidden="true" />
-                          {available ? "Replace setup link" : "Generate setup link"}
-                        </Button>
-                        {available && (
-                          <Button
-                            variant="ghost"
-                            onClick={() =>
-                              setConfirm({
-                                action: "revoke",
-                                id: member.id,
-                                revision: state.revision,
-                                token: link.token,
-                              })
-                            }
-                          >
-                            Revoke link
-                          </Button>
-                        )}
+                <NativeM3Card variant={"outlined"}>
+                  <NativeM3CardContent>
+                    <div className="flex flex-wrap items-start justify-between gap-4">
+                      <div className="min-w-0">
+                        <h3 className="text-title-large font-bold wrap-anywhere">
+                          {member.name}
+                          {member.id === state.id && (
+                            <span className="ml-2 text-body-small text-muted-foreground">You</span>
+                          )}
+                        </h3>
+                        <p className="mt-2 text-body-medium wrap-anywhere text-muted-foreground">
+                          {member.contact}
+                        </p>
+                        <p className="mt-2 text-body-small text-muted-foreground">
+                          {role.description}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <Badge variant={"secondary"}>{role.label}</Badge>
+                        <AdminActivityBadge ids={[`owner-staff:${member.id}`]} interactive />
                       </div>
                     </div>
-                  )}
-                </Surface>
+                    {member.id !== state.id && (
+                      <div className="mt-5 border-t border-border pt-5">
+                        <p className="mb-4 text-body-medium">
+                          {issue === "used"
+                            ? "Staff setup completed"
+                            : issue === "expired"
+                              ? "Setup link expired"
+                              : issue === "revoked"
+                                ? "Setup link revoked"
+                                : available
+                                  ? "Personal setup link ready"
+                                  : "Account setup pending"}
+                        </p>
+                        {available && (
+                          <AuthLinkTools
+                            key={link.token}
+                            path={`${authLinkPath(link)}&workspace=${state.id}`}
+                            label="Personal staff setup link"
+                          />
+                        )}
+                        <div className="mt-4 flex flex-wrap gap-3">
+                          <Button
+                            onClick={() => {
+                              setError("");
+                              setConfirm({
+                                action: "generate",
+                                id: member.id,
+                                revision: state.revision,
+                                token: link?.token ?? "",
+                              });
+                            }}
+                            variant={"outline"}
+                          >
+                            <IconKey aria-hidden="true" />
+                            {available ? "Replace setup link" : "Generate setup link"}
+                          </Button>
+                          {available && (
+                            <Button
+                              onClick={() =>
+                                setConfirm({
+                                  action: "revoke",
+                                  id: member.id,
+                                  revision: state.revision,
+                                  token: link.token,
+                                })
+                              }
+                              variant={"ghost"}
+                            >
+                              Revoke link
+                            </Button>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </NativeM3CardContent>
+                </NativeM3Card>
               </ActivityRecord>
             </li>
           );

@@ -5,11 +5,16 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { IconArrowRight, IconChevronDown, IconLock } from "@tabler/icons-react";
-import { Button } from "@workspace/ui/components/button";
-import { FormValidationSummary } from "@workspace/ui/components/form-validation-summary";
+import { FormValidationSummary } from "@workspace/ui/behavior/form-validation-summary";
+import { PasswordInput } from "@workspace/ui/behavior/password-input";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+  AlertTitle as NativeM3AlertTitle,
+} from "@workspace/ui/components/m3e/alert";
+import { Button } from "@workspace/ui/components/m3e/button";
 import { Input } from "@workspace/ui/components/m3e/input";
-import { Notice } from "@workspace/ui/components/notice";
-import { PasswordInput } from "@workspace/ui/components/password-input";
+import { Item as NativeM3Item } from "@workspace/ui/components/m3e/item";
 
 import { authEntryRoutes, previewSignIn, validateSignIn } from "@/lib/auth-preview";
 import { ownerContactMatches, ownerDestination } from "@/lib/owner-onboarding";
@@ -47,15 +52,18 @@ export function SignInForm({ scenario = "" }: { scenario?: string }) {
         description="Sign in to your restaurant workspace. Your account takes you to the right place."
       />
       {limited && (
-        <Notice tone="warning" title="Too many sign-in attempts" className="mb-5">
-          Please wait a few minutes before trying again. You can also reset your password.
-          <Link
-            href="/sign-in?preview=demo"
-            className="mt-2 flex min-h-11 items-center font-semibold underline underline-offset-4"
-          >
-            Restart sign-in preview
-          </Link>
-        </Notice>
+        <NativeM3Alert variant={"tertiary"} role={"status"}>
+          <NativeM3AlertTitle>{"Too many sign-in attempts"}</NativeM3AlertTitle>
+          <NativeM3AlertDescription>
+            Please wait a few minutes before trying again. You can also reset your password.
+            <Link
+              href="/sign-in?preview=demo"
+              className="mt-2 flex min-h-11 items-center font-semibold underline underline-offset-4"
+            >
+              Restart sign-in preview
+            </Link>
+          </NativeM3AlertDescription>
+        </NativeM3Alert>
       )}
       <AuthActionError message={error} />
       <form
@@ -124,7 +132,7 @@ export function SignInForm({ scenario = "" }: { scenario?: string }) {
               setError("");
               if (errors.contact) setErrors((previous) => ({ ...previous, contact: undefined }));
             }}
-          />
+          ></Input>
         </AuthField>
         <AuthField id="sign-in-password" label="Password" error={errors.password}>
           <PasswordInput
@@ -143,62 +151,67 @@ export function SignInForm({ scenario = "" }: { scenario?: string }) {
               setError("");
               if (errors.password) setErrors((previous) => ({ ...previous, password: undefined }));
             }}
-          />
+          ></PasswordInput>
         </AuthField>
         {caps && (
-          <p role="status" className="text-caption text-restaurant-warning-ink">
+          <p role="status" className="text-body-small text-on-tertiary-container">
             Caps Lock is on.
           </p>
         )}
         <div className="-mt-2 flex justify-end">
           <Link
             href={authEntryRoutes(demoMode).recovery}
-            className="inline-flex min-h-11 items-center rounded-control px-2 text-label font-semibold text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex min-h-11 items-center rounded-full px-2 text-label-large font-semibold text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
           >
             Forgot password?
           </Link>
         </div>
         <Button
           type="submit"
-          size="xl"
-          className="w-full"
-          disabled={!ready || !owner.ready || limited}
-          isLoading={pending}
-          loadingText="Opening workspace"
+          disabled={!ready || !owner.ready || limited || pending}
+          aria-busy={pending}
         >
-          Sign in to workspace
-          <IconArrowRight aria-hidden="true" />
+          {pending ? (
+            "Opening workspace"
+          ) : (
+            <>
+              Sign in to workspace
+              <IconArrowRight aria-hidden="true" />
+            </>
+          )}
         </Button>
       </form>
       {owner.state && scenario !== "demo" && (
-        <Notice className="mt-6" title="Your setup is saved in this browser">
-          <p className="wrap-anywhere">
-            {owner.state.owner.email} · This UI preview doesn’t save passwords. Use{" "}
-            {authDemoPassword} for sample sign-in, or resume your owner setup.
-          </p>
-          <Button
-            className="mt-3"
-            variant="outline"
-            onClick={() => {
-              try {
-                ownerSetup.dispatch({ type: "previewActor", id: owner.state!.id });
-                startTransition(() => router.push(ownerDestination(ownerSetup.getSnapshot())));
-              } catch (cause) {
-                setError(
-                  cause instanceof Error ? cause.message : "Unable to resume setup. Try again.",
-                );
-              }
-            }}
-          >
-            Resume owner setup preview
-          </Button>
-        </Notice>
+        <NativeM3Alert variant={"default"} role={"status"}>
+          <NativeM3AlertTitle>{"Your setup is saved in this browser"}</NativeM3AlertTitle>
+          <NativeM3AlertDescription>
+            <p className="wrap-anywhere">
+              {owner.state.owner.email} · This UI preview doesn’t save passwords. Use{" "}
+              {authDemoPassword} for sample sign-in, or resume your owner setup.
+            </p>
+            <Button
+              onClick={() => {
+                try {
+                  ownerSetup.dispatch({ type: "previewActor", id: owner.state!.id });
+                  startTransition(() => router.push(ownerDestination(ownerSetup.getSnapshot())));
+                } catch (cause) {
+                  setError(
+                    cause instanceof Error ? cause.message : "Unable to resume setup. Try again.",
+                  );
+                }
+              }}
+              variant={"outline"}
+            >
+              Resume owner setup preview
+            </Button>
+          </NativeM3AlertDescription>
+        </NativeM3Alert>
       )}
-      <p className="mt-6 text-body text-muted-foreground">
+      <p className="mt-6 text-body-medium text-muted-foreground">
         Opening a new restaurant?{" "}
         <Link
           href="/sign-up"
-          className="inline-flex min-h-11 items-center rounded-control px-2 font-semibold text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex min-h-11 items-center rounded-full px-2 font-semibold text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
         >
           Create owner account
         </Link>
@@ -210,7 +223,7 @@ export function SignInForm({ scenario = "" }: { scenario?: string }) {
       </p>
       {demoMode && (
         <details className="mt-8 border-t border-border pt-3">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-control px-2 text-label font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-full px-2 text-label-large font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring">
             Choose a demo account
             <IconChevronDown aria-hidden="true" className="size-4" />
           </summary>
@@ -222,34 +235,37 @@ export function SignInForm({ scenario = "" }: { scenario?: string }) {
           <ul className="mt-3 divide-y divide-border">
             {state.staff.map((member) => (
               <li key={member.id}>
-                <button
-                  type="button"
-                  disabled={!ready || pending}
-                  className="flex min-h-14 w-full items-center justify-between gap-3 rounded-inset px-2 py-3 text-left outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
-                  onClick={() => {
-                    setContact(member.contact);
-                    setPassword(authDemoPassword);
-                    setErrors({});
-                    setError("");
-                    form.current?.querySelector<HTMLElement>("#sign-in-contact")?.focus();
-                  }}
+                <NativeM3Item
+                  render={
+                    <button
+                      type="button"
+                      disabled={!ready || pending}
+                      onClick={() => {
+                        setContact(member.contact);
+                        setPassword(authDemoPassword);
+                        setErrors({});
+                        setError("");
+                        form.current?.querySelector<HTMLElement>("#sign-in-contact")?.focus();
+                      }}
+                    />
+                  }
                 >
                   <span className="min-w-0">
-                    <span className="block text-label font-semibold wrap-anywhere">
+                    <span className="block text-label-large font-semibold wrap-anywhere">
                       {member.name}
                     </span>
-                    <span className="mt-1 block text-caption wrap-anywhere text-muted-foreground">
+                    <span className="mt-1 block text-body-small wrap-anywhere text-muted-foreground">
                       {member.contact}
                     </span>
                   </span>
-                  <span className="shrink-0 text-caption text-muted-foreground">
+                  <span className="shrink-0 text-body-small text-muted-foreground">
                     {!member.active
                       ? "Inactive"
                       : member.accessReady === false
                         ? "Setup needed"
                         : adminStaffRoles.find((role) => role.value === member.role)?.label}
                   </span>
-                </button>
+                </NativeM3Item>
               </li>
             ))}
           </ul>

@@ -1,6 +1,6 @@
 "use client";
 
-import { ActivityBadge, useActivity } from "@workspace/ui/components/activity";
+import { ActivityBadge, useActivity } from "@workspace/ui/behavior/activity";
 
 export function KitchenActivityBadge({
   id,
@@ -35,6 +35,6 @@ export function KitchenActivityBadge({
       label="unseen kitchen updates"
       compact={compact}
       onAcknowledge={interactive ? () => markSeen(matching) : undefined}
-    />
+    ></ActivityBadge>
   );
 }

@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { IconBell, IconChevronLeft, IconSearch, IconShare } from "@tabler/icons-react";
-import { Button } from "@workspace/ui/components/button";
-import type { ReactNode } from "react";
+import { Button } from "@workspace/ui/components/m3e/button";
 
 type CustomerBackBarProps = {
   pageTitle: string;
@@ -81,24 +80,26 @@ export function CustomerBackBar({
           aria-label={label}
           disabled={disabled}
           onClick={goBack}
-          size="icon-sm"
           title={label}
           type="button"
-          variant="outline"
+          variant={"outline"}
+          size={"icon"}
         >
           <IconChevronLeft aria-hidden="true" className="size-5" />
         </Button>
-        <p className="min-w-[7ch] flex-1 text-heading font-semibold wrap-break-word">{pageTitle}</p>
+        <p className="min-w-[7ch] flex-1 text-title-large font-semibold wrap-break-word">
+          {pageTitle}
+        </p>
         <div className="ml-auto flex shrink-0 items-center gap-2">
           {context}
           {searchHref ? (
             <Button
               aria-label="Search the menu"
               title="Search the menu"
-              size="icon-sm"
-              variant="outline"
               render={<Link href={searchHref} />}
               nativeButton={false}
+              variant={"outline"}
+              size={"icon"}
             >
               <IconSearch aria-hidden="true" className="size-5" />
             </Button>
@@ -107,10 +108,10 @@ export function CustomerBackBar({
             <Button
               aria-label="Request service"
               title="Request service"
-              size="icon-sm"
-              variant="outline"
               render={<Link href={serviceHref} />}
               nativeButton={false}
+              variant={"outline"}
+              size={"icon"}
             >
               <IconBell aria-hidden="true" className="size-5" />
             </Button>
@@ -119,11 +120,11 @@ export function CustomerBackBar({
             <Button
               aria-label="Share this dish"
               title="Share this dish"
-              size="icon-sm"
-              variant="outline"
               type="button"
               disabled={isSharing}
               onClick={sharePage}
+              variant={"outline"}
+              size={"icon"}
             >
               <IconShare aria-hidden="true" className="size-5" />
             </Button>
@@ -133,7 +134,7 @@ export function CustomerBackBar({
       {share ? (
         <p
           role="status"
-          className={shareMessage ? "mt-2 text-caption text-muted-foreground" : "sr-only"}
+          className={shareMessage ? "mt-2 text-body-small text-muted-foreground" : "sr-only"}
         >
           {shareMessage}
         </p>

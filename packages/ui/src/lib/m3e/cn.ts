@@ -12,12 +12,6 @@ const TYPE_ROLES = ["display", "headline", "title", "body", "label"];
 const TYPE_SIZES = ["large", "medium", "small"];
 const typeScale = [
   ...TYPE_ROLES.flatMap((r) => TYPE_SIZES.flatMap((s) => [`${r}-${s}`, `${r}-${s}-emphasized`])),
-  "display",
-  "title",
-  "heading",
-  "body",
-  "label",
-  "caption",
 ];
 
 export const cn: ReturnType<typeof createCn> = createCn({

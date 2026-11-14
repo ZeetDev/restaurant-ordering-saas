@@ -3,7 +3,12 @@
 import { useId, useRef, useState } from "react";
 
 import { IconBellRinging, IconCheck, IconPlus } from "@tabler/icons-react";
-import { Button } from "@workspace/ui/components/button";
+import { TextareaField } from "@workspace/ui/behavior/textarea-field";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+} from "@workspace/ui/components/m3e/alert";
+import { Button } from "@workspace/ui/components/m3e/button";
 import {
   Collapsible,
   CollapsibleContent,
@@ -16,8 +21,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/m3e/select";
-import { Notice } from "@workspace/ui/components/notice";
-import { TextareaField } from "@workspace/ui/components/textarea-field";
 
 import Link from "@/components/service/operation-navigation";
 
@@ -51,14 +54,14 @@ export function FloorStaffRequestComposer({
     triggerRef.current?.focus();
   }
   return (
-    <Collapsible open={open} onOpenChange={setOpen} className="mb-4">
-      <CollapsibleTrigger ref={triggerRef} render={<Button variant="outline" />}>
+    <Collapsible open={open} onOpenChange={setOpen}>
+      <CollapsibleTrigger ref={triggerRef} render={<Button variant={"outline"}></Button>}>
         <IconPlus aria-hidden="true" />
         Add service request
       </CollapsibleTrigger>
-      <CollapsibleContent className="pt-4">
+      <CollapsibleContent>
         <form
-          className="space-y-4 rounded-inset border border-border bg-card p-5"
+          className="space-y-4 rounded-md border border-border bg-card p-5"
           onKeyDown={(event) => {
             if (event.key === "Escape" && !event.defaultPrevented) {
               event.stopPropagation();
@@ -101,7 +104,7 @@ export function FloorStaffRequestComposer({
                   setSuccess(false);
                 }}
               >
-                <SelectTrigger id={`${inputId}-table`} className="w-full">
+                <SelectTrigger id={`${inputId}-table`}>
                   <SelectValue placeholder="Choose an active table">
                     {table ? `Table ${table.number} · ${table.visitId}` : undefined}
                   </SelectValue>
@@ -135,13 +138,12 @@ export function FloorStaffRequestComposer({
             </div>
           )}
           {success && (
-            <Notice
-              tone="success"
-              role="status"
-              icon={<IconCheck aria-hidden="true" className="size-4" />}
-            >
-              Preview request added to this visit and Service Requests. No real request was sent.
-            </Notice>
+            <NativeM3Alert variant={"default"} role={"status"}>
+              {<IconCheck aria-hidden="true" className="size-4" />}
+              <NativeM3AlertDescription>
+                Preview request added to this visit and Service Requests. No real request was sent.
+              </NativeM3AlertDescription>
+            </NativeM3Alert>
           )}
           <div>
             <label htmlFor={inputId} className="mb-2 block text-sm font-semibold">
@@ -156,7 +158,7 @@ export function FloorStaffRequestComposer({
                 setError("");
               }}
             >
-              <SelectTrigger id={inputId} className="w-full">
+              <SelectTrigger id={inputId}>
                 <SelectValue>
                   {floorStaffRequestTypes.find((type) => type.id === draft.typeId)?.label}
                 </SelectValue>
@@ -183,9 +185,9 @@ export function FloorStaffRequestComposer({
               setSuccess(false);
               setError("");
             }}
-          />
+          ></TextareaField>
           {error && (
-            <p id={`${inputId}-error`} role="alert" className="text-sm text-restaurant-error-ink">
+            <p id={`${inputId}-error`} role="alert" className="text-sm text-on-error-container">
               {error}
             </p>
           )}
@@ -195,7 +197,7 @@ export function FloorStaffRequestComposer({
             </p>
           )}
           <div className="flex flex-wrap gap-3">
-            <Button variant="outline" type="button" onClick={closeForm}>
+            <Button type="button" onClick={closeForm} variant={"outline"}>
               Close
             </Button>
             <Button type="submit" disabled={!online || !visitId || !draft.message.trim()}>

@@ -1,6 +1,6 @@
 "use client";
 
-import { ActivityBadge, useActivity } from "@workspace/ui/components/activity";
+import { ActivityBadge, useActivity } from "@workspace/ui/behavior/activity";
 
 export function AdminActivityBadge({
   group,
@@ -23,6 +23,6 @@ export function AdminActivityBadge({
       showCount={count}
       label="unseen Admin updates"
       onAcknowledge={interactive ? () => markSeen(matching) : undefined}
-    />
+    ></ActivityBadge>
   );
 }

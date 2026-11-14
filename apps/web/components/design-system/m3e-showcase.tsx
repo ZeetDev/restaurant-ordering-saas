@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { Button } from "@workspace/ui/components/button";
+import { Button } from "@workspace/ui/components/m3e/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/components/m3e/card";
 import { Checkbox } from "@workspace/ui/components/m3e/checkbox";
 import { FilterChip } from "@workspace/ui/components/m3e/chip";
@@ -16,8 +16,8 @@ import {
 } from "@workspace/ui/components/m3e/dialog";
 import { LoadingIndicator } from "@workspace/ui/components/m3e/loading-indicator";
 import { Switch } from "@workspace/ui/components/m3e/switch";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/m3e/tabs";
 import { TextField } from "@workspace/ui/components/m3e/text-field";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 
 export function M3eShowcase() {
   const [notifications, setNotifications] = useState(true);
@@ -33,23 +33,25 @@ export function M3eShowcase() {
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Button>Filled action</Button>
-          <Button variant="secondary">Tonal action</Button>
-          <Button variant="outline">Outlined action</Button>
-          <Button variant="ghost">Text action</Button>
+          <Button variant={"secondary"}>Tonal action</Button>
+          <Button variant={"outline"}>Outlined action</Button>
+          <Button variant={"ghost"}>Text action</Button>
           <Button disabled>Unavailable</Button>
-          <Button isLoading loadingText="Processing">
-            Continue
+          <Button disabled aria-busy>
+            Processing
           </Button>
         </div>
         <div className="mt-6 flex items-center gap-3">
-          <LoadingIndicator aria-label="Loading preview" />
+          <LoadingIndicator aria-label="Loading preview"></LoadingIndicator>
           <span className="text-body-medium text-on-surface-variant">
             Expressive loading indicator
           </span>
         </div>
         <div className="mt-6">
           <Dialog>
-            <DialogTrigger render={<Button variant="outline" />}>Open dialog preview</DialogTrigger>
+            <DialogTrigger render={<Button variant={"outline"}></Button>}>
+              Open dialog preview
+            </DialogTrigger>
             <DialogContent>
               <DialogHeader>
                 <DialogTitle>Material dialog</DialogTitle>
@@ -70,15 +72,15 @@ export function M3eShowcase() {
             label="Restaurant name"
             defaultValue="Spice Garden"
             supportingText="Outlined field with a floating label."
-          />
-          <TextField label="Kitchen note" variant="filled" placeholder="Add a note" />
+          ></TextField>
+          <TextField label="Kitchen note" variant="filled" placeholder="Add a note"></TextField>
           <label className="flex min-h-12 items-center gap-5 text-body-large">
-            <Checkbox checked={checked} onCheckedChange={setChecked} />
+            <Checkbox checked={checked} onCheckedChange={setChecked}></Checkbox>
             Include cutlery
           </label>
           <label className="flex min-h-12 items-center justify-between gap-5 text-body-large">
             Service notifications
-            <Switch checked={notifications} onCheckedChange={setNotifications} icons />
+            <Switch checked={notifications} onCheckedChange={setNotifications} icons></Switch>
           </label>
           <div className="flex flex-wrap gap-2" aria-label="Example filters">
             <FilterChip size="md">Vegetarian</FilterChip>
@@ -91,7 +93,7 @@ export function M3eShowcase() {
         <h2 id="m3e-surfaces" className="text-headline-small">
           Surfaces and navigation
         </h2>
-        <Tabs defaultValue="filled" className="mt-6">
+        <Tabs defaultValue="filled">
           <TabsList aria-label="Surface examples">
             <TabsTrigger value="filled">Filled</TabsTrigger>
             <TabsTrigger value="outlined">Outlined</TabsTrigger>
@@ -99,11 +101,11 @@ export function M3eShowcase() {
           </TabsList>
           {(["filled", "outlined", "elevated"] as const).map((variant) => (
             <TabsContent key={variant} value={variant}>
-              <Card variant={variant} className="max-w-xl">
+              <Card variant={variant}>
                 <CardHeader>
                   <CardTitle>Ready for the next service</CardTitle>
                 </CardHeader>
-                <CardContent className="text-body-large text-on-surface-variant">
+                <CardContent>
                   The same Material color roles, typography, and shapes apply across customer
                   ordering and every staff workspace.
                 </CardContent>

@@ -10,7 +10,7 @@
   gap: 0.75rem;
   padding: 1.5rem;
   border: 1px solid var(--border);
-  border-radius: var(--radius-card);
+  border-radius: var(--md-sys-shape-corner-medium);
   text-align: center;
   break-inside: avoid;
 }

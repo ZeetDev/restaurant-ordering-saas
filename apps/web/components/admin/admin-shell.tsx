@@ -9,13 +9,14 @@ import {
   IconMenu2,
   IconX,
 } from "@tabler/icons-react";
-import { StaffAppShell } from "@workspace/ui/components/app-shell";
-import { Button } from "@workspace/ui/components/button";
+import { Button } from "@workspace/ui/components/m3e/button";
+
+import { StaffAppShell } from "@/components/layout/app-shell";
 import {
   NavigationDrawer,
   NavigationDrawerPanel,
   NavigationDrawerTrigger,
-} from "@workspace/ui/components/navigation-drawer";
+} from "@/components/layout/navigation-drawer";
 
 import { adminNavigation, getAdminPage } from "@/data/static/admin";
 import { adminConfigurationHeaders } from "@/data/static/admin-configuration";
@@ -106,12 +107,11 @@ function AdminWorkspace({ children }: { children: ReactNode }) {
     <NavigationDrawer open={navigationOpen} onOpenChange={setNavigationOpen}>
       <a
         href="#admin-content"
-        className="sr-only fixed top-3 left-3 z-50 rounded-control bg-primary px-5 py-3 text-primary-foreground focus:not-sr-only"
+        className="sr-only fixed top-3 left-3 z-50 rounded-full bg-primary px-5 py-3 text-primary-foreground focus:not-sr-only"
       >
         Skip to content
       </a>
       <StaffAppShell
-        className="[--staff-sidebar-width:17.5rem] [&>aside]:border-sidebar-border [&>aside]:bg-sidebar"
         sidebarId={sidebarId}
         sidebarExpanded={sidebarExpanded}
         sidebar={<AdminSidebar pathname={pathname} />}
@@ -121,13 +121,12 @@ function AdminWorkspace({ children }: { children: ReactNode }) {
             navigationTrigger={
               <>
                 <Button
-                  variant="outline"
-                  size="icon-sm"
-                  className="hidden lg:inline-flex"
                   aria-label={sidebarExpanded ? "Hide admin sidebar" : "Show admin sidebar"}
                   aria-controls={sidebarId}
                   aria-expanded={sidebarExpanded}
                   onClick={() => setSidebarExpanded((value) => !value)}
+                  variant={"outline"}
+                  size={"icon"}
                 >
                   {sidebarExpanded ? (
                     <IconLayoutSidebarLeftCollapse aria-hidden="true" className="size-5" />

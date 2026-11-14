@@ -4,9 +4,13 @@ import { createContext, type ReactNode, Suspense, useContext } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 
-import { Button } from "@workspace/ui/components/button";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+  AlertTitle as NativeM3AlertTitle,
+} from "@workspace/ui/components/m3e/alert";
+import { Button } from "@workspace/ui/components/m3e/button";
 import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
-import { Notice } from "@workspace/ui/components/notice";
 
 import {
   canOpenRolePanel,
@@ -34,8 +38,8 @@ function AccessLoading() {
       role="status"
       aria-label="Loading workspace access"
     >
-      <Skeleton className="h-20" />
-      <Skeleton className="h-96" />
+      <Skeleton></Skeleton>
+      <Skeleton></Skeleton>
     </main>
   );
 }
@@ -71,11 +75,14 @@ function SavedPersonaBoundary({ children, responsibility }: BoundaryProps) {
   const canReturn = member && access.canUseService;
   return (
     <main className="mx-auto min-h-dvh max-w-2xl px-5 py-12 sm:px-8">
-      <Notice tone="warning" title="This panel is unavailable">
-        {canReturn
-          ? "Only the Owner can switch between role panels. Return to your assigned role panel to continue."
-          : "This sample person is unavailable or the selection is invalid. Choose an active account with completed setup to continue."}
-      </Notice>
+      <NativeM3Alert variant={"tertiary"} role={"status"}>
+        <NativeM3AlertTitle>{"This panel is unavailable"}</NativeM3AlertTitle>
+        <NativeM3AlertDescription>
+          {canReturn
+            ? "Only the Owner can switch between role panels. Return to your assigned role panel to continue."
+            : "This sample person is unavailable or the selection is invalid. Choose an active account with completed setup to continue."}
+        </NativeM3AlertDescription>
+      </NativeM3Alert>
       <div className="mt-6 flex flex-wrap gap-3">
         {canReturn && (
           <Button nativeButton={false} render={<Link href={serviceWorkspaceDestination(member)} />}>
@@ -83,9 +90,9 @@ function SavedPersonaBoundary({ children, responsibility }: BoundaryProps) {
           </Button>
         )}
         <Button
-          variant="outline"
           nativeButton={false}
           render={<Link href="/sign-in?preview=demo" />}
+          variant={"outline"}
         >
           Choose a sample account
         </Button>

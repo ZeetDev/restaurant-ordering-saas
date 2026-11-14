@@ -3,8 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
-import { Button } from "@workspace/ui/components/button";
-import { Notice } from "@workspace/ui/components/notice";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+  AlertTitle as NativeM3AlertTitle,
+} from "@workspace/ui/components/m3e/alert";
+import { Button } from "@workspace/ui/components/m3e/button";
 
 import {
   createRestaurantAlertTracker,
@@ -102,7 +106,7 @@ export function RestaurantRoleAlerts({
   return (
     <div className="mb-3 grid gap-3 sm:mb-5" aria-label="Station alerts">
       <details>
-        <summary className="min-h-11 cursor-pointer content-center rounded-control px-3 text-caption text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+        <summary className="min-h-11 cursor-pointer content-center rounded-full px-3 text-body-small text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
           Station alerts ·{" "}
           {settings.sound && soundEnabled
             ? enabled
@@ -112,8 +116,6 @@ export function RestaurantRoleAlerts({
         </summary>
         <div className="mt-2 flex flex-wrap items-center gap-3">
           <Button
-            variant="outline"
-            size="sm"
             onClick={async () => {
               try {
                 if (settings.sound && soundEnabled) {
@@ -136,21 +138,21 @@ export function RestaurantRoleAlerts({
                 );
               }
             }}
+            variant={"outline"}
           >
             Enable browser alerts
           </Button>
           <Button
-            variant="ghost"
-            size="sm"
             nativeButton={false}
             render={<Link href="/admin/settings/notifications" />}
+            variant={"ghost"}
           >
             Alert settings
           </Button>
         </div>
       </details>
       {message && (
-        <p role="status" className="text-caption text-muted-foreground">
+        <p role="status" className="text-body-small text-muted-foreground">
           {message}
         </p>
       )}
@@ -164,31 +166,27 @@ export function RestaurantRoleAlerts({
               ),
           )
           .map((event) => (
-            <Notice
-              key={`${event.id}:${event.revision}`}
-              tone="info"
-              title={event.title}
-              role="status"
-            >
-              <p className="text-body wrap-anywhere">{event.description}</p>
-              <div className="mt-3 flex flex-wrap gap-3">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  nativeButton={false}
-                  render={<Link href={event.href} />}
-                >
-                  Open queue
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => setAlerts((current) => current.filter((item) => item !== event))}
-                >
-                  Dismiss alert
-                </Button>
-              </div>
-            </Notice>
+            <NativeM3Alert key={`${event.id}:${event.revision}`} variant={"info"} role={"status"}>
+              <NativeM3AlertTitle>{event.title}</NativeM3AlertTitle>
+              <NativeM3AlertDescription>
+                <p className="text-body-medium wrap-anywhere">{event.description}</p>
+                <div className="mt-3 flex flex-wrap gap-3">
+                  <Button
+                    nativeButton={false}
+                    render={<Link href={event.href} />}
+                    variant={"outline"}
+                  >
+                    Open queue
+                  </Button>
+                  <Button
+                    onClick={() => setAlerts((current) => current.filter((item) => item !== event))}
+                    variant={"ghost"}
+                  >
+                    Dismiss alert
+                  </Button>
+                </div>
+              </NativeM3AlertDescription>
+            </NativeM3Alert>
           ))}
     </div>
   );

@@ -6,7 +6,7 @@
   gap: 1rem;
   padding: 1.25rem;
   border: 1px solid var(--border);
-  border-radius: var(--radius-card);
+  border-radius: var(--md-sys-shape-corner-medium);
   background: var(--card);
 }
 .headerFooter {
@@ -38,7 +38,7 @@
   align-items: center;
   gap: 0.375rem;
   padding: 0.5rem 0.75rem;
-  border-radius: var(--radius-control);
+  border-radius: var(--md-sys-shape-corner-full);
   color: var(--muted-foreground);
   font-size: 0.75rem;
   font-weight: 600;
@@ -65,7 +65,7 @@
   min-width: 0;
   padding: 1.25rem;
   border: 1px solid var(--border);
-  border-radius: var(--radius-card);
+  border-radius: var(--md-sys-shape-corner-medium);
   background: var(--card);
 }
 .foodRow {
@@ -81,7 +81,7 @@
   justify-content: space-between;
   gap: 0.75rem;
   padding: 1.25rem;
-  border-radius: var(--radius-inset);
+  border-radius: var(--md-sys-shape-corner-medium);
   background: var(--muted);
   color: var(--foreground);
   font-size: 1.125rem;
@@ -98,7 +98,7 @@
   gap: 1rem;
   margin-top: 1.25rem;
   padding: 1.25rem;
-  border-radius: var(--radius-inset);
+  border-radius: var(--md-sys-shape-corner-medium);
   background: var(--muted);
 }
 .methodTile {
@@ -140,7 +140,7 @@
   gap: 1.5rem;
   padding: 1.5rem;
   border: 1px solid var(--border);
-  border-radius: var(--radius-card);
+  border-radius: var(--md-sys-shape-corner-medium);
   background: var(--card);
 }
 .closePanel > div {

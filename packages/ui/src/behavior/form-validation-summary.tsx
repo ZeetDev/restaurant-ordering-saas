@@ -2,7 +2,11 @@
 
 import { useEffect, useRef } from "react";
 
-import { Notice } from "@workspace/ui/components/notice";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+  AlertTitle as NativeM3AlertTitle,
+} from "@workspace/ui/components/m3e/alert";
 
 /** Announces every invalid submission, including Enter from the same field.
  * Focus runs after React has committed the field's error description. */
@@ -27,29 +31,25 @@ export function FormValidationSummary({
   }, [first, submission]);
   if (!issues.length) return null;
   return (
-    <Notice
-      key={submission}
-      role="alert"
-      aria-atomic="true"
-      tone="error"
-      title="Check the highlighted fields"
-    >
-      <ul>
-        {issues.map((issue) => (
-          <li key={issue.id}>
-            <a
-              href={`#${issue.id}`}
-              className="flex min-h-11 items-center rounded-sm underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              onClick={(event) => {
-                event.preventDefault();
-                document.getElementById(issue.id)?.focus();
-              }}
-            >
-              {issue.message}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </Notice>
+    <NativeM3Alert key={submission} aria-atomic="true" variant={"destructive"} role={"alert"}>
+      <NativeM3AlertTitle>{"Check the highlighted fields"}</NativeM3AlertTitle>
+      <NativeM3AlertDescription>
+        <ul>
+          {issues.map((issue) => (
+            <li key={issue.id}>
+              <a
+                href={`#${issue.id}`}
+                onClick={(event) => {
+                  event.preventDefault();
+                  document.getElementById(issue.id)?.focus();
+                }}
+              >
+                {issue.message}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </NativeM3AlertDescription>
+    </NativeM3Alert>
   );
 }

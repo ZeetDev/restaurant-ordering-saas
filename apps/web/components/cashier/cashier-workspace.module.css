@@ -51,7 +51,7 @@
 .section {
   min-width: 0;
   border: 1px solid var(--border);
-  border-radius: var(--radius-card);
+  border-radius: var(--md-sys-shape-corner-medium);
   background: var(--card);
   padding: 1.25rem;
 }

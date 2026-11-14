@@ -5,11 +5,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { IconArrowRight } from "@tabler/icons-react";
-import { Button } from "@workspace/ui/components/button";
-import { FormValidationSummary } from "@workspace/ui/components/form-validation-summary";
+import { FormValidationSummary } from "@workspace/ui/behavior/form-validation-summary";
+import { PasswordInput } from "@workspace/ui/behavior/password-input";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+  AlertTitle as NativeM3AlertTitle,
+} from "@workspace/ui/components/m3e/alert";
+import { Button } from "@workspace/ui/components/m3e/button";
 import { Input } from "@workspace/ui/components/m3e/input";
-import { Notice } from "@workspace/ui/components/notice";
-import { PasswordInput } from "@workspace/ui/components/password-input";
 
 import { validateBusinessLocale } from "@/lib/business-money";
 import { ownerDestination, validateOwnerSignup } from "@/lib/owner-onboarding";
@@ -60,7 +64,10 @@ export function OwnerSignupForm() {
   return (
     <>
       {!state && (
-        <ol aria-label="Create account progress" className="mb-6 flex flex-wrap gap-3 text-caption">
+        <ol
+          aria-label="Create account progress"
+          className="mb-6 flex flex-wrap gap-3 text-body-small"
+        >
           <li
             aria-current={stage === "location" ? "step" : undefined}
             className={
@@ -86,7 +93,7 @@ export function OwnerSignupForm() {
         <h1
           ref={heading}
           tabIndex={-1}
-          className="text-display font-bold tracking-tight text-balance wrap-anywhere outline-none"
+          className="text-headline-large font-bold tracking-tight text-balance wrap-anywhere outline-none"
         >
           {state
             ? "Welcome back to your setup"
@@ -103,21 +110,19 @@ export function OwnerSignupForm() {
         </p>
       </div>
       {storageIssue && (
-        <Notice tone="warning" className="mb-5">
-          {storageIssue}
-        </Notice>
+        <NativeM3Alert variant={"tertiary"} role={"status"}>
+          <NativeM3AlertDescription>{storageIssue}</NativeM3AlertDescription>
+        </NativeM3Alert>
       )}
       {state ? (
         <>
-          <Notice title="Your setup is already saved" className="mb-5">
-            A setup for {state.owner.email} is saved in this browser. Continue where you left off.
-          </Notice>
-          <Button
-            size="xl"
-            className="w-full"
-            nativeButton={false}
-            render={<Link href={ownerDestination(state)} />}
-          >
+          <NativeM3Alert variant={"default"} role={"status"}>
+            <NativeM3AlertTitle>{"Your setup is already saved"}</NativeM3AlertTitle>
+            <NativeM3AlertDescription>
+              A setup for {state.owner.email} is saved in this browser. Continue where you left off.
+            </NativeM3AlertDescription>
+          </NativeM3Alert>
+          <Button nativeButton={false} render={<Link href={ownerDestination(state)} />}>
             Continue your setup
             <IconArrowRight aria-hidden="true" />
           </Button>
@@ -150,7 +155,7 @@ export function OwnerSignupForm() {
               clear(field);
             }}
           />
-          <Button type="submit" size="xl" className="w-full" disabled={!ready || pending}>
+          <Button type="submit" disabled={!ready || pending}>
             Continue to owner account
             <IconArrowRight aria-hidden="true" />
           </Button>
@@ -159,14 +164,16 @@ export function OwnerSignupForm() {
         <>
           <div className="mb-6 flex flex-wrap items-start justify-between gap-3 border-b border-border pb-5">
             <div className="min-w-0 flex-1 basis-44">
-              <p className="text-label font-semibold wrap-anywhere">{countryLabel}</p>
-              <p className="mt-2 text-body wrap-anywhere text-muted-foreground">{currencyLabel}</p>
+              <p className="text-label-large font-semibold wrap-anywhere">{countryLabel}</p>
+              <p className="mt-2 text-body-medium wrap-anywhere text-muted-foreground">
+                {currencyLabel}
+              </p>
             </div>
             <Button
               type="button"
-              variant="ghost"
               disabled={pending}
               onClick={() => openStage("location")}
+              variant={"ghost"}
             >
               Change location
             </Button>
@@ -225,7 +232,7 @@ export function OwnerSignupForm() {
                   setName(event.target.value);
                   clear("name");
                 }}
-              />
+              ></Input>
             </AuthField>
             <AuthField id="signup-email" label="Email address" error={errors.email}>
               <Input
@@ -244,7 +251,7 @@ export function OwnerSignupForm() {
                   setEmail(event.target.value);
                   clear("email");
                 }}
-              />
+              ></Input>
             </AuthField>
             <AuthField
               id="signup-password"
@@ -266,7 +273,7 @@ export function OwnerSignupForm() {
                   setPassword(event.target.value);
                   clear("password");
                 }}
-              />
+              ></PasswordInput>
             </AuthField>
             <AuthField
               id="signup-confirmation"
@@ -287,18 +294,17 @@ export function OwnerSignupForm() {
                   setConfirmation(event.target.value);
                   clear("confirmation");
                 }}
-              />
+              ></PasswordInput>
             </AuthField>
-            <Button
-              type="submit"
-              size="xl"
-              className="w-full"
-              disabled={!ready}
-              isLoading={pending}
-              loadingText="Continuing"
-            >
-              Create owner account
-              <IconArrowRight aria-hidden="true" />
+            <Button type="submit" disabled={!ready || pending} aria-busy={pending}>
+              {pending ? (
+                "Continuing"
+              ) : (
+                <>
+                  Create owner account
+                  <IconArrowRight aria-hidden="true" />
+                </>
+              )}
             </Button>
           </form>
           <p className="mt-5 text-xs/5 text-muted-foreground">
@@ -307,11 +313,11 @@ export function OwnerSignupForm() {
           </p>
         </>
       )}
-      <p className="mt-6 text-body text-muted-foreground">
+      <p className="mt-6 text-body-medium text-muted-foreground">
         Already have an account?{" "}
         <Link
           href="/sign-in"
-          className="inline-flex min-h-11 items-center rounded-control px-2 font-semibold text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex min-h-11 items-center rounded-full px-2 font-semibold text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
         >
           Sign in
         </Link>

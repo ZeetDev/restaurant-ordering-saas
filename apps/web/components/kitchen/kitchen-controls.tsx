@@ -3,7 +3,7 @@
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 
 import { IconVolume } from "@tabler/icons-react";
-import { Button } from "@workspace/ui/components/button";
+import { Button } from "@workspace/ui/components/m3e/button";
 import {
   Select,
   SelectContent,
@@ -29,7 +29,7 @@ export function KitchenPreferenceSelect({
   const id = useId();
   return (
     <div className="grid min-w-0 gap-2">
-      <label id={id} className="text-caption font-semibold text-muted-foreground">
+      <label id={id} className="text-body-small font-semibold text-muted-foreground">
         {label}
       </label>
       <Select
@@ -39,8 +39,8 @@ export function KitchenPreferenceSelect({
           if (next !== null) onChange(next);
         }}
       >
-        <SelectTrigger aria-labelledby={id} className="w-full">
-          <SelectValue />
+        <SelectTrigger aria-labelledby={id}>
+          <SelectValue></SelectValue>
         </SelectTrigger>
         <SelectContent>
           {options.map((option) => (
@@ -80,8 +80,7 @@ export function KitchenPreferenceSwitch({
           checked={checked}
           onCheckedChange={onChange}
           aria-describedby={`${id}-description`}
-          className={styles.availabilitySwitch}
-        />
+        ></Switch>
       </span>
     </label>
   );
@@ -140,18 +139,13 @@ export function KitchenSoundTest() {
 
   return (
     <div className="grid justify-items-start gap-2">
-      <Button
-        variant="outline"
-        size="sm"
-        disabled={status === "playing"}
-        onClick={() => void play()}
-      >
+      <Button disabled={status === "playing"} onClick={() => void play()} variant={"outline"}>
         <IconVolume aria-hidden="true" className="size-4" />
         {status === "playing" ? "Playing test sound…" : "Play test sound"}
       </Button>
       <p
         role="status"
-        className={`text-caption ${status === "failed" ? "text-restaurant-error-ink" : "text-muted-foreground"}`}
+        className={`text-body-small ${status === "failed" ? "text-on-error-container" : "text-muted-foreground"}`}
       >
         {status === "failed"
           ? "Sound could not play. Check browser/device audio and try again."

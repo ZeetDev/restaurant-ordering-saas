@@ -12,8 +12,7 @@ import {
   IconWifiOff,
   IconZoomCancel,
 } from "@tabler/icons-react";
-import { Button } from "@workspace/ui/components/button";
-import { Description, Text } from "@workspace/ui/components/typography";
+import { Button } from "@workspace/ui/components/m3e/button";
 
 import {
   clearCustomerDesignCart,
@@ -209,46 +208,39 @@ export function CustomerCheckoutPreviewScreen() {
             >
               {feedback.action}
             </Button>
-            <Button variant="outline" onClick={() => setFeedbackId("")}>
+            <Button onClick={() => setFeedbackId("")} variant={"outline"}>
               All design screens
             </Button>
           </>
         }
       >
-        <Text variant="body">{feedback.message}</Text>
-        <Description size="caption" className="mt-3">
-          Static design preview · No real action has taken place.
-        </Description>
+        <p className={"text-body-medium"}>{feedback.message}</p>
+        <p className={"text-body-small"}>Static design preview · No real action has taken place.</p>
       </CustomerStateScreen>
     );
   return (
     <main className="mx-auto max-w-205 px-5 py-10 sm:px-6">
-      <Text as="h1" variant="title">
-        Customer checkout preview
-      </Text>
-      <Description className="mt-2">
+      <h1 className={"text-headline-small"}>Customer checkout preview</h1>
+      <p className={"text-body-medium"}>
         Open a screen with sample order data. These scenarios use a separate preview cart and are
         used only for design review. No real orders, requests, or payments are created.
-      </Description>
+      </p>
       <section className="mt-8">
-        <Text as="h2" variant="heading">
-          Ordering screens
-        </Text>
+        <h2 className={"text-title-large"}>Ordering screens</h2>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           {customerCheckoutOrderingScreens.map(({ label, href }) => (
             <Button
               key={href}
               disabled={!ready}
-              variant="outline"
               nativeButton={false}
               role="link"
               render={<Link href={href} onClick={prepareOrderingPreview} />}
+              variant={"outline"}
             >
               {label}
             </Button>
           ))}
           <Button
-            variant="outline"
             disabled={!ready}
             onClick={() => {
               const checkout = createCheckout(
@@ -263,18 +255,17 @@ export function CustomerCheckoutPreviewScreen() {
               clearCustomerDesignCart("checkout-preview");
               router.push("/r/checkout-preview/cart");
             }}
+            variant={"outline"}
           >
             Empty cart
           </Button>
         </div>
       </section>
       <section className="mt-8">
-        <Text as="h2" variant="heading">
-          Standalone feedback screens
-        </Text>
+        <h2 className={"text-title-large"}>Standalone feedback screens</h2>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           {customerDesignFeedback.map((screen) => (
-            <Button key={screen.id} variant="outline" onClick={() => setFeedbackId(screen.id)}>
+            <Button key={screen.id} onClick={() => setFeedbackId(screen.id)} variant={"outline"}>
               {screen.label}
             </Button>
           ))}
@@ -282,9 +273,7 @@ export function CustomerCheckoutPreviewScreen() {
       </section>
       {groups.map((group) => (
         <section key={group} className="mt-8">
-          <Text as="h2" variant="heading">
-            {group}
-          </Text>
+          <h2 className={"text-title-large"}>{group}</h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {scenarios
               .filter((scenario) => scenario.group === group)
@@ -292,9 +281,8 @@ export function CustomerCheckoutPreviewScreen() {
                 <Button
                   key={scenario.id}
                   disabled={!ready}
-                  variant="outline"
-                  className="justify-start"
                   onClick={() => handlePreview(scenario.id, Date.now())}
+                  variant={"outline"}
                 >
                   {scenario.label}
                 </Button>

@@ -1,7 +1,8 @@
 "use client";
 
-import { ActivityBadge, ActivityProvider, useActivity } from "@workspace/ui/components/activity";
-import type { ReactNode } from "react";
+import { type ReactNode } from "react";
+
+import { ActivityBadge, ActivityProvider, useActivity } from "@workspace/ui/behavior/activity";
 
 import { cashierReceiptActivityRevision } from "@/lib/cashier-history";
 import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
@@ -92,6 +93,6 @@ export function CashierActivityBadge({
       label="unseen cashier updates"
       compact={compact}
       onAcknowledge={interactive ? () => markSeen(matching) : undefined}
-    />
+    ></ActivityBadge>
   );
 }

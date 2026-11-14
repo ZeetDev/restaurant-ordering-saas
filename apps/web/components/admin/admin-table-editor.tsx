@@ -4,13 +4,20 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { IconArrowLeft, IconInfoCircle, IconPrinter } from "@tabler/icons-react";
-import { useActivity, useActivityOpened } from "@workspace/ui/components/activity";
-import { Badge } from "@workspace/ui/components/badge";
-import { Button } from "@workspace/ui/components/button";
+import { useActivity, useActivityOpened } from "@workspace/ui/behavior/activity";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+  AlertTitle as NativeM3AlertTitle,
+} from "@workspace/ui/components/m3e/alert";
+import { Badge } from "@workspace/ui/components/m3e/badge";
+import { Button } from "@workspace/ui/components/m3e/button";
+import {
+  Card as NativeM3Card,
+  CardContent as NativeM3CardContent,
+} from "@workspace/ui/components/m3e/card";
 import { Input } from "@workspace/ui/components/m3e/input";
 import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
-import { Notice } from "@workspace/ui/components/notice";
-import { Surface } from "@workspace/ui/components/surface";
 
 import { tableName, tableRemovalIssue, validateTableDetails } from "@/lib/admin-access";
 import { tableQrPath, validateTableSetup } from "@/lib/admin-setup";
@@ -105,284 +112,298 @@ export function AdminTableEditor({ number }: { number?: number }) {
   if (!ready)
     return (
       <div className="grid gap-5" role="status" aria-label="Loading table setup">
-        <Skeleton className="h-16" />
-        <Skeleton className="h-96" />
+        <Skeleton></Skeleton>
+        <Skeleton></Skeleton>
       </div>
     );
   if (number !== undefined && !table)
     return (
-      <Surface variant="flat">
-        <AdminPanelHeading
-          title={removed ? "Table removed from setup" : "Table not found"}
-          description={
-            removed
-              ? "The original QR identity is retained. Restore this table disabled, then review it before enabling new visits."
-              : "Return to the table directory to choose an existing table."
-          }
-        />
-        {error && (
-          <Notice role="alert" tone="error" className="mb-4">
-            {error}
-          </Notice>
-        )}
-        <div className="flex flex-wrap gap-3">
-          <Button variant="outline" nativeButton={false} render={<Link href="/admin/tables" />}>
-            Back to tables
-          </Button>
-          {removed && (
-            <Button
-              onClick={() => {
-                try {
-                  restaurantPreview.dispatch({
-                    type: "adminTableRestore",
-                    number,
-                    expectedRevision: removed.setupRevision ?? 0,
-                  });
-                  acknowledge([`table-setup:${number}`]);
-                  setConfirm(null);
-                  setError("");
-                  setFeedback(
-                    "Table restored disabled. Review its setup before enabling new visits.",
-                  );
-                } catch (cause) {
-                  setError(
-                    cause instanceof Error ? cause.message : "Unable to restore. Try again.",
-                  );
-                }
-              }}
-            >
-              Restore original table
-            </Button>
+      <NativeM3Card variant={"outlined"}>
+        <NativeM3CardContent>
+          <AdminPanelHeading
+            title={removed ? "Table removed from setup" : "Table not found"}
+            description={
+              removed
+                ? "The original QR identity is retained. Restore this table disabled, then review it before enabling new visits."
+                : "Return to the table directory to choose an existing table."
+            }
+          />
+          {error && (
+            <NativeM3Alert variant={"destructive"} role={"alert"}>
+              <NativeM3AlertDescription>{error}</NativeM3AlertDescription>
+            </NativeM3Alert>
           )}
-        </div>
-      </Surface>
+          <div className="flex flex-wrap gap-3">
+            <Button nativeButton={false} render={<Link href="/admin/tables" />} variant={"outline"}>
+              Back to tables
+            </Button>
+            {removed && (
+              <Button
+                onClick={() => {
+                  try {
+                    restaurantPreview.dispatch({
+                      type: "adminTableRestore",
+                      number,
+                      expectedRevision: removed.setupRevision ?? 0,
+                    });
+                    acknowledge([`table-setup:${number}`]);
+                    setConfirm(null);
+                    setError("");
+                    setFeedback(
+                      "Table restored disabled. Review its setup before enabling new visits.",
+                    );
+                  } catch (cause) {
+                    setError(
+                      cause instanceof Error ? cause.message : "Unable to restore. Try again.",
+                    );
+                  }
+                }}
+              >
+                Restore original table
+              </Button>
+            )}
+          </div>
+        </NativeM3CardContent>
+      </NativeM3Card>
     );
   const removalIssue = table ? tableRemovalIssue(state, table) : "";
   return (
     <div className="grid min-w-0 gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Button variant="ghost" nativeButton={false} render={<Link href="/admin/tables" />}>
+        <Button nativeButton={false} render={<Link href="/admin/tables" />} variant={"ghost"}>
           <IconArrowLeft aria-hidden="true" />
           Back to tables
         </Button>
         {table && <AdminActivityBadge ids={[`table-setup:${table.number}`]} interactive />}
       </div>
-      <Notice
-        tone="info"
-        title="Permanent restaurant + table identity"
-        icon={<IconInfoCircle className="size-5" />}
-      >
-        Rename or disable a physical table without changing its QR. These codes open an isolated
-        design preview and cannot start a visit or order.
-      </Notice>
+      <NativeM3Alert variant={"info"} role={"status"}>
+        {<IconInfoCircle className="size-5" />}
+        <NativeM3AlertTitle>{"Permanent restaurant + table identity"}</NativeM3AlertTitle>
+        <NativeM3AlertDescription>
+          Rename or disable a physical table without changing its QR. These codes open an isolated
+          design preview and cannot start a visit or order.
+        </NativeM3AlertDescription>
+      </NativeM3Alert>
       {error && (
-        <Notice tone="error" role="alert" title="Table was not saved">
-          {error}
-        </Notice>
+        <NativeM3Alert variant={"destructive"} role={"alert"}>
+          <NativeM3AlertTitle>{"Table was not saved"}</NativeM3AlertTitle>
+          <NativeM3AlertDescription>{error}</NativeM3AlertDescription>
+        </NativeM3Alert>
       )}
       {changedElsewhere && (
-        <Notice tone="warning" title="This setup changed elsewhere">
-          Your form is preserved. Load the latest setup before saving.
-          <div className="mt-3">
-            <Button variant="outline" onClick={() => setConfirm("reload")}>
-              Load latest setup
-            </Button>
-          </div>
-        </Notice>
+        <NativeM3Alert variant={"tertiary"} role={"status"}>
+          <NativeM3AlertTitle>{"This setup changed elsewhere"}</NativeM3AlertTitle>
+          <NativeM3AlertDescription>
+            Your form is preserved. Load the latest setup before saving.
+            <div className="mt-3">
+              <Button onClick={() => setConfirm("reload")} variant={"outline"}>
+                Load latest setup
+              </Button>
+            </div>
+          </NativeM3AlertDescription>
+        </NativeM3Alert>
       )}
       <div className="grid min-w-0 items-start gap-6 xl:grid-cols-2">
-        <Surface variant="flat" className="min-w-0">
-          <AdminPanelHeading
-            title={table ? "Edit table" : "Add table"}
-            description="Physical details only. Visit and payment records stay separate."
-          >
-            <Badge variant="neutral">{table ? "Existing table" : "New table"}</Badge>
-          </AdminPanelHeading>
-          <form
-            noValidate
-            onSubmit={(event) => {
-              event.preventDefault();
-              submit();
-            }}
-            className="grid gap-5"
-          >
-            <label className="grid gap-2 text-label font-semibold">
-              Permanent table number
-              <Input
-                type="number"
-                inputMode="numeric"
-                min={1}
-                max={999}
-                required
-                disabled={number !== undefined}
-                value={edit.number}
-                onChange={(event) => update({ number: event.target.value })}
-              />
-              <span className="text-caption font-normal text-muted-foreground">
-                Set once. This number is part of the printed QR.
-              </span>
-            </label>
-            <label className="grid gap-2 text-label font-semibold">
-              Table name
-              <Input
-                required
-                maxLength={60}
-                value={edit.name}
-                onChange={(event) => update({ name: event.target.value })}
-              />
-            </label>
-            <label className="grid gap-2 text-label font-semibold">
-              Internal label{" "}
-              <span className="text-caption font-normal text-muted-foreground">
-                Optional · for setup and staff reference
-              </span>
-              <Input
-                maxLength={60}
-                value={edit.internalLabel}
-                placeholder="For example, Outdoor 1"
-                onChange={(event) => update({ internalLabel: event.target.value })}
-              />
-            </label>
-            <div className="grid min-w-0 gap-5 sm:grid-cols-2">
-              <label className="grid gap-2 text-label font-semibold">
-                Area / section
-                <Input
-                  required
-                  maxLength={40}
-                  value={edit.area}
-                  onChange={(event) => update({ area: event.target.value })}
-                />
-              </label>
-              <label className="grid gap-2 text-label font-semibold">
-                Seats
+        <NativeM3Card variant={"outlined"}>
+          <NativeM3CardContent>
+            <AdminPanelHeading
+              title={table ? "Edit table" : "Add table"}
+              description="Physical details only. Visit and payment records stay separate."
+            >
+              <Badge variant={"outline"}>{table ? "Existing table" : "New table"}</Badge>
+            </AdminPanelHeading>
+            <form
+              noValidate
+              onSubmit={(event) => {
+                event.preventDefault();
+                submit();
+              }}
+              className="grid gap-5"
+            >
+              <label className="grid gap-2 text-label-large font-semibold">
+                Permanent table number
                 <Input
                   type="number"
                   inputMode="numeric"
+                  min={1}
+                  max={999}
                   required
-                  min={Math.max(1, table?.guests ?? 1)}
-                  max={30}
-                  value={edit.seats}
-                  onChange={(event) => update({ seats: event.target.value })}
-                />
+                  disabled={number !== undefined}
+                  value={edit.number}
+                  onChange={(event) => update({ number: event.target.value })}
+                ></Input>
+                <span className="text-body-small font-normal text-muted-foreground">
+                  Set once. This number is part of the printed QR.
+                </span>
               </label>
-            </div>
-            <AdminRule
-              label={edit.enabled ? "Table enabled" : "Table disabled"}
-              description="Disabled tables cannot start new preview visits. Existing visits can finish service and settlement."
-              checked={edit.enabled}
-              onChange={(enabled) => update({ enabled })}
-            />
-            <Notice
-              tone={table?.visitId ? "warning" : "info"}
-              title={table?.visitId ? "Active visit preserved" : "No active visit"}
-            >
-              {table?.visitId
-                ? "You can change setup or disable future visits. Existing orders, guests and the bill remain with Floor Staff and Cashier."
-                : "This table has no active visit. Deletion also checks open orders, service requests and counter tokens."}
-            </Notice>
-            <div className="flex flex-wrap gap-3 border-t border-border pt-5">
-              <Button type="submit" disabled={changedElsewhere}>
-                Save table
-              </Button>
-              {session && (
-                <Button type="button" variant="outline" onClick={() => setConfirm("reload")}>
-                  Discard form changes
+              <label className="grid gap-2 text-label-large font-semibold">
+                Table name
+                <Input
+                  required
+                  maxLength={60}
+                  value={edit.name}
+                  onChange={(event) => update({ name: event.target.value })}
+                ></Input>
+              </label>
+              <label className="grid gap-2 text-label-large font-semibold">
+                Internal label{" "}
+                <span className="text-body-small font-normal text-muted-foreground">
+                  Optional · for setup and staff reference
+                </span>
+                <Input
+                  maxLength={60}
+                  value={edit.internalLabel}
+                  placeholder="For example, Outdoor 1"
+                  onChange={(event) => update({ internalLabel: event.target.value })}
+                ></Input>
+              </label>
+              <div className="grid min-w-0 gap-5 sm:grid-cols-2">
+                <label className="grid gap-2 text-label-large font-semibold">
+                  Area / section
+                  <Input
+                    required
+                    maxLength={40}
+                    value={edit.area}
+                    onChange={(event) => update({ area: event.target.value })}
+                  ></Input>
+                </label>
+                <label className="grid gap-2 text-label-large font-semibold">
+                  Seats
+                  <Input
+                    type="number"
+                    inputMode="numeric"
+                    required
+                    min={Math.max(1, table?.guests ?? 1)}
+                    max={30}
+                    value={edit.seats}
+                    onChange={(event) => update({ seats: event.target.value })}
+                  ></Input>
+                </label>
+              </div>
+              <AdminRule
+                label={edit.enabled ? "Table enabled" : "Table disabled"}
+                description="Disabled tables cannot start new preview visits. Existing visits can finish service and settlement."
+                checked={edit.enabled}
+                onChange={(enabled) => update({ enabled })}
+              />
+              <NativeM3Alert variant={"default"} role={"status"}>
+                <NativeM3AlertTitle>
+                  {table?.visitId ? "Active visit preserved" : "No active visit"}
+                </NativeM3AlertTitle>
+                <NativeM3AlertDescription>
+                  {table?.visitId
+                    ? "You can change setup or disable future visits. Existing orders, guests and the bill remain with Floor Staff and Cashier."
+                    : "This table has no active visit. Deletion also checks open orders, service requests and counter tokens."}
+                </NativeM3AlertDescription>
+              </NativeM3Alert>
+              <div className="flex flex-wrap gap-3 border-t border-border pt-5">
+                <Button type="submit" disabled={changedElsewhere}>
+                  Save table
                 </Button>
-              )}
-            </div>
-          </form>
-          {table && (
+                {session && (
+                  <Button type="button" onClick={() => setConfirm("reload")} variant={"outline"}>
+                    Discard form changes
+                  </Button>
+                )}
+              </div>
+            </form>
+            {table && (
+              <section className="mt-6 border-t border-border pt-5">
+                <h3 className="text-label-large font-semibold">Remove table</h3>
+                <p className="mt-2 text-body-medium text-muted-foreground">
+                  Remove an unused table from the directory. Its original identity stays reserved
+                  and can be restored.
+                </p>
+                <Button
+                  disabled={!!removalIssue || !!session || changedElsewhere}
+                  onClick={() => {
+                    setDeleteRevision(table.setupRevision ?? 0);
+                    setConfirm("delete");
+                  }}
+                  variant={"destructive"}
+                >
+                  Delete table
+                </Button>
+                {(removalIssue || session) && (
+                  <p className="mt-2 text-body-small text-muted-foreground">
+                    {removalIssue || "Save or discard form changes before deleting."}
+                  </p>
+                )}
+              </section>
+            )}
+          </NativeM3CardContent>
+        </NativeM3Card>
+        <NativeM3Card variant={"outlined"}>
+          <NativeM3CardContent>
+            <AdminPanelHeading
+              title="Table QR preview"
+              description="The code contains restaurant and permanent table identity only."
+            />
+            {qrValid ? (
+              <AdminTableQr
+                key={qrNumber}
+                number={qrNumber}
+                name={edit.name || `Table ${qrNumber}`}
+                downloadable
+                tools
+              />
+            ) : (
+              <NativeM3Alert variant={"default"} role={"status"}>
+                <NativeM3AlertDescription>
+                  Enter a table number from 1–999 to preview its QR.
+                </NativeM3AlertDescription>
+              </NativeM3Alert>
+            )}
+            {session && (
+              <p className="mt-3 text-body-small text-muted-foreground">
+                The label above includes unsaved form changes.
+              </p>
+            )}
+            {table && (
+              <div className="mt-5 flex flex-wrap gap-3">
+                <Button
+                  nativeButton={false}
+                  render={
+                    <Link
+                      href={tableQrPath(table.number)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    />
+                  }
+                  variant={"outline"}
+                >
+                  Test QR link
+                </Button>
+                <Button
+                  nativeButton={false}
+                  render={<Link href={`/admin/tables/print?table=${table.number}`} />}
+                  variant={"outline"}
+                >
+                  <IconPrinter aria-hidden="true" />
+                  Print this QR
+                </Button>
+              </div>
+            )}
             <section className="mt-6 border-t border-border pt-5">
-              <h3 className="text-label font-semibold">Remove table</h3>
-              <p className="mt-2 text-body text-muted-foreground">
-                Remove an unused table from the directory. Its original identity stays reserved and
-                can be restored.
+              <h3 className="text-title-large font-bold">A4 print sheet</h3>
+              <p className="mt-2 text-body-medium text-muted-foreground">
+                Choose several tables in the directory for a labeled sheet. Downloaded codes and
+                printouts remain marked as previews.
               </p>
               <Button
-                className="mt-4"
-                variant="destructive"
-                disabled={!!removalIssue || !!session || changedElsewhere}
-                onClick={() => {
-                  setDeleteRevision(table.setupRevision ?? 0);
-                  setConfirm("delete");
-                }}
+                nativeButton={false}
+                render={<Link href="/admin/tables" />}
+                variant={"outline"}
               >
-                Delete table
+                Select tables to print
               </Button>
-              {(removalIssue || session) && (
-                <p className="mt-2 text-caption text-muted-foreground">
-                  {removalIssue || "Save or discard form changes before deleting."}
-                </p>
-              )}
+              <p className="mt-4 text-body-small text-muted-foreground">
+                Use high contrast and a matte finish. Verify the public restaurant domain before
+                printing codes for real service.
+              </p>
             </section>
-          )}
-        </Surface>
-        <Surface variant="flat" className="min-w-0">
-          <AdminPanelHeading
-            title="Table QR preview"
-            description="The code contains restaurant and permanent table identity only."
-          />
-          {qrValid ? (
-            <AdminTableQr
-              key={qrNumber}
-              number={qrNumber}
-              name={edit.name || `Table ${qrNumber}`}
-              downloadable
-              tools
-            />
-          ) : (
-            <Notice>Enter a table number from 1–999 to preview its QR.</Notice>
-          )}
-          {session && (
-            <p className="mt-3 text-caption text-muted-foreground">
-              The label above includes unsaved form changes.
-            </p>
-          )}
-          {table && (
-            <div className="mt-5 flex flex-wrap gap-3">
-              <Button
-                variant="outline"
-                nativeButton={false}
-                render={
-                  <Link
-                    href={tableQrPath(table.number)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  />
-                }
-              >
-                Test QR link
-              </Button>
-              <Button
-                variant="outline"
-                nativeButton={false}
-                render={<Link href={`/admin/tables/print?table=${table.number}`} />}
-              >
-                <IconPrinter aria-hidden="true" />
-                Print this QR
-              </Button>
-            </div>
-          )}
-          <section className="mt-6 border-t border-border pt-5">
-            <h3 className="text-heading font-bold">A4 print sheet</h3>
-            <p className="mt-2 text-body text-muted-foreground">
-              Choose several tables in the directory for a labeled sheet. Downloaded codes and
-              printouts remain marked as previews.
-            </p>
-            <Button
-              className="mt-4"
-              variant="outline"
-              nativeButton={false}
-              render={<Link href="/admin/tables" />}
-            >
-              Select tables to print
-            </Button>
-            <p className="mt-4 text-caption text-muted-foreground">
-              Use high contrast and a matte finish. Verify the public restaurant domain before
-              printing codes for real service.
-            </p>
-          </section>
-        </Surface>
+          </NativeM3CardContent>
+        </NativeM3Card>
       </div>
       <AdminConfirm
         open={confirm !== null}

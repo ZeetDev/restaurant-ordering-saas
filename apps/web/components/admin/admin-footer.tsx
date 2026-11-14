@@ -1,7 +1,8 @@
 "use client";
-import { AppFooter } from "@workspace/ui/components/app-footer";
 
 import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
+
+import { AppFooter } from "@/components/layout/app-footer";
 
 export function AdminFooter() {
   const profile = useRestaurantPreview().adminSetupDrafts.profile.value;

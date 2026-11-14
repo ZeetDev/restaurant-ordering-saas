@@ -1,4 +1,5 @@
 import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
+
 export default function Loading() {
   return (
     <main
@@ -6,8 +7,8 @@ export default function Loading() {
       role="status"
       aria-label="Loading your workspace"
     >
-      <Skeleton className="h-20" />
-      <Skeleton className="h-96" />
+      <Skeleton></Skeleton>
+      <Skeleton></Skeleton>
     </main>
   );
 }

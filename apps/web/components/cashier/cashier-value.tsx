@@ -1,6 +1,6 @@
 "use client";
 
-import { SlidingNumber } from "@workspace/ui/components/sliding-number";
+import { SlidingNumber } from "@workspace/ui/behavior/sliding-number";
 import { roundMoney } from "@workspace/ui/lib/currency";
 
 import { cashierMoney } from "@/data/static/cashier-dashboard";

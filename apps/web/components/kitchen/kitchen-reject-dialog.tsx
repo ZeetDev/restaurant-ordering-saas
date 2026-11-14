@@ -2,7 +2,7 @@
 
 import { type RefObject, useId, useRef, useState } from "react";
 
-import { Button } from "@workspace/ui/components/button";
+import { Button } from "@workspace/ui/components/m3e/button";
 import {
   Dialog,
   DialogClose,
@@ -87,7 +87,7 @@ export function KitchenRejectDialog({
             }}
           >
             <div className="grid gap-2">
-              <label id={`${formId}-label`} className="text-label">
+              <label id={`${formId}-label`} className="text-label-large">
                 Reject reason <span className="text-muted-foreground">(required)</span>
               </label>
               <Select
@@ -99,12 +99,11 @@ export function KitchenRejectDialog({
                 }}
               >
                 <SelectTrigger
-                  className="w-full"
                   aria-labelledby={`${formId}-label`}
                   aria-invalid={Boolean(error)}
                   aria-describedby={error ? `${formId}-error` : undefined}
                 >
-                  <SelectValue placeholder="Choose a reason" />
+                  <SelectValue placeholder="Choose a reason"></SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {kitchenRejectionReasons.map((option) => (
@@ -117,7 +116,7 @@ export function KitchenRejectDialog({
             </div>
             {reason === "other" && (
               <div className="grid gap-2">
-                <label htmlFor={`${formId}-reason`} className="text-label">
+                <label htmlFor={`${formId}-reason`} className="text-label-large">
                   Reason details
                 </label>
                 <Textarea
@@ -128,19 +127,19 @@ export function KitchenRejectDialog({
                   aria-invalid={Boolean(error)}
                   aria-describedby={error ? `${formId}-error` : undefined}
                   placeholder="Explain why this order cannot be prepared…"
-                />
+                ></Textarea>
               </div>
             )}
             {error && (
-              <p id={`${formId}-error`} role="alert" className="text-sm text-restaurant-error-ink">
+              <p id={`${formId}-error`} role="alert" className="text-sm text-on-error-container">
                 {error}
               </p>
             )}
             <DialogFooter>
-              <DialogClose render={<Button type="button" variant="outline" />}>
+              <DialogClose render={<Button type="button" variant={"outline"}></Button>}>
                 Keep order
               </DialogClose>
-              <Button type="submit" variant="destructive">
+              <Button type="submit" variant={"destructive"}>
                 Reject sample order
               </Button>
             </DialogFooter>

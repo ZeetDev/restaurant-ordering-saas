@@ -3,9 +3,10 @@
 import { type ReactNode, useEffect, useState } from "react";
 
 import { IconBellRinging, IconChecks, IconClockHour3 } from "@tabler/icons-react";
-import { Badge } from "@workspace/ui/components/badge";
-import { SlidingNumber } from "@workspace/ui/components/sliding-number";
-import { StaffHeader } from "@workspace/ui/components/staff-header";
+import { SlidingNumber } from "@workspace/ui/behavior/sliding-number";
+import { Badge } from "@workspace/ui/components/m3e/badge";
+
+import { StaffHeader } from "@/components/layout/staff-header";
 
 import { FloorActivityBadge } from "./floor-staff-activity";
 
@@ -31,7 +32,7 @@ function FloorClock() {
   }, []);
 
   return (
-    <div className="flex min-h-(--height-sm) items-center gap-2 text-body font-semibold tabular-nums">
+    <div className="flex min-h-10 items-center gap-2 text-body-medium font-semibold tabular-nums">
       <IconClockHour3 aria-hidden="true" className="size-4 text-muted-foreground" />
       {now ? (
         <time
@@ -65,11 +66,22 @@ export function FloorStaffHeader({
         <>
           <div role="status" aria-atomic="true" className="flex flex-wrap gap-2 sm:gap-3">
             <Badge
-              variant={readyCount > 0 ? "success" : "neutral"}
-              className="min-h-(--height-sm) gap-2 px-4 text-sm"
+              variant={((value: string) =>
+                value === "success" ||
+                value === "info" ||
+                value === "vegetarian" ||
+                value === "mild"
+                  ? "secondary"
+                  : value === "warning" || value === "medium"
+                    ? "tertiary"
+                    : value === "hot" || value === "nonVegetarian"
+                      ? "destructive"
+                      : value === "neutral"
+                        ? "outline"
+                        : "default")(readyCount > 0 ? "success" : "neutral")}
             >
               <IconChecks aria-hidden="true" className="size-4" />
-              <FloorActivityBadge group="delivery:Ready" interactive />
+              <FloorActivityBadge group="delivery:Ready" interactive></FloorActivityBadge>
               <span aria-hidden="true" className="inline-flex items-center gap-1.5">
                 <SlidingNumber value={readyCount} /> ready
               </span>
@@ -78,11 +90,22 @@ export function FloorStaffHeader({
               </span>
             </Badge>
             <Badge
-              variant={requestCount > 0 ? "warning" : "neutral"}
-              className="min-h-(--height-sm) gap-2 px-4 text-sm"
+              variant={((value: string) =>
+                value === "success" ||
+                value === "info" ||
+                value === "vegetarian" ||
+                value === "mild"
+                  ? "secondary"
+                  : value === "warning" || value === "medium"
+                    ? "tertiary"
+                    : value === "hot" || value === "nonVegetarian"
+                      ? "destructive"
+                      : value === "neutral"
+                        ? "outline"
+                        : "default")(requestCount > 0 ? "warning" : "neutral")}
             >
               <IconBellRinging aria-hidden="true" className="size-4" />
-              <FloorActivityBadge group="requests:open" interactive />
+              <FloorActivityBadge group="requests:open" interactive></FloorActivityBadge>
               <span aria-hidden="true" className="inline-flex items-center gap-1.5">
                 <SlidingNumber value={requestCount} /> {requestCount === 1 ? "request" : "requests"}
               </span>
@@ -96,6 +119,6 @@ export function FloorStaffHeader({
           </div>
         </>
       }
-    />
+    ></StaffHeader>
   );
 }

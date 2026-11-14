@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { SlidingNumber } from "@workspace/ui/components/sliding-number";
+import { SlidingNumber } from "@workspace/ui/behavior/sliding-number";
 
 /** Client-local clock; keep the initial markup independent of the server timezone. */
 export function StaffClock() {
@@ -41,7 +41,7 @@ export function StaffClock() {
       <span className="sr-only">{time}</span>
     </time>
   ) : (
-    <span aria-label="Loading local time" className="inline-block w-18 tabular-nums">
+    <span aria-label="Loading local time" className="tabular-nums">
       —:—
     </span>
   );

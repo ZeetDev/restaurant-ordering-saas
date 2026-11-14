@@ -13,9 +13,14 @@ import {
   IconShieldCheck,
   IconWifiOff,
 } from "@tabler/icons-react";
-import { ActivityRecord, useActivity, useActivityOpened } from "@workspace/ui/components/activity";
-import { Badge } from "@workspace/ui/components/badge";
-import { Button } from "@workspace/ui/components/button";
+import { ActivityRecord, useActivity, useActivityOpened } from "@workspace/ui/behavior/activity";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+  AlertTitle as NativeM3AlertTitle,
+} from "@workspace/ui/components/m3e/alert";
+import { Badge } from "@workspace/ui/components/m3e/badge";
+import { Button } from "@workspace/ui/components/m3e/button";
 import {
   Dialog,
   DialogClose,
@@ -25,7 +30,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/m3e/dialog";
-import { Notice } from "@workspace/ui/components/notice";
 
 import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
 
@@ -82,19 +86,27 @@ export function KitchenSettings() {
         aria-label="Kitchen station status"
       >
         <div>
-          <h2 className="text-heading font-bold">{station.stationName}</h2>
-          <p className="mt-1 text-body text-muted-foreground">
+          <h2 className="text-title-large font-bold">{station.stationName}</h2>
+          <p className="mt-1 text-body-medium text-muted-foreground">
             {station.outletName} · Orders-only role
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Badge variant="neutral" className="min-h-8 px-3">
+          <Badge variant={"outline"}>
             <IconDeviceDesktop aria-hidden="true" className="size-4" />
             Connected preview
           </Badge>
           <Badge
-            variant={preview.preferences.newOrderSound ? "success" : "neutral"}
-            className="min-h-8 px-3"
+            variant={((value: string) =>
+              value === "success" || value === "info" || value === "vegetarian" || value === "mild"
+                ? "secondary"
+                : value === "warning" || value === "medium"
+                  ? "tertiary"
+                  : value === "hot" || value === "nonVegetarian"
+                    ? "destructive"
+                    : value === "neutral"
+                      ? "outline"
+                      : "default")(preview.preferences.newOrderSound ? "success" : "neutral")}
           >
             Sound {preview.preferences.newOrderSound ? "on" : "off"}
           </Badge>
@@ -104,10 +116,10 @@ export function KitchenSettings() {
       <div className={styles.detailGrid}>
         <div className="grid min-w-0 gap-6">
           <section className={styles.panel} aria-labelledby="kitchen-alerts">
-            <h2 id="kitchen-alerts" className="text-heading font-bold">
+            <h2 id="kitchen-alerts" className="text-title-large font-bold">
               Alerts & attention
             </h2>
-            <p className="mt-2 text-body text-muted-foreground">
+            <p className="mt-2 text-body-medium text-muted-foreground">
               Clear signals for a busy kitchen, with room to focus.
             </p>
             <div className="mt-5 divide-y divide-border">
@@ -130,10 +142,10 @@ export function KitchenSettings() {
           </section>
 
           <section className={styles.panel} aria-labelledby="kitchen-service-behavior">
-            <h2 id="kitchen-service-behavior" className="text-heading font-bold">
+            <h2 id="kitchen-service-behavior" className="text-title-large font-bold">
               Service behavior
             </h2>
-            <p className="mt-2 text-body text-muted-foreground">
+            <p className="mt-2 text-body-medium text-muted-foreground">
               Changes apply immediately across this kitchen preview.
             </p>
             <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -159,24 +171,25 @@ export function KitchenSettings() {
               />
             </div>
             <div className="mt-6">
-              <Notice
-                tone="neutral"
-                title="Ready-ticket cleanup"
-                icon={<IconShieldCheck className="size-4" />}
-              >
-                Ready tickets leave the kitchen queue only after floor staff confirm pickup. Serving
-                stays with the floor team; kitchen cannot remove ready tickets or mark them served.
-              </Notice>
+              <NativeM3Alert variant={"default"} role={"status"}>
+                {<IconShieldCheck className="size-4" />}
+                <NativeM3AlertTitle>{"Ready-ticket cleanup"}</NativeM3AlertTitle>
+                <NativeM3AlertDescription>
+                  Ready tickets leave the kitchen queue only after floor staff confirm pickup.
+                  Serving stays with the floor team; kitchen cannot remove ready tickets or mark
+                  them served.
+                </NativeM3AlertDescription>
+              </NativeM3Alert>
             </div>
           </section>
         </div>
 
         <div className="grid min-w-0 gap-6">
           <section className={styles.panel} aria-labelledby="kitchen-device-health">
-            <h2 id="kitchen-device-health" className="text-heading font-bold">
+            <h2 id="kitchen-device-health" className="text-title-large font-bold">
               Device & connection
             </h2>
-            <p className="mt-2 text-body text-muted-foreground">
+            <p className="mt-2 text-body-medium text-muted-foreground">
               Fixed sample connection information for this station.
             </p>
             <dl className="mt-5 divide-y divide-border">
@@ -193,10 +206,8 @@ export function KitchenSettings() {
             <Button
               render={<Link href="/kitchen/connection-lost" />}
               nativeButton={false}
-              variant="outline"
-              size="sm"
               onClick={() => preview.setConnected(false)}
-              className="mt-4"
+              variant={"outline"}
             >
               <IconWifiOff aria-hidden="true" className="size-4" />
               Preview connection loss
@@ -206,19 +217,19 @@ export function KitchenSettings() {
           <ActivityRecord ids={["station:ordering"]}>
             <section className={styles.panel} aria-labelledby="kitchen-pause-heading">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                <h2 id="kitchen-pause-heading" className="text-heading font-bold">
+                <h2 id="kitchen-pause-heading" className="text-title-large font-bold">
                   {preview.orderingPaused ? "Ordering paused" : "Pause new food orders"}
                 </h2>
                 <KitchenActivityBadge eventId="station:ordering" interactive />
               </div>
-              <p className="mb-5 text-body text-muted-foreground">
+              <p className="mb-5 text-body-medium text-muted-foreground">
                 {preview.orderingPaused
                   ? "New food submissions are paused in this preview. Existing tickets can still be prepared and handed over to floor staff."
                   : "Use when the kitchen cannot accept more food orders. Existing tickets and service requests remain active."}
               </p>
               <Button
-                variant={preview.orderingPaused ? "default" : "destructive"}
                 onClick={() => showConfirmation(preview.orderingPaused ? "resume" : "pause")}
+                variant={preview.orderingPaused ? "default" : "destructive"}
               >
                 {preview.orderingPaused ? (
                   <IconPlayerPlay aria-hidden="true" className="size-4" />
@@ -231,22 +242,22 @@ export function KitchenSettings() {
           </ActivityRecord>
 
           <section className={styles.panel} aria-labelledby="kitchen-station-account">
-            <h2 id="kitchen-station-account" className="text-heading font-bold">
+            <h2 id="kitchen-station-account" className="text-title-large font-bold">
               Station account
             </h2>
-            <p className="mt-2 text-body text-muted-foreground">
+            <p className="mt-2 text-body-medium text-muted-foreground">
               {station.stationName} · {station.outletName}
             </p>
-            <p className="mt-3 text-caption text-muted-foreground">
+            <p className="mt-3 text-body-small text-muted-foreground">
               Lock or end the preview session when you leave the station. No real staff session is
               changed.
             </p>
             <div className="mt-5 flex flex-wrap gap-3">
-              <Button variant="outline" onClick={() => preview.setSession("locked")}>
+              <Button onClick={() => preview.setSession("locked")} variant={"outline"}>
                 <IconLock aria-hidden="true" className="size-4" />
                 Lock
               </Button>
-              <Button variant="outline" onClick={() => showConfirmation("logout")}>
+              <Button onClick={() => showConfirmation("logout")} variant={"outline"}>
                 <IconLogout aria-hidden="true" className="size-4" />
                 Log out
               </Button>
@@ -262,12 +273,13 @@ export function KitchenSettings() {
         className="outline-none"
       >
         {feedback && (
-          <Notice tone="success" icon={<IconCheck className="size-4" />}>
-            {feedback}
-          </Notice>
+          <NativeM3Alert variant={"default"} role={"status"}>
+            {<IconCheck className="size-4" />}
+            <NativeM3AlertDescription>{feedback}</NativeM3AlertDescription>
+          </NativeM3Alert>
         )}
       </div>
-      <p className="text-caption text-muted-foreground">
+      <p className="text-body-small text-muted-foreground">
         Preferences stay in this kitchen preview while navigating. Reloading restores the defaults.
       </p>
 
@@ -300,13 +312,15 @@ export function KitchenSettings() {
                   : "New food submissions will be enabled in the design preview. No real orders will be created."}
             </DialogDescription>
           </DialogHeader>
-          <Notice tone="neutral" icon={<IconInfoCircle className="size-4" />}>
-            This control updates ordering for customer, floor staff, and cashier previews.
-          </Notice>
+          <NativeM3Alert variant={"default"} role={"status"}>
+            {<IconInfoCircle className="size-4" />}
+            <NativeM3AlertDescription>
+              This control updates ordering for customer, floor staff, and cashier previews.
+            </NativeM3AlertDescription>
+          </NativeM3Alert>
           <DialogFooter>
-            <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
+            <DialogClose render={<Button variant={"outline"}></Button>}>Cancel</DialogClose>
             <Button
-              variant={confirm === "resume" ? "default" : "destructive"}
               onClick={() => {
                 submitted.current = true;
                 if (confirm === "logout") {
@@ -323,6 +337,7 @@ export function KitchenSettings() {
                   setConfirm(null);
                 }
               }}
+              variant={confirm === "resume" ? "default" : "destructive"}
             >
               {confirm === "logout"
                 ? "End preview session"

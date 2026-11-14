@@ -29,8 +29,8 @@ export function RolePanelLinks({
   const panels = rolePanels.filter((panel) => panel.permission !== current);
   return (
     <nav aria-label="Owner panel switcher" className="border-t border-sidebar-border pt-4">
-      <p className="px-3 pb-2 text-caption text-sidebar-foreground/80">Switch panel · Owner</p>
-      <p className="px-3 pb-3 text-caption wrap-anywhere text-sidebar-foreground/80">
+      <p className="px-3 pb-2 text-body-small text-sidebar-foreground/80">Switch panel · Owner</p>
+      <p className="px-3 pb-3 text-body-small wrap-anywhere text-sidebar-foreground/80">
         {member.name}
       </p>
       {panels.map((panel) => (
@@ -38,7 +38,7 @@ export function RolePanelLinks({
           key={panel.permission}
           href={`${panel.href}?staff=${encodeURIComponent(member.id)}`}
           onClick={onNavigate}
-          className="flex min-h-11 items-center justify-between gap-3 rounded-control p-3 text-label text-sidebar-foreground outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+          className="flex min-h-11 items-center justify-between gap-3 rounded-full p-3 text-label-large text-sidebar-foreground outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring"
         >
           {panel.label}
           <IconArrowUpRight aria-hidden="true" className="size-4 shrink-0" />

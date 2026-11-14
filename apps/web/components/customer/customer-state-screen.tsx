@@ -3,9 +3,12 @@
 import { type ReactNode, useEffect, useRef } from "react";
 
 import { IconMapPin } from "@tabler/icons-react";
-import { CustomerAppShell } from "@workspace/ui/components/app-shell";
-import { Surface } from "@workspace/ui/components/surface";
-import { Description } from "@workspace/ui/components/typography";
+import {
+  Card as NativeM3Card,
+  CardContent as NativeM3CardContent,
+} from "@workspace/ui/components/m3e/card";
+
+import { CustomerAppShell } from "@/components/layout/app-shell";
 
 import { useCustomerIdentity } from "./customer-activity";
 
@@ -13,10 +16,10 @@ type StateTone = "brand" | "success" | "warning" | "error" | "info" | "neutral";
 
 const toneClasses: Record<StateTone, string> = {
   brand: "bg-secondary-container text-primary",
-  success: "bg-restaurant-success-soft text-restaurant-success-ink",
-  warning: "bg-restaurant-warning-soft text-restaurant-warning-ink",
-  error: "bg-restaurant-error-soft text-restaurant-error-ink",
-  info: "bg-restaurant-info-soft text-restaurant-info",
+  success: "bg-secondary-container text-on-secondary-container",
+  warning: "bg-tertiary-container text-on-tertiary-container",
+  error: "bg-error-container text-on-error-container",
+  info: "bg-secondary-container text-secondary",
   neutral: "bg-muted text-foreground",
 };
 
@@ -52,7 +55,7 @@ export function CustomerStateScreen({
           aria-labelledby="customer-state-heading"
           className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-5 py-[max(3rem,env(safe-area-inset-top))] sm:px-6 sm:py-16"
         >
-          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-caption text-muted-foreground">
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-body-small text-muted-foreground">
             <IconMapPin aria-hidden="true" className="size-3.5 text-primary" />
             <span className="font-semibold text-foreground">{restaurant.tableLabel}</span>
             <span aria-hidden="true">·</span>
@@ -67,7 +70,7 @@ export function CustomerStateScreen({
               {icon}
             </span>
             {statusLabel ? (
-              <p className="mt-6 text-caption font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+              <p className="mt-6 text-body-small font-semibold tracking-[0.08em] text-muted-foreground uppercase">
                 {statusLabel}
               </p>
             ) : null}
@@ -75,16 +78,16 @@ export function CustomerStateScreen({
               id="customer-state-heading"
               ref={headingRef}
               tabIndex={-1}
-              className="mt-3 text-title font-bold tracking-tight text-balance outline-none"
+              className="mt-3 text-headline-small font-bold tracking-tight text-balance outline-none"
             >
               {title}
             </h1>
-            <Description className="mt-3 max-w-[55ch]">{description}</Description>
+            <p className={"text-body-medium"}>{description}</p>
 
             {children ? (
-              <Surface variant="flat" className="mt-7">
-                {children}
-              </Surface>
+              <NativeM3Card variant={"outlined"}>
+                <NativeM3CardContent>{children}</NativeM3CardContent>
+              </NativeM3Card>
             ) : null}
 
             {actions ? (

@@ -24,8 +24,10 @@ bring the touched UI toward this contract. Do not silently create a second visua
 
 The user-authorized application theme is shadcn M3E. Its shared tokens, components,
 Roboto Flex typography, color roles, shapes, and motion replace the former visual theme.
-The customer layout, interaction, accessibility, ordering, and preview-safety contracts
-below continue to apply.
+The user subsequently required native M3E defaults without custom control sizing, padding,
+typography, radius, or spacing wrappers. This supersedes the former product-specific
+control dimensions. The customer sequence, semantics, ordering, and preview-safety
+contracts below continue to apply.
 
 ## Product posture
 
@@ -67,14 +69,13 @@ full-screen content merely because a large viewport is available.
 
 ## Spacing and shape
 
-- Use the 4 px base spacing rhythm defined in `DESIGN.md`, with 8, 12, 16, and 24 px
-  group spacing as appropriate.
+- Use the native M3E component spacing and padding without a product token layer.
 - Default page gutters are 20 px on mobile and 24 px on tablet. At very narrow widths,
   16 px is acceptable when needed to protect content.
 - Use tighter spacing within a related group and more space between unrelated sections.
   Do not apply the same padding to every element.
-- Touch targets must be at least 44 x 44 px. Standard buttons are at least 48 px high;
-  checkout and primary submit actions may be 56 px high.
+- Use native M3E control dimensions and variants. Do not restore the former 44/48/56 px
+  product size overrides. Validate touch usability when rebuilding each screen.
 - Use shared M3E component shapes: round or square buttons with their pressed-state
   treatment, medium card corners, extra-small outlined field corners, and small chip
   corners. Textareas follow the shared field variant. Use the shared shape tokens for
@@ -88,10 +89,8 @@ full-screen content merely because a large viewport is available.
 
 - Use Roboto Flex Variable as the interface family and JetBrains Mono Variable where a
   monospaced role is appropriate. Use the shared font stacks; do not add feature fonts.
-- Use the M3E type roles in `DESIGN.md` and `m3e.css`. Existing compatibility names map
-  display to headline-large (32/40), title to headline-small (24/32), heading to
-  title-large (22/28), body to body-medium (14/20), label to label-large (14/20), and
-  caption to body-small (12/16). New work may use the M3 role names directly.
+- Use the native M3E type roles in `DESIGN.md` and `m3e.css` directly. The old
+  Text/Description wrappers and display/title/body/caption aliases are removed.
 - Prefer title or heading sizes for mobile page hierarchy. Reserve display size for rare,
   short moments such as order confirmation, not routine section headings.
 - Never use interface text below 12 px. Do not reduce text size to make a layout fit.
@@ -209,7 +208,7 @@ avoid decorative page-load choreography or independent bouncing effects.
 ## Unseen activity
 
 - Reuse the shared activity provider, records, badge components, and acknowledgement hooks
-  from `@workspace/ui/components/activity`. Red activity markers mean unseen information,
+  from `@workspace/ui/behavior/activity`. Red activity markers mean unseen information,
   independently of cart quantities, workflow status, or outstanding workload.
 - Use a red dot plus visible `New` text on ordinary markers. Compact icon controls need an
   accessible label. Numeric unseen counts use `SlidingNumber` with a static screen-reader

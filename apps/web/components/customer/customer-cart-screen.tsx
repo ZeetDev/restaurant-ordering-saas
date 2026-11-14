@@ -7,35 +7,47 @@ import { useRouter } from "next/navigation";
 
 import {
   IconArrowRight,
-  IconCheck,
   IconChefHat,
   IconClockHour3,
   IconPhotoOff,
   IconRefresh,
   IconShoppingBag,
-  IconToolsKitchen2,
   IconTrash,
   IconWifiOff,
 } from "@tabler/icons-react";
-import { CustomerAppShell } from "@workspace/ui/components/app-shell";
-import { Badge } from "@workspace/ui/components/badge";
-import { BottomActionBar } from "@workspace/ui/components/bottom-action-bar";
-import { Button } from "@workspace/ui/components/button";
+import { QuantityControl } from "@workspace/ui/behavior/quantity-control";
+import { SlidingNumber } from "@workspace/ui/behavior/sliding-number";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+  AlertTitle as NativeM3AlertTitle,
+} from "@workspace/ui/components/m3e/alert";
+import { Badge } from "@workspace/ui/components/m3e/badge";
+import { Button } from "@workspace/ui/components/m3e/button";
+import {
+  Card as NativeM3Card,
+  CardContent as NativeM3CardContent,
+} from "@workspace/ui/components/m3e/card";
+import { Checkbox } from "@workspace/ui/components/m3e/checkbox";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldLabel,
+} from "@workspace/ui/components/m3e/field";
 import { Textarea } from "@workspace/ui/components/m3e/textarea";
-import { Notice } from "@workspace/ui/components/notice";
-import { QuantityControl } from "@workspace/ui/components/quantity-control";
-import { SlidingNumber } from "@workspace/ui/components/sliding-number";
-import { Surface } from "@workspace/ui/components/surface";
-import { Description, Text } from "@workspace/ui/components/typography";
 
 import { useCustomerCart, useCustomerCheckout, useCustomerMenu } from "@/lib/customer-cart";
 import { getCustomerCartSummary } from "@/lib/customer-cart-summary";
 import { createCheckout } from "@/lib/customer-checkout";
 import { orderTaxLabel } from "@/lib/order-pricing";
 
+import { CustomerAppShell } from "@/components/layout/app-shell";
+import { BottomActionBar } from "@/components/layout/bottom-action-bar";
+
 import { customerCartPricing } from "@/data/static/customer-cart";
 import { customerDesignPreview } from "@/data/static/customer-design-preview";
-import type { CustomerMenuData, MenuItem } from "@/data/static/customer-menu";
+import { type CustomerMenuData, type MenuItem } from "@/data/static/customer-menu";
 
 import { CustomerBackBar } from "./customer-back-bar";
 import { CheckoutLoading } from "./customer-checkout-parts";
@@ -76,7 +88,7 @@ function CartItemRow({
       {item.image && (
         <Link
           aria-label={`View ${item.name}`}
-          className="relative aspect-square overflow-hidden rounded-inset bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="relative aspect-square overflow-hidden rounded-md bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           href={`/r/${restaurantSlug}/items/${encodeURIComponent(item.id)}?from=cart`}
         >
           {!imageFailed ? (
@@ -104,37 +116,43 @@ function CartItemRow({
               className="rounded-sm outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               href={`/r/${restaurantSlug}/items/${encodeURIComponent(item.id)}?from=cart`}
             >
-              <Text as="h3" variant="label" weight="bold" className="wrap-anywhere">
-                {item.name}
-              </Text>
+              <h3 className={"text-label-large"}>{item.name}</h3>
             </Link>
             {item.selectedOptions?.length ? (
-              <p className="mt-2 text-caption text-muted-foreground">
+              <p className="mt-2 text-body-small text-muted-foreground">
                 {item.selectedOptions
                   .map((option) => `${option.group}: ${option.name}`)
                   .join(" · ")}
               </p>
             ) : null}
             {line.instructions ? (
-              <Description size="caption" className="mt-2">
-                Special instructions: {line.instructions}
-              </Description>
+              <p className={"text-body-small"}>Special instructions: {line.instructions}</p>
             ) : null}
           </div>
-          <Text as="p" variant="label" weight="bold" numeric className="shrink-0">
+          <p className={"text-label-large"}>
             <Money value={total} />
-          </Text>
+          </p>
         </div>
 
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
           <Badge
-            size="sm"
-            variant={item.dietaryLabel === "Vegetarian" ? "vegetarian" : "nonVegetarian"}
+            variant={((value: string) =>
+              value === "success" || value === "info" || value === "vegetarian" || value === "mild"
+                ? "secondary"
+                : value === "warning" || value === "medium"
+                  ? "tertiary"
+                  : value === "hot" || value === "nonVegetarian"
+                    ? "destructive"
+                    : value === "neutral"
+                      ? "outline"
+                      : "default")(
+              item.dietaryLabel === "Vegetarian" ? "vegetarian" : "nonVegetarian",
+            )}
           >
             {item.dietaryLabel}
           </Badge>
           {!item.available ? (
-            <Badge size="sm" variant="warning">
+            <Badge variant={"tertiary"}>
               {item.configurationInvalid ? "Choose options" : "Unavailable"}
             </Badge>
           ) : null}
@@ -145,22 +163,19 @@ function CartItemRow({
             <QuantityControl
               label={item.name}
               max={customerCartPricing.maximumItemQuantity}
-              size="xs"
               value={quantity}
               onValueChange={onChangeQuantity}
-            />
+            ></QuantityControl>
           ) : (
-            <Button onClick={onRemove} size="sm" type="button" variant="outline">
+            <Button onClick={onRemove} type="button" variant={"outline"}>
               Remove item
             </Button>
           )}
           <Button
             aria-label={`Remove ${item.name} from cart`}
-            className="h-auto min-h-11 px-2.5 text-restaurant-error-ink hover:bg-restaurant-error-soft"
             onClick={onRemove}
-            size="sm"
             type="button"
-            variant="ghost"
+            variant={"ghost"}
           >
             <IconTrash aria-hidden="true" />
             Remove
@@ -178,19 +193,11 @@ function EmptyCart({ restaurantSlug }: { restaurantSlug: string }) {
         <span className="grid size-20 place-items-center rounded-full bg-secondary-container text-primary">
           <IconShoppingBag aria-hidden="true" className="size-8" stroke={1.75} />
         </span>
-        <Text as="h1" variant="title" className="mt-6">
-          Your cart is waiting
-        </Text>
-        <Description align="center" measure="none" className="mt-2 max-w-[34ch]">
+        <h1 className={"text-headline-small"}>Your cart is waiting</h1>
+        <p className={"text-body-medium"}>
           Add a few favourites from the menu and they will appear here.
-        </Description>
-        <Button
-          className="mt-7"
-          nativeButton={false}
-          render={<Link href={`/r/${restaurantSlug}`} />}
-          role="link"
-          size="lg"
-        >
+        </p>
+        <Button nativeButton={false} render={<Link href={`/r/${restaurantSlug}`} />} role="link">
           Explore the menu
           <IconArrowRight aria-hidden="true" />
         </Button>
@@ -308,289 +315,256 @@ export function CustomerCartScreen({
           <section className="px-5 pt-4 sm:px-6 sm:pt-6" aria-labelledby="cart-title">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <Text as="h1" id="cart-title" variant="title">
+                <h1 id="cart-title" className={"text-headline-small"}>
                   Your cart
-                </Text>
-                <Description className="mt-1">
+                </h1>
+                <p className={"text-body-medium"}>
                   Review everything before it goes to the kitchen.
-                </Description>
+                </p>
               </div>
             </div>
 
             {checkoutError ? (
-              <Notice className="mt-5" tone="error" role="alert" title="Review your cart">
-                {checkoutError}
-              </Notice>
+              <NativeM3Alert variant={"destructive"} role={"alert"}>
+                <NativeM3AlertTitle>{"Review your cart"}</NativeM3AlertTitle>
+                <NativeM3AlertDescription>{checkoutError}</NativeM3AlertDescription>
+              </NativeM3Alert>
             ) : null}
 
             {!checkout?.orderId &&
             (checkout?.paymentStatus === "pending" || checkout?.paymentStatus === "paid") ? (
-              <Notice className="mt-5" tone="warning" title="Finish your existing checkout">
-                A payment is already in progress. Continue to check its status before starting
-                another order.
-              </Notice>
+              <NativeM3Alert variant={"tertiary"} role={"status"}>
+                <NativeM3AlertTitle>{"Finish your existing checkout"}</NativeM3AlertTitle>
+                <NativeM3AlertDescription>
+                  A payment is already in progress. Continue to check its status before starting
+                  another order.
+                </NativeM3AlertDescription>
+              </NativeM3Alert>
             ) : null}
 
             {confirmingClear ? (
-              <Surface
-                className="mt-5 flex items-start gap-3"
-                role="alert"
-                aria-labelledby="clear-cart-title"
-                variant="flat"
-              >
-                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-secondary-container text-primary">
-                  <IconTrash aria-hidden="true" className="size-4.5" />
-                </span>
-                <div className="min-w-0">
-                  <Text as="h2" id="clear-cart-title" variant="label" weight="bold">
-                    Clear your entire cart?
-                  </Text>
-                  <Description className="mt-1">
-                    All dishes and quantities will be removed.
-                  </Description>
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    <Button onClick={() => setConfirmingClear(false)} size="sm" variant="outline">
-                      Keep my cart
-                    </Button>
-                    <Button
-                      className="text-restaurant-error-ink hover:text-restaurant-error-ink"
-                      onClick={clearCart}
-                      size="sm"
-                      variant="link"
-                    >
-                      Clear cart
-                    </Button>
+              <NativeM3Card role="alert" aria-labelledby="clear-cart-title" variant={"outlined"}>
+                <NativeM3CardContent>
+                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-secondary-container text-primary">
+                    <IconTrash aria-hidden="true" className="size-4.5" />
+                  </span>
+                  <div className="min-w-0">
+                    <h2 id="clear-cart-title" className={"text-label-large"}>
+                      Clear your entire cart?
+                    </h2>
+                    <p className={"text-body-medium"}>All dishes and quantities will be removed.</p>
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      <Button onClick={() => setConfirmingClear(false)} variant={"outline"}>
+                        Keep my cart
+                      </Button>
+                      <Button onClick={clearCart} variant={"link"}>
+                        Clear cart
+                      </Button>
+                    </div>
                   </div>
-                </div>
-              </Surface>
+                </NativeM3CardContent>
+              </NativeM3Card>
             ) : null}
 
             {!isOnline ? (
-              <Notice
-                className="mt-5"
-                icon={<IconWifiOff className="size-5" />}
-                role="status"
-                title="You are offline"
-                tone="error"
-              >
-                Your cart is safe. Reconnect before placing the order.
-              </Notice>
+              <NativeM3Alert variant={"destructive"} role={"status"}>
+                {<IconWifiOff className="size-5" />}
+                <NativeM3AlertTitle>{"You are offline"}</NativeM3AlertTitle>
+                <NativeM3AlertDescription>
+                  Your cart is safe. Reconnect before placing the order.
+                </NativeM3AlertDescription>
+              </NativeM3Alert>
             ) : null}
 
             {summary.hasUnavailableItems ? (
-              <Notice
-                className="mt-5"
-                tone="warning"
-                title="Some dishes are unavailable"
-                role="alert"
-              >
-                Remove the unavailable dishes below to continue to payment.
-              </Notice>
+              <NativeM3Alert variant={"tertiary"} role={"alert"}>
+                <NativeM3AlertTitle>{"Some dishes are unavailable"}</NativeM3AlertTitle>
+                <NativeM3AlertDescription>
+                  Remove the unavailable dishes below to continue to payment.
+                </NativeM3AlertDescription>
+              </NativeM3Alert>
             ) : null}
 
             <div className="mt-6 grid gap-6 sm:grid-cols-[minmax(0,1.15fr)_minmax(17rem,0.85fr)] sm:items-start">
               <div className="min-w-0 space-y-6">
-                <Surface padding="default" variant="flat">
-                  <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
-                    <div className="min-w-0">
-                      <Text as="h2" variant="heading">
-                        Dishes
-                      </Text>
-                      <Text as="p" variant="caption" tone="muted" numeric className="mt-1">
-                        <span className="sr-only">{summary.itemCount}</span>
-                        <span aria-hidden="true" className="inline-flex">
-                          <SlidingNumber value={summary.itemCount} />
-                        </span>{" "}
-                        {summary.itemCount === 1 ? "item" : "items"}
-                      </Text>
+                <NativeM3Card variant={"outlined"}>
+                  <NativeM3CardContent>
+                    <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+                      <div className="min-w-0">
+                        <h2 className={"text-title-large"}>Dishes</h2>
+                        <p className={"text-body-small"}>
+                          <span className="sr-only">{summary.itemCount}</span>
+                          <span aria-hidden="true" className="inline-flex">
+                            <SlidingNumber value={summary.itemCount} />
+                          </span>{" "}
+                          {summary.itemCount === 1 ? "item" : "items"}
+                        </p>
+                      </div>
+                      <Button
+                        aria-expanded={confirmingClear}
+                        onClick={() => setConfirmingClear(true)}
+                        type="button"
+                        variant={"link"}
+                      >
+                        <IconTrash aria-hidden="true" />
+                        Clear cart
+                      </Button>
                     </div>
+                    <ul className="divide-y divide-border" aria-label="Items in your cart">
+                      {lines.map((line) => (
+                        <CartItemRow
+                          key={line.item.id}
+                          line={line}
+                          onChangeQuantity={(quantity) => updateQuantity(line.item, quantity)}
+                          onRemove={() => updateQuantity(line.item, 0)}
+                          restaurantSlug={restaurantSlug}
+                        />
+                      ))}
+                    </ul>
                     <Button
-                      aria-expanded={confirmingClear}
-                      onClick={() => setConfirmingClear(true)}
-                      size="sm"
-                      type="button"
-                      variant="link"
-                      className="px-0 text-restaurant-error-ink hover:text-restaurant-error-ink"
+                      nativeButton={false}
+                      render={<Link href={`/r/${restaurantSlug}`} />}
+                      role="link"
+                      variant={"outline"}
                     >
-                      <IconTrash aria-hidden="true" />
-                      Clear cart
+                      Add more dishes
                     </Button>
-                  </div>
-                  <ul className="divide-y divide-border" aria-label="Items in your cart">
-                    {lines.map((line) => (
-                      <CartItemRow
-                        key={line.item.id}
-                        line={line}
-                        onChangeQuantity={(quantity) => updateQuantity(line.item, quantity)}
-                        onRemove={() => updateQuantity(line.item, 0)}
-                        restaurantSlug={restaurantSlug}
-                      />
-                    ))}
-                  </ul>
-                  <Button
-                    className="mt-5 w-full"
-                    nativeButton={false}
-                    render={<Link href={`/r/${restaurantSlug}`} />}
-                    role="link"
-                    variant="outline"
-                  >
-                    Add more dishes
-                  </Button>
-                </Surface>
+                  </NativeM3CardContent>
+                </NativeM3Card>
 
-                <Surface padding="default" variant="flat">
-                  <Text as="h2" variant="heading">
-                    Table details
-                  </Text>
-                  <Description size="caption" className="mt-1">
-                    Help the team prepare your table exactly as you need it.
-                  </Description>
-
-                  <label className="mt-5 block text-label font-semibold" htmlFor="order-notes">
-                    Special instructions
-                  </label>
-                  <Textarea
-                    className="mt-2"
-                    id="order-notes"
-                    maxLength={customerCartPricing.instructionLimit}
-                    onChange={(event) => setCheckoutDetails({ instructions: event.target.value })}
-                    placeholder="For example, serve the drinks first"
-                    value={instructions}
-                  />
-                  <div className="mt-2 flex items-start justify-between gap-4 text-caption text-muted-foreground">
-                    <p>For allergies, please speak with our team.</p>
-                    <p className="shrink-0 tabular-nums">
-                      <span className="sr-only">
-                        {instructions.length} of {customerCartPricing.instructionLimit} characters
-                      </span>
-                      <span aria-hidden="true" className="inline-flex">
-                        <SlidingNumber value={instructions.length} />/
-                        {customerCartPricing.instructionLimit}
-                      </span>
+                <NativeM3Card variant={"outlined"}>
+                  <NativeM3CardContent>
+                    <h2 className={"text-title-large"}>Table details</h2>
+                    <p className={"text-body-small"}>
+                      Help the team prepare your table exactly as you need it.
                     </p>
-                  </div>
-                </Surface>
+                    <label
+                      className="mt-5 block text-label-large font-semibold"
+                      htmlFor="order-notes"
+                    >
+                      Special instructions
+                    </label>
+                    <Textarea
+                      id="order-notes"
+                      maxLength={customerCartPricing.instructionLimit}
+                      onChange={(event) => setCheckoutDetails({ instructions: event.target.value })}
+                      placeholder="For example, serve the drinks first"
+                      value={instructions}
+                    ></Textarea>
+                    <div className="mt-2 flex items-start justify-between gap-4 text-body-small text-muted-foreground">
+                      <p>For allergies, please speak with our team.</p>
+                      <p className="shrink-0 tabular-nums">
+                        <span className="sr-only">
+                          {instructions.length} of {customerCartPricing.instructionLimit} characters
+                        </span>
+                        <span aria-hidden="true" className="inline-flex">
+                          <SlidingNumber value={instructions.length} />/
+                          {customerCartPricing.instructionLimit}
+                        </span>
+                      </p>
+                    </div>
+                  </NativeM3CardContent>
+                </NativeM3Card>
               </div>
 
               <div className="min-w-0 sm:sticky sm:top-28">
-                <Surface padding="default" variant="flat">
-                  <div className="flex items-center gap-3">
-                    <span className="grid size-10 place-items-center rounded-full bg-secondary-container text-primary">
-                      <IconChefHat aria-hidden="true" className="size-5" />
-                    </span>
-                    <div>
-                      <Text as="h2" variant="heading">
-                        Order summary
-                      </Text>
-                      <Description size="caption" className="mt-0.5 flex items-center gap-1.5">
-                        <IconClockHour3 aria-hidden="true" className="size-3.5" />
-                        Ready in about {customerCartPricing.estimatedPrepTime}
-                      </Description>
+                <NativeM3Card variant={"outlined"}>
+                  <NativeM3CardContent>
+                    <div className="flex items-center gap-3">
+                      <span className="grid size-10 place-items-center rounded-full bg-secondary-container text-primary">
+                        <IconChefHat aria-hidden="true" className="size-5" />
+                      </span>
+                      <div>
+                        <h2 className={"text-title-large"}>Order summary</h2>
+                        <p className={"text-body-small"}>
+                          <IconClockHour3 aria-hidden="true" className="size-3.5" />
+                          Ready in about {customerCartPricing.estimatedPrepTime}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-
-                  <dl className="mt-6 grid gap-3">
-                    <div className="flex items-center justify-between gap-4">
-                      <Text as="dt" variant="body" tone="muted">
-                        Item subtotal
-                      </Text>
-                      <Text as="dd" variant="body" numeric>
-                        <Money value={summary.subtotal} />
-                      </Text>
-                    </div>
-                    <div className="flex items-center justify-between gap-4">
-                      <Text as="dt" variant="body" tone="muted">
-                        {data.billing?.chargeLabel ?? "Dine-in service fee"}
-                      </Text>
-                      <Text as="dd" variant="body" numeric>
-                        <Money value={summary.serviceFee} />
-                      </Text>
-                    </div>
-                    <div className="flex items-center justify-between gap-4">
-                      <Text as="dt" variant="body" tone="muted">
-                        {orderTaxLabel(data.billing)}
-                      </Text>
-                      <Text as="dd" variant="body" numeric>
-                        <Money value={summary.taxes} />
-                      </Text>
-                    </div>
-                    {!!summary.roundOff && (
+                    <dl className="mt-6 grid gap-3">
                       <div className="flex items-center justify-between gap-4">
-                        <dt className="text-body text-muted-foreground">Round off</dt>
-                        <dd>
-                          <Money value={summary.roundOff} />
+                        <dt className={"text-body-medium"}>Item subtotal</dt>
+                        <dd className={"text-body-medium"}>
+                          <Money value={summary.subtotal} />
                         </dd>
                       </div>
-                    )}
-                    <div className="mt-1 flex items-center justify-between gap-4 border-t border-border pt-4">
-                      <Text as="dt" variant="heading">
-                        Total
-                      </Text>
-                      <Text as="dd" variant="heading" numeric>
-                        <Money value={summary.total} />
-                      </Text>
-                    </div>
-                  </dl>
-
-                  <button
-                    aria-pressed={needsCutlery}
-                    className="mt-5 flex min-h-14 w-full items-center gap-3 rounded-inset border border-border bg-card p-4 text-left transition-[background-color,border-color,transform] duration-200 ease-out outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:translate-y-px"
-                    onClick={() => {
-                      setCheckoutDetails({ needsCutlery: !needsCutlery });
-                      setAnnouncement(
-                        needsCutlery ? "Cutlery request removed." : "Cutlery requested.",
-                      );
-                    }}
-                    type="button"
-                  >
-                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-secondary-container text-primary">
-                      <IconToolsKitchen2 aria-hidden="true" className="size-4.5" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-label font-semibold">Request cutlery</span>
-                      <span className="block text-caption text-muted-foreground">
-                        Ask the team for spoons, forks or knives.
-                      </span>
-                    </span>
-                    <span
-                      aria-hidden="true"
-                      className={`grid size-6 shrink-0 place-items-center rounded-full border transition-colors duration-200 ease-out ${
-                        needsCutlery
-                          ? "border-primary bg-primary text-primary-foreground"
-                          : "border-input bg-background text-transparent"
-                      }`}
-                    >
-                      <IconCheck className="size-3.5" />
-                    </span>
-                  </button>
-
-                  <p className="mt-5 flex items-start gap-2 rounded-inset bg-secondary-container p-3 text-caption text-on-secondary-container">
-                    <IconRefresh aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
-                    Review your payment options next. Nothing has been sent to the kitchen yet.
-                  </p>
-                </Surface>
+                      <div className="flex items-center justify-between gap-4">
+                        <dt className={"text-body-medium"}>
+                          {data.billing?.chargeLabel ?? "Dine-in service fee"}
+                        </dt>
+                        <dd className={"text-body-medium"}>
+                          <Money value={summary.serviceFee} />
+                        </dd>
+                      </div>
+                      <div className="flex items-center justify-between gap-4">
+                        <dt className={"text-body-medium"}>{orderTaxLabel(data.billing)}</dt>
+                        <dd className={"text-body-medium"}>
+                          <Money value={summary.taxes} />
+                        </dd>
+                      </div>
+                      {!!summary.roundOff && (
+                        <div className="flex items-center justify-between gap-4">
+                          <dt className="text-body-medium text-muted-foreground">Round off</dt>
+                          <dd>
+                            <Money value={summary.roundOff} />
+                          </dd>
+                        </div>
+                      )}
+                      <div className="mt-1 flex items-center justify-between gap-4 border-t border-border pt-4">
+                        <dt className={"text-title-large"}>Total</dt>
+                        <dd className={"text-title-large"}>
+                          <Money value={summary.total} />
+                        </dd>
+                      </div>
+                    </dl>
+                    <Field orientation="horizontal">
+                      <Checkbox
+                        id="request-cutlery"
+                        checked={needsCutlery}
+                        onCheckedChange={(checked) => {
+                          setCheckoutDetails({ needsCutlery: checked });
+                          setAnnouncement(
+                            checked ? "Cutlery requested." : "Cutlery request removed.",
+                          );
+                        }}
+                      />
+                      <FieldContent>
+                        <FieldLabel htmlFor="request-cutlery">Request cutlery</FieldLabel>
+                        <FieldDescription>
+                          Ask the team for spoons, forks or knives.
+                        </FieldDescription>
+                      </FieldContent>
+                    </Field>
+                    <p className="mt-5 flex items-start gap-2 rounded-md bg-secondary-container p-3 text-body-small text-on-secondary-container">
+                      <IconRefresh aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
+                      Review your payment options next. Nothing has been sent to the kitchen yet.
+                    </p>
+                  </NativeM3CardContent>
+                </NativeM3Card>
               </div>
             </div>
           </section>
         )}
-
         {ready && lines.length > 0 ? (
           <BottomActionBar role="region" aria-label="Cart actions">
             <Button
-              className="w-full"
-              disabled={!isOnline || summary.itemCount === 0}
-              isLoading={isSubmitting}
-              loadingText="Opening payment options"
               onClick={placeOrder}
-              size="xl"
               type="button"
+              disabled={!isOnline || summary.itemCount === 0 || isSubmitting}
+              aria-busy={isSubmitting}
             >
-              Place order
-              <IconArrowRight aria-hidden="true" />
+              {isSubmitting ? (
+                "Opening payment options"
+              ) : (
+                <>
+                  Place order
+                  <IconArrowRight aria-hidden="true" />
+                </>
+              )}
             </Button>
           </BottomActionBar>
         ) : null}
-
         <p aria-live="polite" className="sr-only" role="status">
           {announcement}
         </p>

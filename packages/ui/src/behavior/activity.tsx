@@ -12,14 +12,15 @@ import {
   useSyncExternalStore,
 } from "react";
 
-import { SlidingNumber } from "@workspace/ui/components/sliding-number";
+import { SlidingNumber } from "@workspace/ui/behavior/sliding-number";
+import { Badge, NotificationBadge } from "@workspace/ui/components/m3e/badge";
+import { Button } from "@workspace/ui/components/m3e/button";
 import {
   type ActivityEvent,
   activityToken,
   createActivityReadStore,
 } from "@workspace/ui/lib/activity-store";
 import { observeActivityActivation } from "@workspace/ui/lib/activity-view";
-import { cn } from "@workspace/ui/lib/m3e/cn";
 
 const stores = new Map<string, ReturnType<typeof createActivityReadStore>>();
 function getStore(scope: string) {
@@ -124,49 +125,40 @@ export function ActivityBadge({
   count = 1,
   label = "New activity",
   showCount = false,
-  className,
   compact = false,
   onAcknowledge,
 }: {
   count?: number;
   label?: string;
   showCount?: boolean;
-  className?: string;
   compact?: boolean;
   onAcknowledge?: () => void;
 }) {
   if (count <= 0) return null;
-  const badge = (
-    <span
+  const accessibleLabel = `${showCount ? `${count} ` : ""}${label}`;
+  const title = `${label}${showCount ? ` (${count})` : ""}`;
+  const badge = compact ? (
+    <NotificationBadge
       data-slot="activity-badge"
-      title={`${label}${showCount ? ` (${count})` : ""}`}
-      className={cn(
-        "inline-flex shrink-0 items-center gap-1 rounded-full bg-restaurant-error-soft px-2 py-1 text-xs leading-none font-semibold text-restaurant-error-ink",
-        compact && "size-2.5 bg-restaurant-error p-0",
-        className,
-      )}
-    >
-      {!compact && (
-        <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-restaurant-error" />
-      )}
-      <span aria-hidden="true" className={compact ? "sr-only" : "inline-flex items-center gap-1"}>
-        {showCount ? <SlidingNumber value={count} /> : null} New
-      </span>
-      <span className="sr-only">
-        {showCount ? `${count} ` : ""}
-        {label}
-      </span>
-    </span>
+      title={title}
+      aria-label={accessibleLabel}
+    ></NotificationBadge>
+  ) : (
+    <Badge variant="outline" data-slot="activity-badge" title={title}>
+      <NotificationBadge aria-hidden="true"></NotificationBadge>
+      {showCount ? (
+        <span aria-hidden="true">
+          <SlidingNumber value={count} />
+        </span>
+      ) : null}
+      <span aria-hidden="true">New</span>
+      <span className="sr-only">{accessibleLabel}</span>
+    </Badge>
   );
   return onAcknowledge ? (
-    <button
-      type="button"
-      onClick={onAcknowledge}
-      aria-label={`Mark ${label} as seen`}
-      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
-    >
+    <Button type="button" onClick={onAcknowledge} aria-label={`Mark ${label} as seen`}>
       {badge}
-    </button>
+    </Button>
   ) : (
     badge
   );

@@ -11,7 +11,7 @@ import {
 } from "react";
 import { usePathname } from "next/navigation";
 
-import { ActivityProvider } from "@workspace/ui/components/activity";
+import { ActivityProvider } from "@workspace/ui/behavior/activity";
 
 import { kitchenMenuActivity } from "@/lib/kitchen-menu";
 import {
@@ -23,11 +23,11 @@ import {
 import { kitchenLane, kitchenQueueActivity } from "@/lib/kitchen-queue";
 import { previewKitchenTickets } from "@/lib/restaurant-kitchen";
 import { restaurantPreview } from "@/lib/restaurant-preview";
-import type { PreviewCommand } from "@/lib/restaurant-preview-model";
+import { type PreviewCommand } from "@/lib/restaurant-preview-model";
 import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
 
-import type { KitchenStatus } from "@/data/static/kitchen-queue";
-import type { KitchenPreferences } from "@/data/static/kitchen-settings";
+import { type KitchenStatus } from "@/data/static/kitchen-queue";
+import { type KitchenPreferences } from "@/data/static/kitchen-settings";
 
 type KitchenPreview = KitchenPreviewState & {
   workspaceActive: boolean;

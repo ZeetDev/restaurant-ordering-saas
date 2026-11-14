@@ -89,9 +89,7 @@ function DialogContent({
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
-            render={
-              <Button variant="ghost" className="absolute top-3 right-3 size-11" size="icon" />
-            }
+            render={<Button variant="ghost" className="absolute top-3 right-3" size="icon" />}
           >
             <CloseIcon />
             <span className="sr-only">Close</span>
@@ -225,9 +223,7 @@ function DialogFooter({
     >
       {children}
       {showCloseButton && (
-        <DialogPrimitive.Close render={<Button variant="text" className="min-h-(--height-md)" />}>
-          Close
-        </DialogPrimitive.Close>
+        <DialogPrimitive.Close render={<Button variant="text" />}>Close</DialogPrimitive.Close>
       )}
     </div>
   );

@@ -29,8 +29,8 @@ export function AdminStaffResponsibilities({
       className="min-w-0 border-t border-border pt-5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
       aria-describedby={error ? `${id}-error` : `${id}-help`}
     >
-      <legend className="text-heading font-bold">Service responsibilities</legend>
-      <p id={`${id}-help`} className="mt-2 text-body text-muted-foreground">
+      <legend className="text-title-large font-bold">Service responsibilities</legend>
+      <p id={`${id}-help`} className="mt-2 text-body-medium text-muted-foreground">
         Choose this person’s service duties. Their primary role stays included. Only the Owner can
         switch between role panels; extra duties do not grant another panel. Changing the primary
         role restores its default duties.
@@ -50,13 +50,13 @@ export function AdminStaffResponsibilities({
                       : duties.filter((value) => value !== duty.value),
                   )
                 }
-              />
+              ></Checkbox>
               <span className="min-w-0">
-                <span className="block text-label font-semibold">
+                <span className="block text-label-large font-semibold">
                   {duty.label}
                   {fixed ? " · Included" : ""}
                 </span>
-                <span className="mt-1 block text-caption text-muted-foreground">
+                <span className="mt-1 block text-body-small text-muted-foreground">
                   {duty.description}
                 </span>
               </span>
@@ -65,7 +65,7 @@ export function AdminStaffResponsibilities({
         })}
       </div>
       {error && (
-        <p id={`${id}-error`} className="mt-2 text-caption text-restaurant-error-ink">
+        <p id={`${id}-error`} className="mt-2 text-body-small text-on-error-container">
           {error}
         </p>
       )}

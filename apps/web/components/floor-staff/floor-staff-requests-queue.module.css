@@ -40,7 +40,7 @@
   min-width: 0;
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: var(--radius-card);
+  border-radius: var(--md-sys-shape-corner-medium);
   background: var(--card);
 }
 .columnLabels {
@@ -100,7 +100,7 @@
   align-items: center;
   gap: 1rem;
   padding: 1.25rem;
-  background: color-mix(in oklch, var(--restaurant-color-success-soft) 45%, var(--card));
+  background: color-mix(in oklch, var(--md-sys-color-secondary-container) 45%, var(--card));
 }
 .receipt > button {
   grid-column: 2;
@@ -119,7 +119,7 @@
   height: 2.75rem;
   border-radius: 50%;
   background: var(--muted);
-  color: var(--restaurant-color-success-ink);
+  color: var(--md-sys-color-on-secondary-container);
 }
 .empty {
   display: flex;

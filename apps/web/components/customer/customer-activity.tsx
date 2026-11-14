@@ -2,7 +2,7 @@
 
 import { createContext, type ReactNode, useContext } from "react";
 
-import { ActivityBadge, ActivityProvider, useActivity } from "@workspace/ui/components/activity";
+import { ActivityBadge, ActivityProvider, useActivity } from "@workspace/ui/behavior/activity";
 
 import { customerActivity } from "@/lib/customer-activity";
 import { useCustomerCheckout, useCustomerMenu, useCustomerVisit } from "@/lib/customer-cart";
@@ -69,6 +69,6 @@ export function CustomerActivityBadge({
       label="unseen customer updates"
       compact={compact}
       onAcknowledge={interactive ? () => markSeen(matching) : undefined}
-    />
+    ></ActivityBadge>
   );
 }

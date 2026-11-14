@@ -2,23 +2,30 @@
 
 import { type ReactNode, useRef, useState } from "react";
 
-import { useActivity, useActivityOpened } from "@workspace/ui/components/activity";
-import { Badge } from "@workspace/ui/components/badge";
-import { Button } from "@workspace/ui/components/button";
+import { useActivity, useActivityOpened } from "@workspace/ui/behavior/activity";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+  AlertTitle as NativeM3AlertTitle,
+} from "@workspace/ui/components/m3e/alert";
+import { Badge } from "@workspace/ui/components/m3e/badge";
+import { Button } from "@workspace/ui/components/m3e/button";
+import {
+  Card as NativeM3Card,
+  CardContent as NativeM3CardContent,
+} from "@workspace/ui/components/m3e/card";
 import { Input } from "@workspace/ui/components/m3e/input";
 import { Textarea } from "@workspace/ui/components/m3e/textarea";
-import { Notice } from "@workspace/ui/components/notice";
-import { Surface } from "@workspace/ui/components/surface";
 
 import { validateAdminConfiguration } from "@/lib/admin-configuration";
 import { restaurantPreview } from "@/lib/restaurant-preview";
 import { useRestaurantPreview, useRestaurantPreviewReady } from "@/lib/use-restaurant-preview";
 
-import type {
-  AdminSetupCommand,
-  AdminSetupDrafts,
-  AdminSetupKind,
-  AdminSetupValues,
+import {
+  type AdminSetupCommand,
+  type AdminSetupDrafts,
+  type AdminSetupKind,
+  type AdminSetupValues,
 } from "@/data/static/admin-configuration";
 
 import { AdminActivityBadge } from "./admin-activity";
@@ -94,92 +101,100 @@ export function AdminConfigurationEditor<K extends AdminSetupKind>({
 
   return (
     <div className="grid min-w-0 gap-6">
-      <Notice tone="info" title="Shared preview settings">
-        {description}
-      </Notice>
+      <NativeM3Alert variant={"info"} role={"status"}>
+        <NativeM3AlertTitle>{"Shared preview settings"}</NativeM3AlertTitle>
+        <NativeM3AlertDescription>{description}</NativeM3AlertDescription>
+      </NativeM3Alert>
 
       {error && (
-        <Notice tone="error" role="alert">
-          {error}
-        </Notice>
+        <NativeM3Alert variant={"destructive"} role={"alert"}>
+          <NativeM3AlertDescription>{error}</NativeM3AlertDescription>
+        </NativeM3Alert>
       )}
 
       {stale && (
-        <Notice tone="warning" title="This draft changed elsewhere">
-          Your form is preserved. Review the current saved version before saving again.
-          <div className="mt-3">
-            <Button variant="outline" onClick={() => setConfirm("reload")}>
-              Load latest saved draft
-            </Button>
-          </div>
-        </Notice>
+        <NativeM3Alert variant={"tertiary"} role={"status"}>
+          <NativeM3AlertTitle>{"This draft changed elsewhere"}</NativeM3AlertTitle>
+          <NativeM3AlertDescription>
+            Your form is preserved. Review the current saved version before saving again.
+            <div className="mt-3">
+              <Button onClick={() => setConfirm("reload")} variant={"outline"}>
+                Load latest saved draft
+              </Button>
+            </div>
+          </NativeM3AlertDescription>
+        </NativeM3Alert>
       )}
 
       <div className="grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(18rem,2fr)]">
-        <Surface variant="flat" className="min-w-0">
-          <AdminPanelHeading
-            title={title}
-            description="Saved changes apply across this browser’s preview."
-          >
-            <Badge variant="neutral">
-              {edit
-                ? "Unsaved changes"
-                : saved.revision
-                  ? "Saved preview settings"
-                  : "Sample settings"}
-            </Badge>
-          </AdminPanelHeading>
+        <NativeM3Card variant={"outlined"}>
+          <NativeM3CardContent>
+            <AdminPanelHeading
+              title={title}
+              description="Saved changes apply across this browser’s preview."
+            >
+              <Badge variant={"outline"}>
+                {edit
+                  ? "Unsaved changes"
+                  : saved.revision
+                    ? "Saved preview settings"
+                    : "Sample settings"}
+              </Badge>
+            </AdminPanelHeading>
+            <form
+              ref={form}
 
-          <form
-            ref={form}
+              noValidate
 
-            noValidate
+              className="grid gap-5"
 
-            className="grid gap-5"
+              onSubmit={(event) => {
+                event.preventDefault();
 
-            onSubmit={(event) => {
-              event.preventDefault();
+                const next = validateAdminConfiguration(kind, value);
 
-              const next = validateAdminConfiguration(kind, value);
+                setErrors(next);
 
-              setErrors(next);
+                if (Object.keys(next).length) {
+                  form.current
 
-              if (Object.keys(next).length) {
-                form.current
+                    ?.querySelector<HTMLElement>(`[id="setup-${Object.keys(next)[0]}"]`)
 
-                  ?.querySelector<HTMLElement>(`[id="setup-${Object.keys(next)[0]}"]`)
+                    ?.focus();
 
-                  ?.focus();
+                  return;
+                }
 
-                return;
-              }
-
-              setConfirm("save");
-            }}
-          >
-            {!!Object.keys(errors).length && (
-              <Notice tone="error" role="alert" title="Review these settings">
-                {Object.values(errors).join(" ")}
-              </Notice>
-            )}
-
-            {children(value, update, errors)}
-
-            <div className="flex flex-wrap gap-3 border-t border-border pt-5">
-              <Button type="submit" disabled={stale}>
-                Save settings
-              </Button>
-
-              {edit && (
-                <Button type="button" variant="outline" onClick={() => setConfirm("reload")}>
-                  Discard unsaved changes
-                </Button>
+                setConfirm("save");
+              }}
+            >
+              {!!Object.keys(errors).length && (
+                <NativeM3Alert variant={"destructive"} role={"alert"}>
+                  <NativeM3AlertTitle>{"Review these settings"}</NativeM3AlertTitle>
+                  <NativeM3AlertDescription>
+                    {Object.values(errors).join(" ")}
+                  </NativeM3AlertDescription>
+                </NativeM3Alert>
               )}
 
-              <AdminActivityBadge ids={[`config:${kind}`]} interactive />
-            </div>
-          </form>
-        </Surface>
+              {children(value, update, errors)}
+
+              <div className="flex flex-wrap gap-3 border-t border-border pt-5">
+                <Button type="submit" disabled={stale}>
+                  Save settings
+                </Button>
+
+                {edit && (
+                  <Button type="button" onClick={() => setConfirm("reload")} variant={"outline"}>
+                    Discard unsaved changes
+                  </Button>
+                )}
+
+                <AdminActivityBadge ids={[`config:${kind}`]} interactive />
+              </div>
+            </form>
+          </NativeM3CardContent>
+        </NativeM3Card>
 
         <div className="grid min-w-0 gap-6">{preview(value)}</div>
       </div>
@@ -294,13 +309,17 @@ export function AdminConfigurationField({
   };
 
   return (
-    <label className="grid min-w-0 gap-2 text-label font-semibold" htmlFor={`setup-${name}`}>
+    <label className="grid min-w-0 gap-2 text-label-large font-semibold" htmlFor={`setup-${name}`}>
       {label}
 
-      {multiline ? <Textarea {...props} rows={3} /> : <Input {...props} type={type} />}
+      {multiline ? (
+        <Textarea {...props} rows={3}></Textarea>
+      ) : (
+        <Input {...props} type={type}></Input>
+      )}
 
       {error && (
-        <span id={`setup-error-${name}`} className="text-caption text-restaurant-error-ink">
+        <span id={`setup-error-${name}`} className="text-body-small text-on-error-container">
           {error}
         </span>
       )}

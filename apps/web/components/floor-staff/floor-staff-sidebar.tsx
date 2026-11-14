@@ -1,5 +1,7 @@
 "use client";
 
+import { type CSSProperties } from "react";
+
 import {
   IconBellRinging,
   IconHistory,
@@ -10,10 +12,9 @@ import {
   IconReceipt,
   IconToolsKitchen,
 } from "@tabler/icons-react";
-import { Badge } from "@workspace/ui/components/badge";
-import { SlidingNumber } from "@workspace/ui/components/sliding-number";
-import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
-import type { CSSProperties } from "react";
+import { SlidingNumber } from "@workspace/ui/behavior/sliding-number";
+import { Badge } from "@workspace/ui/components/m3e/badge";
+import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/m3e/tabs";
 
 import { useFloorStaffPreview } from "@/components/floor-staff/floor-staff-preview-provider";
 import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
@@ -67,7 +68,7 @@ export function FloorStaffSidebar({
         href="/floor-staff"
         onClick={onNavigate}
         aria-label={`${floorStaffHeaderPreview.restaurantName} floor service`}
-        className={`flex flex-wrap items-center gap-3 rounded-control p-1 outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring ${mobile ? "pr-12" : ""}`}
+        className={`flex flex-wrap items-center gap-3 rounded-full p-1 outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring ${mobile ? "pr-12" : ""}`}
       >
         <span
           aria-hidden="true"
@@ -79,47 +80,28 @@ export function FloorStaffSidebar({
           <p className="text-base font-bold wrap-anywhere">
             {floorStaffHeaderPreview.restaurantName}
           </p>
-          <p className="mt-1 text-caption text-sidebar-foreground/70">Floor service</p>
+          <p className="mt-1 text-body-small text-sidebar-foreground/70">Floor service</p>
         </div>
       </Link>
 
       <div
-        className="rounded-card border border-border px-4 py-3"
+        className="rounded-md border border-border px-4 py-3"
         style={{
-          backgroundColor: "color-mix(in oklch, var(--restaurant-color-primary) 10%, var(--card))",
+          backgroundColor: "color-mix(in oklch, var(--md-sys-color-primary) 10%, var(--card))",
         }}
       >
         <p className="flex items-center gap-2 text-sm font-semibold">
           <IconMapPin aria-hidden="true" className="size-4" />
           {floorStaffHeaderPreview.floorName}
         </p>
-        <p className="mt-1 text-caption text-sidebar-foreground/70">Design preview · sample data</p>
+        <p className="mt-1 text-body-small text-sidebar-foreground/70">
+          Design preview · sample data
+        </p>
       </div>
 
       <nav aria-label="Floor service" className="flex-1">
-        <Tabs orientation="vertical" value={activeHref} className="w-full">
-          <TabsList
-            role="presentation"
-            aria-orientation={undefined}
-            activateOnFocus={false}
-            className="w-full"
-            style={
-              {
-                width: "100%",
-                gap: "0.5rem",
-                padding: 0,
-                borderRadius: 0,
-                overflow: "visible",
-                "--tabs-bar-bg": "transparent",
-                "--tabs-pill-bg":
-                  "color-mix(in oklch, var(--restaurant-color-primary) 10%, var(--card))",
-                "--tabs-text-muted":
-                  "color-mix(in srgb, var(--sidebar-foreground) 80%, transparent)",
-                "--tabs-text-active": "var(--sidebar-accent-foreground)",
-                "--foreground": "var(--sidebar-foreground)",
-              } as CSSProperties
-            }
-          >
+        <Tabs orientation="vertical" value={activeHref}>
+          <TabsList role="presentation" aria-orientation={undefined} activateOnFocus={false}>
             {floorStaffNavigation.map((item) => {
               const href = `/floor-staff${item.segment ? `/${item.segment}` : ""}`;
               const active = item.segment
@@ -138,31 +120,33 @@ export function FloorStaffSidebar({
                   aria-selected={undefined}
                   onClick={onNavigate}
                   aria-current={active ? "page" : undefined}
-                  className="w-full gap-3 focus-visible:ring-sidebar-ring"
-                  style={{
-                    justifyContent: "flex-start",
-                    gap: "0.75rem",
-                    padding: "0.625rem 0.75rem",
-                    whiteSpace: "normal",
-                    color: active ? "var(--sidebar-accent-foreground)" : undefined,
-                    fontWeight: active ? 600 : 400,
-                  }}
                 >
                   <Icon aria-hidden="true" className="size-5 shrink-0" stroke={1.75} />
                   <span className="min-w-0 flex-1 wrap-anywhere">{item.label}</span>
-                  <FloorActivityBadge group={item.segment || "dashboard"} />
+                  <FloorActivityBadge group={item.segment || "dashboard"}></FloorActivityBadge>
                   {count !== undefined ? (
                     <>
                       <Badge
-                        variant={
+                        aria-hidden="true"
+                        variant={((value: string) =>
+                          value === "success" ||
+                          value === "info" ||
+                          value === "vegetarian" ||
+                          value === "mild"
+                            ? "secondary"
+                            : value === "warning" || value === "medium"
+                              ? "tertiary"
+                              : value === "hot" || value === "nonVegetarian"
+                                ? "destructive"
+                                : value === "neutral"
+                                  ? "outline"
+                                  : "default")(
                           countKey === "readyCount"
                             ? "success"
                             : countKey === "requestCount"
                               ? "warning"
-                              : "info"
-                        }
-                        aria-hidden="true"
-                        className="min-h-6 min-w-6 px-1.5 tabular-nums"
+                              : "info",
+                        )}
                       >
                         <SlidingNumber value={count} />
                       </Badge>
@@ -194,7 +178,7 @@ export function FloorStaffSidebar({
         </span>
         <div className="min-w-0">
           <p className="text-sm font-semibold">Floor staff</p>
-          <p className="mt-1 text-caption text-sidebar-foreground/70">
+          <p className="mt-1 text-body-small text-sidebar-foreground/70">
             {floorStaffHeaderPreview.floorName} · Service team
           </p>
         </div>

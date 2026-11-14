@@ -9,14 +9,8 @@ import {
   IconMenu2,
   IconX,
 } from "@tabler/icons-react";
-import { useActivity } from "@workspace/ui/components/activity";
-import { StaffAppShell } from "@workspace/ui/components/app-shell";
-import { Button } from "@workspace/ui/components/button";
-import {
-  NavigationDrawer,
-  NavigationDrawerPanel,
-  NavigationDrawerTrigger,
-} from "@workspace/ui/components/navigation-drawer";
+import { useActivity } from "@workspace/ui/behavior/activity";
+import { Button } from "@workspace/ui/components/m3e/button";
 
 import {
   CashierActivityBadge,
@@ -30,6 +24,12 @@ import {
 } from "@/components/cashier/cashier-preview-provider";
 import { CashierSessionScreen } from "@/components/cashier/cashier-settings";
 import { CashierSidebar } from "@/components/cashier/cashier-sidebar";
+import { StaffAppShell } from "@/components/layout/app-shell";
+import {
+  NavigationDrawer,
+  NavigationDrawerPanel,
+  NavigationDrawerTrigger,
+} from "@/components/layout/navigation-drawer";
 import { RestaurantRoleAlerts } from "@/components/restaurant-role-alerts";
 import { useDedicatedActor } from "@/components/service/dedicated-workspace-boundary";
 
@@ -73,12 +73,11 @@ function CashierShellContent({ children }: { children: ReactNode }) {
         >
           <a
             href="#cashier-content"
-            className="sr-only fixed top-3 left-3 z-50 rounded-control bg-primary px-5 py-3 text-primary-foreground focus:not-sr-only"
+            className="sr-only fixed top-3 left-3 z-50 rounded-full bg-primary px-5 py-3 text-primary-foreground focus:not-sr-only"
           >
             Skip to content
           </a>
           <StaffAppShell
-            className="[--staff-sidebar-width:17.5rem]"
             sidebarExpanded={sidebarExpanded}
             sidebarId={sidebarId}
             sidebar={<CashierSidebar pathname={pathname} />}
@@ -89,9 +88,6 @@ function CashierShellContent({ children }: { children: ReactNode }) {
                 navigationTrigger={
                   <>
                     <Button
-                      variant="outline"
-                      size="icon-sm"
-                      className="hidden lg:inline-flex"
                       aria-label={
                         sidebarExpanded
                           ? "Hide cashier sidebar"
@@ -102,6 +98,8 @@ function CashierShellContent({ children }: { children: ReactNode }) {
                       aria-controls={sidebarId}
                       aria-expanded={sidebarExpanded}
                       onClick={() => setSidebarExpanded((value) => !value)}
+                      variant={"outline"}
+                      size={"icon"}
                     >
                       <span className="relative">
                         {sidebarExpanded ? (

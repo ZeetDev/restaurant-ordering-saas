@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@workspace/ui/components/button";
+import { Button } from "@workspace/ui/components/m3e/button";
 import {
   Dialog,
   DialogClose,
@@ -36,8 +36,8 @@ export function AdminConfirm({
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
-          <Button variant={destructive ? "destructive" : "default"} onClick={onConfirm}>
+          <DialogClose render={<Button variant={"outline"}></Button>}>Cancel</DialogClose>
+          <Button onClick={onConfirm} variant={destructive ? "destructive" : "default"}>
             {action}
           </Button>
         </DialogFooter>

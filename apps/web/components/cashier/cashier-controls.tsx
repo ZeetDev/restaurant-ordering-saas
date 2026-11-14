@@ -3,7 +3,11 @@
 import { useState } from "react";
 
 import { IconInfoCircle, IconSearch } from "@tabler/icons-react";
-import { Button } from "@workspace/ui/components/button";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+} from "@workspace/ui/components/m3e/alert";
+import { Button } from "@workspace/ui/components/m3e/button";
 import {
   Select,
   SelectContent,
@@ -11,7 +15,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/m3e/select";
-import { Notice } from "@workspace/ui/components/notice";
 
 import { useCashierPreview } from "./cashier-preview-provider";
 
@@ -40,8 +43,8 @@ export function CashierSelect({
           if (next !== null) onChange(next);
         }}
       >
-        <SelectTrigger className="w-full text-foreground" aria-label={label}>
-          <SelectValue />
+        <SelectTrigger aria-label={label}>
+          <SelectValue></SelectValue>
         </SelectTrigger>
         <SelectContent>
           {options.map((option) => (
@@ -67,10 +70,10 @@ export function CashierEmpty({
   return (
     <div className="grid justify-items-center gap-3 px-5 py-14 text-center">
       <IconSearch className="size-7 text-muted-foreground" aria-hidden="true" />
-      <h3 className="text-heading font-semibold">{title}</h3>
+      <h3 className="text-title-large font-semibold">{title}</h3>
       <p className="max-w-prose text-sm/6 text-muted-foreground">{description}</p>
       {onReset && (
-        <Button variant="outline" onClick={onReset}>
+        <Button onClick={onReset} variant={"outline"}>
           Clear filters
         </Button>
       )}
@@ -80,11 +83,14 @@ export function CashierEmpty({
 
 export function CashierPreviewNotice() {
   return (
-    <Notice tone="neutral" icon={<IconInfoCircle className="size-4" />}>
-      Design preview · Fixed sample snapshot: 18 October 2026, 12:24 PM. Changes stay within this
-      shared browser demo. Customer, floor staff and cashier use the same visits. Restore the shared
-      demo from Bill Requests to start over.
-    </Notice>
+    <NativeM3Alert variant={"default"} role={"status"}>
+      {<IconInfoCircle className="size-4" />}
+      <NativeM3AlertDescription>
+        Design preview · Fixed sample snapshot: 18 October 2026, 12:24 PM. Changes stay within this
+        shared browser demo. Customer, floor staff and cashier use the same visits. Restore the
+        shared demo from Bill Requests to start over.
+      </NativeM3AlertDescription>
+    </NativeM3Alert>
   );
 }
 

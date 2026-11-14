@@ -24,13 +24,13 @@ registerHooks({
 });
 const { generateScheme } = await import("./m3e/color.ts");
 
-test("shared class merging keeps Material and product type roles separate from text color", () => {
+test("shared class merging keeps Material type roles separate from text color", () => {
   assert.deepEqual(
-    new Set(cn("text-body text-foreground", "text-primary").split(" ")),
-    new Set(["text-body", "text-primary"]),
+    new Set(cn("text-body-medium text-on-surface", "text-primary").split(" ")),
+    new Set(["text-body-medium", "text-primary"]),
   );
   assert.deepEqual(
-    new Set(cn("text-body text-foreground", "text-title-large text-primary").split(" ")),
+    new Set(cn("text-body-medium text-on-surface", "text-title-large text-primary").split(" ")),
     new Set(["text-title-large", "text-primary"]),
   );
   assert.equal(cn("shadow-elevation-1", "shadow-elevation-3"), "shadow-elevation-3");

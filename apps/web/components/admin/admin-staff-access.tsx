@@ -3,12 +3,19 @@
 import { useEffect, useState } from "react";
 
 import { IconArrowLeft, IconCheck, IconKey, IconLink, IconShieldLock } from "@tabler/icons-react";
-import { useActivity, useActivityOpened } from "@workspace/ui/components/activity";
-import { Badge } from "@workspace/ui/components/badge";
-import { Button } from "@workspace/ui/components/button";
+import { useActivity, useActivityOpened } from "@workspace/ui/behavior/activity";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+  AlertTitle as NativeM3AlertTitle,
+} from "@workspace/ui/components/m3e/alert";
+import { Badge } from "@workspace/ui/components/m3e/badge";
+import { Button } from "@workspace/ui/components/m3e/button";
+import {
+  Card as NativeM3Card,
+  CardContent as NativeM3CardContent,
+} from "@workspace/ui/components/m3e/card";
 import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
-import { Notice } from "@workspace/ui/components/notice";
-import { Surface } from "@workspace/ui/components/surface";
 
 import { authLinkPath, inspectAuthLink, type PreviewAuthLink } from "@/lib/auth-preview";
 import { restaurantPreview } from "@/lib/restaurant-preview";
@@ -49,21 +56,23 @@ export function AdminStaffAccess({ id }: { id: string }) {
   if (!ready)
     return (
       <div role="status" aria-label="Loading staff access" className="grid gap-5">
-        <Skeleton className="h-16" />
-        <Skeleton className="h-96" />
+        <Skeleton></Skeleton>
+        <Skeleton></Skeleton>
       </div>
     );
   if (!member)
     return (
-      <Surface variant="flat">
-        <AdminPanelHeading
-          title="Staff account not found"
-          description="Choose a saved staff member before generating access."
-        />
-        <Button nativeButton={false} render={<Link href="/admin/staff" />}>
-          Back to staff
-        </Button>
-      </Surface>
+      <NativeM3Card variant={"outlined"}>
+        <NativeM3CardContent>
+          <AdminPanelHeading
+            title="Staff account not found"
+            description="Choose a saved staff member before generating access."
+          />
+          <Button nativeButton={false} render={<Link href="/admin/staff" />}>
+            Back to staff
+          </Button>
+        </NativeM3CardContent>
+      </NativeM3Card>
     );
   const role = adminStaffRoles.find((entry) => entry.value === member.role)!;
   const issue = link ? inspectAuthLink(state, link.token, link.kind, now).issue : undefined;
@@ -82,173 +91,217 @@ export function AdminStaffAccess({ id }: { id: string }) {
   return (
     <div className="grid min-w-0 gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Button variant="ghost" nativeButton={false} render={<Link href={`/admin/staff/${id}`} />}>
+        <Button
+          nativeButton={false}
+          render={<Link href={`/admin/staff/${id}`} />}
+          variant={"ghost"}
+        >
           <IconArrowLeft aria-hidden="true" />
           Back to staff details
         </Button>
         <AdminActivityBadge ids={[`staff:${id}`]} interactive />
       </div>
-      <Notice
-        tone="info"
-        icon={<IconShieldLock className="size-5" />}
-        title="Personal access, assigned by you"
-      >
-        Generate a setup or reset link for this person. They enter their own password; admins never
-        need to see or share it. This preview sends no messages and grants no live access.
-      </Notice>
+      <NativeM3Alert variant={"info"} role={"status"}>
+        {<IconShieldLock className="size-5" />}
+        <NativeM3AlertTitle>{"Personal access, assigned by you"}</NativeM3AlertTitle>
+        <NativeM3AlertDescription>
+          Generate a setup or reset link for this person. They enter their own password; admins
+          never need to see or share it. This preview sends no messages and grants no live access.
+        </NativeM3AlertDescription>
+      </NativeM3Alert>
       {error && (
-        <Notice role="alert" tone="error" title="Access wasn’t updated">
-          {error}
-        </Notice>
+        <NativeM3Alert variant={"destructive"} role={"alert"}>
+          <NativeM3AlertTitle>{"Access wasn’t updated"}</NativeM3AlertTitle>
+          <NativeM3AlertDescription>{error}</NativeM3AlertDescription>
+        </NativeM3Alert>
       )}
       {feedback && (
-        <Notice role="status" tone="success" icon={<IconCheck className="size-5" />}>
-          {feedback}
-        </Notice>
+        <NativeM3Alert variant={"default"} role={"status"}>
+          {<IconCheck className="size-5" />}
+          <NativeM3AlertDescription>{feedback}</NativeM3AlertDescription>
+        </NativeM3Alert>
       )}
       <div className="grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(18rem,2fr)]">
-        <Surface variant="flat" className="min-w-0 wrap-anywhere">
-          <AdminPanelHeading
-            title={`Access for ${member.name}`}
-            description={`${previewRestaurant.name} · Main Outlet`}
-          >
-            <Badge variant={member.active ? "success" : "neutral"}>
-              {member.active ? "Account active" : "Account inactive"}
-            </Badge>
-          </AdminPanelHeading>
-          <dl className="grid gap-4 border-b border-border pb-5 text-body sm:grid-cols-2">
-            <div>
-              <dt className="text-muted-foreground">Email or phone</dt>
-              <dd className="mt-1 font-semibold wrap-anywhere">{member.contact}</dd>
-            </div>
-            <div>
-              <dt className="text-muted-foreground">Assigned workspace</dt>
-              <dd className="mt-1 font-semibold">
-                {role.label} · {role.dashboard}
-              </dd>
-            </div>
-          </dl>
-          <ol className="my-6 grid gap-3 text-body">
-            <li className="flex items-center gap-3">
-              <IconCheck
-                aria-hidden="true"
-                className="size-5 shrink-0 text-restaurant-success-ink"
-              />
-              Account details saved
-            </li>
-            <li className="flex items-center gap-3">
-              <IconLink aria-hidden="true" className="size-5 shrink-0 text-primary" />
-              Generate and share a personal link
-            </li>
-            <li className="flex items-center gap-3">
-              <IconKey aria-hidden="true" className="size-5 shrink-0 text-primary" />
-              Staff member completes password setup
-            </li>
-          </ol>
-          {!member.active && (
-            <Notice tone="warning" className="mb-6" title="Activate the account first">
-              Return to staff details and make this account active before generating a link.
-            </Notice>
-          )}
-          <div className="grid gap-5 border-t border-border pt-5">
-            <AdminSelect
-              label="Link purpose"
-              id="staff-link-purpose"
-              value={kind}
-              onChange={(value) => {
-                setKind(value as PreviewAuthLink["kind"]);
-                setFeedback("");
-              }}
-              options={
-                member.accessReady === false
-                  ? [{ value: "invite", label: "Account setup" }]
-                  : [
-                      { value: "invite", label: "Account setup" },
-                      { value: "reset", label: "Password reset" },
-                    ]
-              }
-            />
-            <p className="-mt-2 text-caption text-muted-foreground">
-              {kind === "invite"
-                ? "Setup links are available for 24 hours."
-                : "Reset links are available for 30 minutes."}{" "}
-              Each link can be used once. Generating another link replaces the previous one.
-            </p>
-            <Button
-              className="w-full sm:w-fit"
-              disabled={!member.active}
-              onClick={() => {
-                setError("");
-                setFeedback("");
-                setConfirm({
-                  action: "generate",
-                  revision: member.revision,
-                  token: link?.token ?? "",
-                  kind,
-                });
-              }}
+        <NativeM3Card variant={"outlined"}>
+          <NativeM3CardContent>
+            <AdminPanelHeading
+              title={`Access for ${member.name}`}
+              description={`${previewRestaurant.name} · Main Outlet`}
             >
-              <IconKey aria-hidden="true" />
-              {available
-                ? "Generate replacement link"
-                : kind === "invite"
-                  ? "Generate setup link"
-                  : "Generate reset link"}
-            </Button>
-          </div>
-          <section className="mt-8 border-t border-border pt-6" aria-labelledby="access-link-title">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <h2 id="access-link-title" className="text-heading font-bold">
-                Current access link
-              </h2>
-              <Badge variant={available ? "info" : issue === "used" ? "success" : "neutral"}>
-                {linkLabel}
+              <Badge
+                variant={((value: string) =>
+                  value === "success" ||
+                  value === "info" ||
+                  value === "vegetarian" ||
+                  value === "mild"
+                    ? "secondary"
+                    : value === "warning" || value === "medium"
+                      ? "tertiary"
+                      : value === "hot" || value === "nonVegetarian"
+                        ? "destructive"
+                        : value === "neutral"
+                          ? "outline"
+                          : "default")(member.active ? "success" : "neutral")}
+              >
+                {member.active ? "Account active" : "Account inactive"}
               </Badge>
-            </div>
-            {available ? (
-              <>
-                <AuthLinkTools
-                  key={link.token}
-                  path={authLinkPath(link)}
-                  label={link.kind === "invite" ? "Personal setup link" : "Personal reset link"}
+            </AdminPanelHeading>
+            <dl className="grid gap-4 border-b border-border pb-5 text-body-medium sm:grid-cols-2">
+              <div>
+                <dt className="text-muted-foreground">Email or phone</dt>
+                <dd className="mt-1 font-semibold wrap-anywhere">{member.contact}</dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">Assigned workspace</dt>
+                <dd className="mt-1 font-semibold">
+                  {role.label} · {role.dashboard}
+                </dd>
+              </div>
+            </dl>
+            <ol className="my-6 grid gap-3 text-body-medium">
+              <li className="flex items-center gap-3">
+                <IconCheck
+                  aria-hidden="true"
+                  className="size-5 shrink-0 text-on-secondary-container"
                 />
-                <p className="mt-4 text-caption text-muted-foreground">
-                  Expires{" "}
-                  {new Date(link.expiresAt).toLocaleString(undefined, {
-                    dateStyle: "medium",
-                    timeStyle: "short",
-                  })}
-                  .
-                </p>
-                <Button
-                  variant="outline"
-                  className="mt-4"
-                  onClick={() =>
-                    setConfirm({
-                      action: "revoke",
-                      revision: member.revision,
-                      token: link.token,
-                      kind: link.kind,
-                    })
-                  }
-                >
-                  Revoke link
-                </Button>
-              </>
-            ) : (
-              <p className="text-sm/6 text-muted-foreground">
-                {!link
-                  ? "Generate a link above to preview the message and staff setup screen."
-                  : issue === "used"
-                    ? "This step is complete and the link can’t be reused. The staff member can return to demo sign-in."
-                    : "This link can’t be used. Review the account and generate a fresh link when you’re ready."}
-              </p>
+                Account details saved
+              </li>
+              <li className="flex items-center gap-3">
+                <IconLink aria-hidden="true" className="size-5 shrink-0 text-primary" />
+                Generate and share a personal link
+              </li>
+              <li className="flex items-center gap-3">
+                <IconKey aria-hidden="true" className="size-5 shrink-0 text-primary" />
+                Staff member completes password setup
+              </li>
+            </ol>
+            {!member.active && (
+              <NativeM3Alert variant={"tertiary"} role={"status"}>
+                <NativeM3AlertTitle>{"Activate the account first"}</NativeM3AlertTitle>
+                <NativeM3AlertDescription>
+                  Return to staff details and make this account active before generating a link.
+                </NativeM3AlertDescription>
+              </NativeM3Alert>
             )}
-          </section>
-        </Surface>
-        <Surface variant="flat" className="min-w-0">
-          <AdminRoleGuide role={member.role} />
-        </Surface>
+            <div className="grid gap-5 border-t border-border pt-5">
+              <AdminSelect
+                label="Link purpose"
+                id="staff-link-purpose"
+                value={kind}
+                onChange={(value) => {
+                  setKind(value as PreviewAuthLink["kind"]);
+                  setFeedback("");
+                }}
+                options={
+                  member.accessReady === false
+                    ? [{ value: "invite", label: "Account setup" }]
+                    : [
+                        { value: "invite", label: "Account setup" },
+                        { value: "reset", label: "Password reset" },
+                      ]
+                }
+              />
+              <p className="-mt-2 text-body-small text-muted-foreground">
+                {kind === "invite"
+                  ? "Setup links are available for 24 hours."
+                  : "Reset links are available for 30 minutes."}{" "}
+                Each link can be used once. Generating another link replaces the previous one.
+              </p>
+              <Button
+                disabled={!member.active}
+                onClick={() => {
+                  setError("");
+                  setFeedback("");
+                  setConfirm({
+                    action: "generate",
+                    revision: member.revision,
+                    token: link?.token ?? "",
+                    kind,
+                  });
+                }}
+              >
+                <IconKey aria-hidden="true" />
+                {available
+                  ? "Generate replacement link"
+                  : kind === "invite"
+                    ? "Generate setup link"
+                    : "Generate reset link"}
+              </Button>
+            </div>
+            <section
+              className="mt-8 border-t border-border pt-6"
+              aria-labelledby="access-link-title"
+            >
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <h2 id="access-link-title" className="text-title-large font-bold">
+                  Current access link
+                </h2>
+                <Badge
+                  variant={((value: string) =>
+                    value === "success" ||
+                    value === "info" ||
+                    value === "vegetarian" ||
+                    value === "mild"
+                      ? "secondary"
+                      : value === "warning" || value === "medium"
+                        ? "tertiary"
+                        : value === "hot" || value === "nonVegetarian"
+                          ? "destructive"
+                          : value === "neutral"
+                            ? "outline"
+                            : "default")(
+                    available ? "info" : issue === "used" ? "success" : "neutral",
+                  )}
+                >
+                  {linkLabel}
+                </Badge>
+              </div>
+              {available ? (
+                <>
+                  <AuthLinkTools
+                    key={link.token}
+                    path={authLinkPath(link)}
+                    label={link.kind === "invite" ? "Personal setup link" : "Personal reset link"}
+                  />
+                  <p className="mt-4 text-body-small text-muted-foreground">
+                    Expires{" "}
+                    {new Date(link.expiresAt).toLocaleString(undefined, {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    })}
+                    .
+                  </p>
+                  <Button
+                    onClick={() =>
+                      setConfirm({
+                        action: "revoke",
+                        revision: member.revision,
+                        token: link.token,
+                        kind: link.kind,
+                      })
+                    }
+                    variant={"outline"}
+                  >
+                    Revoke link
+                  </Button>
+                </>
+              ) : (
+                <p className="text-sm/6 text-muted-foreground">
+                  {!link
+                    ? "Generate a link above to preview the message and staff setup screen."
+                    : issue === "used"
+                      ? "This step is complete and the link can’t be reused. The staff member can return to demo sign-in."
+                      : "This link can’t be used. Review the account and generate a fresh link when you’re ready."}
+                </p>
+              )}
+            </section>
+          </NativeM3CardContent>
+        </NativeM3Card>
+        <NativeM3Card variant={"outlined"}>
+          <NativeM3CardContent>
+            <AdminRoleGuide role={member.role} />
+          </NativeM3CardContent>
+        </NativeM3Card>
       </div>
       <AdminConfirm
         open={confirm !== null}

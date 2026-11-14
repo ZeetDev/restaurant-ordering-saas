@@ -13,7 +13,7 @@
   align-items: end;
   gap: 1rem 1.5rem;
   border: 1px solid var(--border);
-  border-radius: var(--radius-card);
+  border-radius: var(--md-sys-shape-corner-medium);
   padding: 1.25rem;
   background: color-mix(in oklch, var(--muted) 30%, var(--card));
 }
@@ -27,13 +27,13 @@
 .tableHelp {
   display: flex;
   min-width: 0;
-  min-height: var(--height-md);
+  min-height: 2.5rem;
   flex-direction: column;
   justify-content: center;
 }
 .tableStatus {
   display: flex;
-  min-height: var(--height-md);
+  min-height: 2.5rem;
   align-items: center;
 }
 .layout {
@@ -53,7 +53,7 @@
   container-type: inline-size;
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: var(--radius-card);
+  border-radius: var(--md-sys-shape-corner-medium);
   background: var(--card);
 }
 .menuRow {
@@ -106,7 +106,7 @@
   min-width: 0;
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: var(--radius-card);
+  border-radius: var(--md-sys-shape-corner-medium);
   background: var(--card);
   scroll-margin-top: 14rem;
 }
@@ -227,22 +227,7 @@
   bottom: max(1rem, env(safe-area-inset-bottom));
   left: 1rem;
   display: flex;
-  min-height: 3.5rem;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  background: var(--primary);
-  padding: 1rem 1.25rem;
-  color: var(--primary-foreground);
-  box-shadow: 0 4px 16px color-mix(in oklch, var(--foreground) 12%, transparent);
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-.mobileOrder:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 4px;
+  justify-content: center;
 }
 .success {
   margin-inline: auto;
@@ -257,8 +242,8 @@
   place-items: center;
   margin: 0 auto 1.5rem;
   border-radius: 50%;
-  background: var(--restaurant-color-success-soft);
-  color: var(--restaurant-color-success-ink);
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
 }
 .successItems {
   margin-top: 1.5rem;
@@ -283,11 +268,8 @@
     padding-top: 2rem;
   }
   .mobileOrder {
-    left: calc(17.5rem + 2rem);
-    right: 2rem;
-  }
-  :global([data-slot="staff-app-shell"]:has(> aside[data-expanded="false"])) .mobileOrder {
-    left: 2rem;
+    position: sticky;
+    inset-inline: auto;
   }
 }
 @media (min-width: 1280px) {

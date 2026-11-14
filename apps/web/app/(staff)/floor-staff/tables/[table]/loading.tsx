@@ -11,22 +11,22 @@ export default function TableVisitLoading() {
     >
       <span className="sr-only">Loading visit, orders, and running bill…</span>
       <div aria-hidden="true" className="space-y-3">
-        <Skeleton className="h-11 w-44 rounded-full" />
-        <Skeleton className="h-8 w-56" />
-        <Skeleton className="h-5 w-full max-w-sm" />
+        <Skeleton></Skeleton>
+        <Skeleton></Skeleton>
+        <Skeleton></Skeleton>
       </div>
-      <Skeleton aria-hidden="true" className="h-16 w-full" />
+      <Skeleton aria-hidden="true"></Skeleton>
       <div aria-hidden="true" className={styles.layout}>
         <div className="space-y-4">
-          <Skeleton className="h-12 w-72 max-w-full rounded-full" />
-          <Skeleton className="h-5 w-40" />
-          <Skeleton className="h-56 rounded-card" />
-          <Skeleton className="h-48 rounded-card" />
-          <Skeleton className="h-48 rounded-card" />
+          <Skeleton></Skeleton>
+          <Skeleton></Skeleton>
+          <Skeleton></Skeleton>
+          <Skeleton></Skeleton>
+          <Skeleton></Skeleton>
         </div>
         <div className="space-y-6">
-          <Skeleton className="h-96 rounded-card" />
-          <Skeleton className="h-64 rounded-card" />
+          <Skeleton></Skeleton>
+          <Skeleton></Skeleton>
         </div>
       </div>
     </div>

@@ -10,9 +10,12 @@ import {
   IconLock,
   IconReceipt,
 } from "@tabler/icons-react";
-import { useActivity, useActivityOpened } from "@workspace/ui/components/activity";
-import { Badge } from "@workspace/ui/components/badge";
-import { Button } from "@workspace/ui/components/button";
+import { useActivity, useActivityOpened } from "@workspace/ui/behavior/activity";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+  AlertTitle as NativeM3AlertTitle,
+} from "@workspace/ui/components/m3e/alert";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -23,9 +26,10 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@workspace/ui/components/m3e/alert-dialog";
+import { Badge } from "@workspace/ui/components/m3e/badge";
+import { Button } from "@workspace/ui/components/m3e/button";
 import { Input } from "@workspace/ui/components/m3e/input";
-import { Notice } from "@workspace/ui/components/notice";
-import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
+import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/m3e/tabs";
 
 import { cashierBalance } from "@/lib/cashier-bills";
 
@@ -102,9 +106,9 @@ export function CashierUnpaidVisits({ initialVisitId }: { initialVisitId?: strin
         selected ? (
           <>
             <Button
-              variant="outline"
               nativeButton={false}
               render={<Link href="/cashier/unpaid-visits" />}
+              variant={"outline"}
             >
               <IconArrowLeft aria-hidden="true" />
               Back to visits
@@ -113,7 +117,7 @@ export function CashierUnpaidVisits({ initialVisitId }: { initialVisitId?: strin
               <section className={styles.section} aria-labelledby="unpaid-detail-heading">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h2 id="unpaid-detail-heading" className="text-title font-bold">
+                    <h2 id="unpaid-detail-heading" className="text-headline-small font-bold">
                       Table {selected.table}
                     </h2>
                     <p className="mt-1 text-sm text-muted-foreground">{selected.visit}</p>
@@ -143,7 +147,7 @@ export function CashierUnpaidVisits({ initialVisitId }: { initialVisitId?: strin
                       <CashierValue value={selected.charges} money />
                     </dd>
                   </div>
-                  <div className="flex justify-between text-heading font-bold">
+                  <div className="flex justify-between text-title-large font-bold">
                     <dt>Balance due</dt>
                     <dd>
                       <CashierValue value={cashierBalance(selected)} money />
@@ -152,7 +156,7 @@ export function CashierUnpaidVisits({ initialVisitId }: { initialVisitId?: strin
                 </dl>
               </section>
               <section className={styles.section} aria-labelledby="unpaid-next-heading">
-                <h2 id="unpaid-next-heading" className="text-heading font-bold">
+                <h2 id="unpaid-next-heading" className="text-title-large font-bold">
                   {emptyVisit
                     ? "Close this unused visit?"
                     : isWithCashier(selected.id)
@@ -166,12 +170,15 @@ export function CashierUnpaidVisits({ initialVisitId }: { initialVisitId?: strin
                       ? "Review the locked bill and any existing payment outcome before taking payment."
                       : "Confirm with the guest and floor staff that all orders are included before starting settlement. The visit stays open until payment and separate closure."}
                 </p>
-                <Notice className="mt-5" tone="warning" icon={<IconLock className="size-4" />}>
-                  {emptyVisit
-                    ? (emptyVisitIssue ??
-                      "Closing this visit does not create a payment or mark food as served.")
-                    : "Starting settlement locks new food ordering. Time spent at a table never closes a visit."}
-                </Notice>
+                <NativeM3Alert variant={"tertiary"} role={"status"}>
+                  {<IconLock className="size-4" />}
+                  <NativeM3AlertDescription>
+                    {emptyVisit
+                      ? (emptyVisitIssue ??
+                        "Closing this visit does not create a payment or mark food as served.")
+                      : "Starting settlement locks new food ordering. Time spent at a table never closes a visit."}
+                  </NativeM3AlertDescription>
+                </NativeM3Alert>
                 {error && (
                   <p role="alert" className="mt-4 text-sm text-destructive">
                     {error}
@@ -179,7 +186,6 @@ export function CashierUnpaidVisits({ initialVisitId }: { initialVisitId?: strin
                 )}
                 {isWithCashier(selected.id) ? (
                   <Button
-                    className="mt-6 w-full"
                     nativeButton={false}
                     render={
                       <Link
@@ -191,11 +197,7 @@ export function CashierUnpaidVisits({ initialVisitId }: { initialVisitId?: strin
                     <IconArrowRight aria-hidden="true" />
                   </Button>
                 ) : (
-                  <Button
-                    className="mt-6 w-full"
-                    disabled={offline || !!emptyVisitIssue}
-                    onClick={() => setConfirm(true)}
-                  >
+                  <Button disabled={offline || !!emptyVisitIssue} onClick={() => setConfirm(true)}>
                     {emptyVisit ? "Close unused visit" : "Start bill settlement"}
                     <IconArrowRight aria-hidden="true" />
                   </Button>
@@ -247,17 +249,20 @@ export function CashierUnpaidVisits({ initialVisitId }: { initialVisitId?: strin
             </AlertDialog>
           </>
         ) : (
-          <Notice tone="warning" title="Visit no longer in the unpaid queue">
-            It may already be paid or closed.{" "}
-            <Link href="/cashier/unpaid-visits" className="underline">
-              Return to visits
-            </Link>{" "}
-            or{" "}
-            <Link href="/cashier/payment-history" className="underline">
-              check payment history
-            </Link>
-            .
-          </Notice>
+          <NativeM3Alert variant={"tertiary"} role={"status"}>
+            <NativeM3AlertTitle>{"Visit no longer in the unpaid queue"}</NativeM3AlertTitle>
+            <NativeM3AlertDescription>
+              It may already be paid or closed.{" "}
+              <Link href="/cashier/unpaid-visits" className="underline">
+                Return to visits
+              </Link>{" "}
+              or{" "}
+              <Link href="/cashier/payment-history" className="underline">
+                check payment history
+              </Link>
+              .
+            </NativeM3AlertDescription>
+          </NativeM3Alert>
         )
       ) : (
         <section className={styles.surface} aria-label="Unpaid visits">
@@ -273,20 +278,19 @@ export function CashierUnpaidVisits({ initialVisitId }: { initialVisitId?: strin
               ].map((summary) => (
                 <Button
                   key={summary.value}
-                  variant="outline"
                   aria-pressed={tab === summary.value && !query}
-                  className="h-auto min-h-28 flex-col items-start gap-2 rounded-card p-5 text-left whitespace-normal"
                   onClick={() => {
                     setTab(summary.value);
                     setQuery("");
                     setOpening((value) => value + 1);
                   }}
+                  variant={"outline"}
                 >
                   <span className="flex flex-wrap items-center gap-2 text-sm">
                     <span>{summary.label}</span>
                     <CashierActivityBadge ids={summary.visits.map((visit) => visit.id)} />
                   </span>
-                  <span className="text-title font-bold">
+                  <span className="text-headline-small font-bold">
                     <CashierValue value={summary.visits.length} />
                   </span>
                   <span className="text-xs font-normal text-muted-foreground">
@@ -300,40 +304,40 @@ export function CashierUnpaidVisits({ initialVisitId }: { initialVisitId?: strin
               ))}
             </div>
             {oldest && (
-              <Notice
-                tone="warning"
-                title="Oldest unpaid visit"
-                icon={<IconClockHour3 className="size-4" />}
-              >
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                  <div>
-                    <p className="font-semibold">
-                      Table <CashierValue value={oldest.table} /> · Open{" "}
-                      <CashierValue value={oldest.visitMinutes ?? oldest.minutes} /> min ·{" "}
-                      <CashierValue value={cashierBalance(oldest)} money /> due
-                    </p>
-                    <p className="mt-1">
-                      {oldest.visit} ·{" "}
-                      {isRequested(oldest.id) ? "Bill requested" : "No bill requested"}. Verify with
-                      floor staff; elapsed time never marks a visit Paid or closes it.
-                    </p>
-                    <CashierActivityBadge id={oldest.id} />
+              <NativeM3Alert variant={"tertiary"} role={"status"}>
+                {<IconClockHour3 className="size-4" />}
+                <NativeM3AlertTitle>{"Oldest unpaid visit"}</NativeM3AlertTitle>
+                <NativeM3AlertDescription>
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                      <p className="font-semibold">
+                        Table <CashierValue value={oldest.table} /> · Open{" "}
+                        <CashierValue value={oldest.visitMinutes ?? oldest.minutes} /> min ·{" "}
+                        <CashierValue value={cashierBalance(oldest)} money /> due
+                      </p>
+                      <p className="mt-1">
+                        {oldest.visit} ·{" "}
+                        {isRequested(oldest.id) ? "Bill requested" : "No bill requested"}. Verify
+                        with floor staff; elapsed time never marks a visit Paid or closes it.
+                      </p>
+                      <CashierActivityBadge id={oldest.id} />
+                    </div>
+                    <Button
+                      nativeButton={false}
+                      render={
+                        <Link
+                          href={`/cashier/unpaid-visits?visit=${encodeURIComponent(oldest.id)}`}
+                        />
+                      }
+                      onClick={() => acknowledge([oldest.id])}
+                      variant={"outline"}
+                    >
+                      Review oldest visit
+                      <IconArrowRight aria-hidden="true" />
+                    </Button>
                   </div>
-                  <Button
-                    variant="outline"
-                    nativeButton={false}
-                    render={
-                      <Link
-                        href={`/cashier/unpaid-visits?visit=${encodeURIComponent(oldest.id)}`}
-                      />
-                    }
-                    onClick={() => acknowledge([oldest.id])}
-                  >
-                    Review oldest visit
-                    <IconArrowRight aria-hidden="true" />
-                  </Button>
-                </div>
-              </Notice>
+                </NativeM3AlertDescription>
+              </NativeM3Alert>
             )}
           </div>
           <div className={styles.toolbar}>
@@ -344,7 +348,7 @@ export function CashierUnpaidVisits({ initialVisitId }: { initialVisitId?: strin
                 setOpening((n) => n + 1);
               }}
             >
-              <TabsList variant="tonal" aria-label="Visit status">
+              <TabsList aria-label="Visit status" variant={"segmented"}>
                 {[
                   ["all", "All unpaid"],
                   ["open", "No bill requested"],
@@ -372,7 +376,7 @@ export function CashierUnpaidVisits({ initialVisitId }: { initialVisitId?: strin
                 }}
                 placeholder="Search table or visit…"
                 type="search"
-              />
+              ></Input>
             </label>
             <CashierSelect
               label="Sort visits"
@@ -392,7 +396,7 @@ export function CashierUnpaidVisits({ initialVisitId }: { initialVisitId?: strin
             />{" "}
             outstanding in this view
           </p>
-          <div className="overflow-hidden rounded-card border border-border bg-card">
+          <div className="overflow-hidden rounded-md border border-border bg-card">
             <div className={styles.head} aria-hidden="true">
               <span>Table & visit</span>
               <span>Status</span>
@@ -411,7 +415,21 @@ export function CashierUnpaidVisits({ initialVisitId }: { initialVisitId?: strin
                     </div>
                   </div>
                   <div className={styles.context}>
-                    <Badge variant={isRequested(visit.id) ? "info" : "neutral"}>
+                    <Badge
+                      variant={((value: string) =>
+                        value === "success" ||
+                        value === "info" ||
+                        value === "vegetarian" ||
+                        value === "mild"
+                          ? "secondary"
+                          : value === "warning" || value === "medium"
+                            ? "tertiary"
+                            : value === "hot" || value === "nonVegetarian"
+                              ? "destructive"
+                              : value === "neutral"
+                                ? "outline"
+                                : "default")(isRequested(visit.id) ? "info" : "neutral")}
+                    >
                       <IconReceipt className="size-4" aria-hidden="true" />
                       {isRequested(visit.id) ? "Bill requested" : "Visit open"}
                     </Badge>
@@ -426,13 +444,12 @@ export function CashierUnpaidVisits({ initialVisitId }: { initialVisitId?: strin
                     <CashierValue value={cashierBalance(visit)} money />
                   </p>
                   <Button
-                    variant="outline"
-                    className={styles.action}
                     nativeButton={false}
                     render={
                       <Link href={`/cashier/unpaid-visits?visit=${encodeURIComponent(visit.id)}`} />
                     }
                     onClick={() => acknowledge([visit.id])}
+                    variant={"outline"}
                   >
                     Review visit
                     <IconArrowRight className="size-4" aria-hidden="true" />
@@ -452,7 +469,7 @@ export function CashierUnpaidVisits({ initialVisitId }: { initialVisitId?: strin
       )}
       <details className="border-t border-border pt-3 text-sm text-muted-foreground">
         <summary className="min-h-11 cursor-pointer py-3">Design preview controls</summary>
-        <Button variant="outline" onClick={() => setOffline(!offline)}>
+        <Button onClick={() => setOffline(!offline)} variant={"outline"}>
           {offline ? "Restore preview connection" : "Preview connection lost"}
         </Button>
       </details>

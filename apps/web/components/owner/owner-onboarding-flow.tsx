@@ -2,9 +2,12 @@
 
 import Link from "next/link";
 
-import { Button } from "@workspace/ui/components/button";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+} from "@workspace/ui/components/m3e/alert";
+import { Button } from "@workspace/ui/components/m3e/button";
 import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
-import { Notice } from "@workspace/ui/components/notice";
 
 import { applyOwnerBusinessCommand, ownerBusinessSnapshot } from "@/lib/business-setup-preview";
 import { ownerDestination } from "@/lib/owner-onboarding";
@@ -23,19 +26,21 @@ export function OwnerOnboardingFlow({ requestedStep }: { requestedStep: string }
         role="status"
         aria-label="Loading business setup"
       >
-        <Skeleton className="h-20" />
-        <Skeleton className="h-96" />
+        <Skeleton></Skeleton>
+        <Skeleton></Skeleton>
       </main>
     );
   if (!state || state.previewActorId !== state.id || state.emailStep !== "preview-confirmed")
     return (
       <OwnerSetupFrame>
         <div className="max-w-xl space-y-5">
-          <h1 className="text-display font-bold">Let’s start with your account</h1>
-          <Notice>
-            Sign in to your owner account and complete the email verification step to continue
-            setting up your business.
-          </Notice>
+          <h1 className="text-headline-large font-bold">Let’s start with your account</h1>
+          <NativeM3Alert variant={"default"} role={"status"}>
+            <NativeM3AlertDescription>
+              Sign in to your owner account and complete the email verification step to continue
+              setting up your business.
+            </NativeM3AlertDescription>
+          </NativeM3Alert>
           <Button
             nativeButton={false}
             render={

@@ -1,11 +1,13 @@
 "use client";
 
+import {
+  NativeSelect as NativeM3Select,
+  NativeSelectOption as NativeM3SelectOption,
+} from "@workspace/ui/components/m3e/native-select";
+
 import { AuthField, fieldDescription } from "@/components/auth/auth-field";
 
 import { businessCountries, businessCurrencies } from "@/data/static/business-locales";
-
-const selectClass =
-  "h-(--height-md) w-full min-w-0 rounded-control border border-input bg-card px-4 text-(length:--font-size-md) font-(--font-weight-md) text-foreground outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground aria-invalid:border-restaurant-error";
 
 export function SignupLocationFields({
   country,
@@ -29,7 +31,7 @@ export function SignupLocationFields({
   return (
     <>
       <AuthField id={countryId} label="Country or territory" error={errors.country}>
-        <select
+        <NativeM3Select
           id={countryId}
           name="country"
           autoComplete="country"
@@ -37,17 +39,16 @@ export function SignupLocationFields({
           onChange={(event) => onChange("country", event.target.value)}
           required
           disabled={disabled}
-          className={selectClass}
           aria-invalid={!!errors.country}
           aria-describedby={fieldDescription(countryId, errors.country)}
         >
-          <option value="">Choose country</option>
+          <NativeM3SelectOption value="">Choose country</NativeM3SelectOption>
           {businessCountries.map((option) => (
-            <option key={option.value} value={option.value}>
+            <NativeM3SelectOption key={option.value} value={option.value}>
               {option.label}
-            </option>
+            </NativeM3SelectOption>
           ))}
-        </select>
+        </NativeM3Select>
       </AuthField>
       <AuthField
         id={currencyId}
@@ -59,24 +60,23 @@ export function SignupLocationFields({
             : "Your menu prices will use this currency."
         }
       >
-        <select
+        <NativeM3Select
           id={currencyId}
           name="currency"
           value={currency}
           onChange={(event) => onChange("currency", event.target.value)}
           required
           disabled={disabled || currencyLocked}
-          className={selectClass}
           aria-invalid={!!errors.currency}
           aria-describedby={fieldDescription(currencyId, errors.currency, true)}
         >
-          <option value="">Choose currency</option>
+          <NativeM3SelectOption value="">Choose currency</NativeM3SelectOption>
           {businessCurrencies.map((option) => (
-            <option key={option.value} value={option.value}>
+            <NativeM3SelectOption key={option.value} value={option.value}>
               {option.label}
-            </option>
+            </NativeM3SelectOption>
           ))}
-        </select>
+        </NativeM3Select>
         {currencyLocked && <input type="hidden" name="currency" value={currency} />}
       </AuthField>
     </>

@@ -13,20 +13,20 @@ import {
   IconX,
   IconZoomCancel,
 } from "@tabler/icons-react";
-import { CustomerAppShell } from "@workspace/ui/components/app-shell";
-import { Badge } from "@workspace/ui/components/badge";
-import { Button } from "@workspace/ui/components/button";
+import { QuantityControl } from "@workspace/ui/behavior/quantity-control";
+import { SlidingNumber } from "@workspace/ui/behavior/sliding-number";
+import { Badge } from "@workspace/ui/components/m3e/badge";
+import { Button } from "@workspace/ui/components/m3e/button";
 import { Input } from "@workspace/ui/components/m3e/input";
-import { QuantityControl } from "@workspace/ui/components/quantity-control";
-import { SlidingNumber } from "@workspace/ui/components/sliding-number";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
-import { Description, Text } from "@workspace/ui/components/typography";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/m3e/tabs";
 
 import { useCustomerCart, useCustomerMenu } from "@/lib/customer-cart";
 import { adjustCustomerCartQuantity } from "@/lib/customer-cart-summary";
 
+import { CustomerAppShell } from "@/components/layout/app-shell";
+
 import { customerCartPricing } from "@/data/static/customer-cart";
-import type { CustomerMenuData, MenuItem } from "@/data/static/customer-menu";
+import { type CustomerMenuData, type MenuItem } from "@/data/static/customer-menu";
 
 import { CustomerBottomBar } from "./customer-bottom-bar";
 import { CustomerHomeCarousel } from "./customer-home-carousel";
@@ -89,8 +89,8 @@ function MenuItemCard({
       data-slot="customer-menu-photo"
       className={
         view === "grid"
-          ? "relative aspect-4/3 w-full overflow-hidden rounded-inset bg-muted"
-          : "relative aspect-square w-24 shrink-0 overflow-hidden rounded-inset bg-muted min-[400px]:w-28"
+          ? "relative aspect-4/3 w-full overflow-hidden rounded-md bg-muted"
+          : "relative aspect-square w-24 shrink-0 overflow-hidden rounded-md bg-muted min-[400px]:w-28"
       }
     >
       {!imageFailed ? (
@@ -105,7 +105,7 @@ function MenuItemCard({
         />
       ) : (
         <div className="grid size-full place-items-center text-center text-muted-foreground">
-          <span className="grid justify-items-center gap-1 text-caption font-semibold">
+          <span className="grid justify-items-center gap-1 text-body-small font-semibold">
             <IconPhotoOff aria-hidden="true" className="size-5" />
             Image unavailable
           </span>
@@ -115,20 +115,20 @@ function MenuItemCard({
   ) : null;
 
   const quantityControl = !item.available ? (
-    <Button disabled size="sm" type="button" variant="outline">
+    <Button disabled type="button" variant={"outline"}>
       Sold out
     </Button>
   ) : item.optionGroups?.length ? (
-    <Button size="sm" variant="outline" nativeButton={false} render={<Link href={itemHref} />}>
+    <Button nativeButton={false} render={<Link href={itemHref} />} variant={"outline"}>
       Choose options
     </Button>
   ) : quantity === 0 ? (
     <Button
       aria-label={`Add ${item.name}`}
       onClick={onAdd}
-      size="icon-sm"
       type="button"
       title={`Add ${item.name}`}
+      size={"icon"}
     >
       <IconPlus aria-hidden="true" />
     </Button>
@@ -136,57 +136,56 @@ function MenuItemCard({
     <QuantityControl
       label={item.name}
       max={customerCartPricing.maximumItemQuantity}
-      size="xs"
       value={quantity}
       onValueChange={(nextQuantity) => {
         if (nextQuantity > quantity) onAdd();
         else onRemove();
       }}
-    />
+    ></QuantityControl>
   );
 
   if (view === "grid") {
     return (
       <article
         data-slot="customer-menu-card"
-        className="group/menu-card relative flex h-full min-w-0 flex-col rounded-card border border-border/80 bg-card p-2.5 transition-[border-color,transform] duration-200 ease-out active:scale-[0.99] has-focus-visible:border-ring motion-reduce:transition-none"
+        className="group/menu-card relative flex h-full min-w-0 flex-col rounded-md border border-border/80 bg-card p-2.5 transition-[border-color,transform] duration-200 ease-out active:scale-[0.99] has-focus-visible:border-ring motion-reduce:transition-none"
       >
         <Link
           aria-label={`View ${item.name}`}
-          className="absolute inset-0 z-1 rounded-card outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="absolute inset-0 z-1 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           href={itemHref}
         />
         {photo}
         <div className="flex min-w-0 flex-1 flex-col px-0.5 pt-3 pb-0.5">
-          <Text
-            as="h3"
-            variant="label"
-            weight="bold"
-            className="line-clamp-2 min-h-10 wrap-anywhere"
-          >
-            {item.name}
-          </Text>
+          <h3 className={"text-label-large"}>{item.name}</h3>
           <div className="mt-2 flex flex-wrap gap-1">
             <Badge
-              size="sm"
-              variant={item.dietaryLabel === "Vegetarian" ? "vegetarian" : "nonVegetarian"}
+              variant={((value: string) =>
+                value === "success" ||
+                value === "info" ||
+                value === "vegetarian" ||
+                value === "mild"
+                  ? "secondary"
+                  : value === "warning" || value === "medium"
+                    ? "tertiary"
+                    : value === "hot" || value === "nonVegetarian"
+                      ? "destructive"
+                      : value === "neutral"
+                        ? "outline"
+                        : "default")(
+                item.dietaryLabel === "Vegetarian" ? "vegetarian" : "nonVegetarian",
+              )}
             >
               {item.dietaryLabel}
             </Badge>
-            {item.customerLabel && (
-              <Badge size="sm" variant="neutral">
-                {item.customerLabel}
-              </Badge>
-            )}
+            {item.customerLabel && <Badge variant={"outline"}>{item.customerLabel}</Badge>}
           </div>
           <div
             className={`mt-auto flex gap-2 pt-3 ${
               quantity > 0 ? "flex-col items-start" : "items-end justify-between"
             }`}
           >
-            <Text as="p" variant="label" weight="bold" numeric>
-              {currency.format(item.price)}
-            </Text>
+            <p className={"text-label-large"}>{currency.format(item.price)}</p>
             <div className={`relative z-10 ${quantity > 0 ? "self-end" : ""}`}>
               {quantityControl}
             </div>
@@ -199,49 +198,55 @@ function MenuItemCard({
   return (
     <article
       data-slot="customer-menu-card"
-      className="group/menu-card relative flex min-w-0 items-start gap-3 rounded-card border border-border/80 bg-card p-3 transition-[border-color,transform] duration-200 ease-out active:scale-[0.99] has-focus-visible:border-ring motion-reduce:transition-none min-[400px]:gap-4"
+      className="group/menu-card relative flex min-w-0 items-start gap-3 rounded-md border border-border/80 bg-card p-3 transition-[border-color,transform] duration-200 ease-out active:scale-[0.99] has-focus-visible:border-ring motion-reduce:transition-none min-[400px]:gap-4"
     >
       <Link
         aria-label={`View ${item.name}`}
-        className="absolute inset-0 z-1 rounded-card outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        className="absolute inset-0 z-1 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         href={itemHref}
       />
       {photo}
       <div data-slot="customer-menu-content" className="flex min-w-0 flex-1 flex-col self-stretch">
-        <Text
-          as="h3"
-          variant="label"
-          weight="bold"
-          className="wrap-anywhere min-[400px]:text-heading"
-        >
-          {item.name}
-        </Text>
-        <Description size="caption" className="mt-1 line-clamp-2">
-          {item.description}
-        </Description>
+        <h3 className={"text-label-large"}>{item.name}</h3>
+        <p className={"text-body-small"}>{item.description}</p>
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
           <Badge
-            size="sm"
-            variant={item.dietaryLabel === "Vegetarian" ? "vegetarian" : "nonVegetarian"}
+            variant={((value: string) =>
+              value === "success" || value === "info" || value === "vegetarian" || value === "mild"
+                ? "secondary"
+                : value === "warning" || value === "medium"
+                  ? "tertiary"
+                  : value === "hot" || value === "nonVegetarian"
+                    ? "destructive"
+                    : value === "neutral"
+                      ? "outline"
+                      : "default")(
+              item.dietaryLabel === "Vegetarian" ? "vegetarian" : "nonVegetarian",
+            )}
           >
             {item.dietaryLabel}
           </Badge>
-          <Badge size="sm" variant={spiceBadgeVariants[item.spiceLabel]}>
+          <Badge
+            variant={((value: string) =>
+              value === "success" || value === "info" || value === "vegetarian" || value === "mild"
+                ? "secondary"
+                : value === "warning" || value === "medium"
+                  ? "tertiary"
+                  : value === "hot" || value === "nonVegetarian"
+                    ? "destructive"
+                    : value === "neutral"
+                      ? "outline"
+                      : "default")(spiceBadgeVariants[item.spiceLabel])}
+          >
             {item.spiceLabel}
           </Badge>
-          {item.customerLabel && (
-            <Badge size="sm" variant="neutral">
-              {item.customerLabel}
-            </Badge>
-          )}
+          {item.customerLabel && <Badge variant={"outline"}>{item.customerLabel}</Badge>}
         </div>
         <div
           data-slot="customer-menu-actions"
           className="mt-auto flex flex-wrap items-end justify-between gap-2 pt-3"
         >
-          <Text as="p" variant="label" weight="bold" numeric>
-            {currency.format(item.price)}
-          </Text>
+          <p className={"text-label-large"}>{currency.format(item.price)}</p>
           <div className="relative z-10">{quantityControl}</div>
         </div>
       </div>
@@ -251,18 +256,14 @@ function MenuItemCard({
 
 function EmptyResults({ onClear }: { onClear: () => void }) {
   return (
-    <div className="col-span-full grid min-h-72 place-items-center rounded-card border border-dashed border-border bg-card px-6 py-12 text-center">
+    <div className="col-span-full grid min-h-72 place-items-center rounded-md border border-dashed border-border bg-card px-6 py-12 text-center">
       <div className="grid justify-items-center">
         <span className="grid size-14 place-items-center rounded-full bg-secondary-container text-on-secondary-container">
           <IconZoomCancel aria-hidden="true" className="size-6" />
         </span>
-        <Text as="h3" variant="heading" className="mt-5">
-          No dishes found
-        </Text>
-        <Description className="mt-2 max-w-[32ch]">
-          Try another dish, ingredient, or category.
-        </Description>
-        <Button className="mt-6" onClick={onClear} type="button" variant="outline">
+        <h3 className={"text-title-large"}>No dishes found</h3>
+        <p className={"text-body-medium"}>Try another dish, ingredient, or category.</p>
+        <Button onClick={onClear} type="button" variant={"outline"}>
           Clear search
         </Button>
       </div>
@@ -363,15 +364,15 @@ export function CustomerMenuScreen({ data: initialData, restaurantSlug }: Custom
         <section id="menu" aria-labelledby="menu-heading" className="mt-2 scroll-mt-24">
           <div className="@container px-5 sm:px-6">
             <div className="pt-2">
-              <Text as="h1" variant="title" balance>
-                Good food, at your table.
-              </Text>
-              <Description className="mt-1">{data.restaurant.descriptor}</Description>
+              <h1 className={"text-headline-small"}>Good food, at your table.</h1>
+              <p className={"text-body-medium"}>{data.restaurant.descriptor}</p>
             </div>
 
             <div className="mt-5">
               {data.restaurant.welcome && (
-                <p className="mb-4 text-body text-muted-foreground">{data.restaurant.welcome}</p>
+                <p className="mb-4 text-body-medium text-muted-foreground">
+                  {data.restaurant.welcome}
+                </p>
               )}
               <CustomerHomeCarousel />
             </div>
@@ -386,21 +387,19 @@ export function CustomerMenuScreen({ data: initialData, restaurantSlug }: Custom
               />
               <Input
                 autoComplete="off"
-                className="h-12 rounded-control border-border bg-card px-12 text-base shadow-none placeholder:text-muted-foreground"
                 id="menu-search"
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search the menu"
                 type="search"
                 value={query}
-              />
+              ></Input>
               {query ? (
                 <Button
                   aria-label="Clear menu search"
-                  className="absolute top-1/2 right-1.5 -translate-y-1/2"
                   onClick={clearSearch}
-                  size="icon-sm"
                   type="button"
-                  variant="ghost"
+                  variant={"ghost"}
+                  size={"icon"}
                 >
                   <IconX aria-hidden="true" />
                 </Button>
@@ -413,15 +412,9 @@ export function CustomerMenuScreen({ data: initialData, restaurantSlug }: Custom
             onValueChange={(value) => {
               if (typeof value === "string") setActiveCategory(value);
             }}
-            className="mt-4 gap-3"
           >
             <div className="px-5 sm:px-6">
-              <TabsList
-                aria-label="Menu categories"
-                variant="tonal"
-                className="w-full scrollbar-none [--control-padding:1.25rem] [&::-webkit-scrollbar]:hidden"
-                style={{ gap: 0, paddingInline: 0 }}
-              >
+              <TabsList aria-label="Menu categories" variant={"segmented"}>
                 {data.categories.map((category) => (
                   <TabsTrigger
                     key={category.id}
@@ -434,74 +427,54 @@ export function CustomerMenuScreen({ data: initialData, restaurantSlug }: Custom
                 ))}
               </TabsList>
             </div>
-
-            <TabsContent value={activeCategory} className="rounded-none px-5 sm:px-6">
+            <TabsContent value={activeCategory}>
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <Text as="h2" id="menu-heading" variant="heading">
+                  <h2 id="menu-heading" className={"text-title-large"}>
                     {normalizedQuery ? "Search results" : activeCategoryData?.heading}
-                  </Text>
+                  </h2>
                   {normalizedQuery ? (
-                    <Description size="caption" className="mt-1">
-                      Results for “{query.trim()}”
-                    </Description>
+                    <p className={"text-body-small"}>Results for “{query.trim()}”</p>
                   ) : null}
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
-                  <Text
-                    as="p"
-                    variant="caption"
-                    tone="muted"
-                    numeric
-                    className="hidden min-[390px]:block"
-                  >
+                  <p className={"text-body-small"}>
                     <span className="sr-only">{visibleItems.length}</span>
                     <span aria-hidden="true" className="inline-flex align-middle">
                       <SlidingNumber value={visibleItems.length} />
                     </span>{" "}
                     {visibleItems.length === 1 ? "dish" : "dishes"}
-                  </Text>
+                  </p>
                   <div
                     aria-label="Menu view"
-                    className="flex rounded-control bg-muted p-1"
+                    className="flex rounded-full bg-muted p-1"
                     role="group"
                   >
                     <Button
                       aria-label="Grid view"
                       aria-pressed={view === "grid"}
-                      className={
-                        view === "grid"
-                          ? "bg-card shadow-sm hover:bg-card"
-                          : "text-muted-foreground"
-                      }
                       onClick={() => setView("grid")}
-                      size="icon-sm"
                       title="Grid view"
                       type="button"
-                      variant="ghost"
+                      variant={"ghost"}
+                      size={"icon"}
                     >
                       <IconLayoutGrid aria-hidden="true" />
                     </Button>
                     <Button
                       aria-label="List view"
                       aria-pressed={view === "list"}
-                      className={
-                        view === "list"
-                          ? "bg-card shadow-sm hover:bg-card"
-                          : "text-muted-foreground"
-                      }
                       onClick={() => setView("list")}
-                      size="icon-sm"
                       title="List view"
                       type="button"
-                      variant="ghost"
+                      variant={"ghost"}
+                      size={"icon"}
                     >
                       <IconList aria-hidden="true" />
                     </Button>
                   </div>
                 </div>
               </div>
-
               <div
                 className={`mt-4 grid items-stretch gap-3 sm:gap-4 ${
                   view === "grid" ? "grid-cols-1 min-[360px]:grid-cols-2" : "grid-cols-1"
@@ -527,7 +500,6 @@ export function CustomerMenuScreen({ data: initialData, restaurantSlug }: Custom
             </TabsContent>
           </Tabs>
         </section>
-
         <p aria-live="polite" className="sr-only" role="status">
           {announcement}
         </p>

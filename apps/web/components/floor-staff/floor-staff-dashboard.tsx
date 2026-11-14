@@ -19,9 +19,15 @@ import {
   IconWifiOff,
   IconX,
 } from "@tabler/icons-react";
-import { useActivity } from "@workspace/ui/components/activity";
-import { Badge } from "@workspace/ui/components/badge";
-import { Button } from "@workspace/ui/components/button";
+import { useActivity } from "@workspace/ui/behavior/activity";
+import { SlidingNumber } from "@workspace/ui/behavior/sliding-number";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+  AlertTitle as NativeM3AlertTitle,
+} from "@workspace/ui/components/m3e/alert";
+import { Badge } from "@workspace/ui/components/m3e/badge";
+import { Button } from "@workspace/ui/components/m3e/button";
 import {
   Card,
   CardContent,
@@ -38,10 +44,8 @@ import {
   DialogTitle,
 } from "@workspace/ui/components/m3e/dialog";
 import { Input } from "@workspace/ui/components/m3e/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/m3e/tabs";
 import { Textarea } from "@workspace/ui/components/m3e/textarea";
-import { Notice } from "@workspace/ui/components/notice";
-import { SlidingNumber } from "@workspace/ui/components/sliding-number";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 import { formatMoney } from "@workspace/ui/lib/currency";
 
 import { billableOrderTotal } from "@/lib/order-pricing";
@@ -55,7 +59,7 @@ import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-w
 import { useOperationHref } from "@/components/service/operation-navigation";
 
 import { floorBillHandoffImage } from "@/data/static/floor-staff";
-import type { FloorTable } from "@/data/static/floor-staff-dashboard";
+import { type FloorTable } from "@/data/static/floor-staff-dashboard";
 
 import { FloorActivityBadge } from "./floor-staff-activity";
 
@@ -76,7 +80,18 @@ function Count({ value }: { value: number }) {
 
 function TableStatus({ label, tone }: { label: string; tone: StatusTone }) {
   return (
-    <Badge variant={tone} size="lg">
+    <Badge
+      variant={((value: string) =>
+        value === "success" || value === "info" || value === "vegetarian" || value === "mild"
+          ? "secondary"
+          : value === "warning" || value === "medium"
+            ? "tertiary"
+            : value === "hot" || value === "nonVegetarian"
+              ? "destructive"
+              : value === "neutral"
+                ? "outline"
+                : "default")(tone)}
+    >
       {label}
     </Badge>
   );
@@ -84,7 +99,7 @@ function TableStatus({ label, tone }: { label: string; tone: StatusTone }) {
 
 function EmptyQueue({ children }: { children: ReactNode }) {
   return (
-    <p className="flex items-center gap-3 rounded-inset bg-muted px-4 py-5 text-sm/6 text-muted-foreground">
+    <p className="flex items-center gap-3 rounded-md bg-muted px-4 py-5 text-sm/6 text-muted-foreground">
       <IconChecks aria-hidden="true" className="size-5 shrink-0" />
       {children}
     </p>
@@ -115,19 +130,11 @@ function PriorityQueueCard({
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <Card
-      className="rounded-card ring-border"
-      style={{ borderRadius: "var(--radius-card)", gap: 0, paddingBlock: 0 }}
-    >
-      <CardHeader
-        style={{
-          padding: "var(--card-spacing)",
-          paddingBottom: "var(--space-sm)",
-        }}
-      >
+    <Card>
+      <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle>
-            <h2 id={titleId} className="text-heading font-bold">
+            <h2 id={titleId} className="text-title-large font-bold">
               {title}
             </h2>
           </CardTitle>
@@ -135,7 +142,7 @@ function PriorityQueueCard({
         </div>
         <CardDescription>{description}</CardDescription>
       </CardHeader>
-      <CardContent style={{ padding: 0 }}>
+      <CardContent>
         {itemCount === 0 ? (
           <div style={{ padding: "var(--card-spacing)" }}>
             <EmptyQueue>{emptyMessage}</EmptyQueue>
@@ -148,7 +155,7 @@ function PriorityQueueCard({
             className={expanded ? undefined : "[&>ul>li:nth-child(n+2)]:hidden"}
             style={{
               paddingInline: "var(--card-spacing)",
-              paddingTop: "var(--space-sm)",
+              paddingTop: "var2",
               paddingBottom: "var(--card-spacing)",
             }}
           >
@@ -156,14 +163,12 @@ function PriorityQueueCard({
           </div>
         )}
         {itemCount > 1 && (
-          <div className="border-t border-border px-(--card-spacing) py-(--space-sm)">
+          <div className="border-t border-border px-(--card-spacing) py-2">
             <Button
-              variant="link"
-              size="sm"
-              className="w-full"
               aria-expanded={expanded}
               aria-controls={`${titleId}-items`}
               onClick={() => setExpanded((current) => !current)}
+              variant={"link"}
             >
               <span>{expanded ? "Hide all" : viewAllLabel}</span>
               <IconArrowRight
@@ -172,9 +177,19 @@ function PriorityQueueCard({
               />
               {!expanded && (
                 <Badge
-                  variant={viewAllBadgeVariant}
-                  size="sm"
-                  className="ml-2 size-5 rounded-full p-0"
+                  variant={((value: string) =>
+                    value === "success" ||
+                    value === "info" ||
+                    value === "vegetarian" ||
+                    value === "mild"
+                      ? "secondary"
+                      : value === "warning" || value === "medium"
+                        ? "tertiary"
+                        : value === "hot" || value === "nonVegetarian"
+                          ? "destructive"
+                          : value === "neutral"
+                            ? "outline"
+                            : "default")(viewAllBadgeVariant)}
                 >
                   <Count value={itemCount - 1} />
                 </Badge>
@@ -237,33 +252,36 @@ function VisitDetail({ table }: { table: FloorTable }) {
         </DialogDescription>
       </DialogHeader>
       {feedback?.table === table.number && (
-        <Notice tone="success" role="status" icon={<IconCheck className="size-4" />}>
-          {feedback.message}
-        </Notice>
+        <NativeM3Alert variant={"default"} role={"status"}>
+          {<IconCheck className="size-4" />}
+          <NativeM3AlertDescription>{feedback.message}</NativeM3AlertDescription>
+        </NativeM3Alert>
       )}
       {!online && (
-        <Notice tone="warning" icon={<IconWifiOff className="size-4" />}>
-          You’re offline. Your visit and draft note are preserved. Reconnect to continue.
-        </Notice>
+        <NativeM3Alert variant={"tertiary"} role={"status"}>
+          {<IconWifiOff className="size-4" />}
+          <NativeM3AlertDescription>
+            You’re offline. Your visit and draft note are preserved. Reconnect to continue.
+          </NativeM3AlertDescription>
+        </NativeM3Alert>
       )}
       {table.visitId && table.bill !== "settling" && blocker && (
-        <Notice tone="warning" title="Before bill handoff">
-          <p>{blocker.message}</p>
-          <Button
-            variant="link"
-            className="h-auto min-h-11 max-w-full py-3 whitespace-normal"
-            nativeButton={false}
-            render={<Link href={blocker.href} />}
-          >
-            {blocker.action}
-          </Button>
-        </Notice>
+        <NativeM3Alert variant={"tertiary"} role={"status"}>
+          <NativeM3AlertTitle>{"Before bill handoff"}</NativeM3AlertTitle>
+          <NativeM3AlertDescription>
+            <p>{blocker.message}</p>
+            <Button nativeButton={false} render={<Link href={blocker.href} />} variant={"link"}>
+              {blocker.action}
+            </Button>
+          </NativeM3AlertDescription>
+        </NativeM3Alert>
       )}
       {confirmBill ? (
         <>
-          <div className="rounded-inset bg-muted p-4">
+          <div className="rounded-md bg-muted p-4">
             <p className="flex items-center justify-between gap-3 text-sm">
-              Bill total <span className="text-title font-bold tabular-nums">{rupees(total)}</span>
+              Bill total{" "}
+              <span className="text-headline-small font-bold tabular-nums">{rupees(total)}</span>
             </p>
             <p className="mt-3 flex gap-2 text-sm/6 text-muted-foreground">
               <IconLock aria-hidden="true" className="mt-1 size-4 shrink-0" />
@@ -274,12 +292,12 @@ function VisitDetail({ table }: { table: FloorTable }) {
             Design preview: this changes sample visit state only.
           </p>
           {handoffError && (
-            <Notice tone="error" role="alert">
-              {handoffError}
-            </Notice>
+            <NativeM3Alert variant={"destructive"} role={"alert"}>
+              <NativeM3AlertDescription>{handoffError}</NativeM3AlertDescription>
+            </NativeM3Alert>
           )}
           <DialogFooter>
-            <Button variant="outline" onClick={() => setConfirmBill(false)}>
+            <Button onClick={() => setConfirmBill(false)} variant={"outline"}>
               Go back
             </Button>
             <Button
@@ -296,14 +314,17 @@ function VisitDetail({ table }: { table: FloorTable }) {
         </>
       ) : !table.visitId ? (
         <>
-          <Notice
-            icon={<IconTable className="size-4" />}
-            title={table.enabled === false ? "Table disabled" : "No active visit"}
-          >
-            {table.enabled === false
-              ? "An Admin has disabled new visits on this table. Existing visits can still finish service."
-              : "Start a visit before adding food orders to this table."}
-          </Notice>
+          <NativeM3Alert variant={"default"} role={"status"}>
+            {<IconTable className="size-4" />}
+            <NativeM3AlertTitle>
+              {table.enabled === false ? "Table disabled" : "No active visit"}
+            </NativeM3AlertTitle>
+            <NativeM3AlertDescription>
+              {table.enabled === false
+                ? "An Admin has disabled new visits on this table. Existing visits can still finish service."
+                : "Start a visit before adding food orders to this table."}
+            </NativeM3AlertDescription>
+          </NativeM3Alert>
           <div>
             <label htmlFor="visit-guests" className="text-sm font-semibold">
               Number of guests
@@ -318,11 +339,10 @@ function VisitDetail({ table }: { table: FloorTable }) {
               onChange={(event) => setGuests(event.target.value)}
               aria-invalid={invalidGuests || undefined}
               aria-describedby="visit-guests-help"
-              className="mt-2"
-            />
+            ></Input>
             <p
               id="visit-guests-help"
-              className={`mt-2 text-sm ${invalidGuests ? "text-restaurant-error-ink" : "text-muted-foreground"}`}
+              className={`mt-2 text-sm ${invalidGuests ? "text-on-error-container" : "text-muted-foreground"}`}
             >
               Enter 1–{table.seats} guests for this table.
             </p>
@@ -339,10 +359,10 @@ function VisitDetail({ table }: { table: FloorTable }) {
         </>
       ) : (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-inset bg-muted p-4">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-md bg-muted p-4">
             <div>
               <p className="text-sm text-muted-foreground">Running bill</p>
-              <p className="mt-1 text-title font-bold tabular-nums">{rupees(total)}</p>
+              <p className="mt-1 text-headline-small font-bold tabular-nums">{rupees(total)}</p>
             </div>
             <TableStatus
               label={
@@ -375,14 +395,25 @@ function VisitDetail({ table }: { table: FloorTable }) {
                         #<PreviewReference id={order.id} />
                       </span>
                       <Badge
-                        size="lg"
-                        variant={
+                        variant={((value: string) =>
+                          value === "success" ||
+                          value === "info" ||
+                          value === "vegetarian" ||
+                          value === "mild"
+                            ? "secondary"
+                            : value === "warning" || value === "medium"
+                              ? "tertiary"
+                              : value === "hot" || value === "nonVegetarian"
+                                ? "destructive"
+                                : value === "neutral"
+                                  ? "outline"
+                                  : "default")(
                           order.status === "Ready"
                             ? "success"
                             : order.status === "Preparing"
                               ? "neutral"
-                              : "info"
-                        }
+                              : "info",
+                        )}
                       >
                         {order.status}
                       </Badge>
@@ -397,7 +428,6 @@ function VisitDetail({ table }: { table: FloorTable }) {
                       </span>
                       {["Ready", "Picked up"].includes(order.status) && (
                         <Button
-                          size="sm"
                           disabled={!online}
                           onClick={() => {
                             acknowledge([`order:${order.id}`]);
@@ -438,13 +468,12 @@ function VisitDetail({ table }: { table: FloorTable }) {
                       <p className="min-w-0 text-sm">{request.label}</p>
                     </div>
                     <Button
-                      variant="outline"
-                      size="sm"
                       disabled={!online}
                       onClick={() => {
                         acknowledge([`request:${request.id}`]);
                         completeRequest(request.id);
                       }}
+                      variant={"outline"}
                     >
                       Complete <IconCheck aria-hidden="true" />
                     </Button>
@@ -463,27 +492,29 @@ function VisitDetail({ table }: { table: FloorTable }) {
               onChange={(event) => setNoteDraft(table.number, event.target.value)}
               maxLength={500}
               placeholder="Details to help the floor team…"
-              className="mt-2 min-h-24"
               aria-describedby="visit-note-help"
-            />
+            ></Textarea>
             <div className="mt-2 flex items-center justify-between gap-3">
               <p id="visit-note-help" className="text-xs/5 text-muted-foreground">
                 For the floor team · up to 500 characters
               </p>
               <Button
-                size="sm"
-                variant="outline"
                 disabled={!online || note.trim() === table.note}
                 onClick={() => saveNote(table.number, note.trim())}
+                variant={"outline"}
               >
                 Save note
               </Button>
             </div>
           </section>
           {table.bill === "settling" ? (
-            <Notice tone="info" icon={<IconLock className="size-4" />} title="Bill with cashier">
-              Ordering is locked. Cashier will settle payment and close this visit.
-            </Notice>
+            <NativeM3Alert variant={"info"} role={"status"}>
+              {<IconLock className="size-4" />}
+              <NativeM3AlertTitle>{"Bill with cashier"}</NativeM3AlertTitle>
+              <NativeM3AlertDescription>
+                Ordering is locked. Cashier will settle payment and close this visit.
+              </NativeM3AlertDescription>
+            </NativeM3Alert>
           ) : (
             <section className="border-t border-border pt-4">
               {unserved && (
@@ -492,14 +523,13 @@ function VisitDetail({ table }: { table: FloorTable }) {
                 </p>
               )}
               <Button
-                className="w-full"
-                variant="outline"
                 disabled={!online || !!blocker}
                 aria-describedby={unserved ? "handoff-help" : undefined}
                 onClick={() => {
                   setHandoffError("");
                   setConfirmBill(true);
                 }}
+                variant={"outline"}
               >
                 <IconReceipt aria-hidden="true" />
                 {table.bill === "requested" ? "Hand bill to cashier" : "Request bill handoff"}
@@ -634,7 +664,7 @@ export function FloorStaffDashboard() {
   const renderTables = () => (
     <>
       {visibleTables.length === 0 ? (
-        <div className="rounded-inset bg-muted p-6 text-center">
+        <div className="rounded-md bg-muted p-6 text-center">
           <IconSearch aria-hidden="true" className="mx-auto mb-3 size-6 text-muted-foreground" />
           <h3 className="font-semibold">
             {search
@@ -651,19 +681,17 @@ export function FloorStaffDashboard() {
               : "Switch to all tables to see every visit."}
           </p>
           <Button
-            className="mt-4"
-            variant="outline"
-            size="sm"
             onClick={() => {
               setSearch("");
               setFilter("all");
             }}
+            variant={"outline"}
           >
             Show all tables
           </Button>
         </div>
       ) : (
-        <div className="grid gap-(--space-xl) min-[1600px]:grid-cols-3 sm:grid-cols-2">
+        <div className="grid gap-6 min-[1600px]:grid-cols-3 sm:grid-cols-2">
           {visibleTables.map((table) => {
             const tableOrders = orders.filter((order) => order.table === table.number);
             const total = billableOrderTotal(tableOrders);
@@ -711,7 +739,7 @@ export function FloorStaffDashboard() {
   );
 
   return (
-    <div className="mx-auto max-w-400 space-y-(--space-xl) p-5 sm:p-6 lg:p-8">
+    <div className="mx-auto max-w-400 space-y-6 p-5 sm:p-6 lg:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
         <p className="flex items-center gap-2 text-muted-foreground">
           <IconInfoCircle aria-hidden="true" className="size-4 shrink-0" />
@@ -722,22 +750,27 @@ export function FloorStaffDashboard() {
         </span>
       </div>
       {!online && (
-        <Notice tone="warning" icon={<IconWifiOff className="size-4" />} title="Connection lost">
-          You can still view your floor. Reconnect to resume actions; your visits and notes stay
-          here.
-        </Notice>
+        <NativeM3Alert variant={"tertiary"} role={"status"}>
+          {<IconWifiOff className="size-4" />}
+          <NativeM3AlertTitle>{"Connection lost"}</NativeM3AlertTitle>
+          <NativeM3AlertDescription>
+            You can still view your floor. Reconnect to resume actions; your visits and notes stay
+            here.
+          </NativeM3AlertDescription>
+        </NativeM3Alert>
       )}
       <div className="sr-only" role="status" aria-live="polite">
         {feedback?.message}
       </div>
       {feedback && (
-        <Notice tone="success" icon={<IconCheck className="size-4" />}>
-          {feedback.message}
-        </Notice>
+        <NativeM3Alert variant={"default"} role={"status"}>
+          {<IconCheck className="size-4" />}
+          <NativeM3AlertDescription>{feedback.message}</NativeM3AlertDescription>
+        </NativeM3Alert>
       )}
       <section
         aria-label="Floor summary"
-        className="grid grid-cols-2 gap-3 sm:gap-(--space-xl) xl:grid-cols-4"
+        className="grid grid-cols-2 gap-3 sm:gap-6 xl:grid-cols-4"
       >
         {[
           {
@@ -757,10 +790,10 @@ export function FloorStaffDashboard() {
             icon: IconToolsKitchen,
             target: "ready",
             surface:
-              "border-restaurant-success-ink/20 bg-restaurant-success-soft/55 hover:bg-restaurant-success-soft/75",
+              "border-on-secondary-container/20 bg-secondary-container/55 hover:bg-secondary-container/75",
             iconStyle:
-              "bg-restaurant-success-soft text-restaurant-success-ink ring-restaurant-success-ink/20",
-            countStyle: "text-restaurant-success-ink",
+              "bg-secondary-container text-on-secondary-container ring-on-secondary-container/20",
+            countStyle: "text-on-secondary-container",
           },
           {
             label: "Service requests",
@@ -769,10 +802,10 @@ export function FloorStaffDashboard() {
             icon: IconBellRinging,
             target: "requests",
             surface:
-              "border-restaurant-warning-ink/20 bg-restaurant-warning-soft/55 hover:bg-restaurant-warning-soft/75",
+              "border-on-tertiary-container/20 bg-tertiary-container/55 hover:bg-tertiary-container/75",
             iconStyle:
-              "bg-restaurant-warning-soft text-restaurant-warning-ink ring-restaurant-warning-ink/20",
-            countStyle: "text-restaurant-warning-ink",
+              "bg-tertiary-container text-on-tertiary-container ring-on-tertiary-container/20",
+            countStyle: "text-on-tertiary-container",
           },
           {
             label: "Bills requested",
@@ -781,14 +814,13 @@ export function FloorStaffDashboard() {
             icon: IconReceipt,
             target: "bills",
             surface:
-              "border-restaurant-info/20 bg-restaurant-info-soft/55 hover:bg-restaurant-info-soft/75",
-            iconStyle: "bg-restaurant-info-soft text-restaurant-info ring-restaurant-info/20",
-            countStyle: "text-restaurant-info",
+              "border-secondary/20 bg-secondary-container/55 hover:bg-secondary-container/75",
+            iconStyle: "bg-secondary-container text-secondary ring-secondary/20",
+            countStyle: "text-secondary",
           },
         ].map((metric) => (
           <Button
             key={metric.label}
-            variant="outline"
             onClick={() => {
               if (metric.target === "ready")
                 router.push(operationHref("/floor-staff/ready-to-serve"));
@@ -798,12 +830,11 @@ export function FloorStaffDashboard() {
                 router.push(operationHref("/floor-staff/bill-handoff"));
               else goToTables(metric.target as TableFilter);
             }}
-            className={`grid h-auto min-h-28 grid-cols-[minmax(0,1fr)] items-start justify-start gap-2 rounded-card p-3 text-left whitespace-normal sm:flex sm:items-center sm:gap-4 sm:p-5 ${metric.surface}`}
-            style={{ borderRadius: "var(--radius-card)" }}
+            variant={"outline"}
           >
             <span
               aria-hidden="true"
-              className={`hidden size-11 shrink-0 place-items-center rounded-inset ring-1 sm:grid ${metric.iconStyle}`}
+              className={`hidden size-11 shrink-0 place-items-center rounded-md ring-1 sm:grid ${metric.iconStyle}`}
             >
               <metric.icon className="size-5" stroke={1.8} />
             </span>
@@ -820,19 +851,21 @@ export function FloorStaffDashboard() {
                           ? "bill-handoff"
                           : "dashboard"
                   }
-                />
+                ></FloorActivityBadge>
               </span>
               <span className="mt-1 block text-xs font-normal text-muted-foreground">
                 {metric.detail}
               </span>
             </div>
-            <span className={`shrink-0 text-title font-bold tabular-nums ${metric.countStyle}`}>
+            <span
+              className={`shrink-0 text-headline-small font-bold tabular-nums ${metric.countStyle}`}
+            >
               <Count value={metric.count} />
             </span>
           </Button>
         ))}
       </section>
-      <div className="grid items-start gap-(--space-xl) xl:grid-cols-4">
+      <div className="grid items-start gap-6 xl:grid-cols-4">
         <section
           ref={tablesRef}
           tabIndex={-1}
@@ -844,43 +877,39 @@ export function FloorStaffDashboard() {
           }
           aria-labelledby="floor-tables-title"
         >
-          <Card className="rounded-card ring-border" style={{ borderRadius: "var(--radius-card)" }}>
+          <Card>
             <CardHeader>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <CardTitle>
-                  <h2 id="floor-tables-title" className="text-heading font-bold">
+                  <h2 id="floor-tables-title" className="text-title-large font-bold">
                     Tables & visits
                   </h2>
                 </CardTitle>
-                <Badge variant="neutral" size="lg">
+                <Badge variant={"outline"}>
                   <Count value={active} /> active
                 </Badge>
               </div>
               <CardDescription>Find a table and see what your guests need.</CardDescription>
             </CardHeader>
             <CardContent>
-              <Tabs
-                value={filter}
-                onValueChange={(value) => setFilter(value as TableFilter)}
-                className="gap-4"
-              >
-                <TabsList variant="tonal" size="sm" className="w-full" aria-label="Filter tables">
+              <Tabs value={filter} onValueChange={(value) => setFilter(value as TableFilter)}>
+                <TabsList aria-label="Filter tables" variant={"segmented"}>
                   <TabsTrigger value="all">All tables</TabsTrigger>
                   <TabsTrigger value="attention">
                     Needs action
-                    <Badge variant="warning" size="sm" className="size-5 rounded-full p-0">
+                    <Badge variant={"tertiary"}>
                       <Count value={attentionCount} />
                     </Badge>
                   </TabsTrigger>
                   <TabsTrigger value="free">
                     Free
-                    <Badge variant="success" size="sm" className="size-5 rounded-full p-0">
+                    <Badge variant={"secondary"}>
                       <Count value={free} />
                     </Badge>
                   </TabsTrigger>
                   <TabsTrigger value="bills">
                     Bills
-                    <Badge variant="warning" size="sm" className="size-5 rounded-full p-0">
+                    <Badge variant={"tertiary"}>
                       <Count value={bills.length} />
                     </Badge>
                   </TabsTrigger>
@@ -898,15 +927,13 @@ export function FloorStaffDashboard() {
                     placeholder="Search table or visit…"
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
-                    className="pr-14 pl-11"
-                  />
+                  ></Input>
                   {search && (
                     <Button
                       aria-label="Clear table search"
-                      variant="ghost"
-                      size="icon-sm"
-                      className="absolute top-0.5 right-1"
                       onClick={() => setSearch("")}
+                      variant={"ghost"}
+                      size={"icon"}
                     >
                       <IconX aria-hidden="true" className="size-4" />
                     </Button>
@@ -929,7 +956,7 @@ export function FloorStaffDashboard() {
         <aside
           ref={priorityRef}
           aria-label="Priority tasks"
-          className="order-1 min-w-0 space-y-(--space-xl) xl:order-2 xl:col-span-1"
+          className="order-1 min-w-0 space-y-6 xl:order-2 xl:col-span-1"
           style={
             stickyColumn.column === "tasks"
               ? { position: "sticky", top: stickyColumn.top }
@@ -947,10 +974,10 @@ export function FloorStaffDashboard() {
               viewAllBadgeVariant="success"
               badge={
                 <div className="flex flex-wrap gap-2">
-                  <Badge variant="success" size="lg">
+                  <Badge variant={"secondary"}>
                     <Count value={readyCount} /> ready
                   </Badge>
-                  <Badge variant="info" size="lg">
+                  <Badge variant={"secondary"}>
                     <Count value={readyOrders.length - readyCount} /> in delivery
                   </Badge>
                 </div>
@@ -960,18 +987,13 @@ export function FloorStaffDashboard() {
                 {readyOrders.map((order) => (
                   <li key={order.id}>
                     <div className="flex items-center justify-between gap-2">
-                      <Button
-                        variant="link"
-                        size="sm"
-                        className="p-0 text-foreground"
-                        onClick={() => openTable(order.table)}
-                      >
+                      <Button onClick={() => openTable(order.table)} variant={"link"}>
                         Table {order.table}
                       </Button>
                       <span className="text-xs font-semibold tabular-nums">
                         #<PreviewReference id={order.id} />
                       </span>
-                      <FloorActivityBadge id={`order:${order.id}`} interactive />
+                      <FloorActivityBadge id={`order:${order.id}`} interactive></FloorActivityBadge>
                     </div>
                     <FloorOrderItems
                       items={order.items}
@@ -988,15 +1010,13 @@ export function FloorStaffDashboard() {
                         : `Ready ${order.readyMinutes} min`}
                     </p>
                     <Button
-                      size="sm"
-                      variant="outline"
-                      className="mt-3 w-full"
                       disabled={!online}
                       aria-label={`${order.status === "Ready" ? "Pick up" : "Mark served"} order ${order.id} for Table ${order.table}`}
                       onClick={() => {
                         acknowledge([`order:${order.id}`]);
                         advanceOrder(order.id);
                       }}
+                      variant={"outline"}
                     >
                       {order.status === "Ready" ? "Pick up" : "Mark served"}
                       <IconCheck aria-hidden="true" />
@@ -1016,7 +1036,7 @@ export function FloorStaffDashboard() {
               viewAllLabel="Show all requests"
               viewAllBadgeVariant="warning"
               badge={
-                <Badge variant="warning" size="lg">
+                <Badge variant={"tertiary"}>
                   <Count value={requestCount} /> open
                 </Badge>
               }
@@ -1025,12 +1045,7 @@ export function FloorStaffDashboard() {
                 {openRequests.map((request) => (
                   <li key={request.id}>
                     <div className="flex items-center justify-between gap-2">
-                      <Button
-                        variant="link"
-                        size="sm"
-                        className="p-0 text-foreground"
-                        onClick={() => openTable(request.table)}
-                      >
+                      <Button onClick={() => openTable(request.table)} variant={"link"}>
                         Table {request.table}
                       </Button>
                       <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -1051,21 +1066,22 @@ export function FloorStaffDashboard() {
                       <div className="min-w-0">
                         <p className="flex flex-wrap items-center gap-2 text-sm font-semibold">
                           {request.label}{" "}
-                          <FloorActivityBadge id={`request:${request.id}`} interactive />
+                          <FloorActivityBadge
+                            id={`request:${request.id}`}
+                            interactive
+                          ></FloorActivityBadge>
                         </p>
                         <p className="mt-1 text-xs/5 text-muted-foreground">{request.message}</p>
                       </div>
                     </div>
                     <Button
-                      variant="outline"
-                      size="sm"
-                      className="mt-3 w-full"
                       disabled={!online}
                       aria-label={`Complete ${request.label} for Table ${request.table}`}
                       onClick={() => {
                         acknowledge([`request:${request.id}`]);
                         completeRequest(request.id);
                       }}
+                      variant={"outline"}
                     >
                       Complete request <IconCheck aria-hidden="true" />
                     </Button>
@@ -1084,7 +1100,7 @@ export function FloorStaffDashboard() {
               viewAllLabel="Show all bills"
               viewAllBadgeVariant="warning"
               badge={
-                <Badge variant="warning" size="lg">
+                <Badge variant={"tertiary"}>
                   <Count value={bills.length} /> waiting
                 </Badge>
               }
@@ -1105,7 +1121,10 @@ export function FloorStaffDashboard() {
                       <div className="min-w-0">
                         <p className="flex flex-wrap items-center gap-2 text-sm font-semibold">
                           Table {table.number}{" "}
-                          <FloorActivityBadge id={`bill:${table.number}`} interactive />
+                          <FloorActivityBadge
+                            id={`bill:${table.number}`}
+                            interactive
+                          ></FloorActivityBadge>
                         </p>
                         <p className="mt-1 text-xs text-muted-foreground tabular-nums">
                           {rupees(
@@ -1116,12 +1135,7 @@ export function FloorStaffDashboard() {
                         </p>
                       </div>
                     </div>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="mt-3 w-full"
-                      onClick={() => openTable(table.number)}
-                    >
+                    <Button onClick={() => openTable(table.number)} variant={"outline"}>
                       Review bill <IconArrowRight aria-hidden="true" />
                     </Button>
                   </li>
@@ -1142,7 +1156,6 @@ export function FloorStaffDashboard() {
         }}
       >
         <DialogContent
-          className="max-w-xl"
           finalFocus={() =>
             returnFocus.current?.isConnected ? returnFocus.current : tablesRef.current
           }

@@ -9,11 +9,14 @@ import {
   IconRefresh,
   IconWifiOff,
 } from "@tabler/icons-react";
-import { ActivityRecord, useActivityOpened } from "@workspace/ui/components/activity";
-import { Badge } from "@workspace/ui/components/badge";
-import { Button } from "@workspace/ui/components/button";
-import { Notice } from "@workspace/ui/components/notice";
-import { SlidingNumber } from "@workspace/ui/components/sliding-number";
+import { ActivityRecord, useActivityOpened } from "@workspace/ui/behavior/activity";
+import { SlidingNumber } from "@workspace/ui/behavior/sliding-number";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+} from "@workspace/ui/components/m3e/alert";
+import { Badge } from "@workspace/ui/components/m3e/badge";
+import { Button } from "@workspace/ui/components/m3e/button";
 
 import { kitchenLane, kitchenNeedsAttention } from "@/lib/kitchen-queue";
 
@@ -43,32 +46,35 @@ export function KitchenConnectionLost() {
 
   return (
     <div className={styles.workspace}>
-      <Notice tone="error" icon={<IconWifiOff className="size-5" />}>
-        <h2
-          id="kitchen-connection-title"
-          ref={title}
-          tabIndex={-1}
-          className="text-heading font-bold outline-none"
-        >
-          Connection lost
-        </h2>
-        <p className="mt-2">
-          Your saved sample tickets remain visible. Order and menu changes are paused until you
-          restore the connected preview.
-        </p>
-      </Notice>
+      <NativeM3Alert variant={"destructive"} role={"status"}>
+        {<IconWifiOff className="size-5" />}
+        <NativeM3AlertDescription>
+          <h2
+            id="kitchen-connection-title"
+            ref={title}
+            tabIndex={-1}
+            className="text-title-large font-bold outline-none"
+          >
+            Connection lost
+          </h2>
+          <p className="mt-2">
+            Your saved sample tickets remain visible. Order and menu changes are paused until you
+            restore the connected preview.
+          </p>
+        </NativeM3AlertDescription>
+      </NativeM3Alert>
       <div className={styles.recoveryGrid}>
         <section className={styles.panel} aria-labelledby="kitchen-saved-tickets">
           <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 id="kitchen-saved-tickets" className="text-heading font-bold">
+              <h2 id="kitchen-saved-tickets" className="text-title-large font-bold">
                 Saved tickets
               </h2>
-              <p className="mt-2 text-body text-muted-foreground">
+              <p className="mt-2 text-body-medium text-muted-foreground">
                 Open a ticket to read its items and preparation notes.
               </p>
             </div>
-            <Badge variant="neutral">
+            <Badge variant={"outline"}>
               <span aria-hidden="true">
                 <SlidingNumber value={saved.length} />
               </span>
@@ -90,7 +96,7 @@ export function KitchenConnectionLost() {
                           <TicketStatus ticket={ticket} />
                           <KitchenActivityBadge id={ticket.id} />
                           <span
-                            className={`text-caption tabular-nums ${preview.preferences.attentionWarning && kitchenNeedsAttention(ticket, preview.preferences.attentionMinutes) ? "font-semibold text-restaurant-error-ink" : "text-muted-foreground"}`}
+                            className={`text-body-small tabular-nums ${preview.preferences.attentionWarning && kitchenNeedsAttention(ticket, preview.preferences.attentionMinutes) ? "font-semibold text-on-error-container" : "text-muted-foreground"}`}
                           >
                             {ticket.minutes} min
                           </span>
@@ -99,7 +105,7 @@ export function KitchenConnectionLost() {
                     </summary>
                     <div className="mt-4">
                       <TicketItems ticket={ticket} detailed />
-                      <p className="mt-4 flex items-start gap-2 text-caption text-muted-foreground">
+                      <p className="mt-4 flex items-start gap-2 text-body-small text-muted-foreground">
                         <IconAlertCircle aria-hidden="true" className="size-4 shrink-0" />
                         Actions are paused until you return to the connected preview.
                       </p>
@@ -109,15 +115,21 @@ export function KitchenConnectionLost() {
               ))}
             </div>
           ) : (
-            <Notice tone="neutral" icon={<IconInfoCircle className="size-4" />}>
-              There are no active tickets in this sample snapshot.
-            </Notice>
+            <NativeM3Alert variant={"default"} role={"status"}>
+              {<IconInfoCircle className="size-4" />}
+              <NativeM3AlertDescription>
+                There are no active tickets in this sample snapshot.
+              </NativeM3AlertDescription>
+            </NativeM3Alert>
           )}
           <div className="mt-5">
-            <Notice tone="neutral" icon={<IconInfoCircle className="size-4" />}>
-              Do not recreate received orders while offline. This preview preserves the existing
-              tickets, menu edits, and preferences.
-            </Notice>
+            <NativeM3Alert variant={"default"} role={"status"}>
+              {<IconInfoCircle className="size-4" />}
+              <NativeM3AlertDescription>
+                Do not recreate received orders while offline. This preview preserves the existing
+                tickets, menu edits, and preferences.
+              </NativeM3AlertDescription>
+            </NativeM3Alert>
           </div>
         </section>
 
@@ -132,24 +144,24 @@ export function KitchenConnectionLost() {
             <IconWifiOff className="size-9" stroke={1.5} />
           </span>
           <div>
-            <h2 id="kitchen-recovery-heading" className="text-title font-bold">
+            <h2 id="kitchen-recovery-heading" className="text-headline-small font-bold">
               Waiting to reconnect
             </h2>
-            <p className="mt-3 text-body text-muted-foreground">
+            <p className="mt-3 text-body-medium text-muted-foreground">
               The offline design preview stays disconnected until you choose to restore it. No
               server retry is sent.
             </p>
           </div>
           <dl className="grid w-full gap-5 border-y border-border py-5">
             <div>
-              <dt className="text-caption text-muted-foreground">Last successful sample sync</dt>
-              <dd className="mt-1 text-body font-semibold tabular-nums">
+              <dt className="text-body-small text-muted-foreground">Last successful sample sync</dt>
+              <dd className="mt-1 text-body-medium font-semibold tabular-nums">
                 {kitchenConnectionPreview.lastSync}
               </dd>
             </div>
             <div>
-              <dt className="text-caption text-muted-foreground">Preview retry attempts</dt>
-              <dd className="mt-1 text-heading font-semibold">
+              <dt className="text-body-small text-muted-foreground">Preview retry attempts</dt>
+              <dd className="mt-1 text-title-large font-semibold">
                 <span aria-hidden="true">
                   <SlidingNumber value={preview.retryAttempts} />
                 </span>
@@ -159,13 +171,16 @@ export function KitchenConnectionLost() {
           </dl>
           <div role="status" aria-atomic="true" className="w-full">
             {preview.retryAttempts > 0 && (
-              <Notice tone="warning" icon={<IconAlertCircle className="size-4" />}>
-                Preview retry did not reconnect. Your work is still preserved.
-              </Notice>
+              <NativeM3Alert variant={"tertiary"} role={"status"}>
+                {<IconAlertCircle className="size-4" />}
+                <NativeM3AlertDescription>
+                  Preview retry did not reconnect. Your work is still preserved.
+                </NativeM3AlertDescription>
+              </NativeM3Alert>
             )}
           </div>
           <div className="grid w-full gap-3">
-            <Button variant="outline" onClick={preview.retryConnection}>
+            <Button onClick={preview.retryConnection} variant={"outline"}>
               <IconRefresh aria-hidden="true" className="size-4" />
               Retry preview
             </Button>

@@ -12,8 +12,13 @@ import {
   IconInfoCircle,
   IconRefresh,
 } from "@tabler/icons-react";
-import { ActivityRecord, useActivity, useActivityOpened } from "@workspace/ui/components/activity";
-import { Button } from "@workspace/ui/components/button";
+import { ActivityRecord, useActivity, useActivityOpened } from "@workspace/ui/behavior/activity";
+import { SlidingNumber } from "@workspace/ui/behavior/sliding-number";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+} from "@workspace/ui/components/m3e/alert";
+import { Button } from "@workspace/ui/components/m3e/button";
 import {
   Dialog,
   DialogClose,
@@ -23,6 +28,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/m3e/dialog";
+import { Item as NativeM3Item } from "@workspace/ui/components/m3e/item";
 import {
   Select,
   SelectContent,
@@ -30,9 +36,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/m3e/select";
-import { Notice } from "@workspace/ui/components/notice";
-import { SlidingNumber } from "@workspace/ui/components/sliding-number";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/m3e/tabs";
 
 import { kitchenLane, kitchenNeedsAttention, visibleKitchenTickets } from "@/lib/kitchen-queue";
 
@@ -55,7 +59,7 @@ const lanes = [
     short: "New",
     hint: "waiting",
     icon: IconClipboardList,
-    tone: "bg-restaurant-info-soft text-foreground",
+    tone: "bg-secondary-container text-foreground",
   },
   {
     id: "preparing",
@@ -63,7 +67,7 @@ const lanes = [
     short: "Preparing",
     hint: "in the kitchen",
     icon: IconChefHat,
-    tone: "bg-restaurant-warning-soft text-restaurant-warning-ink",
+    tone: "bg-tertiary-container text-on-tertiary-container",
   },
   {
     id: "ready",
@@ -71,7 +75,7 @@ const lanes = [
     short: "Ready",
     hint: "for floor pickup",
     icon: IconCheck,
-    tone: "bg-restaurant-success-soft text-restaurant-success-ink",
+    tone: "bg-secondary-container text-on-secondary-container",
   },
 ] as const;
 
@@ -112,8 +116,8 @@ function QueueSelect({
           if (next !== null) onChange(next);
         }}
       >
-        <SelectTrigger aria-labelledby={id} className="w-full bg-card text-foreground">
-          <SelectValue />
+        <SelectTrigger aria-labelledby={id}>
+          <SelectValue></SelectValue>
         </SelectTrigger>
         <SelectContent>
           {options.map((option) => (
@@ -217,7 +221,7 @@ export function KitchenQueue() {
             short: "Attention",
             hint: `over ${preferences.attentionMinutes} minutes`,
             icon: IconAlertCircle,
-            tone: "bg-restaurant-error-soft text-restaurant-error-ink",
+            tone: "bg-error-container text-on-error-container",
           },
         ].map((metric) => {
           const count = openTickets.filter((ticket) =>
@@ -227,12 +231,15 @@ export function KitchenQueue() {
           ).length;
           const Icon = metric.icon;
           return (
-            <button
+            <NativeM3Item
               key={metric.id}
-              type="button"
-              className={styles.metric}
-              aria-pressed={filter === metric.id}
-              onClick={() => changeView(filter === metric.id ? "all" : metric.id, "all")}
+              render={
+                <button
+                  type="button"
+                  aria-pressed={filter === metric.id}
+                  onClick={() => changeView(filter === metric.id ? "all" : metric.id, "all")}
+                />
+              }
             >
               <span>
                 <span className={styles.metricLabel}>{metric.short}</span>
@@ -242,41 +249,37 @@ export function KitchenQueue() {
                 <span className={styles.metricValue}>
                   <Count value={count} label={`${metric.short.toLowerCase()} tickets`} />
                 </span>
-                <span className="mt-1 block text-caption text-muted-foreground">{metric.hint}</span>
+                <span className="mt-1 block text-body-small text-muted-foreground">
+                  {metric.hint}
+                </span>
               </span>
               <span aria-hidden="true" className={`${styles.metricIcon} ${metric.tone}`}>
                 <Icon className="size-5" stroke={1.75} />
               </span>
-            </button>
+            </NativeM3Item>
           );
         })}
       </section>
 
       {preferences.readyReminder && tickets.some((ticket) => ticket.status === "ready") && (
-        <Notice tone="success" icon={<IconCheck className="size-4" />}>
-          <div className="flex flex-wrap items-center gap-3">
-            <p>Prepared food is waiting for floor pickup.</p>
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-auto min-h-(--height-sm) max-w-full min-w-0 py-3 whitespace-normal"
-              onClick={() => changeView("ready", "all")}
-            >
-              View ready tickets
-              <KitchenActivityBadge group="lane:ready" />
-            </Button>
-          </div>
-        </Notice>
+        <NativeM3Alert variant={"default"} role={"status"}>
+          {<IconCheck className="size-4" />}
+          <NativeM3AlertDescription>
+            <div className="flex flex-wrap items-center gap-3">
+              <p>Prepared food is waiting for floor pickup.</p>
+              <Button onClick={() => changeView("ready", "all")} variant={"outline"}>
+                View ready tickets
+                <KitchenActivityBadge group="lane:ready" />
+              </Button>
+            </div>
+          </NativeM3AlertDescription>
+        </NativeM3Alert>
       )}
       <Tabs value={filter} onValueChange={(value) => changeView(String(value))}>
         <div className={styles.toolbar}>
           <div className="grid min-w-0 gap-2">
-            <p className="text-caption font-semibold text-muted-foreground">View orders</p>
-            <TabsList
-              variant="tonal"
-              aria-label="Filter kitchen queue"
-              className="max-w-full overflow-x-auto"
-            >
+            <p className="text-body-small font-semibold text-muted-foreground">View orders</p>
+            <TabsList aria-label="Filter kitchen queue" variant={"segmented"}>
               <TabsTrigger
                 value="all"
                 onClick={() => {
@@ -319,15 +322,14 @@ export function KitchenQueue() {
             />
           </div>
         </div>
-
         <TabsContent value={filter}>
           {filter === "attention" && (
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-inset bg-restaurant-error-soft px-4 py-2 text-sm text-restaurant-error-ink">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-md bg-error-container px-4 py-2 text-sm text-on-error-container">
               <span className="flex items-center gap-2">
                 <IconAlertCircle aria-hidden="true" className="size-4" />
                 Showing tickets over {preferences.attentionMinutes} minutes
               </span>
-              <Button variant="ghost" size="sm" onClick={() => changeView("all")}>
+              <Button onClick={() => changeView("all")} variant={"ghost"}>
                 Show all
               </Button>
             </div>
@@ -367,7 +369,7 @@ export function KitchenQueue() {
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <TicketStatus ticket={ticket} />
                               <span
-                                className={`flex items-center gap-1 text-caption font-medium tabular-nums ${needsAttention(ticket) ? "text-restaurant-error-ink" : "text-muted-foreground"}`}
+                                className={`flex items-center gap-1 text-body-small font-medium tabular-nums ${needsAttention(ticket) ? "text-on-error-container" : "text-muted-foreground"}`}
                               >
                                 <IconClockHour3 aria-hidden="true" className="size-3.5" />
                                 <span className="sr-only">Order age: </span>
@@ -383,28 +385,27 @@ export function KitchenQueue() {
                               <span className="text-xl font-bold">
                                 Table {String(ticket.table).padStart(2, "0")}
                               </span>
-                              <span className="flex items-center gap-1 text-caption font-medium text-muted-foreground">
+                              <span className="flex items-center gap-1 text-body-small font-medium text-muted-foreground">
                                 #<PreviewReference id={ticket.id} />
                                 <IconArrowRight aria-hidden="true" className="size-4" />
                               </span>
                             </Link>
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                              <span className="text-caption text-muted-foreground">
+                              <span className="text-body-small text-muted-foreground">
                                 {ticket.source}
                               </span>
                               <KitchenActivityBadge id={ticket.id} interactive />
                             </div>
                             <TicketItems ticket={ticket} />
                             <Button
-                              variant="ghost"
-                              size="sm"
                               aria-label={`Quick view order ${ticket.id}`}
                               onClick={() => setDetailsId(ticket.id)}
+                              variant={"ghost"}
                             >
                               Quick view
                             </Button>
                             {needsAttention(ticket) && (
-                              <p className="flex items-center gap-1.5 text-caption font-semibold text-restaurant-error-ink">
+                              <p className="flex items-center gap-1.5 text-body-small font-semibold text-on-error-container">
                                 <IconAlertCircle aria-hidden="true" className="size-4 shrink-0" />
                                 Needs attention · over {preferences.attentionMinutes} min
                               </p>
@@ -418,7 +419,7 @@ export function KitchenQueue() {
                         </ActivityRecord>
                       ))}
                       {!laneTickets.length && (
-                        <p className="rounded-inset border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
+                        <p className="rounded-md border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
                           No {lane.short.toLowerCase()} tickets in this view.
                         </p>
                       )}
@@ -428,23 +429,23 @@ export function KitchenQueue() {
               })}
             </div>
           ) : (
-            <div className="grid justify-items-center gap-3 rounded-card border border-border bg-card px-5 py-14 text-center">
+            <div className="grid justify-items-center gap-3 rounded-md border border-border bg-card px-5 py-14 text-center">
               <IconClipboardList
                 aria-hidden="true"
                 className="size-9 text-muted-foreground"
                 stroke={1.5}
               />
-              <h2 className="text-heading font-bold">
+              <h2 className="text-title-large font-bold">
                 {openTickets.length ? "No tickets match this view" : "Kitchen is all clear"}
               </h2>
-              <p className="max-w-prose text-body text-muted-foreground">
+              <p className="max-w-prose text-body-medium text-muted-foreground">
                 {openTickets.length
                   ? "Try another table or queue stage to find the ticket you need."
                   : "There are no open tickets in this sample queue."}
               </p>
               <Button
-                variant="outline"
                 onClick={() => (openTickets.length ? changeView("all", "all") : setResetOpen(true))}
+                variant={"outline"}
               >
                 {openTickets.length ? "Clear filters" : "Restore shared demo"}
               </Button>
@@ -461,22 +462,23 @@ export function KitchenQueue() {
         className={feedback ? "outline-none" : "sr-only"}
       >
         {feedback && (
-          <Notice tone="success" icon={<IconCheck className="size-4" />}>
-            {feedback}
-          </Notice>
+          <NativeM3Alert variant={"default"} role={"status"}>
+            {<IconCheck className="size-4" />}
+            <NativeM3AlertDescription>{feedback}</NativeM3AlertDescription>
+          </NativeM3Alert>
         )}
       </div>
 
       {rejected.length > 0 && (
-        <section className="rounded-card border border-border bg-card p-4">
+        <section className="rounded-md border border-border bg-card p-4">
           <Button
-            variant="ghost"
             aria-expanded={showRejected}
             aria-controls={`${formId}-rejected`}
             onClick={() => {
               setShowRejected((shown) => !shown);
               setOpening((value) => value + 1);
             }}
+            variant={"ghost"}
           >
             Rejected in this preview <Count value={rejected.length} label="rejected tickets" />
             <KitchenActivityBadge group="lane:rejected" />
@@ -510,7 +512,7 @@ export function KitchenQueue() {
             : "Attention styling is off."}{" "}
           Floor staff handle pickup and serving.
         </p>
-        <Button variant="ghost" size="sm" onClick={() => setResetOpen(true)}>
+        <Button onClick={() => setResetOpen(true)} variant={"ghost"}>
           <IconRefresh aria-hidden="true" className="size-4" />
           Restore shared demo
         </Button>
@@ -526,9 +528,10 @@ export function KitchenQueue() {
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <DialogClose render={<Button variant="outline" />}>Keep current work</DialogClose>
+            <DialogClose render={<Button variant={"outline"}></Button>}>
+              Keep current work
+            </DialogClose>
             <Button
-              variant="destructive"
               onClick={() => {
                 if (resetQueue()) return;
                 changeView("all", "all", preferences.queueSort);
@@ -536,6 +539,7 @@ export function KitchenQueue() {
                 setShowRejected(false);
                 setResetOpen(false);
               }}
+              variant={"destructive"}
             >
               Restore shared demo
             </Button>
@@ -568,7 +572,9 @@ export function KitchenQueue() {
             <TicketStatus ticket={details} />
             <TicketItems ticket={details} detailed />
             <DialogFooter>
-              <DialogClose render={<Button variant="outline" />}>Back to queue</DialogClose>
+              <DialogClose render={<Button variant={"outline"}></Button>}>
+                Back to queue
+              </DialogClose>
             </DialogFooter>
           </DialogContent>
         )}

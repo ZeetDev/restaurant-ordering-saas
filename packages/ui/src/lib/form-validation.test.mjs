@@ -10,7 +10,7 @@ const require = createRequire(import.meta.url);
 
 function validationHarness() {
   const source = readFileSync(
-    new URL("../components/form-validation-summary.tsx", import.meta.url),
+    new URL("../behavior/form-validation-summary.tsx", import.meta.url),
     "utf8",
   );
   const compiled = ts.transpileModule(source, {
@@ -27,7 +27,7 @@ function validationHarness() {
       if (name === "react/jsx-runtime") return require(name);
       if (name === "react")
         return { useRef: () => handled, useEffect: (effect) => effects.push(effect) };
-      return { Notice: "Notice" };
+      return { Alert: "Alert", AlertTitle: "AlertTitle", AlertDescription: "AlertDescription" };
     },
     document: {
       getElementById(id) {

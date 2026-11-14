@@ -5,11 +5,15 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { IconArrowRight, IconMail, IconShieldLock } from "@tabler/icons-react";
-import { Button } from "@workspace/ui/components/button";
-import { FormValidationSummary } from "@workspace/ui/components/form-validation-summary";
+import { FormValidationSummary } from "@workspace/ui/behavior/form-validation-summary";
+import { PasswordInput } from "@workspace/ui/behavior/password-input";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+  AlertTitle as NativeM3AlertTitle,
+} from "@workspace/ui/components/m3e/alert";
+import { Button } from "@workspace/ui/components/m3e/button";
 import { Input } from "@workspace/ui/components/m3e/input";
-import { Notice } from "@workspace/ui/components/notice";
-import { PasswordInput } from "@workspace/ui/components/password-input";
 
 import {
   forgotPasswordAction,
@@ -19,7 +23,7 @@ import {
   signUpAction,
   updatePasswordAction,
 } from "@/lib/auth/actions";
-import type { AuthActionState } from "@/lib/auth/types";
+import { type AuthActionState } from "@/lib/auth/types";
 import { validateBusinessLocale } from "@/lib/business-money";
 
 import { SignupLocationFields } from "@/components/owner/signup-location-fields";
@@ -33,7 +37,7 @@ type LiveAuthProps = { configured?: boolean; message?: string };
 type AuthAction = (state: AuthActionState, data: FormData) => Promise<AuthActionState>;
 const initialState: AuthActionState = { submission: 0 };
 const authLinkClass =
-  "inline-flex min-h-11 items-center rounded-control px-2 font-semibold text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring";
+  "inline-flex min-h-11 items-center rounded-full px-2 font-semibold text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring";
 
 function useLiveAuth(action: AuthAction) {
   const [state, submit, pending] = useActionState(action, initialState);
@@ -66,17 +70,21 @@ function GoogleButtonForm({
         </>
       )}
       <AuthActionError key={state.submission} message={state.message ?? ""} />
-      <Button
-        type="submit"
-        variant="outline"
-        size="xl"
-        className="w-full border-[#747775] bg-white text-[#1f1f1f] hover:border-[#747775] hover:bg-[#f2f2f2]"
-        disabled={disabled}
-        isLoading={pending}
-        loadingText="Opening Google"
-      >
-        <Image src="/images/auth/google-g.png" width={20} height={20} alt="" className="size-5" />
-        Continue with Google
+      <Button type="submit" variant={"outline"} disabled={disabled || pending} aria-busy={pending}>
+        {pending ? (
+          "Opening Google"
+        ) : (
+          <>
+            <Image
+              src="/images/auth/google-g.png"
+              width={20}
+              height={20}
+              alt=""
+              className="size-5"
+            />
+            Continue with Google
+          </>
+        )}
       </Button>
     </form>
   );
@@ -84,7 +92,7 @@ function GoogleButtonForm({
 
 function EmailDivider() {
   return (
-    <div className="my-6 flex items-center gap-4 text-caption text-muted-foreground">
+    <div className="my-6 flex items-center gap-4 text-body-small text-muted-foreground">
       <span aria-hidden="true" className="h-px flex-1 bg-border" />
       <span>Or continue with email</span>
       <span aria-hidden="true" className="h-px flex-1 bg-border" />
@@ -94,23 +102,21 @@ function EmailDivider() {
 
 export function LiveAuthUnavailable({ message }: { message?: string }) {
   return (
-    <Notice
-      tone="warning"
-      role="status"
-      title="Account access is temporarily unavailable"
-      className="mb-6"
-    >
-      {message || "We can’t connect to account services right now. Please try again later."}
-    </Notice>
+    <NativeM3Alert variant={"tertiary"} role={"status"}>
+      <NativeM3AlertTitle>{"Account access is temporarily unavailable"}</NativeM3AlertTitle>
+      <NativeM3AlertDescription>
+        {message || "We can’t connect to account services right now. Please try again later."}
+      </NativeM3AlertDescription>
+    </NativeM3Alert>
   );
 }
 
 function ActionFeedback({ state, message }: { state: AuthActionState; message?: string }) {
   if (state.success && state.message)
     return (
-      <Notice key={state.submission} tone="success" role="status" className="mb-5">
-        {state.message}
-      </Notice>
+      <NativeM3Alert key={state.submission} variant={"default"} role={"status"}>
+        <NativeM3AlertDescription>{state.message}</NativeM3AlertDescription>
+      </NativeM3Alert>
     );
   return <AuthActionError key={state.submission} message={state.message ?? message ?? ""} />;
 }
@@ -158,7 +164,7 @@ export function LiveSignInForm({ configured = true, message }: LiveAuthProps) {
             disabled={!configured || busy}
             aria-invalid={!!errors.email}
             aria-describedby={fieldDescription("live-sign-in-email", errors.email)}
-          />
+          ></Input>
         </AuthField>
         <AuthField id="live-sign-in-password" label="Password" error={errors.password}>
           <PasswordInput
@@ -174,10 +180,10 @@ export function LiveSignInForm({ configured = true, message }: LiveAuthProps) {
             disabled={!configured || busy}
             aria-invalid={!!errors.password}
             aria-describedby={fieldDescription("live-sign-in-password", errors.password)}
-          />
+          ></PasswordInput>
         </AuthField>
         {caps && (
-          <p className="text-caption text-restaurant-warning-ink" role="status">
+          <p className="text-body-small text-on-tertiary-container" role="status">
             Caps Lock is on.
           </p>
         )}
@@ -188,17 +194,20 @@ export function LiveSignInForm({ configured = true, message }: LiveAuthProps) {
         </div>
         <Button
           type="submit"
-          size="xl"
-          className="w-full"
-          disabled={!configured || auth.googlePending}
-          isLoading={auth.pending}
-          loadingText="Signing in"
+          disabled={!configured || auth.googlePending || auth.pending}
+          aria-busy={auth.pending}
         >
-          Sign in to workspace
-          <IconArrowRight aria-hidden="true" />
+          {auth.pending ? (
+            "Signing in"
+          ) : (
+            <>
+              Sign in to workspace
+              <IconArrowRight aria-hidden="true" />
+            </>
+          )}
         </Button>
       </form>
-      <p className="mt-6 text-body text-muted-foreground">
+      <p className="mt-6 text-body-medium text-muted-foreground">
         Opening a new restaurant?{" "}
         <Link href="/sign-up" className={authLinkClass}>
           Create owner account
@@ -235,11 +244,13 @@ export function LiveSignUpForm({ configured = true, message }: LiveAuthProps) {
           title="Check your email"
           description="Follow the verification link to continue setting up your food business."
         />
-        <Notice tone="info" role="status">
-          {auth.state.message ||
-            "If this address can be registered, we’ll send a verification link. Check your inbox and spam folder."}
-        </Notice>
-        <p className="mt-5 text-body text-muted-foreground">
+        <NativeM3Alert variant={"info"} role={"status"}>
+          <NativeM3AlertDescription>
+            {auth.state.message ||
+              "If this address can be registered, we’ll send a verification link. Check your inbox and spam folder."}
+          </NativeM3AlertDescription>
+        </NativeM3Alert>
+        <p className="mt-5 text-body-medium text-muted-foreground">
           Already have an account?{" "}
           <Link href="/sign-in" className={authLinkClass}>
             Sign in
@@ -255,7 +266,7 @@ export function LiveSignUpForm({ configured = true, message }: LiveAuthProps) {
   if (stage === "location")
     return (
       <>
-        <p className="mb-5 text-caption text-muted-foreground">Location · Owner account</p>
+        <p className="mb-5 text-body-small text-muted-foreground">Location · Owner account</p>
         <AuthHeading
           title="Where will you serve?"
           description="From a neighbourhood café to a street-food stall. Choose your country and the currency you use for your menu."
@@ -293,12 +304,12 @@ export function LiveSignUpForm({ configured = true, message }: LiveAuthProps) {
               setRegionErrors({});
             }}
           />
-          <Button type="submit" size="xl" disabled={!configured || busy}>
+          <Button type="submit" disabled={!configured || busy}>
             Continue to owner account
             <IconArrowRight aria-hidden="true" />
           </Button>
         </form>
-        <p className="mt-6 text-body text-muted-foreground">
+        <p className="mt-6 text-body-medium text-muted-foreground">
           Already have an account?{" "}
           <Link href="/sign-in" className={authLinkClass}>
             Sign in
@@ -308,7 +319,9 @@ export function LiveSignUpForm({ configured = true, message }: LiveAuthProps) {
     );
   return (
     <>
-      <p className="mb-5 text-caption text-muted-foreground">Location complete · Owner account</p>
+      <p className="mb-5 text-body-small text-muted-foreground">
+        Location complete · Owner account
+      </p>
       <AuthHeading
         title="Create your owner account"
         description="Your account comes first. Next, add your business details, build a menu and set up your tables."
@@ -330,10 +343,10 @@ export function LiveSignUpForm({ configured = true, message }: LiveAuthProps) {
           submission={auth.state.submission ?? 0}
         />
         <details
-          className="rounded-card border border-border p-4"
+          className="rounded-md border border-border p-4"
           open={!!errors.country || !!errors.currency || undefined}
         >
-          <summary className="min-h-11 cursor-pointer content-center text-label font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <summary className="min-h-11 cursor-pointer content-center text-label-large font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring">
             {businessCountries.find((option) => option.value === country)?.label} · {currency} ·
             Change location
           </summary>
@@ -362,7 +375,7 @@ export function LiveSignUpForm({ configured = true, message }: LiveAuthProps) {
             disabled={!configured || busy}
             aria-invalid={!!errors.name}
             aria-describedby={fieldDescription("live-sign-up-name", errors.name)}
-          />
+          ></Input>
         </AuthField>
         <AuthField id="live-sign-up-email" label="Email address" error={errors.email}>
           <Input
@@ -379,7 +392,7 @@ export function LiveSignUpForm({ configured = true, message }: LiveAuthProps) {
             disabled={!configured || busy}
             aria-invalid={!!errors.email}
             aria-describedby={fieldDescription("live-sign-up-email", errors.email)}
-          />
+          ></Input>
         </AuthField>
         <AuthField
           id="live-sign-up-password"
@@ -399,7 +412,7 @@ export function LiveSignUpForm({ configured = true, message }: LiveAuthProps) {
             disabled={!configured || busy}
             aria-invalid={!!errors.password}
             aria-describedby={fieldDescription("live-sign-up-password", errors.password, true)}
-          />
+          ></PasswordInput>
         </AuthField>
         <AuthField
           id="live-sign-up-confirmation"
@@ -418,21 +431,24 @@ export function LiveSignUpForm({ configured = true, message }: LiveAuthProps) {
             disabled={!configured || busy}
             aria-invalid={!!errors.confirmation}
             aria-describedby={fieldDescription("live-sign-up-confirmation", errors.confirmation)}
-          />
+          ></PasswordInput>
         </AuthField>
         <Button
           type="submit"
-          size="xl"
-          className="w-full"
-          disabled={!configured || auth.googlePending}
-          isLoading={auth.pending}
-          loadingText="Creating account"
+          disabled={!configured || auth.googlePending || auth.pending}
+          aria-busy={auth.pending}
         >
-          Create owner account
-          <IconArrowRight aria-hidden="true" />
+          {auth.pending ? (
+            "Creating account"
+          ) : (
+            <>
+              Create owner account
+              <IconArrowRight aria-hidden="true" />
+            </>
+          )}
         </Button>
       </form>
-      <p className="mt-6 text-body text-muted-foreground">
+      <p className="mt-6 text-body-medium text-muted-foreground">
         Already registered?{" "}
         <Link href="/sign-in" className={authLinkClass}>
           Sign in
@@ -481,23 +497,22 @@ export function LiveForgotPasswordForm({ configured = true, message }: LiveAuthP
               disabled={!configured || pending}
               aria-invalid={!!errors.email}
               aria-describedby={fieldDescription("live-recovery-email", errors.email)}
-            />
+            ></Input>
           </AuthField>
-          <Button
-            type="submit"
-            size="xl"
-            className="w-full"
-            disabled={!configured}
-            isLoading={pending}
-            loadingText="Requesting reset link"
-          >
-            Send reset link
-            <IconArrowRight aria-hidden="true" />
+          <Button type="submit" disabled={!configured || pending} aria-busy={pending}>
+            {pending ? (
+              "Requesting reset link"
+            ) : (
+              <>
+                Send reset link
+                <IconArrowRight aria-hidden="true" />
+              </>
+            )}
           </Button>
         </form>
       )}
       {state.success && (
-        <p className="mt-5 text-body text-muted-foreground">
+        <p className="mt-5 text-body-medium text-muted-foreground">
           Check your spam folder too. Use the most recent link, and open it in the browser where you
           want to sign in.
         </p>
@@ -528,16 +543,19 @@ export function LiveResetPasswordForm({
       />
       {!configured && <LiveAuthUnavailable />}
       {!sessionReady && (
-        <Notice tone="warning" title="Open a current reset link" className="mb-5">
-          This reset link is unavailable or has expired. Request a new link to continue.
-          <Link href="/forgot-password" className={authLinkClass}>
-            Request a reset link
-          </Link>
-        </Notice>
+        <NativeM3Alert variant={"tertiary"} role={"status"}>
+          <NativeM3AlertTitle>{"Open a current reset link"}</NativeM3AlertTitle>
+          <NativeM3AlertDescription>
+            This reset link is unavailable or has expired. Request a new link to continue.
+            <Link href="/forgot-password" className={authLinkClass}>
+              Request a reset link
+            </Link>
+          </NativeM3AlertDescription>
+        </NativeM3Alert>
       )}
       <ActionFeedback state={state} message={message} />
       {state.success ? (
-        <Button className="w-full" nativeButton={false} render={<Link href="/sign-in" />}>
+        <Button nativeButton={false} render={<Link href="/sign-in" />}>
           Back to sign in
         </Button>
       ) : (
@@ -565,7 +583,7 @@ export function LiveResetPasswordForm({
               disabled={unavailable || pending}
               aria-invalid={!!errors.password}
               aria-describedby={fieldDescription("live-reset-password", errors.password, true)}
-            />
+            ></PasswordInput>
           </AuthField>
           <AuthField
             id="live-reset-confirmation"
@@ -584,18 +602,17 @@ export function LiveResetPasswordForm({
               disabled={unavailable || pending}
               aria-invalid={!!errors.confirmation}
               aria-describedby={fieldDescription("live-reset-confirmation", errors.confirmation)}
-            />
+            ></PasswordInput>
           </AuthField>
-          <Button
-            type="submit"
-            size="xl"
-            className="w-full"
-            disabled={unavailable}
-            isLoading={pending}
-            loadingText="Updating password"
-          >
-            Update password
-            <IconArrowRight aria-hidden="true" />
+          <Button type="submit" disabled={unavailable || pending} aria-busy={pending}>
+            {pending ? (
+              "Updating password"
+            ) : (
+              <>
+                Update password
+                <IconArrowRight aria-hidden="true" />
+              </>
+            )}
           </Button>
         </form>
       )}
@@ -644,21 +661,20 @@ export function LiveVerifyEmailForm({ configured = true, message }: LiveAuthProp
             disabled={!configured || pending}
             aria-invalid={!!errors.email}
             aria-describedby={fieldDescription("live-verify-email", errors.email)}
-          />
+          ></Input>
         </AuthField>
-        <Button
-          type="submit"
-          size="xl"
-          className="w-full"
-          disabled={!configured}
-          isLoading={pending}
-          loadingText="Requesting verification email"
-        >
-          Send verification email
-          <IconArrowRight aria-hidden="true" />
+        <Button type="submit" disabled={!configured || pending} aria-busy={pending}>
+          {pending ? (
+            "Requesting verification email"
+          ) : (
+            <>
+              Send verification email
+              <IconArrowRight aria-hidden="true" />
+            </>
+          )}
         </Button>
       </form>
-      <p className="mt-5 text-body text-muted-foreground">
+      <p className="mt-5 text-body-medium text-muted-foreground">
         Check your spam folder and use the most recent email. Already verified?{" "}
         <Link href="/sign-in" className={authLinkClass}>
           Sign in

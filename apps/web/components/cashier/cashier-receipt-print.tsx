@@ -3,8 +3,11 @@
 import { useState } from "react";
 
 import { IconPrinter } from "@tabler/icons-react";
-import { Button } from "@workspace/ui/components/button";
-import { Notice } from "@workspace/ui/components/notice";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+} from "@workspace/ui/components/m3e/alert";
+import { Button } from "@workspace/ui/components/m3e/button";
 
 import { useCashierPreview } from "./cashier-preview-provider";
 import { CashierValue } from "./cashier-value";
@@ -18,19 +21,21 @@ export function CashierReceiptPrint({ receiptId }: { receiptId: string }) {
   return (
     <div className="space-y-3">
       {automatic && (
-        <Notice tone="neutral" icon={<IconPrinter className="size-4" />}>
-          Automatic print preview ready: <CashierValue value={Number(automatic.copies)} />{" "}
-          {automatic.copies === "1" ? "copy" : "copies"} · {automatic.paperWidth} paper. No physical
-          receipt was printed.
-        </Notice>
+        <NativeM3Alert variant={"default"} role={"status"}>
+          {<IconPrinter className="size-4" />}
+          <NativeM3AlertDescription>
+            Automatic print preview ready: <CashierValue value={Number(automatic.copies)} />{" "}
+            {automatic.copies === "1" ? "copy" : "copies"} · {automatic.paperWidth} paper. No
+            physical receipt was printed.
+          </NativeM3AlertDescription>
+        </NativeM3Alert>
       )}
       {preferences.showDuplicateReceipt && (
         <Button
-          variant="outline"
-          className="w-full"
           onClick={() =>
             setDuplicate({ copies: preferences.receiptCopies, paperWidth: preferences.paperWidth })
           }
+          variant={"outline"}
         >
           <IconPrinter aria-hidden="true" />
           Prepare duplicate preview

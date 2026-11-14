@@ -136,7 +136,7 @@ means **unseen information**, independently of workflow status or outstanding wo
 Checking an item clears its badge, not its Ready/Open/Completed status or workload count.
 
 - Reuse `ActivityProvider`, `ActivityBadge`, `ActivityRecord`, `useActivity`, and
-  `useActivityAcknowledgement` and `useActivityOpened` from `@workspace/ui/components/activity`, with event types and
+  `useActivityAcknowledgement` and `useActivityOpened` from `@workspace/ui/behavior/activity`, with event types and
   persistence from `@workspace/ui/lib/activity-store`. Do not create page-local unread
   flags or separate badge storage systems.
 - Supply stable event/resource IDs and meaningful revisions. New orders, requests,
@@ -187,7 +187,16 @@ view acknowledgement, and the floor event adapter.
 - Reuse components, tokens, and general-purpose interaction logic from `@workspace/ui`
   before creating page-local primitives. Add shared behavior to the UI package when it is
   useful across multiple screens.
-- Use `@workspace/ui/components/sliding-number` anywhere a visible numeric value changes
+- Use `@workspace/ui/behavior/sliding-number` anywhere a visible numeric value changes
   dynamically. Preserve a screen-reader-readable static value alongside the animation.
 - Customer-facing menu items with an image region must use a real local image asset. Never
   ship an empty image box, blank placeholder, or broken remote image as finished UI.
+
+## Native M3E reset
+
+The user explicitly requested native M3E defaults and removal of custom control sizing,
+spacing, padding, typography, and compatibility wrappers. This supersedes earlier
+product-specific control size rules. Common controls live only in
+`packages/ui/src/components/m3e/`; import them directly. Preserve the shared business
+behavior in `@workspace/ui/behavior/*` and application route compositions without
+recreating a second visual component system. See `DESIGN.md`.

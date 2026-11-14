@@ -3,10 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 
 import { IconArrowRight, IconMail } from "@tabler/icons-react";
-import { Button } from "@workspace/ui/components/button";
-import { FormValidationSummary } from "@workspace/ui/components/form-validation-summary";
+import { FormValidationSummary } from "@workspace/ui/behavior/form-validation-summary";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+  AlertTitle as NativeM3AlertTitle,
+} from "@workspace/ui/components/m3e/alert";
+import { Button } from "@workspace/ui/components/m3e/button";
 import { Input } from "@workspace/ui/components/m3e/input";
-import { Notice } from "@workspace/ui/components/notice";
 
 import { staffContactKey } from "@/lib/admin-access";
 import { authEntryRoutes, authLinkPath, validateAuthContact } from "@/lib/auth-preview";
@@ -114,38 +118,41 @@ export function PasswordRecoveryForm({ demoMode = false }: { demoMode?: boolean 
           />
         </div>
         <AuthActionError message={error} />
-        <Notice title="Design preview" className="mb-6">
-          No email or SMS was sent.{" "}
-          {owner.state
-            ? "A matching account in your saved setup can open its sample reset link below."
-            : demoMode
-              ? `Use ${authDemoContact} to explore a sample reset link.`
-              : "Saved accounts can explore a sample reset link here."}{" "}
-          Reset links expire after 30 minutes.
-        </Notice>
+        <NativeM3Alert variant={"default"} role={"status"}>
+          <NativeM3AlertTitle>{"Design preview"}</NativeM3AlertTitle>
+          <NativeM3AlertDescription>
+            No email or SMS was sent.{" "}
+            {owner.state
+              ? "A matching account in your saved setup can open its sample reset link below."
+              : demoMode
+                ? `Use ${authDemoContact} to explore a sample reset link.`
+                : "Saved accounts can explore a sample reset link here."}{" "}
+            Reset links expire after 30 minutes.
+          </NativeM3AlertDescription>
+        </NativeM3Alert>
         {path && (
           <div className="mb-6 border-y border-border py-5">
             <AuthLinkTools key={path} path={path} label="Sample reset message" />
           </div>
         )}
         <div className="grid gap-3">
-          <Button variant="outline" disabled={now < retryAt} onClick={request}>
+          <Button disabled={now < retryAt} onClick={request} variant={"outline"}>
             Request another link
           </Button>
           <Button
-            variant="ghost"
             onClick={() => {
               setSent(false);
               setPath("");
               setValidation(undefined);
               setError("");
             }}
+            variant={"ghost"}
           >
             Use different details
           </Button>
         </div>
         {now < retryAt && (
-          <p role="status" className="mt-3 text-caption text-muted-foreground">
+          <p role="status" className="mt-3 text-body-small text-muted-foreground">
             You can request another link after one minute.
           </p>
         )}
@@ -199,9 +206,9 @@ export function PasswordRecoveryForm({ demoMode = false }: { demoMode?: boolean 
               setValidation(undefined);
               setError("");
             }}
-          />
+          ></Input>
         </AuthField>
-        <Button type="submit" size="xl" className="w-full" disabled={!ready}>
+        <Button type="submit" disabled={!ready}>
           Send reset link
           <IconArrowRight aria-hidden="true" />
         </Button>

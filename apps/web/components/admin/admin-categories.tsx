@@ -3,11 +3,17 @@
 import { useState } from "react";
 
 import { IconArrowDown, IconArrowUp, IconPlus } from "@tabler/icons-react";
-import { Badge } from "@workspace/ui/components/badge";
-import { Button } from "@workspace/ui/components/button";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+} from "@workspace/ui/components/m3e/alert";
+import { Badge } from "@workspace/ui/components/m3e/badge";
+import { Button } from "@workspace/ui/components/m3e/button";
+import {
+  Card as NativeM3Card,
+  CardContent as NativeM3CardContent,
+} from "@workspace/ui/components/m3e/card";
 import { Input } from "@workspace/ui/components/m3e/input";
-import { Notice } from "@workspace/ui/components/notice";
-import { Surface } from "@workspace/ui/components/surface";
 
 import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
 
@@ -29,58 +35,56 @@ export function AdminCategories() {
         title="Category setup"
         description="Save category names, descriptions, visibility and order to the shared customer menu preview. Move items before deleting a populated category."
         preview={(value) => (
-          <Surface variant="flat">
-            <AdminPanelHeading
-              title="Category layout preview"
-              description="Visible categories in their saved display order."
-            />
-            <ol className="divide-y divide-border">
-              {value
-                .filter((row) => row.visible)
-                .map((row) => (
-                  <li key={row.id} className="py-4">
-                    <p className="text-heading font-bold wrap-anywhere">
-                      {row.name || "Unnamed category"}
-                    </p>
-                    {row.description && (
-                      <p className="mt-2 text-body wrap-anywhere text-muted-foreground">
-                        {row.description}
+          <NativeM3Card variant={"outlined"}>
+            <NativeM3CardContent>
+              <AdminPanelHeading
+                title="Category layout preview"
+                description="Visible categories in their saved display order."
+              />
+              <ol className="divide-y divide-border">
+                {value
+                  .filter((row) => row.visible)
+                  .map((row) => (
+                    <li key={row.id} className="py-4">
+                      <p className="text-title-large font-bold wrap-anywhere">
+                        {row.name || "Unnamed category"}
                       </p>
-                    )}
-                    <p className="mt-2 text-caption text-muted-foreground">
-                      <AdminValue
-                        value={state.menu.items.filter((item) => item.category === row.id).length}
-                      />{" "}
-                      currently assigned items
-                    </p>
-                  </li>
-                ))}
-            </ol>
-            {!value.some((row) => row.visible) && (
-              <Notice tone="warning">
-                Keep at least one category visible before saving the layout.
-              </Notice>
-            )}
-            <Button
-              variant="outline"
-              className="mt-5"
-              nativeButton={false}
-              render={<Link href="/admin/menu" />}
-            >
-              Open published menu items
-            </Button>
-          </Surface>
+                      {row.description && (
+                        <p className="mt-2 text-body-medium wrap-anywhere text-muted-foreground">
+                          {row.description}
+                        </p>
+                      )}
+                      <p className="mt-2 text-body-small text-muted-foreground">
+                        <AdminValue
+                          value={state.menu.items.filter((item) => item.category === row.id).length}
+                        />{" "}
+                        currently assigned items
+                      </p>
+                    </li>
+                  ))}
+              </ol>
+              {!value.some((row) => row.visible) && (
+                <NativeM3Alert variant={"tertiary"} role={"status"}>
+                  <NativeM3AlertDescription>
+                    Keep at least one category visible before saving the layout.
+                  </NativeM3AlertDescription>
+                </NativeM3Alert>
+              )}
+              <Button nativeButton={false} render={<Link href="/admin/menu" />} variant={"outline"}>
+                Open published menu items
+              </Button>
+            </NativeM3CardContent>
+          </NativeM3Card>
         )}
       >
         {(value, onChange, errors) => (
           <>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-body">
+              <p className="text-body-medium">
                 <AdminValue value={value.length} /> proposed categories
               </p>
               <Button
                 type="button"
-                variant="outline"
                 disabled={value.length >= 30}
                 onClick={() =>
                   onChange([
@@ -93,13 +97,14 @@ export function AdminCategories() {
                     },
                   ])
                 }
+                variant={"outline"}
               >
                 <IconPlus aria-hidden="true" />
                 Add category
               </Button>
             </div>
             {errors.categories && (
-              <p id="setup-categories-error" className="text-body text-restaurant-error-ink">
+              <p id="setup-categories-error" className="text-body-medium text-on-error-container">
                 {errors.categories}
               </p>
             )}
@@ -115,14 +120,28 @@ export function AdminCategories() {
                 return (
                   <li key={row.id} className="grid min-w-0 gap-4 border-b border-border pb-5">
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <h3 className="text-heading font-bold wrap-anywhere">
+                      <h3 className="text-title-large font-bold wrap-anywhere">
                         {row.name || "Unnamed category"}
                       </h3>
-                      <Badge variant={row.visible ? "info" : "neutral"}>
+                      <Badge
+                        variant={((value: string) =>
+                          value === "success" ||
+                          value === "info" ||
+                          value === "vegetarian" ||
+                          value === "mild"
+                            ? "secondary"
+                            : value === "warning" || value === "medium"
+                              ? "tertiary"
+                              : value === "hot" || value === "nonVegetarian"
+                                ? "destructive"
+                                : value === "neutral"
+                                  ? "outline"
+                                  : "default")(row.visible ? "info" : "neutral")}
+                      >
                         {row.visible ? "Visible in draft" : "Hidden in draft"}
                       </Badge>
                     </div>
-                    <label className="grid gap-2 text-label font-semibold">
+                    <label className="grid gap-2 text-label-large font-semibold">
                       Category name
                       <Input
                         id={`setup-category-${row.id}-name`}
@@ -141,17 +160,17 @@ export function AdminCategories() {
                             ),
                           )
                         }
-                      />
+                      ></Input>
                       {errors[`category-${row.id}-name`] && (
                         <span
                           id={`category-${row.id}-name-error`}
-                          className="text-caption text-restaurant-error-ink"
+                          className="text-body-small text-on-error-container"
                         >
                           {errors[`category-${row.id}-name`]}
                         </span>
                       )}
                     </label>
-                    <label className="grid gap-2 text-label font-semibold">
+                    <label className="grid gap-2 text-label-large font-semibold">
                       Description · optional
                       <Input
                         id={`setup-category-${row.id}-description`}
@@ -172,11 +191,11 @@ export function AdminCategories() {
                             ),
                           )
                         }
-                      />
+                      ></Input>
                       {errors[`category-${row.id}-description`] && (
                         <span
                           id={`category-${row.id}-description-error`}
-                          className="text-caption text-restaurant-error-ink"
+                          className="text-body-small text-on-error-container"
                         >
                           {errors[`category-${row.id}-description`]}
                         </span>
@@ -197,8 +216,6 @@ export function AdminCategories() {
                     <div className="flex flex-wrap items-center gap-2">
                       <Button
                         type="button"
-                        variant="outline"
-                        size="icon-sm"
                         aria-label={`Move ${row.name || "category"} up`}
                         disabled={index === 0}
                         onClick={() => {
@@ -206,13 +223,13 @@ export function AdminCategories() {
                           [next[index - 1], next[index]] = [next[index]!, next[index - 1]!];
                           onChange(next);
                         }}
+                        variant={"outline"}
+                        size={"icon"}
                       >
                         <IconArrowUp aria-hidden="true" />
                       </Button>
                       <Button
                         type="button"
-                        variant="outline"
-                        size="icon-sm"
                         aria-label={`Move ${row.name || "category"} down`}
                         disabled={index === value.length - 1}
                         onClick={() => {
@@ -220,18 +237,20 @@ export function AdminCategories() {
                           [next[index + 1], next[index]] = [next[index]!, next[index + 1]!];
                           onChange(next);
                         }}
+                        variant={"outline"}
+                        size={"icon"}
                       >
                         <IconArrowDown aria-hidden="true" />
                       </Button>
                       <Button
                         type="button"
-                        variant="outline"
                         disabled={count > 0 || value.length <= 1}
                         onClick={() => setRemove(row.id)}
+                        variant={"outline"}
                       >
                         Remove category
                       </Button>
-                      <span className="text-caption text-muted-foreground">
+                      <span className="text-body-small text-muted-foreground">
                         <AdminValue value={count} /> published items
                         {count > 0 ? " · hide instead of removing" : ""}
                       </span>

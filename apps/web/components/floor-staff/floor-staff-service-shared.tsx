@@ -11,14 +11,18 @@ import {
   IconTruck,
   IconWifiOff,
 } from "@tabler/icons-react";
-import { Badge } from "@workspace/ui/components/badge";
-import { Notice } from "@workspace/ui/components/notice";
-import { SlidingNumber } from "@workspace/ui/components/sliding-number";
+import { SlidingNumber } from "@workspace/ui/behavior/sliding-number";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+  AlertTitle as NativeM3AlertTitle,
+} from "@workspace/ui/components/m3e/alert";
+import { Badge } from "@workspace/ui/components/m3e/badge";
 import { formatMoney, roundMoney } from "@workspace/ui/lib/currency";
 
-import type { CheckoutLine } from "@/lib/customer-checkout";
+import { type CheckoutLine } from "@/lib/customer-checkout";
 
-import type { FloorOrder } from "@/data/static/floor-staff-dashboard";
+import { type FloorOrder } from "@/data/static/floor-staff-dashboard";
 import { floorDeliveryItemImages } from "@/data/static/floor-staff-ready";
 
 import { useFloorStaffPreview } from "./floor-staff-preview-provider";
@@ -84,11 +88,7 @@ export function FloorOrderItems({
               </span>
             </span>
             {quantity !== undefined ? (
-              <Badge
-                variant="neutral"
-                size={large ? "lg" : "default"}
-                className={`shrink-0 bg-muted text-foreground tabular-nums dark:bg-muted dark:text-foreground ${large ? "text-sm" : "text-xs"}`}
-              >
+              <Badge variant={"outline"}>
                 <span aria-hidden="true">× {quantity}</span>
                 <span className="sr-only">Quantity {quantity}</span>
               </Badge>
@@ -127,19 +127,19 @@ export function FloorPreviewNotice({ showFeedback = true }: { showFeedback?: boo
   return (
     <div className="space-y-3">
       {!online && (
-        <Notice
-          tone="warning"
-          role="alert"
-          icon={<IconWifiOff className="size-4" />}
-          title="Connection lost"
-        >
-          Your preview work is preserved. Reconnect to update orders, requests, or visits.
-        </Notice>
+        <NativeM3Alert variant={"tertiary"} role={"alert"}>
+          {<IconWifiOff className="size-4" />}
+          <NativeM3AlertTitle>{"Connection lost"}</NativeM3AlertTitle>
+          <NativeM3AlertDescription>
+            Your preview work is preserved. Reconnect to update orders, requests, or visits.
+          </NativeM3AlertDescription>
+        </NativeM3Alert>
       )}
       {showFeedback && feedback && (
-        <Notice tone="success" role="status" icon={<IconCheck className="size-4" />}>
-          {feedback.message}
-        </Notice>
+        <NativeM3Alert variant={"default"} role={"status"}>
+          {<IconCheck className="size-4" />}
+          <NativeM3AlertDescription>{feedback.message}</NativeM3AlertDescription>
+        </NativeM3Alert>
       )}
     </div>
   );
@@ -170,16 +170,24 @@ export function FloorOrderStatus({ status }: { status: FloorOrder["status"] }) {
             : IconCheck;
   return (
     <Badge
-      size="lg"
-      variant={
+      variant={((value: string) =>
+        value === "success" || value === "info" || value === "vegetarian" || value === "mild"
+          ? "secondary"
+          : value === "warning" || value === "medium"
+            ? "tertiary"
+            : value === "hot" || value === "nonVegetarian"
+              ? "destructive"
+              : value === "neutral"
+                ? "outline"
+                : "default")(
         status === "Rejected"
           ? "destructive"
           : status === "Ready"
             ? "success"
             : status === "Preparing"
               ? "neutral"
-              : "info"
-      }
+              : "info",
+      )}
     >
       <Icon aria-hidden="true" className="size-3.5" />
       {status}

@@ -1,3 +1,4 @@
+import { type ReactNode } from "react";
 import Link from "next/link";
 
 import {
@@ -7,8 +8,7 @@ import {
   IconToolsKitchen2,
   IconUsers,
 } from "@tabler/icons-react";
-import { Badge } from "@workspace/ui/components/badge";
-import type { ReactNode } from "react";
+import { Badge } from "@workspace/ui/components/m3e/badge";
 
 import { previewMode } from "@/lib/deployment-mode";
 
@@ -19,7 +19,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
     <div className="grid min-h-dvh bg-background lg:grid-cols-[minmax(20rem,5fr)_minmax(0,7fr)]">
       <a
         href="#auth-content"
-        className="sr-only fixed top-3 left-3 z-50 rounded-control bg-primary px-5 py-3 text-primary-foreground focus:not-sr-only"
+        className="sr-only fixed top-3 left-3 z-50 rounded-full bg-primary px-5 py-3 text-primary-foreground focus:not-sr-only"
       >
         Skip to form
       </a>
@@ -31,7 +31,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
             className="mb-8 size-10 text-primary"
             stroke={1.3}
           />
-          <h2 className="text-display font-bold tracking-tight text-balance">
+          <h2 className="text-headline-large font-bold tracking-tight text-balance">
             Every role.
             <br />
             One smooth service.
@@ -49,14 +49,14 @@ export function AuthShell({ children }: { children: ReactNode }) {
               <li key={title} className="flex items-center gap-4 py-4">
                 <Icon aria-hidden="true" className="size-5 shrink-0 text-primary" stroke={1.6} />
                 <div>
-                  <p className="text-label font-semibold">{title}</p>
-                  <p className="mt-1 text-body text-muted-foreground">{text}</p>
+                  <p className="text-label-large font-semibold">{title}</p>
+                  <p className="mt-1 text-body-medium text-muted-foreground">{text}</p>
                 </div>
               </li>
             ))}
           </ul>
         </div>
-        <p className="text-caption text-muted-foreground">
+        <p className="text-body-small text-muted-foreground">
           For cafés, restaurants and every place serving food
         </p>
       </aside>
@@ -65,7 +65,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
           <div className="lg:hidden">
             <ProductBrand />
           </div>
-          {previewMode && <Badge variant="neutral">Design preview</Badge>}
+          {previewMode && <Badge variant={"outline"}>Design preview</Badge>}
         </header>
         <main
           id="auth-content"
@@ -73,10 +73,10 @@ export function AuthShell({ children }: { children: ReactNode }) {
         >
           <div className="w-full max-w-md min-w-0">{children}</div>
         </main>
-        <footer className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1 p-5 text-caption text-muted-foreground">
+        <footer className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1 p-5 text-body-small text-muted-foreground">
           <Link
             href="/"
-            className="inline-flex min-h-11 items-center gap-2 rounded-control px-2 underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full px-2 underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring"
           >
             <IconArrowLeft aria-hidden="true" className="size-4" />
             Back to home
@@ -84,7 +84,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
           {previewMode && (
             <Link
               href="/demo"
-              className="inline-flex min-h-11 items-center rounded-control px-2 underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex min-h-11 items-center rounded-full px-2 underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring"
             >
               Explore sample role panels
             </Link>
@@ -98,7 +98,9 @@ export function AuthShell({ children }: { children: ReactNode }) {
 export function AuthHeading({ title, description }: { title: string; description: string }) {
   return (
     <div className="mb-8">
-      <h1 className="text-display font-bold tracking-tight text-balance wrap-anywhere">{title}</h1>
+      <h1 className="text-headline-large font-bold tracking-tight text-balance wrap-anywhere">
+        {title}
+      </h1>
       <p className="mt-3 text-sm/6 text-muted-foreground">{description}</p>
     </div>
   );
@@ -114,7 +116,7 @@ export function AuthBackLink({
   return (
     <Link
       href={href}
-      className="mb-6 inline-flex min-h-11 items-center gap-2 rounded-control px-2 text-label font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+      className="mb-6 inline-flex min-h-11 items-center gap-2 rounded-full px-2 text-label-large font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
     >
       <IconArrowLeft aria-hidden="true" className="size-4" />
       {children}

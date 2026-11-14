@@ -56,7 +56,7 @@ export function AdminSidebar({
       <Link
         href="/admin"
         onClick={onNavigate}
-        className={`flex min-h-12 items-center gap-3 rounded-control p-1 text-sidebar-foreground outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring ${mobile ? "pr-11" : ""}`}
+        className={`flex min-h-12 items-center gap-3 rounded-full p-1 text-sidebar-foreground outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring ${mobile ? "pr-11" : ""}`}
       >
         <span
           aria-hidden="true"
@@ -68,7 +68,7 @@ export function AdminSidebar({
           <span className="block text-base font-bold wrap-anywhere">
             {workspace.restaurantName}
           </span>
-          <span className="mt-1 block text-caption text-sidebar-foreground/75">
+          <span className="mt-1 block text-body-small text-sidebar-foreground/75">
             Admin workspace
           </span>
         </span>
@@ -76,17 +76,17 @@ export function AdminSidebar({
 
       <section
         aria-label="Current restaurant outlet"
-        className="rounded-card border border-sidebar-border bg-sidebar-accent/50 p-4"
+        className="rounded-md border border-sidebar-border bg-sidebar-accent/50 p-4"
       >
         <p className="flex items-center gap-2 text-sm font-semibold text-sidebar-foreground">
           <IconMapPin aria-hidden="true" className="size-4 shrink-0" />
           {workspace.outletName}
         </p>
-        <p className="mt-2 text-caption text-sidebar-foreground/75">Restaurant administration</p>
+        <p className="mt-2 text-body-small text-sidebar-foreground/75">Restaurant administration</p>
       </section>
 
       <nav aria-label="Restaurant admin navigation" className="flex-1">
-        <p className="mb-3 px-3 text-caption font-medium text-sidebar-foreground/70">
+        <p className="mb-3 px-3 text-body-small font-medium text-sidebar-foreground/70">
           Manage restaurant
         </p>
         <ul className="grid gap-1.5">
@@ -99,7 +99,7 @@ export function AdminSidebar({
                   href={page.href}
                   onClick={onNavigate}
                   aria-current={active ? "page" : undefined}
-                  className={`flex min-h-(--height-md) items-center gap-3 rounded-control p-3 text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring active:bg-sidebar-accent ${active ? "bg-sidebar-accent font-semibold text-sidebar-accent-foreground" : "text-sidebar-foreground/80 hover:bg-sidebar-accent/70 hover:text-sidebar-foreground"}`}
+                  className={`flex min-h-10 items-center gap-3 rounded-full p-3 text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring active:bg-sidebar-accent ${active ? "bg-sidebar-accent font-semibold text-sidebar-accent-foreground" : "text-sidebar-foreground/80 hover:bg-sidebar-accent/70 hover:text-sidebar-foreground"}`}
                 >
                   <Icon aria-hidden="true" className="size-5 shrink-0" stroke={1.75} />
                   <span className="min-w-0 flex-1 wrap-anywhere">{page.label}</span>
@@ -128,7 +128,7 @@ export function AdminSidebar({
           href="/admin/settings"
           onClick={onNavigate}
           aria-label={`Admin settings for ${workspace.ownerName}`}
-          className="flex min-h-(--height-md) items-center gap-3 rounded-control p-2 text-sidebar-foreground outline-none hover:bg-sidebar-accent/70 focus-visible:ring-2 focus-visible:ring-sidebar-ring active:bg-sidebar-accent"
+          className="flex min-h-10 items-center gap-3 rounded-full p-2 text-sidebar-foreground outline-none hover:bg-sidebar-accent/70 focus-visible:ring-2 focus-visible:ring-sidebar-ring active:bg-sidebar-accent"
         >
           <span
             aria-hidden="true"
@@ -138,7 +138,7 @@ export function AdminSidebar({
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-semibold wrap-anywhere">{workspace.ownerName}</span>
-            <span className="mt-1 block text-caption text-sidebar-foreground/75">
+            <span className="mt-1 block text-body-small text-sidebar-foreground/75">
               {workspace.role} · {workspace.outletName}
             </span>
           </span>

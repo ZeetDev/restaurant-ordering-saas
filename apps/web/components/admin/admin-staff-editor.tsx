@@ -4,14 +4,21 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { IconArrowLeft, IconInfoCircle } from "@tabler/icons-react";
-import { useActivity, useActivityOpened } from "@workspace/ui/components/activity";
-import { Badge } from "@workspace/ui/components/badge";
-import { Button } from "@workspace/ui/components/button";
-import { FormValidationSummary } from "@workspace/ui/components/form-validation-summary";
+import { useActivity, useActivityOpened } from "@workspace/ui/behavior/activity";
+import { FormValidationSummary } from "@workspace/ui/behavior/form-validation-summary";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+  AlertTitle as NativeM3AlertTitle,
+} from "@workspace/ui/components/m3e/alert";
+import { Badge } from "@workspace/ui/components/m3e/badge";
+import { Button } from "@workspace/ui/components/m3e/button";
+import {
+  Card as NativeM3Card,
+  CardContent as NativeM3CardContent,
+} from "@workspace/ui/components/m3e/card";
 import { Input } from "@workspace/ui/components/m3e/input";
 import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
-import { Notice } from "@workspace/ui/components/notice";
-import { Surface } from "@workspace/ui/components/surface";
 
 import { effectiveStaffResponsibilities, validateStaffDraft } from "@/lib/admin-access";
 import { restaurantPreview } from "@/lib/restaurant-preview";
@@ -109,217 +116,233 @@ export function AdminStaffEditor({ id }: { id?: string }) {
   if (!ready)
     return (
       <div className="grid gap-5" role="status" aria-label="Loading staff account">
-        <Skeleton className="h-16" />
-        <Skeleton className="h-96" />
+        <Skeleton></Skeleton>
+        <Skeleton></Skeleton>
       </div>
     );
   if (id && !member)
     return (
-      <Surface variant="flat">
-        <AdminPanelHeading
-          title="Staff account not found"
-          description="This account is not in the current preview. Your other staff records are unchanged."
-        />
-        <Button nativeButton={false} render={<Link href="/admin/staff" />}>
-          Back to staff
-        </Button>
-      </Surface>
+      <NativeM3Card variant={"outlined"}>
+        <NativeM3CardContent>
+          <AdminPanelHeading
+            title="Staff account not found"
+            description="This account is not in the current preview. Your other staff records are unchanged."
+          />
+          <Button nativeButton={false} render={<Link href="/admin/staff" />}>
+            Back to staff
+          </Button>
+        </NativeM3CardContent>
+      </NativeM3Card>
     );
   return (
     <div className="grid min-w-0 gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Button variant="ghost" nativeButton={false} render={<Link href="/admin/staff" />}>
+        <Button nativeButton={false} render={<Link href="/admin/staff" />} variant={"ghost"}>
           <IconArrowLeft aria-hidden="true" />
           Back to staff
         </Button>
         {member && <AdminActivityBadge ids={[`staff:${member.id}`]} interactive />}
       </div>
-      <Notice
-        tone="info"
-        title="One person can cover several duties"
-        icon={<IconInfoCircle className="size-5" />}
-      >
-        Choose a primary role and add the service responsibilities they handle. This is a
-        configuration preview; real sign-in and session permissions are not connected.
-      </Notice>
+      <NativeM3Alert variant={"info"} role={"status"}>
+        {<IconInfoCircle className="size-5" />}
+        <NativeM3AlertTitle>{"One person can cover several duties"}</NativeM3AlertTitle>
+        <NativeM3AlertDescription>
+          Choose a primary role and add the service responsibilities they handle. This is a
+          configuration preview; real sign-in and session permissions are not connected.
+        </NativeM3AlertDescription>
+      </NativeM3Alert>
       {error && (
-        <Notice tone="error" role="alert" title="Account was not saved">
-          {error}
-        </Notice>
+        <NativeM3Alert variant={"destructive"} role={"alert"}>
+          <NativeM3AlertTitle>{"Account was not saved"}</NativeM3AlertTitle>
+          <NativeM3AlertDescription>{error}</NativeM3AlertDescription>
+        </NativeM3Alert>
       )}
       {changedElsewhere && (
-        <Notice tone="warning" title="This account changed elsewhere">
-          Your form is preserved. Review the latest account before saving.
-          <div className="mt-3">
-            <Button variant="outline" onClick={() => setConfirm("reload")}>
-              Load latest account
-            </Button>
-          </div>
-        </Notice>
+        <NativeM3Alert variant={"tertiary"} role={"status"}>
+          <NativeM3AlertTitle>{"This account changed elsewhere"}</NativeM3AlertTitle>
+          <NativeM3AlertDescription>
+            Your form is preserved. Review the latest account before saving.
+            <div className="mt-3">
+              <Button onClick={() => setConfirm("reload")} variant={"outline"}>
+                Load latest account
+              </Button>
+            </div>
+          </NativeM3AlertDescription>
+        </NativeM3Alert>
       )}
       <div className="grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(18rem,2fr)]">
-        <Surface variant="flat" className="min-w-0">
-          <AdminPanelHeading
-            title="Account details"
-            description="Main Outlet · Individual sample account"
-          >
-            <Badge variant="neutral">{member ? "Editing account" : "New account"}</Badge>
-          </AdminPanelHeading>
-          <form
-            noValidate
-            onSubmit={(event) => {
-              event.preventDefault();
-              submit();
-            }}
-            className="grid gap-5"
-          >
-            <FormValidationSummary errors={errors} prefix="staff" submission={submission} />
-            <label className="grid gap-2 text-label font-semibold" htmlFor="staff-name">
-              Full name
-              <Input
-                id="staff-name"
-                autoComplete="name"
-                value={draft.name}
-                maxLength={80}
-                required
-                aria-invalid={!!errors.name}
-                aria-describedby={errors.name ? "staff-name-error" : undefined}
-                onChange={(event) => update({ name: event.target.value })}
-              />
-              {errors.name && (
-                <span id="staff-name-error" className="text-caption text-restaurant-error-ink">
-                  {errors.name}
-                </span>
-              )}
-            </label>
-            <label className="grid gap-2 text-label font-semibold" htmlFor="staff-contact">
-              Email or phone
-              <Input
-                id="staff-contact"
-                value={draft.contact}
-                maxLength={120}
-                autoComplete="off"
-                required
-                aria-invalid={!!errors.contact}
-                aria-describedby={errors.contact ? "staff-contact-error" : "staff-contact-help"}
-                onChange={(event) => update({ contact: event.target.value })}
-              />
-              {errors.contact ? (
-                <span id="staff-contact-error" className="text-caption text-restaurant-error-ink">
-                  {errors.contact}
-                </span>
-              ) : (
-                <span
-                  id="staff-contact-help"
-                  className="text-caption font-normal text-muted-foreground"
-                >
-                  Use an individual contact. No message is sent from this preview.
-                </span>
-              )}
-            </label>
-            <div className="grid min-w-0 gap-5 sm:grid-cols-2">
-              {currentOwner ? (
-                <div>
-                  <p className="text-label font-semibold">Primary role</p>
-                  <p className="mt-3 text-body">Owner · Current account</p>
-                </div>
-              ) : (
+        <NativeM3Card variant={"outlined"}>
+          <NativeM3CardContent>
+            <AdminPanelHeading
+              title="Account details"
+              description="Main Outlet · Individual sample account"
+            >
+              <Badge variant={"outline"}>{member ? "Editing account" : "New account"}</Badge>
+            </AdminPanelHeading>
+            <form
+              noValidate
+              onSubmit={(event) => {
+                event.preventDefault();
+                submit();
+              }}
+              className="grid gap-5"
+            >
+              <FormValidationSummary errors={errors} prefix="staff" submission={submission} />
+              <label className="grid gap-2 text-label-large font-semibold" htmlFor="staff-name">
+                Full name
+                <Input
+                  id="staff-name"
+                  autoComplete="name"
+                  value={draft.name}
+                  maxLength={80}
+                  required
+                  aria-invalid={!!errors.name}
+                  aria-describedby={errors.name ? "staff-name-error" : undefined}
+                  onChange={(event) => update({ name: event.target.value })}
+                ></Input>
+                {errors.name && (
+                  <span id="staff-name-error" className="text-body-small text-on-error-container">
+                    {errors.name}
+                  </span>
+                )}
+              </label>
+              <label className="grid gap-2 text-label-large font-semibold" htmlFor="staff-contact">
+                Email or phone
+                <Input
+                  id="staff-contact"
+                  value={draft.contact}
+                  maxLength={120}
+                  autoComplete="off"
+                  required
+                  aria-invalid={!!errors.contact}
+                  aria-describedby={errors.contact ? "staff-contact-error" : "staff-contact-help"}
+                  onChange={(event) => update({ contact: event.target.value })}
+                ></Input>
+                {errors.contact ? (
+                  <span
+                    id="staff-contact-error"
+                    className="text-body-small text-on-error-container"
+                  >
+                    {errors.contact}
+                  </span>
+                ) : (
+                  <span
+                    id="staff-contact-help"
+                    className="text-body-small font-normal text-muted-foreground"
+                  >
+                    Use an individual contact. No message is sent from this preview.
+                  </span>
+                )}
+              </label>
+              <div className="grid min-w-0 gap-5 sm:grid-cols-2">
+                {currentOwner ? (
+                  <div>
+                    <p className="text-label-large font-semibold">Primary role</p>
+                    <p className="mt-3 text-body-medium">Owner · Current account</p>
+                  </div>
+                ) : (
+                  <AdminSelect
+                    label="Primary role"
+                    id="staff-role"
+                    value={draft.role}
+                    onChange={(value) => update({ role: value as AdminStaffDraft["role"] })}
+                    options={adminStaffRoles}
+                    invalid={!!errors.role}
+                  />
+                )}
                 <AdminSelect
-                  label="Primary role"
-                  id="staff-role"
-                  value={draft.role}
-                  onChange={(value) => update({ role: value as AdminStaffDraft["role"] })}
-                  options={adminStaffRoles}
-                  invalid={!!errors.role}
+                  label="Outlet"
+                  id="staff-outlet"
+                  value={draft.outlet}
+                  onChange={(value) => update({ outlet: value })}
+                  options={[{ value: "main-outlet", label: "Main Outlet" }]}
+                />
+              </div>
+              {!currentOwner && (
+                <fieldset>
+                  <legend className="text-label-large font-semibold">Quick role selection</legend>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {adminStaffRoles.map((role) => (
+                      <Button
+                        key={role.value}
+                        type="button"
+                        aria-pressed={draft.role === role.value}
+                        onClick={() => update({ role: role.value })}
+                        variant={draft.role === role.value ? "secondary" : "outline"}
+                      >
+                        {role.label}
+                      </Button>
+                    ))}
+                  </div>
+                </fieldset>
+              )}
+              <AdminStaffResponsibilities
+                id="staff-responsibilities"
+                draft={draft}
+                error={errors.responsibilities}
+                onChange={(responsibilities) => update({ responsibilities })}
+              />
+              {currentOwner ? (
+                <NativeM3Alert variant={"default"} role={"status"}>
+                  <NativeM3AlertTitle>{"Your Owner account stays active"}</NativeM3AlertTitle>
+                  <NativeM3AlertDescription>
+                    Role and status controls are protected for the account currently using this
+                    preview.
+                  </NativeM3AlertDescription>
+                </NativeM3Alert>
+              ) : (
+                <AdminRule
+                  label={draft.active ? "Account active" : "Account inactive"}
+                  description="Intended sign-in status after real account setup is connected."
+                  checked={draft.active}
+                  onChange={(active) => update({ active })}
                 />
               )}
-              <AdminSelect
-                label="Outlet"
-                id="staff-outlet"
-                value={draft.outlet}
-                onChange={(value) => update({ outlet: value })}
-                options={[{ value: "main-outlet", label: "Main Outlet" }]}
-              />
-            </div>
-            {!currentOwner && (
-              <fieldset>
-                <legend className="text-label font-semibold">Quick role selection</legend>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {adminStaffRoles.map((role) => (
-                    <Button
-                      key={role.value}
-                      type="button"
-                      variant={draft.role === role.value ? "secondary" : "outline"}
-                      aria-pressed={draft.role === role.value}
-                      onClick={() => update({ role: role.value })}
-                    >
-                      {role.label}
-                    </Button>
-                  ))}
-                </div>
-              </fieldset>
-            )}
-            <AdminStaffResponsibilities
-              id="staff-responsibilities"
-              draft={draft}
-              error={errors.responsibilities}
-              onChange={(responsibilities) => update({ responsibilities })}
-            />
-            {currentOwner ? (
-              <Notice title="Your Owner account stays active">
-                Role and status controls are protected for the account currently using this preview.
-              </Notice>
-            ) : (
-              <AdminRule
-                label={draft.active ? "Account active" : "Account inactive"}
-                description="Intended sign-in status after real account setup is connected."
-                checked={draft.active}
-                onChange={(active) => update({ active })}
-              />
-            )}
-            <section className="border-t border-border pt-5" aria-labelledby="staff-setup-title">
-              <h3 id="staff-setup-title" className="text-heading font-bold">
-                Sign-in setup
-              </h3>
-              <p className="mt-2 text-body text-muted-foreground">
-                Save this person’s account, then generate their personal setup or reset link. They
-                enter their own password. No passwords are stored or displayed here.
-              </p>
-              <Button
-                className="mt-4"
-                type="button"
-                variant="outline"
-                disabled={!member || !!session || !draft.active || changedElsewhere}
-                onClick={() => router.push(operationHref(`/admin/staff/${id}/access`))}
-              >
-                Manage sign-in access
-              </Button>
-              {!member && (
-                <p className="mt-2 text-caption text-muted-foreground">
-                  Creating the account takes you to access setup next.
+              <section className="border-t border-border pt-5" aria-labelledby="staff-setup-title">
+                <h3 id="staff-setup-title" className="text-title-large font-bold">
+                  Sign-in setup
+                </h3>
+                <p className="mt-2 text-body-medium text-muted-foreground">
+                  Save this person’s account, then generate their personal setup or reset link. They
+                  enter their own password. No passwords are stored or displayed here.
                 </p>
-              )}
-              {!!session && (
-                <p className="mt-2 text-caption text-muted-foreground">
-                  Save your changes before previewing sign-in setup.
-                </p>
-              )}
-            </section>
-            <div className="flex flex-wrap gap-3 border-t border-border pt-5">
-              <Button type="submit" disabled={changedElsewhere}>
-                {member ? "Save staff changes" : "Create preview staff account"}
-              </Button>
-              {session && (
-                <Button type="button" variant="outline" onClick={() => setConfirm("reload")}>
-                  Discard form changes
+                <Button
+                  type="button"
+                  disabled={!member || !!session || !draft.active || changedElsewhere}
+                  onClick={() => router.push(operationHref(`/admin/staff/${id}/access`))}
+                  variant={"outline"}
+                >
+                  Manage sign-in access
                 </Button>
-              )}
-            </div>
-          </form>
-        </Surface>
-        <Surface variant="flat" className="min-w-0">
-          <AdminRoleGuide role={draft.role} responsibilities={draft.responsibilities} />
-        </Surface>
+                {!member && (
+                  <p className="mt-2 text-body-small text-muted-foreground">
+                    Creating the account takes you to access setup next.
+                  </p>
+                )}
+                {!!session && (
+                  <p className="mt-2 text-body-small text-muted-foreground">
+                    Save your changes before previewing sign-in setup.
+                  </p>
+                )}
+              </section>
+              <div className="flex flex-wrap gap-3 border-t border-border pt-5">
+                <Button type="submit" disabled={changedElsewhere}>
+                  {member ? "Save staff changes" : "Create preview staff account"}
+                </Button>
+                {session && (
+                  <Button type="button" onClick={() => setConfirm("reload")} variant={"outline"}>
+                    Discard form changes
+                  </Button>
+                )}
+              </div>
+            </form>
+          </NativeM3CardContent>
+        </NativeM3Card>
+        <NativeM3Card variant={"outlined"}>
+          <NativeM3CardContent>
+            <AdminRoleGuide role={draft.role} responsibilities={draft.responsibilities} />
+          </NativeM3CardContent>
+        </NativeM3Card>
       </div>
       <AdminConfirm
         open={confirm !== null}

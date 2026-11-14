@@ -9,15 +9,8 @@ import {
   IconMenu2,
   IconX,
 } from "@tabler/icons-react";
-import { useActivity } from "@workspace/ui/components/activity";
-import { AppFooter } from "@workspace/ui/components/app-footer";
-import { StaffAppShell } from "@workspace/ui/components/app-shell";
-import { Button } from "@workspace/ui/components/button";
-import {
-  NavigationDrawer,
-  NavigationDrawerPanel,
-  NavigationDrawerTrigger,
-} from "@workspace/ui/components/navigation-drawer";
+import { useActivity } from "@workspace/ui/behavior/activity";
+import { Button } from "@workspace/ui/components/m3e/button";
 
 import { FloorStaffHeader } from "@/components/floor-staff/floor-staff-header";
 import {
@@ -25,6 +18,13 @@ import {
   useFloorStaffPreview,
 } from "@/components/floor-staff/floor-staff-preview-provider";
 import { FloorStaffSidebar } from "@/components/floor-staff/floor-staff-sidebar";
+import { AppFooter } from "@/components/layout/app-footer";
+import { StaffAppShell } from "@/components/layout/app-shell";
+import {
+  NavigationDrawer,
+  NavigationDrawerPanel,
+  NavigationDrawerTrigger,
+} from "@/components/layout/navigation-drawer";
 import { RestaurantRoleAlerts } from "@/components/restaurant-role-alerts";
 import { useDedicatedActor } from "@/components/service/dedicated-workspace-boundary";
 
@@ -65,7 +65,6 @@ function FloorStaffShellContent({ children }: { children: ReactNode }) {
   return (
     <NavigationDrawer open={navigationOpen} onOpenChange={setNavigationOpen}>
       <StaffAppShell
-        className="[--staff-sidebar-width:17.5rem]"
         sidebarExpanded={sidebarExpanded}
         sidebarId={sidebarId}
         sidebar={<FloorStaffSidebar pathname={pathname} />}
@@ -85,9 +84,6 @@ function FloorStaffShellContent({ children }: { children: ReactNode }) {
             navigationTrigger={
               <>
                 <Button
-                  variant="outline"
-                  size="icon-sm"
-                  className="hidden lg:inline-flex"
                   aria-label={
                     sidebarExpanded
                       ? "Hide sidebar"
@@ -99,6 +95,8 @@ function FloorStaffShellContent({ children }: { children: ReactNode }) {
                   aria-expanded={sidebarExpanded}
                   aria-controls={sidebarId}
                   onClick={() => setSidebarExpanded((expanded) => !expanded)}
+                  variant={"outline"}
+                  size={"icon"}
                 >
                   <span className="relative">
                     {sidebarExpanded ? (
@@ -108,7 +106,7 @@ function FloorStaffShellContent({ children }: { children: ReactNode }) {
                     )}
                     {!sidebarExpanded && (
                       <span className="absolute -top-1 -right-1 flex">
-                        <FloorActivityBadge compact />
+                        <FloorActivityBadge compact></FloorActivityBadge>
                       </span>
                     )}
                   </span>
@@ -121,7 +119,7 @@ function FloorStaffShellContent({ children }: { children: ReactNode }) {
                   <span className="relative">
                     <IconMenu2 aria-hidden="true" className="size-5" />
                     <span className="absolute -top-1 -right-1 flex">
-                      <FloorActivityBadge compact />
+                      <FloorActivityBadge compact></FloorActivityBadge>
                     </span>
                   </span>
                 </NavigationDrawerTrigger>

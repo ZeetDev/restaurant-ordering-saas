@@ -11,16 +11,19 @@ import {
   IconMenu2,
   IconX,
 } from "@tabler/icons-react";
-import { useActivity } from "@workspace/ui/components/activity";
-import { StaffAppShell } from "@workspace/ui/components/app-shell";
-import { Button } from "@workspace/ui/components/button";
+import { useActivity } from "@workspace/ui/behavior/activity";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+} from "@workspace/ui/components/m3e/alert";
+import { Button } from "@workspace/ui/components/m3e/button";
+
+import { StaffAppShell } from "@/components/layout/app-shell";
 import {
   NavigationDrawer,
   NavigationDrawerPanel,
   NavigationDrawerTrigger,
-} from "@workspace/ui/components/navigation-drawer";
-import { Notice } from "@workspace/ui/components/notice";
-
+} from "@/components/layout/navigation-drawer";
 import { RestaurantRoleAlerts } from "@/components/restaurant-role-alerts";
 import { useDedicatedActor } from "@/components/service/dedicated-workspace-boundary";
 
@@ -83,12 +86,11 @@ function KitchenShellContent({ children }: { children: ReactNode }) {
         >
           <a
             href="#kitchen-content"
-            className="sr-only fixed top-3 left-3 z-50 rounded-control bg-primary px-5 py-3 text-primary-foreground focus:not-sr-only"
+            className="sr-only fixed top-3 left-3 z-50 rounded-full bg-primary px-5 py-3 text-primary-foreground focus:not-sr-only"
           >
             Skip to content
           </a>
           <StaffAppShell
-            className="[--staff-sidebar-width:17.5rem] [&>aside]:border-sidebar-border [&>aside]:bg-sidebar"
             sidebarExpanded={sidebarExpanded}
             sidebarId={sidebarId}
             sidebar={
@@ -114,9 +116,6 @@ function KitchenShellContent({ children }: { children: ReactNode }) {
                 navigationTrigger={
                   <>
                     <Button
-                      variant="outline"
-                      size="icon-sm"
-                      className="hidden lg:inline-flex"
                       aria-label={
                         sidebarExpanded
                           ? "Hide kitchen sidebar"
@@ -127,6 +126,8 @@ function KitchenShellContent({ children }: { children: ReactNode }) {
                       aria-controls={sidebarId}
                       aria-expanded={sidebarExpanded}
                       onClick={() => setSidebarExpanded((expanded) => !expanded)}
+                      variant={"outline"}
+                      size={"icon"}
                     >
                       <span className="relative">
                         {sidebarExpanded ? (
@@ -170,9 +171,9 @@ function KitchenShellContent({ children }: { children: ReactNode }) {
               <div hidden={disconnected} inert={disconnected}>
                 <KitchenOrderingNotice />
                 {actionError && (
-                  <Notice tone="error" role="alert" className="mb-5">
-                    {actionError}
-                  </Notice>
+                  <NativeM3Alert variant={"destructive"} role={"alert"}>
+                    <NativeM3AlertDescription>{actionError}</NativeM3AlertDescription>
+                  </NativeM3Alert>
                 )}
                 <RestaurantRoleAlerts
                   role="kitchen"
@@ -226,19 +227,18 @@ function KitchenShellContent({ children }: { children: ReactNode }) {
                 id="kitchen-session-title"
                 ref={lockHeading}
                 tabIndex={-1}
-                className="text-title font-bold outline-none"
+                className="text-headline-small font-bold outline-none"
               >
                 {session === "locked" ? "Preview station locked" : "Preview session ended"}
               </h1>
-              <p className="text-body text-muted-foreground">
+              <p className="text-body-medium text-muted-foreground">
                 {kitchenStationPreview.stationName} · {kitchenStationPreview.restaurantName}
               </p>
-              <p className="text-body text-muted-foreground">
+              <p className="text-body-medium text-muted-foreground">
                 Your sample tickets, menu changes, and preferences are preserved. No staff sign-in
                 is required to return to this preview.
               </p>
               <Button
-                className="w-full"
                 onClick={() => {
                   setSession("active");
                   window.requestAnimationFrame(() => content.current?.focus());

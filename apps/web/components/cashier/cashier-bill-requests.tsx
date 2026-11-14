@@ -15,9 +15,14 @@ import {
   IconUsers,
   IconX,
 } from "@tabler/icons-react";
-import { useActivity, useActivityOpened } from "@workspace/ui/components/activity";
-import { Badge } from "@workspace/ui/components/badge";
-import { Button } from "@workspace/ui/components/button";
+import { useActivity, useActivityOpened } from "@workspace/ui/behavior/activity";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+  AlertTitle as NativeM3AlertTitle,
+} from "@workspace/ui/components/m3e/alert";
+import { Badge } from "@workspace/ui/components/m3e/badge";
+import { Button } from "@workspace/ui/components/m3e/button";
 import { Input } from "@workspace/ui/components/m3e/input";
 import {
   Select,
@@ -26,8 +31,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/m3e/select";
-import { Notice } from "@workspace/ui/components/notice";
-import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
+import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/m3e/tabs";
 
 import { cashierBalance } from "@/lib/cashier-bills";
 
@@ -107,39 +111,39 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
   return (
     <div className="mx-auto max-w-400 space-y-6 p-5 sm:p-6 lg:p-8">
       {selectedId && !selected && (
-        <Notice
-          tone="warning"
-          role="status"
-          title={waitingVisit ? "Awaiting Floor handoff" : "Bill not available"}
-        >
-          <p>
-            {waitingVisit
-              ? `Table ${waitingVisit.table} has not been handed to Cashier. Floor Staff must review and hand off this visit before settlement.`
-              : "This bill is not in the current settlement queue. Review the available visits before continuing."}
-          </p>
-          <Button
-            className="mt-3 h-auto min-h-11 max-w-full py-3 whitespace-normal"
-            variant="outline"
-            nativeButton={false}
-            render={
-              <Link
-                href={
-                  waitingVisit
-                    ? `/floor-staff/tables/${waitingVisit.table}`
-                    : "/cashier/unpaid-visits"
-                }
-              />
-            }
-          >
-            {waitingVisit ? "Review Floor handoff" : "Review visits"}
-          </Button>
-        </Notice>
+        <NativeM3Alert variant={"tertiary"} role={"status"}>
+          <NativeM3AlertTitle>
+            {waitingVisit ? "Awaiting Floor handoff" : "Bill not available"}
+          </NativeM3AlertTitle>
+          <NativeM3AlertDescription>
+            <p>
+              {waitingVisit
+                ? `Table ${waitingVisit.table} has not been handed to Cashier. Floor Staff must review and hand off this visit before settlement.`
+                : "This bill is not in the current settlement queue. Review the available visits before continuing."}
+            </p>
+            <Button
+              nativeButton={false}
+              render={
+                <Link
+                  href={
+                    waitingVisit
+                      ? `/floor-staff/tables/${waitingVisit.table}`
+                      : "/cashier/unpaid-visits"
+                  }
+                />
+              }
+              variant={"outline"}
+            >
+              {waitingVisit ? "Review Floor handoff" : "Review visits"}
+            </Button>
+          </NativeM3AlertDescription>
+        </NativeM3Alert>
       )}
       {selected && (
         <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
           <Link
             href="/cashier/bill-requests"
-            className="inline-flex min-h-11 items-center gap-2 rounded-control border border-border bg-card px-4 text-sm font-semibold text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-semibold text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
           >
             <IconArrowLeft aria-hidden="true" className="size-4" />
             Back to requests
@@ -161,7 +165,7 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
                 setOpening((count) => count + 1);
               }}
             >
-              <TabsList variant="tonal" aria-label="Bill status">
+              <TabsList aria-label="Bill status" variant={"segmented"}>
                 {[
                   ["waiting", "To settle"],
                   ["paid", "Paid"],
@@ -210,18 +214,16 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
                   onKeyDown={(event) => {
                     if (event.key === "Enter") setOpening((value) => value + 1);
                   }}
-                  className="pr-12 pl-11"
-                />
+                ></Input>
                 {query && (
                   <Button
-                    variant="ghost"
-                    size="icon-sm"
                     aria-label="Clear bill search"
-                    className="absolute top-0.5 right-1"
                     onClick={() => {
                       setQuery("");
                       setOpening((value) => value + 1);
                     }}
+                    variant={"ghost"}
+                    size={"icon"}
                   >
                     <IconX aria-hidden="true" />
                   </Button>
@@ -241,8 +243,8 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
                   setOpening((count) => count + 1);
                 }}
               >
-                <SelectTrigger aria-label="Filter by request source" className="w-full">
-                  <SelectValue />
+                <SelectTrigger aria-label="Filter by request source">
+                  <SelectValue></SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All requests</SelectItem>
@@ -261,8 +263,8 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
                 value={sort}
                 onValueChange={(value) => setSort(value ?? "oldest")}
               >
-                <SelectTrigger aria-label="Sort bill requests" className="w-full">
-                  <SelectValue />
+                <SelectTrigger aria-label="Sort bill requests">
+                  <SelectValue></SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="oldest">Oldest first</SelectItem>
@@ -292,7 +294,7 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
               )}
             </p>
           </div>
-          <div className="overflow-hidden rounded-card border border-border bg-card">
+          <div className="overflow-hidden rounded-md border border-border bg-card">
             <div aria-hidden="true" className={styles.columnLabels}>
               <span>Table & visit</span>
               <span>Items ordered</span>
@@ -350,11 +352,7 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
                                 <span className="min-w-0 flex-1 text-base/6 font-semibold wrap-anywhere">
                                   {item.name}
                                 </span>
-                                <Badge
-                                  variant="neutral"
-                                  size="lg"
-                                  className="shrink-0 bg-muted text-sm text-foreground tabular-nums dark:bg-muted dark:text-foreground"
-                                >
+                                <Badge variant={"outline"}>
                                   <span aria-hidden="true">×</span>
                                   <span className="sr-only">Quantity </span>
                                   <CashierValue value={item.quantity} />
@@ -371,8 +369,21 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
                         </div>
                         <span className={styles.timing}>
                           <Badge
-                            variant={paid ? "success" : status === "pending" ? "warning" : "info"}
-                            size="lg"
+                            variant={((value: string) =>
+                              value === "success" ||
+                              value === "info" ||
+                              value === "vegetarian" ||
+                              value === "mild"
+                                ? "secondary"
+                                : value === "warning" || value === "medium"
+                                  ? "tertiary"
+                                  : value === "hot" || value === "nonVegetarian"
+                                    ? "destructive"
+                                    : value === "neutral"
+                                      ? "outline"
+                                      : "default")(
+                              paid ? "success" : status === "pending" ? "warning" : "info",
+                            )}
                           >
                             {paid ? (
                               <IconChecks aria-hidden="true" />
@@ -400,18 +411,18 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
                             <span className="block text-xs text-muted-foreground">
                               {paid ? "Payment recorded" : "Balance due"}
                             </span>
-                            <span className="mt-1 block text-heading font-bold tabular-nums">
+                            <span className="mt-1 block text-title-large font-bold tabular-nums">
                               {cashierMoney(cashierBalance(bill))}
                             </span>
                           </span>
                           <Button
-                            variant="outline"
                             render={
                               <Link
                                 href={`/cashier/bill-requests?bill=${encodeURIComponent(bill.id)}`}
                               />
                             }
                             onClick={() => acknowledge([bill.id])}
+                            variant={"outline"}
                           >
                             <IconReceipt aria-hidden="true" className="size-4" />
                             {status === "unpaid" ? "Review & settle" : "View details"}
@@ -444,7 +455,7 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
                         : "Closed preview visits will be listed here."}
                 </p>
                 {(query || source !== "all") && (
-                  <Button variant="outline" onClick={resetFilters} className="mt-5">
+                  <Button onClick={resetFilters} variant={"outline"}>
                     Clear filters
                   </Button>
                 )}
@@ -476,7 +487,7 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
           fixed
         </p>
       )}
-      <details className="rounded-inset border border-dashed border-border px-4 text-sm text-muted-foreground">
+      <details className="rounded-md border border-dashed border-border px-4 text-sm text-muted-foreground">
         <summary className="flex min-h-11 cursor-pointer items-center font-semibold">
           Preview controls
         </summary>
@@ -492,8 +503,8 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
                 if (value) setOutcome(value);
               }}
             >
-              <SelectTrigger className="w-full">
-                <SelectValue />
+              <SelectTrigger>
+                <SelectValue></SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {cashierBillPreviewOutcomes.map((item) => (
@@ -505,19 +516,19 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
             </Select>
           </label>
           <Button
-            variant="outline"
             aria-pressed={offlinePreview}
             onClick={() => setOfflinePreview((value) => !value)}
+            variant={"outline"}
           >
             {offlinePreview ? "Restore preview connection" : "Preview connection lost"}
           </Button>
           <Button
-            variant="ghost"
             onClick={() => {
               reset();
               setTab("waiting");
               resetFilters();
             }}
+            variant={"ghost"}
           >
             Restore shared demo
           </Button>

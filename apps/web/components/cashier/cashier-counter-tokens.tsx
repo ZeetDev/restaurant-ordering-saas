@@ -17,9 +17,12 @@ import {
   IconTrash,
   IconX,
 } from "@tabler/icons-react";
-import { useActivity, useActivityOpened } from "@workspace/ui/components/activity";
-import { Badge } from "@workspace/ui/components/badge";
-import { Button } from "@workspace/ui/components/button";
+import { useActivity, useActivityOpened } from "@workspace/ui/behavior/activity";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+  AlertTitle as NativeM3AlertTitle,
+} from "@workspace/ui/components/m3e/alert";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -30,12 +33,18 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@workspace/ui/components/m3e/alert-dialog";
+import { Badge } from "@workspace/ui/components/m3e/badge";
+import { Button } from "@workspace/ui/components/m3e/button";
 import { Checkbox } from "@workspace/ui/components/m3e/checkbox";
 import { Field, FieldError, FieldLabel } from "@workspace/ui/components/m3e/field";
 import { Input } from "@workspace/ui/components/m3e/input";
+import {
+  NativeSelect as NativeM3Select,
+  NativeSelectOption as NativeM3SelectOption,
+} from "@workspace/ui/components/m3e/native-select";
 import { RadioGroup, RadioGroupItem } from "@workspace/ui/components/m3e/radio-group";
-import { Notice } from "@workspace/ui/components/notice";
-import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
+import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/m3e/tabs";
+import { Textarea as NativeM3Textarea } from "@workspace/ui/components/m3e/textarea";
 
 import {
   newTokenDraft,
@@ -124,7 +133,7 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
         {selected ? (
           <Link
             href="/cashier/counter-tokens"
-            className="inline-flex min-h-11 items-center gap-2 rounded-control border border-border bg-card px-4 text-sm font-semibold text-foreground hover:bg-muted"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-semibold text-foreground hover:bg-muted"
           >
             <IconArrowLeft className="size-4" aria-hidden="true" />
             Back to tokens
@@ -135,12 +144,15 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
         <p>Design preview · No live payments or kitchen orders</p>
       </div>
       {initialTokenId && !selected ? (
-        <Notice tone="warning" title="Token not found">
-          <Link href="/cashier/counter-tokens" className="underline">
-            Return to the token queue
-          </Link>{" "}
-          to choose an available request.
-        </Notice>
+        <NativeM3Alert variant={"tertiary"} role={"status"}>
+          <NativeM3AlertTitle>{"Token not found"}</NativeM3AlertTitle>
+          <NativeM3AlertDescription>
+            <Link href="/cashier/counter-tokens" className="underline">
+              Return to the token queue
+            </Link>{" "}
+            to choose an available request.
+          </NativeM3AlertDescription>
+        </NativeM3Alert>
       ) : !selected ? (
         <section className={styles.surface} aria-label="Counter token queue">
           <div className={styles.toolbar}>
@@ -151,7 +163,7 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                 setOpening((n) => n + 1);
               }}
             >
-              <TabsList variant="tonal" aria-label="Token status">
+              <TabsList aria-label="Token status" variant={"segmented"}>
                 {[
                   ["waiting", "Waiting"],
                   ["sent", "Paid / sent"],
@@ -193,13 +205,12 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                 id="token-search"
                 type="search"
                 placeholder="Search token, table or visit…"
-                className="pl-10"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") setOpening((n) => n + 1);
                 }}
-              />
+              ></Input>
             </div>
           </div>
           <div className="flex flex-wrap justify-between gap-3 text-xs text-muted-foreground">
@@ -211,7 +222,7 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
               Showing <CashierValue value={visible.length} /> tokens
             </p>
           </div>
-          <div className="overflow-hidden rounded-card border border-border bg-card">
+          <div className="overflow-hidden rounded-md border border-border bg-card">
             <div className={styles.columns} aria-hidden="true">
               <span>Token & table</span>
               <span>Items requested</span>
@@ -285,11 +296,7 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                             <span className="min-w-0 flex-1 text-base/6 font-semibold wrap-anywhere">
                               {cashierItemLabel(item)}
                             </span>
-                            <Badge
-                              variant="neutral"
-                              size="lg"
-                              className="shrink-0 bg-muted text-sm text-foreground tabular-nums dark:bg-muted dark:text-foreground"
-                            >
+                            <Badge variant={"outline"}>
                               <span aria-hidden="true">×</span>
                               <span className="sr-only">Quantity </span>
                               <CashierValue value={item.quantity} />
@@ -305,7 +312,7 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                       </p>
                     )}
                     {group(token.id) === "review" && (
-                      <p className="mt-4 flex items-start gap-2 text-xs/5 font-semibold text-restaurant-warning-ink">
+                      <p className="mt-4 flex items-start gap-2 text-xs/5 font-semibold text-on-tertiary-container">
                         <IconAlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                         {result ? "Payment outcome uncertain" : "Item availability needs attention"}
                       </p>
@@ -313,9 +320,25 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                   </div>
                   <div className={styles.timing}>
                     <Badge
-                      variant={
-                        cancellation ? "neutral" : result?.status === "sent" ? "success" : "warning"
-                      }
+                      variant={((value: string) =>
+                        value === "success" ||
+                        value === "info" ||
+                        value === "vegetarian" ||
+                        value === "mild"
+                          ? "secondary"
+                          : value === "warning" || value === "medium"
+                            ? "tertiary"
+                            : value === "hot" || value === "nonVegetarian"
+                              ? "destructive"
+                              : value === "neutral"
+                                ? "outline"
+                                : "default")(
+                        cancellation
+                          ? "neutral"
+                          : result?.status === "sent"
+                            ? "success"
+                            : "warning",
+                      )}
                     >
                       {cancellation ? (
                         <IconX aria-hidden="true" className="size-3.5" />
@@ -352,9 +375,9 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                       </p>
                     </div>
                     <Button
-                      variant="outline"
                       render={<Link href={`/cashier/counter-tokens?token=${token.id}`} />}
                       onClick={() => acknowledge([token.id])}
+                      variant={"outline"}
                     >
                       <IconTicket className="size-4" aria-hidden="true" />
                       {tab === "sent" ? "View order" : cancellation ? "View token" : "Review token"}
@@ -382,11 +405,11 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                 </p>
                 {query && (
                   <Button
-                    variant="outline"
                     onClick={() => {
                       setQuery("");
                       setOpening((n) => n + 1);
                     }}
+                    variant={"outline"}
                   >
                     Clear search
                   </Button>
@@ -394,12 +417,14 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
               </div>
             )}
           </div>
-          <Notice
-            icon={<IconShieldCheck className="size-4" aria-hidden="true" />}
-            title="A token is a request, not an order"
-          >
-            Review items with the guest and verify received payment before creating the final order.
-          </Notice>
+          <NativeM3Alert variant={"default"} role={"status"}>
+            {<IconShieldCheck className="size-4" aria-hidden="true" />}
+            <NativeM3AlertTitle>{"A token is a request, not an order"}</NativeM3AlertTitle>
+            <NativeM3AlertDescription>
+              Review items with the guest and verify received payment before creating the final
+              order.
+            </NativeM3AlertDescription>
+          </NativeM3Alert>
         </section>
       ) : (
         draft && (
@@ -410,7 +435,7 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                   <IconTicket className="size-6" aria-hidden="true" />
                 </span>
                 <div>
-                  <h2 className="text-title font-bold break-all">
+                  <h2 className="text-headline-small font-bold break-all">
                     Token <PreviewReference id={selected.id} />
                   </h2>
                   <FullPreviewReference id={selected.id} />
@@ -420,9 +445,21 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                 </div>
               </div>
               <Badge
-                variant={
-                  cancellation ? "neutral" : result?.status === "sent" ? "success" : "warning"
-                }
+                variant={((value: string) =>
+                  value === "success" ||
+                  value === "info" ||
+                  value === "vegetarian" ||
+                  value === "mild"
+                    ? "secondary"
+                    : value === "warning" || value === "medium"
+                      ? "tertiary"
+                      : value === "hot" || value === "nonVegetarian"
+                        ? "destructive"
+                        : value === "neutral"
+                          ? "outline"
+                          : "default")(
+                  cancellation ? "neutral" : result?.status === "sent" ? "success" : "warning",
+                )}
               >
                 {cancellation ? (
                   <IconX aria-hidden="true" />
@@ -453,10 +490,10 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
             <div className={formStyles.workspace}>
               <section className={formStyles.billPanel} aria-labelledby="token-items">
                 <div className="flex flex-wrap justify-between gap-3">
-                  <h3 id="token-items" className="text-heading font-bold">
+                  <h3 id="token-items" className="text-title-large font-bold">
                     {result ? "Final order" : "Review items"}
                   </h3>
-                  <Badge variant="neutral">
+                  <Badge variant={"outline"}>
                     <CashierValue value={draft.quantities.reduce((a, b) => a + b, 0)} /> items
                   </Badge>
                 </div>
@@ -513,7 +550,7 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                             </p>
                           )}
                           {unavailable && q > 0 && (
-                            <p className="mt-1 text-xs font-semibold text-restaurant-error-ink">
+                            <p className="mt-1 text-xs font-semibold text-on-error-container">
                               Unavailable · Remove to continue
                             </p>
                           )}
@@ -527,11 +564,11 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                         {!result && !cancellation && (
                           <div className="flex w-full items-center justify-end gap-2">
                             <Button
-                              variant="outline"
-                              size="icon"
                               aria-label={`Decrease ${cashierItemLabel(item)}, line ${index + 1}`}
                               disabled={!q}
                               onClick={() => quantity(index, q - 1)}
+                              variant={"outline"}
+                              size={"icon"}
                             >
                               <IconMinus />
                             </Button>
@@ -539,20 +576,20 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                               <CashierValue value={q} />
                             </span>
                             <Button
-                              variant="outline"
-                              size="icon"
                               aria-label={`Increase ${cashierItemLabel(item)}, line ${index + 1}`}
                               disabled={q >= 20 || unavailable}
                               onClick={() => quantity(index, q + 1)}
+                              variant={"outline"}
+                              size={"icon"}
                             >
                               <IconPlus />
                             </Button>
                             <Button
-                              variant="ghost"
-                              size="icon"
                               aria-label={`Remove ${cashierItemLabel(item)}, line ${index + 1}`}
                               disabled={!q}
                               onClick={() => quantity(index, 0)}
+                              variant={"ghost"}
+                              size={"icon"}
                             >
                               <IconTrash />
                             </Button>
@@ -576,9 +613,9 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                     </span>
                   </div>
                 </div>
-                <Field className="mt-6">
+                <Field>
                   <FieldLabel htmlFor="token-note">Kitchen note (optional)</FieldLabel>
-                  <textarea
+                  <NativeM3Textarea
                     id="token-note"
                     maxLength={300}
                     rows={3}
@@ -586,12 +623,11 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                     value={draft.note}
                     onChange={(e) => update({ note: e.target.value })}
                     placeholder="Add preparation instructions…"
-                    className="w-full resize-y rounded-none border border-input bg-background p-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   />
                 </Field>
               </section>
               <section className={formStyles.paymentPanel} aria-labelledby="token-payment">
-                <h3 id="token-payment" className="text-heading font-bold">
+                <h3 id="token-payment" className="text-title-large font-bold">
                   {cancellation
                     ? "Token canceled"
                     : result?.status === "sent"
@@ -609,7 +645,7 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                           ? "Payment amount"
                           : "Amount to collect"}
                     </p>
-                    <p className="mt-1 text-display font-bold">
+                    <p className="mt-1 text-headline-large font-bold">
                       <CashierValue value={cancellation ? 0 : (result?.amount ?? total)} money />
                     </p>
                   </div>
@@ -617,10 +653,14 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                 </div>
                 {cancellation ? (
                   <div className="mt-6 space-y-4">
-                    <Notice title="Preview: token canceled" icon={<IconX className="size-4" />}>
-                      No payment was collected and no kitchen order was created. This token no
-                      longer blocks the final bill.
-                    </Notice>
+                    <NativeM3Alert variant={"default"} role={"status"}>
+                      {<IconX className="size-4" />}
+                      <NativeM3AlertTitle>{"Preview: token canceled"}</NativeM3AlertTitle>
+                      <NativeM3AlertDescription>
+                        No payment was collected and no kitchen order was created. This token no
+                        longer blocks the final bill.
+                      </NativeM3AlertDescription>
+                    </NativeM3Alert>
                     <p className="text-sm/6 wrap-anywhere">
                       <strong>Reason: </strong>
                       {cancellation.reason}
@@ -631,18 +671,18 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                   </div>
                 ) : result ? (
                   <div className="mt-6 space-y-6">
-                    <Notice
-                      tone={result.status === "sent" ? "success" : "warning"}
-                      title={
-                        result.status === "sent"
+                    <NativeM3Alert variant={"default"} role={"status"}>
+                      <NativeM3AlertTitle>
+                        {result.status === "sent"
                           ? "Preview: paid and sent to Kitchen"
-                          : "Preview: payment outcome uncertain"
-                      }
-                    >
-                      {result.status === "sent"
-                        ? "Payment and order creation completed together in this prototype. No real payment or kitchen order was sent."
-                        : "No kitchen order has been created. Check the existing payment before taking another payment."}
-                    </Notice>
+                          : "Preview: payment outcome uncertain"}
+                      </NativeM3AlertTitle>
+                      <NativeM3AlertDescription>
+                        {result.status === "sent"
+                          ? "Payment and order creation completed together in this prototype. No real payment or kitchen order was sent."
+                          : "No kitchen order has been created. Check the existing payment before taking another payment."}
+                      </NativeM3AlertDescription>
+                    </NativeM3Alert>
                     <dl className="space-y-3 text-sm">
                       <div className="flex justify-between gap-4">
                         <dt className="text-muted-foreground">Method</dt>
@@ -666,17 +706,15 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                     {result.status === "pending" && (
                       <>
                         <Button
-                          className="w-full"
                           disabled={offline}
                           onClick={() => setError(preview.resolveToken(selected.id, true) ?? "")}
                         >
                           Preview: payment received · Create order
                         </Button>
                         <Button
-                          className="w-full"
-                          variant="outline"
                           disabled={offline}
                           onClick={() => setError(preview.resolveToken(selected.id, false) ?? "")}
+                          variant={"outline"}
                         >
                           Preview: no payment received
                         </Button>
@@ -688,14 +726,13 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                         : "This token is locked while the payment is checked."}
                     </p>
                     <Button
-                      variant="outline"
-                      className="w-full"
                       nativeButton={false}
                       render={
                         <Link
                           href={`/cashier/payment-history?receipt=${encodeURIComponent(`PREVIEW-PAY-${selected.id}`)}`}
                         />
                       }
+                      variant={"outline"}
                     >
                       View payment record
                     </Button>
@@ -728,7 +765,6 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                     <fieldset>
                       <legend className="mb-3 text-sm font-semibold">Payment method</legend>
                       <RadioGroup
-                        className="grid-cols-3 gap-2"
                         value={draft.payment.method}
                         onValueChange={(value) =>
                           update({
@@ -748,7 +784,7 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                               className={formStyles.methodTile}
                               data-selected={draft.payment.method === method}
                             >
-                              <RadioGroupItem value={method} className={formStyles.methodRadio} />
+                              <RadioGroupItem value={method}></RadioGroupItem>
                               <Image
                                 src={`/images/payments/${method.toLowerCase()}.png`}
                                 width={36}
@@ -783,7 +819,7 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                               },
                             })
                           }
-                        />
+                        ></Input>
                         {draft.payment.cashReceived.trim() &&
                           Number.isFinite(Number(draft.payment.cashReceived)) &&
                           Number(draft.payment.cashReceived) >= total && (
@@ -821,7 +857,7 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                             },
                           })
                         }
-                      />
+                      ></Input>
                     </Field>
                     <div className={formStyles.verification}>
                       <p>
@@ -834,7 +870,7 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                           onCheckedChange={(checked) =>
                             update({ payment: { ...draft.payment, amountVerified: !!checked } })
                           }
-                        />
+                        ></Checkbox>
                         <span>
                           Guest confirmed items and total of <strong>{cashierMoney(total)}</strong>
                         </span>
@@ -845,7 +881,7 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                           onCheckedChange={(checked) =>
                             update({ payment: { ...draft.payment, receiptVerified: !!checked } })
                           }
-                        />
+                        ></Checkbox>
                         <span>
                           {draft.payment.method === "Cash"
                             ? "Cash counted and change checked"
@@ -854,11 +890,14 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                       </label>
                     </div>
                     {offline && (
-                      <Notice tone="warning" title="Preview: connection lost">
-                        Your edits are preserved. Restore the connection to continue.
-                      </Notice>
+                      <NativeM3Alert variant={"tertiary"} role={"status"}>
+                        <NativeM3AlertTitle>{"Preview: connection lost"}</NativeM3AlertTitle>
+                        <NativeM3AlertDescription>
+                          Your edits are preserved. Restore the connection to continue.
+                        </NativeM3AlertDescription>
+                      </NativeM3Alert>
                     )}
-                    <Button type="submit" size="lg" className="w-full" disabled={offline}>
+                    <Button type="submit" disabled={offline}>
                       <IconChecks aria-hidden="true" />
                       Review payment & order
                     </Button>
@@ -867,24 +906,19 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                     </p>
                     <Button
                       type="button"
-                      variant="outline"
-                      className="w-full"
                       disabled={offline}
                       onClick={() => {
                         setError("");
                         setCancelOpen(true);
                       }}
+                      variant={"outline"}
                     >
                       <IconX aria-hidden="true" />
                       Cancel unpaid token
                     </Button>
                   </form>
                 )}
-                {error && (
-                  <FieldError className="mt-4" role="alert">
-                    {error}
-                  </FieldError>
-                )}
+                {error && <FieldError role="alert">{error}</FieldError>}
               </section>
             </div>
             <AlertDialog open={confirm && preview.session === "active"} onOpenChange={setConfirm}>
@@ -941,7 +975,7 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
                       setError("");
                     }}
                     placeholder="For example, guest no longer wants these items"
-                  />
+                  ></Input>
                 </Field>
                 {error && <FieldError role="alert">{error}</FieldError>}
                 <AlertDialogFooter>
@@ -970,17 +1004,16 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
         <div className="flex flex-wrap items-end gap-4 py-4">
           <label className="grid gap-2">
             Payment outcome
-            <select
+            <NativeM3Select
               value={outcome}
               onChange={(e) => setOutcome(e.target.value as typeof outcome)}
-              className="min-h-11 rounded-control border border-input bg-background px-4 text-foreground"
             >
-              <option value="recorded">Recorded & sent</option>
-              <option value="pending">Uncertain / needs review</option>
-              <option value="failed">Recording failed</option>
-            </select>
+              <NativeM3SelectOption value="recorded">Recorded & sent</NativeM3SelectOption>
+              <NativeM3SelectOption value="pending">Uncertain / needs review</NativeM3SelectOption>
+              <NativeM3SelectOption value="failed">Recording failed</NativeM3SelectOption>
+            </NativeM3Select>
           </label>
-          <Button variant="outline" onClick={() => setOffline(!offline)}>
+          <Button onClick={() => setOffline(!offline)} variant={"outline"}>
             {offline ? "Restore preview connection" : "Preview connection lost"}
           </Button>
         </div>

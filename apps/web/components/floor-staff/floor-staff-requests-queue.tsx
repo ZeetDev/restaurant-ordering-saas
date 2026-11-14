@@ -15,11 +15,11 @@ import {
   IconSortDescending,
   IconX,
 } from "@tabler/icons-react";
-import { ActivityRecord, useActivity, useActivityOpened } from "@workspace/ui/components/activity";
-import { Badge } from "@workspace/ui/components/badge";
-import { Button } from "@workspace/ui/components/button";
+import { ActivityRecord, useActivity, useActivityOpened } from "@workspace/ui/behavior/activity";
+import { Badge } from "@workspace/ui/components/m3e/badge";
+import { Button } from "@workspace/ui/components/m3e/button";
 import { Input } from "@workspace/ui/components/m3e/input";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/m3e/tabs";
 
 import Link from "@/components/service/operation-navigation";
 
@@ -93,9 +93,9 @@ export function FloorStaffRequestsQueue() {
             setSearch("");
           }}
         />
-        <Tabs value={status} onValueChange={changeStatus} className="gap-5">
+        <Tabs value={status} onValueChange={changeStatus}>
           <div className={styles.toolbar}>
-            <TabsList variant="tonal" aria-label="Service request status" className="self-start">
+            <TabsList aria-label="Service request status" variant={"segmented"}>
               <TabsTrigger
                 value="open"
                 onClick={() => {
@@ -107,7 +107,7 @@ export function FloorStaffRequestsQueue() {
                 <span className={styles.tabCount}>
                   <FloorCount value={requestCount} />
                 </span>
-                <FloorActivityBadge group="requests:open" />
+                <FloorActivityBadge group="requests:open"></FloorActivityBadge>
               </TabsTrigger>
               <TabsTrigger
                 value="completed"
@@ -120,7 +120,7 @@ export function FloorStaffRequestsQueue() {
                 <span className={styles.tabCount}>
                   <FloorCount value={completedCount} />
                 </span>
-                <FloorActivityBadge group="requests:completed" />
+                <FloorActivityBadge group="requests:completed"></FloorActivityBadge>
               </TabsTrigger>
             </TabsList>
             <div className={styles.search}>
@@ -137,15 +137,13 @@ export function FloorStaffRequestsQueue() {
                 placeholder="Search table or request"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                className="pr-12 pl-11 [&::-webkit-search-cancel-button]:appearance-none"
-              />
+              ></Input>
               {search && (
                 <Button
-                  variant="ghost"
-                  size="icon-sm"
                   aria-label="Clear request search"
-                  className="absolute top-1/2 right-1 -translate-y-1/2"
                   onClick={() => setSearch("")}
+                  variant={"ghost"}
+                  size={"icon"}
                 >
                   <IconX aria-hidden="true" />
                 </Button>
@@ -193,8 +191,6 @@ export function FloorStaffRequestsQueue() {
                                 </p>
                               </div>
                               <Button
-                                variant="outline"
-                                size="sm"
                                 disabled={!online}
                                 aria-label={`Undo completion of ${request.label} for Table ${request.table}`}
                                 onClick={() => {
@@ -206,6 +202,7 @@ export function FloorStaffRequestsQueue() {
                                     `${request.label} reopened for Table ${request.table}.`,
                                   );
                                 }}
+                                variant={"outline"}
                               >
                                 <IconArrowBackUp aria-hidden="true" /> Undo
                               </Button>
@@ -247,7 +244,7 @@ export function FloorStaffRequestsQueue() {
                                       <FloorActivityBadge
                                         id={`request:${request.id}`}
                                         interactive
-                                      />
+                                      ></FloorActivityBadge>
                                     </h2>
                                     <p className="mt-1 max-w-prose text-sm/6 wrap-anywhere text-muted-foreground">
                                       {request.message}
@@ -257,7 +254,7 @@ export function FloorStaffRequestsQueue() {
                                 <div className={styles.timing}>
                                   {request.completed ? (
                                     <span className="flex flex-col gap-1 text-sm">
-                                      <span className="flex items-center gap-1.5 font-semibold text-restaurant-success-ink">
+                                      <span className="flex items-center gap-1.5 font-semibold text-on-secondary-container">
                                         <IconChecks aria-hidden="true" className="size-4" /> Done
                                       </span>
                                       {request.completedAt && (
@@ -273,7 +270,7 @@ export function FloorStaffRequestsQueue() {
                                       )}
                                     </span>
                                   ) : (
-                                    <Badge variant="warning" size="lg">
+                                    <Badge variant={"tertiary"}>
                                       <IconClockHour3 aria-hidden="true" />
                                       <FloorCount value={request.minutes} /> min
                                       <span className="sr-only"> waiting</span>
@@ -291,8 +288,6 @@ export function FloorStaffRequestsQueue() {
                                         if (element) actionRefs.current.set(request.id, element);
                                         else actionRefs.current.delete(request.id);
                                       }}
-                                      variant="outline"
-                                      className="w-full"
                                       disabled={!online}
                                       aria-label={`Complete ${request.label} for Table ${request.table}`}
                                       onClick={() => {
@@ -302,6 +297,7 @@ export function FloorStaffRequestsQueue() {
                                         setReceiptId(request.id);
                                         setAnnouncement("");
                                       }}
+                                      variant={"outline"}
                                     >
                                       <IconCheck aria-hidden="true" /> Complete
                                     </Button>
@@ -325,7 +321,7 @@ export function FloorStaffRequestsQueue() {
                         <IconClockHour3 aria-hidden="true" className="size-6" />
                       )}
                     </span>
-                    <h2 className="text-heading font-bold">
+                    <h2 className="text-title-large font-bold">
                       {search
                         ? "No matching requests"
                         : tab === "open"
@@ -340,7 +336,7 @@ export function FloorStaffRequestsQueue() {
                           : "Requests you complete will appear here for service handoff."}
                     </p>
                     {search && (
-                      <Button variant="outline" className="mt-5" onClick={() => setSearch("")}>
+                      <Button onClick={() => setSearch("")} variant={"outline"}>
                         Clear search
                       </Button>
                     )}

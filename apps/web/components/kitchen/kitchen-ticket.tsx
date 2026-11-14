@@ -8,10 +8,10 @@ import {
   IconInfoCircle,
   IconToolsKitchen2,
 } from "@tabler/icons-react";
-import { Badge } from "@workspace/ui/components/badge";
-import { Button } from "@workspace/ui/components/button";
+import { Badge } from "@workspace/ui/components/m3e/badge";
+import { Button } from "@workspace/ui/components/m3e/button";
 
-import type { KitchenStatus, KitchenTicket } from "@/data/static/kitchen-queue";
+import { type KitchenStatus, type KitchenTicket } from "@/data/static/kitchen-queue";
 
 import styles from "./kitchen-queue.module.css";
 
@@ -29,16 +29,24 @@ export function TicketStatus({ ticket }: { ticket: KitchenTicket }) {
             : IconClipboardList;
   return (
     <Badge
-      variant={
+      variant={((value: string) =>
+        value === "success" || value === "info" || value === "vegetarian" || value === "mild"
+          ? "secondary"
+          : value === "warning" || value === "medium"
+            ? "tertiary"
+            : value === "hot" || value === "nonVegetarian"
+              ? "destructive"
+              : value === "neutral"
+                ? "outline"
+                : "default")(
         status === "ready"
           ? "success"
           : status === "rejected"
             ? "destructive"
             : status === "preparing" || status === "accepted"
               ? "warning"
-              : "info"
-      }
-      className="min-h-7 gap-1.5 px-3"
+              : "info",
+      )}
     >
       <Icon aria-hidden="true" className="size-3.5" />
       {status === "new"
@@ -66,7 +74,7 @@ export function TicketItems({
             <div className="min-w-0 flex-1 wrap-anywhere">
               <span className="font-medium">{item.name}</span>
               {detailed && item.variant && (
-                <p className="mt-1 text-caption text-muted-foreground">{item.variant}</p>
+                <p className="mt-1 text-body-small text-muted-foreground">{item.variant}</p>
               )}
             </div>
           </div>
@@ -111,10 +119,9 @@ export function KitchenOrderActions({
           Accept
         </Button>
         <Button
-          variant="outline"
-          className="text-restaurant-error-ink"
           aria-label={`Reject order ${ticket.id}`}
           onClick={() => onReject(ticket)}
+          variant={"outline"}
         >
           Reject
         </Button>
@@ -123,10 +130,9 @@ export function KitchenOrderActions({
   if (ticket.status === "accepted")
     return (
       <Button
-        variant="ink"
-        className="w-full"
         aria-label={`Start preparing order ${ticket.id}`}
         onClick={() => onTransition(ticket, "preparing")}
+        variant={"filled"}
       >
         <IconChefHat aria-hidden="true" className="size-4" />
         Start preparing
@@ -135,17 +141,16 @@ export function KitchenOrderActions({
   if (ticket.status === "preparing")
     return (
       <Button
-        variant="ink"
-        className="w-full"
         aria-label={`Mark order ${ticket.id} ready`}
         onClick={() => onTransition(ticket, "ready")}
+        variant={"filled"}
       >
         <IconCheck aria-hidden="true" className="size-4" />
         Mark ready
       </Button>
     );
   return (
-    <div className="flex min-h-(--height-md) items-center justify-center gap-2 rounded-inset bg-restaurant-success-soft px-3 py-2 text-center text-sm font-medium text-restaurant-success-ink">
+    <div className="flex min-h-10 items-center justify-center gap-2 rounded-md bg-secondary-container px-3 py-2 text-center text-sm font-medium text-on-secondary-container">
       <IconToolsKitchen2 aria-hidden="true" className="size-4 shrink-0" />
       {ticket.status === "picked-up"
         ? "Picked up by floor staff"

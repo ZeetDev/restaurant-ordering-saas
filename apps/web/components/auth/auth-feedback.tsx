@@ -1,8 +1,12 @@
 import Link from "next/link";
 
 import { IconArrowRight, IconClock, IconKey, IconLock, IconShieldLock } from "@tabler/icons-react";
-import { Button } from "@workspace/ui/components/button";
-import { Notice } from "@workspace/ui/components/notice";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+  AlertTitle as NativeM3AlertTitle,
+} from "@workspace/ui/components/m3e/alert";
+import { Button } from "@workspace/ui/components/m3e/button";
 
 import { authEntryRoutes, type AuthLinkIssue, type PreviewAuthLink } from "@/lib/auth-preview";
 import { previewMode } from "@/lib/deployment-mode";
@@ -60,19 +64,21 @@ export function AuthLinkFeedback({
   const canRecover = kind === "reset" && issue !== "inactive";
   return (
     <>
-      <span className="mb-6 grid size-14 place-items-center rounded-full bg-restaurant-warning-soft text-restaurant-warning-ink">
+      <span className="mb-6 grid size-14 place-items-center rounded-full bg-tertiary-container text-on-tertiary-container">
         <IconKey aria-hidden="true" className="size-6" stroke={1.6} />
       </span>
       <AuthHeading {...message} />
       {!canRecover && issue !== "used" && (
-        <Notice title="Ask your restaurant admin" className="mb-6">
-          They can review your account in Staff & Access and generate a new setup link. Your
-          assigned role is managed there.
-        </Notice>
+        <NativeM3Alert variant={"default"} role={"status"}>
+          <NativeM3AlertTitle>{"Ask your restaurant admin"}</NativeM3AlertTitle>
+          <NativeM3AlertDescription>
+            They can review your account in Staff & Access and generate a new setup link. Your
+            assigned role is managed there.
+          </NativeM3AlertDescription>
+        </NativeM3Alert>
       )}
       <div className="grid gap-3">
         <Button
-          size="xl"
           nativeButton={false}
           render={<Link href={canRecover ? routes.recovery : routes.signIn} />}
         >
@@ -80,7 +86,7 @@ export function AuthLinkFeedback({
           <IconArrowRight aria-hidden="true" />
         </Button>
         {issue === "used" && kind === "invite" && (
-          <Button variant="outline" nativeButton={false} render={<Link href={routes.recovery} />}>
+          <Button nativeButton={false} render={<Link href={routes.recovery} />} variant={"outline"}>
             Forgot your password?
           </Button>
         )}
@@ -109,16 +115,18 @@ export function AuthSessionFeedback({ screen }: { screen: "session-expired" | "a
             : "Your account doesn’t have access to this workspace. Ask your restaurant admin to review your assigned role, or sign in with the right account."
         }
       />
-      <Notice
-        className="mb-6"
-        icon={<IconLock className="size-5" />}
-        title={expired ? "Restaurant work stays in place" : "Access is assigned by your admin"}
-      >
-        {expired
-          ? "Signing in again doesn’t cancel restaurant orders, close visits or change payments."
-          : "Kitchen, Floor staff, Cashier, Manager and Owner accounts each have their own responsibilities."}
-      </Notice>
-      <Button size="xl" className="w-full" nativeButton={false} render={<Link href="/sign-in" />}>
+      <NativeM3Alert variant={"default"} role={"status"}>
+        {<IconLock className="size-5" />}
+        <NativeM3AlertTitle>
+          {expired ? "Restaurant work stays in place" : "Access is assigned by your admin"}
+        </NativeM3AlertTitle>
+        <NativeM3AlertDescription>
+          {expired
+            ? "Signing in again doesn’t cancel restaurant orders, close visits or change payments."
+            : "Kitchen, Floor staff, Cashier, Manager and Owner accounts each have their own responsibilities."}
+        </NativeM3AlertDescription>
+      </NativeM3Alert>
+      <Button nativeButton={false} render={<Link href="/sign-in" />}>
         {expired ? "Sign in again" : "Sign in with another account"}
         <IconArrowRight aria-hidden="true" />
       </Button>

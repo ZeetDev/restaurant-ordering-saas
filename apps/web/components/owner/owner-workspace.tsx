@@ -13,12 +13,19 @@ import {
   IconTable,
   IconUsers,
 } from "@tabler/icons-react";
-import { ActivityProvider } from "@workspace/ui/components/activity";
-import { Badge } from "@workspace/ui/components/badge";
-import { Button } from "@workspace/ui/components/button";
+import { ActivityProvider } from "@workspace/ui/behavior/activity";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+  AlertTitle as NativeM3AlertTitle,
+} from "@workspace/ui/components/m3e/alert";
+import { Badge } from "@workspace/ui/components/m3e/badge";
+import { Button } from "@workspace/ui/components/m3e/button";
+import {
+  Card as NativeM3Card,
+  CardContent as NativeM3CardContent,
+} from "@workspace/ui/components/m3e/card";
 import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
-import { Notice } from "@workspace/ui/components/notice";
-import { Surface } from "@workspace/ui/components/surface";
 
 import { ownerActivity } from "@/lib/owner-activity";
 import { ownerDestination, type OwnerSetupState } from "@/lib/owner-onboarding";
@@ -45,8 +52,8 @@ export function OwnerWorkspace({ section = "overview" }: { section?: "overview" 
         role="status"
         aria-label="Loading your workspace"
       >
-        <Skeleton className="h-20" />
-        <Skeleton className="h-96" />
+        <Skeleton></Skeleton>
+        <Skeleton></Skeleton>
       </main>
     );
   const actor = state?.staff.find(
@@ -60,7 +67,7 @@ export function OwnerWorkspace({ section = "overview" }: { section?: "overview" 
       <div className="min-h-dvh bg-background">
         <a
           href="#workspace-content"
-          className="sr-only fixed top-3 left-3 z-50 rounded-control bg-primary px-5 py-3 text-primary-foreground focus:not-sr-only"
+          className="sr-only fixed top-3 left-3 z-50 rounded-full bg-primary px-5 py-3 text-primary-foreground focus:not-sr-only"
         >
           Skip to content
         </a>
@@ -68,10 +75,9 @@ export function OwnerWorkspace({ section = "overview" }: { section?: "overview" 
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 p-5 sm:px-8">
             <ProductBrand />
             <div className="flex flex-wrap items-center gap-3">
-              <Badge variant="neutral">UI preview</Badge>
+              <Badge variant={"outline"}>UI preview</Badge>
               {actor && (
                 <Button
-                  variant="ghost"
                   onClick={() => {
                     try {
                       ownerSetup.dispatch({ type: "previewActor", id: null });
@@ -84,6 +90,7 @@ export function OwnerWorkspace({ section = "overview" }: { section?: "overview" 
                       );
                     }
                   }}
+                  variant={"ghost"}
                 >
                   Sign out
                 </Button>
@@ -94,13 +101,13 @@ export function OwnerWorkspace({ section = "overview" }: { section?: "overview" 
         <main id="workspace-content" className="mx-auto max-w-6xl px-5 py-8 sm:px-8 lg:py-12">
           <AuthActionError message={error} />
           {storageIssue && (
-            <Notice tone="warning" className="mb-6">
-              {storageIssue}
-            </Notice>
+            <NativeM3Alert variant={"tertiary"} role={"status"}>
+              <NativeM3AlertDescription>{storageIssue}</NativeM3AlertDescription>
+            </NativeM3Alert>
           )}
           {!state || !actor ? (
             <div className="mx-auto max-w-lg py-12">
-              <h1 className="text-display font-bold">
+              <h1 className="text-headline-large font-bold">
                 {state ? "Sign in to your workspace" : "Your food business starts with you"}
               </h1>
               <p className="mt-4 text-sm/6 text-muted-foreground">
@@ -108,11 +115,7 @@ export function OwnerWorkspace({ section = "overview" }: { section?: "overview" 
                   ? "Your setup is still saved in this browser. Return to sign-in to continue."
                   : "Create an owner account and add your business details. Your workspace will start with your own menu, tables and team."}
               </p>
-              <Button
-                className="mt-6"
-                nativeButton={false}
-                render={<Link href={state ? "/sign-in" : "/sign-up"} />}
-              >
+              <Button nativeButton={false} render={<Link href={state ? "/sign-in" : "/sign-up"} />}>
                 {state ? "Sign in" : "Create owner account"}
                 <IconArrowRight aria-hidden="true" />
               </Button>
@@ -123,22 +126,22 @@ export function OwnerWorkspace({ section = "overview" }: { section?: "overview" 
             <>
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="min-w-0">
-                  <h1 className="text-display font-bold wrap-anywhere">
+                  <h1 className="text-headline-large font-bold wrap-anywhere">
                     {state.profile.name || "Your business setup"}
                   </h1>
-                  <p className="mt-3 text-body wrap-anywhere text-muted-foreground">
+                  <p className="mt-3 text-body-medium wrap-anywhere text-muted-foreground">
                     {state.profile.outlet} · {state.profile.ownerName || state.owner.name} ·{" "}
                     {state.profile.currency}
                   </p>
                 </div>
                 <Button
-                  variant="outline"
                   nativeButton={false}
                   render={
                     <Link
                       href={state.completed ? "/onboarding?step=review" : ownerDestination(state)}
                     />
                   }
+                  variant={"outline"}
                 >
                   {state.completed ? "Review setup" : "Continue setup"}
                   <IconArrowRight aria-hidden="true" />
@@ -149,7 +152,6 @@ export function OwnerWorkspace({ section = "overview" }: { section?: "overview" 
                 className="mt-8 flex gap-2 overflow-x-auto border-b border-border pb-4"
               >
                 <Button
-                  variant={section === "overview" ? "secondary" : "ghost"}
                   nativeButton={false}
                   render={
                     <Link
@@ -157,25 +159,25 @@ export function OwnerWorkspace({ section = "overview" }: { section?: "overview" 
                       aria-current={section === "overview" ? "page" : undefined}
                     />
                   }
+                  variant={section === "overview" ? "secondary" : "ghost"}
                 >
                   Overview
                 </Button>
                 <Button
-                  variant="ghost"
                   nativeButton={false}
                   render={<Link href="/onboarding?step=menu" />}
+                  variant={"ghost"}
                 >
                   Menu
                 </Button>
                 <Button
-                  variant="ghost"
                   nativeButton={false}
                   render={<Link href="/onboarding?step=tables" />}
+                  variant={"ghost"}
                 >
                   Tables
                 </Button>
                 <Button
-                  variant={section === "team" ? "secondary" : "ghost"}
                   nativeButton={false}
                   render={
                     <Link
@@ -183,13 +185,14 @@ export function OwnerWorkspace({ section = "overview" }: { section?: "overview" 
                       aria-current={section === "team" ? "page" : undefined}
                     />
                   }
+                  variant={section === "team" ? "secondary" : "ghost"}
                 >
                   Team & access <AdminActivityBadge group="team" />
                 </Button>
                 <Button
-                  variant="ghost"
                   nativeButton={false}
                   render={<Link href="/onboarding?step=restaurant" />}
+                  variant={"ghost"}
                 >
                   Business
                 </Button>
@@ -198,14 +201,17 @@ export function OwnerWorkspace({ section = "overview" }: { section?: "overview" 
                 state.emailStep === "preview-confirmed" ? (
                   <OwnerTeamAccess state={state} />
                 ) : (
-                  <Notice className="mt-8" title="Complete the email step first">
-                    <Link
-                      href="/verify-email"
-                      className="inline-flex min-h-11 items-center font-semibold underline"
-                    >
-                      Continue email verification preview
-                    </Link>
-                  </Notice>
+                  <NativeM3Alert variant={"default"} role={"status"}>
+                    <NativeM3AlertTitle>{"Complete the email step first"}</NativeM3AlertTitle>
+                    <NativeM3AlertDescription>
+                      <Link
+                        href="/verify-email"
+                        className="inline-flex min-h-11 items-center font-semibold underline"
+                      >
+                        Continue email verification preview
+                      </Link>
+                    </NativeM3AlertDescription>
+                  </NativeM3Alert>
                 )
               ) : (
                 <OwnerOverview state={state} />
@@ -267,64 +273,66 @@ function OwnerOverview({ state }: { state: OwnerSetupState }) {
   ];
   return (
     <div className="mt-8 grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(18rem,1fr)]">
-      <Surface variant="flat" className="min-w-0">
-        <h2 className="text-title font-bold">Get ready for your first service</h2>
-        <p className="mt-3 text-sm/6 text-muted-foreground">
-          Welcome, {state.owner.name.split(/\s+/)[0]}. Your setup is saved. Finish the essentials at
-          your own pace.
-        </p>
-        <ul className="mt-6 divide-y divide-border">
-          {steps.map(({ icon: Icon, ...step }) => (
-            <li key={step.title}>
-              <Link
-                href={step.href}
-                className="flex min-h-24 items-center gap-4 rounded-inset px-2 py-5 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <Icon aria-hidden="true" className="size-5 shrink-0 text-primary" />
-                <div className="min-w-0 flex-1">
-                  <h3 className="text-label font-semibold">
-                    {step.title}{" "}
-                    {step.title === "Team access" && <AdminActivityBadge group="team" />}
-                  </h3>
-                  <p className="mt-2 text-body wrap-anywhere text-muted-foreground">
-                    {step.description}
-                  </p>
-                </div>
-                {step.done ? (
-                  <IconCheck
-                    aria-label="Saved"
-                    className="size-5 shrink-0 text-restaurant-success-ink"
-                  />
-                ) : (
-                  <IconArrowRight aria-hidden="true" className="size-5 shrink-0" />
-                )}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </Surface>
-      <div className="grid gap-6">
-        <Surface variant="flat">
-          <IconReceipt aria-hidden="true" className="size-8 text-muted-foreground" stroke={1.5} />
-          <h2 className="mt-5 text-heading font-bold">No orders yet</h2>
+      <NativeM3Card variant={"outlined"}>
+        <NativeM3CardContent>
+          <h2 className="text-headline-small font-bold">Get ready for your first service</h2>
           <p className="mt-3 text-sm/6 text-muted-foreground">
-            Your orders will appear here once your restaurant is connected and ready to welcome
-            guests. Sample orders stay in the separate demo.
+            Welcome, {state.owner.name.split(/\s+/)[0]}. Your setup is saved. Finish the essentials
+            at your own pace.
           </p>
-          <Button
-            className="mt-6"
-            variant="outline"
-            nativeButton={false}
-            render={<Link href="/demo" />}
-          >
-            Explore sample role panels
-            <IconArrowRight aria-hidden="true" />
-          </Button>
-        </Surface>
-        <Notice tone="info" title="Setup saved · Live service not enabled">
-          This workspace demonstrates first-time setup. Verified owner access, table QR activation
-          and payment confirmation must be connected before taking real orders.
-        </Notice>
+          <ul className="mt-6 divide-y divide-border">
+            {steps.map(({ icon: Icon, ...step }) => (
+              <li key={step.title}>
+                <Link
+                  href={step.href}
+                  className="flex min-h-24 items-center gap-4 rounded-md px-2 py-5 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <Icon aria-hidden="true" className="size-5 shrink-0 text-primary" />
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-label-large font-semibold">
+                      {step.title}{" "}
+                      {step.title === "Team access" && <AdminActivityBadge group="team" />}
+                    </h3>
+                    <p className="mt-2 text-body-medium wrap-anywhere text-muted-foreground">
+                      {step.description}
+                    </p>
+                  </div>
+                  {step.done ? (
+                    <IconCheck
+                      aria-label="Saved"
+                      className="size-5 shrink-0 text-on-secondary-container"
+                    />
+                  ) : (
+                    <IconArrowRight aria-hidden="true" className="size-5 shrink-0" />
+                  )}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </NativeM3CardContent>
+      </NativeM3Card>
+      <div className="grid gap-6">
+        <NativeM3Card variant={"outlined"}>
+          <NativeM3CardContent>
+            <IconReceipt aria-hidden="true" className="size-8 text-muted-foreground" stroke={1.5} />
+            <h2 className="mt-5 text-title-large font-bold">No orders yet</h2>
+            <p className="mt-3 text-sm/6 text-muted-foreground">
+              Your orders will appear here once your restaurant is connected and ready to welcome
+              guests. Sample orders stay in the separate demo.
+            </p>
+            <Button nativeButton={false} render={<Link href="/demo" />} variant={"outline"}>
+              Explore sample role panels
+              <IconArrowRight aria-hidden="true" />
+            </Button>
+          </NativeM3CardContent>
+        </NativeM3Card>
+        <NativeM3Alert variant={"info"} role={"status"}>
+          <NativeM3AlertTitle>{"Setup saved · Live service not enabled"}</NativeM3AlertTitle>
+          <NativeM3AlertDescription>
+            This workspace demonstrates first-time setup. Verified owner access, table QR activation
+            and payment confirmation must be connected before taking real orders.
+          </NativeM3AlertDescription>
+        </NativeM3Alert>
       </div>
     </div>
   );
@@ -335,27 +343,26 @@ function StaffEmptyWorkspace({ state, actorId }: { state: OwnerSetupState; actor
   const role = adminStaffRoles.find((entry) => entry.value === actor.role)!;
   return (
     <div className="max-w-3xl">
-      <h1 className="text-display font-bold">{role.label} workspace</h1>
-      <p className="mt-3 text-body wrap-anywhere text-muted-foreground">
+      <h1 className="text-headline-large font-bold">{role.label} workspace</h1>
+      <p className="mt-3 text-body-medium wrap-anywhere text-muted-foreground">
         {state.profile.name} · {state.profile.outlet} · {actor.name}
       </p>
-      <Surface variant="flat" className="mt-8">
-        <IconClipboardList aria-hidden="true" className="size-8 text-primary" />
-        <h2 className="mt-5 text-title font-bold">Your service workspace is ready to connect</h2>
-        <p className="mt-3 text-sm/6 text-muted-foreground">
-          {role.description}. Live work will appear here when the restaurant service is connected.
-          Your account’s role is assigned by the restaurant owner.
-        </p>
-        <Button
-          className="mt-6"
-          variant="outline"
-          nativeButton={false}
-          render={<Link href={role.href} />}
-        >
-          Explore the sample {role.label.toLowerCase()} workspace
-          <IconArrowRight aria-hidden="true" />
-        </Button>
-      </Surface>
+      <NativeM3Card variant={"outlined"}>
+        <NativeM3CardContent>
+          <IconClipboardList aria-hidden="true" className="size-8 text-primary" />
+          <h2 className="mt-5 text-headline-small font-bold">
+            Your service workspace is ready to connect
+          </h2>
+          <p className="mt-3 text-sm/6 text-muted-foreground">
+            {role.description}. Live work will appear here when the restaurant service is connected.
+            Your account’s role is assigned by the restaurant owner.
+          </p>
+          <Button nativeButton={false} render={<Link href={role.href} />} variant={"outline"}>
+            Explore the sample {role.label.toLowerCase()} workspace
+            <IconArrowRight aria-hidden="true" />
+          </Button>
+        </NativeM3CardContent>
+      </NativeM3Card>
     </div>
   );
 }

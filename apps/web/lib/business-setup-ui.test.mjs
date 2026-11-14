@@ -30,6 +30,11 @@ const profile = {
 function nodes(node, predicate) {
   if (Array.isArray(node)) return node.flatMap((child) => nodes(child, predicate));
   if (!node || typeof node !== "object") return [];
+  // M3E's render prop supplies the underlying semantic element and its handlers.
+  if (node.props?.render) {
+    const { render, ...props } = node.props;
+    node = { ...render, props: { ...props, ...render.props } };
+  }
   return [...(predicate(node) ? [node] : []), ...nodes(node.props?.children, predicate)];
 }
 function content(node) {

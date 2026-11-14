@@ -15,10 +15,14 @@ import {
   IconTicket,
   IconX,
 } from "@tabler/icons-react";
-import { useActivity } from "@workspace/ui/components/activity";
-import { AmountBreakdownChart } from "@workspace/ui/components/amount-breakdown-chart";
-import { Badge } from "@workspace/ui/components/badge";
-import { Button } from "@workspace/ui/components/button";
+import { useActivity } from "@workspace/ui/behavior/activity";
+import { AmountBreakdownChart } from "@workspace/ui/behavior/amount-breakdown-chart";
+import {
+  Alert as NativeM3Alert,
+  AlertDescription as NativeM3AlertDescription,
+} from "@workspace/ui/components/m3e/alert";
+import { Badge } from "@workspace/ui/components/m3e/badge";
+import { Button } from "@workspace/ui/components/m3e/button";
 import { Card, CardContent } from "@workspace/ui/components/m3e/card";
 import {
   Dialog,
@@ -30,8 +34,8 @@ import {
   DialogTitle,
 } from "@workspace/ui/components/m3e/dialog";
 import { Input } from "@workspace/ui/components/m3e/input";
-import { Notice } from "@workspace/ui/components/notice";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
+import { Item as NativeM3Item } from "@workspace/ui/components/m3e/item";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/m3e/tabs";
 import { useStickyColumns } from "@workspace/ui/hooks/use-sticky-columns";
 
 import { cashierBalance, sortCashierByWait } from "@/lib/cashier-bills";
@@ -127,7 +131,7 @@ export function CashierDashboard() {
           href={`/cashier/bill-requests?bill=${encodeURIComponent(bill.id)}`}
           onClick={() => acknowledge([bill.id])}
           aria-label={`Review bill for Table ${bill.table}`}
-          className="group flex min-w-0 flex-col overflow-hidden rounded-card border border-border bg-card text-card-foreground outline-none hover:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="group flex min-w-0 flex-col overflow-hidden rounded-md border border-border bg-card text-card-foreground outline-none hover:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4 sm:px-5 sm:pt-5">
             <div className="min-w-0">
@@ -138,7 +142,21 @@ export function CashierDashboard() {
               <p className="mt-1 text-xs/5 text-muted-foreground">{bill.visit}</p>
             </div>
             <Badge
-              variant={status === "paid" ? "success" : status === "pending" ? "warning" : "info"}
+              variant={((value: string) =>
+                value === "success" ||
+                value === "info" ||
+                value === "vegetarian" ||
+                value === "mild"
+                  ? "secondary"
+                  : value === "warning" || value === "medium"
+                    ? "tertiary"
+                    : value === "hot" || value === "nonVegetarian"
+                      ? "destructive"
+                      : value === "neutral"
+                        ? "outline"
+                        : "default")(
+                status === "paid" ? "success" : status === "pending" ? "warning" : "info",
+              )}
             >
               <IconReceipt aria-hidden="true" className="size-3.5" />
               {status === "paid"
@@ -183,12 +201,15 @@ export function CashierDashboard() {
     });
   const renderVisitCards = () =>
     filteredVisits.map((visit) => (
-      <button
+      <NativeM3Item
         key={visit.id}
-        type="button"
-        onClick={() => openRecord(visit)}
-        aria-label={`Review unpaid visit for Table ${visit.table}`}
-        className="group flex size-full min-w-0 flex-col overflow-hidden rounded-card border border-border bg-card text-left font-normal text-card-foreground outline-none hover:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        render={
+          <button
+            type="button"
+            onClick={() => openRecord(visit)}
+            aria-label={`Review unpaid visit for Table ${visit.table}`}
+          />
+        }
       >
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4 sm:px-5 sm:pt-5">
           <div className="min-w-0">
@@ -198,7 +219,7 @@ export function CashierDashboard() {
             </h3>
             <p className="mt-1 text-xs/5 text-muted-foreground">{visit.visit}</p>
           </div>
-          <Badge variant="neutral">
+          <Badge variant={"outline"}>
             <IconClockHour3 aria-hidden="true" className="size-3.5" />
             {visit.billRequested ? "Bill requested · Floor review" : "Visit open"}
           </Badge>
@@ -233,7 +254,7 @@ export function CashierDashboard() {
             <IconArrowRight aria-hidden="true" className="size-4" />
           </span>
         </div>
-      </button>
+      </NativeM3Item>
     ));
 
   const metrics = [
@@ -244,10 +265,9 @@ export function CashierDashboard() {
       icon: IconReceipt,
       href: "#tables-bills",
       group: "bill-requests",
-      surface:
-        "border-restaurant-info/20 bg-restaurant-info-soft/55 hover:bg-restaurant-info-soft/75",
-      iconStyle: "bg-restaurant-info-soft text-restaurant-info ring-restaurant-info/20",
-      countStyle: "text-restaurant-info",
+      surface: "border-secondary/20 bg-secondary-container/55 hover:bg-secondary-container/75",
+      iconStyle: "bg-secondary-container text-secondary ring-secondary/20",
+      countStyle: "text-secondary",
     },
     {
       label: "Counter tokens",
@@ -257,10 +277,9 @@ export function CashierDashboard() {
       href: "#counter-tokens",
       group: "counter-tokens",
       surface:
-        "border-restaurant-warning-ink/20 bg-restaurant-warning-soft/55 hover:bg-restaurant-warning-soft/75",
-      iconStyle:
-        "bg-restaurant-warning-soft text-restaurant-warning-ink ring-restaurant-warning-ink/20",
-      countStyle: "text-restaurant-warning-ink",
+        "border-on-tertiary-container/20 bg-tertiary-container/55 hover:bg-tertiary-container/75",
+      iconStyle: "bg-tertiary-container text-on-tertiary-container ring-on-tertiary-container/20",
+      countStyle: "text-on-tertiary-container",
     },
     {
       label: "Before settlement",
@@ -282,15 +301,15 @@ export function CashierDashboard() {
       href: "#payment-mix",
       group: undefined,
       surface:
-        "border-restaurant-success-ink/20 bg-restaurant-success-soft/55 hover:bg-restaurant-success-soft/75",
+        "border-on-secondary-container/20 bg-secondary-container/55 hover:bg-secondary-container/75",
       iconStyle:
-        "bg-restaurant-success-soft text-restaurant-success-ink ring-restaurant-success-ink/20",
-      countStyle: "text-restaurant-success-ink",
+        "bg-secondary-container text-on-secondary-container ring-on-secondary-container/20",
+      countStyle: "text-on-secondary-container",
     },
   ];
 
   return (
-    <div className="@container mx-auto max-w-400 space-y-(--space-xl) p-5 sm:p-6 lg:p-8">
+    <div className="@container mx-auto max-w-400 space-y-6 p-5 sm:p-6 lg:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
         <p className="flex items-center gap-2">
           <IconInfoCircle aria-hidden="true" className="size-4 shrink-0" />
@@ -300,12 +319,11 @@ export function CashierDashboard() {
       </div>
       <section
         aria-label="Cashier summary"
-        className="grid grid-cols-1 gap-3 sm:gap-(--space-xl) @min-[19rem]:grid-cols-2 @min-[56rem]:grid-cols-4"
+        className="grid grid-cols-1 gap-3 sm:gap-6 @min-[19rem]:grid-cols-2 @min-[56rem]:grid-cols-4"
       >
         {metrics.map((metric) => (
           <Button
             key={metric.label}
-            variant="outline"
             nativeButton={false}
             render={<a href={metric.href} />}
             onClick={() => {
@@ -320,12 +338,11 @@ export function CashierDashboard() {
                 );
               }
             }}
-            className={`grid h-auto min-h-28 grid-cols-[minmax(0,1fr)] items-start justify-start gap-2 rounded-card p-3 text-left whitespace-normal sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:gap-x-3 sm:p-5 ${metric.surface}`}
-            style={{ borderRadius: "var(--radius-card)" }}
+            variant={"outline"}
           >
             <span
               aria-hidden="true"
-              className={`hidden size-11 shrink-0 place-items-center rounded-inset ring-1 sm:grid ${metric.iconStyle}`}
+              className={`hidden size-11 shrink-0 place-items-center rounded-md ring-1 sm:grid ${metric.iconStyle}`}
             >
               <metric.icon className="size-5" stroke={1.8} />
             </span>
@@ -339,7 +356,7 @@ export function CashierDashboard() {
               </span>
             </span>
             <span
-              className={`text-heading font-bold tabular-nums sm:col-span-2 sm:text-title ${metric.countStyle}`}
+              className={`text-title-large font-bold tabular-nums sm:col-span-2 sm:text-headline-small ${metric.countStyle}`}
             >
               <CashierValue value={metric.value} money={metric.money} />
             </span>
@@ -347,23 +364,20 @@ export function CashierDashboard() {
         ))}
       </section>
 
-      <div className="grid items-start gap-(--space-xl) @min-[64rem]:grid-cols-4">
+      <div className="grid items-start gap-6 @min-[64rem]:grid-cols-4">
         <div
           ref={leftRef}
-          className="min-w-0 space-y-(--space-xl) @min-[64rem]:col-span-3"
+          className="min-w-0 space-y-6 @min-[64rem]:col-span-3"
           style={stickyColumn === "left" ? { position: "sticky", top: 120 } : undefined}
         >
-          <Card
-            className="min-w-0 rounded-card ring-border"
-            style={{ borderRadius: "var(--radius-card)", gap: 0, paddingBlock: 0 }}
-          >
-            <CardContent className="p-5 sm:p-6">
+          <Card>
+            <CardContent>
               <section
                 id="tables-bills"
                 aria-labelledby="tables-bills-heading"
                 className="scroll-mt-56 xl:scroll-mt-36"
               >
-                <h2 id="tables-bills-heading" className="text-heading font-bold">
+                <h2 id="tables-bills-heading" className="text-title-large font-bold">
                   Tables & bills
                 </h2>
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -382,18 +396,15 @@ export function CashierDashboard() {
                       ).map((record) => record.id),
                     );
                   }}
-                  className="mt-5 gap-4"
                 >
                   <TabsList
-                    variant="tonal"
-                    size="sm"
-                    className="w-full"
                     aria-label="Tables and bills"
                     activateOnFocus={false}
+                    variant={"segmented"}
                   >
                     <TabsTrigger value="all">
                       All tables
-                      <Badge variant="neutral">
+                      <Badge variant={"outline"}>
                         <CashierValue
                           value={cashierBillRequests.length + cashierUnpaidVisits.length}
                         />
@@ -401,14 +412,14 @@ export function CashierDashboard() {
                     </TabsTrigger>
                     <TabsTrigger value="bills">
                       Bill requests
-                      <Badge variant="info">
+                      <Badge variant={"secondary"}>
                         <CashierValue value={cashierBillRequests.length} />
                       </Badge>
                       <CashierActivityBadge group="bill-requests" />
                     </TabsTrigger>
                     <TabsTrigger value="visits">
                       Open visits
-                      <Badge variant="neutral">
+                      <Badge variant={"outline"}>
                         <CashierValue value={cashierUnpaidVisits.length} />
                       </Badge>
                       <CashierActivityBadge group="unpaid-visits" />
@@ -430,23 +441,20 @@ export function CashierDashboard() {
                       onChange={(event) => {
                         setSearch(event.target.value);
                       }}
-                      className="pr-14 pl-11"
-                    />
+                    ></Input>
                     {search && (
                       <Button
-                        variant="ghost"
-                        size="icon-sm"
                         aria-label="Clear bill search"
-                        className="absolute top-0.5 right-1"
                         onClick={() => {
                           setSearch("");
                         }}
+                        variant={"ghost"}
+                        size={"icon"}
                       >
                         <IconX aria-hidden="true" className="size-4" />
                       </Button>
                     )}
                   </div>
-
                   <p role="status" className="text-xs text-muted-foreground">
                     <CashierValue
                       value={
@@ -466,12 +474,12 @@ export function CashierDashboard() {
                       {renderVisitCards()}
                     </div>
                     {filteredBills.length + filteredVisits.length === 0 && (
-                      <div className="rounded-inset bg-muted p-6 text-center">
+                      <div className="rounded-md bg-muted p-6 text-center">
                         <p className="font-semibold">
                           {search ? "No matching tables or visits" : "No tables to review"}
                         </p>
                         {search && (
-                          <Button variant="outline" className="mt-4" onClick={() => setSearch("")}>
+                          <Button onClick={() => setSearch("")} variant={"outline"}>
                             Clear search
                           </Button>
                         )}
@@ -482,9 +490,8 @@ export function CashierDashboard() {
                     <div id="cashier-dashboard-bills" className="grid gap-5 sm:grid-cols-2">
                       {renderBillCards()}
                     </div>
-
                     {!filteredBills.length && (
-                      <div className="rounded-inset bg-muted p-6 text-center">
+                      <div className="rounded-md bg-muted p-6 text-center">
                         <IconSearch
                           aria-hidden="true"
                           className="mx-auto mb-3 size-6 text-muted-foreground"
@@ -504,14 +511,14 @@ export function CashierDashboard() {
                               : "Visits without a bill request will appear here."}
                         </p>
                         {search && (
-                          <Button variant="outline" className="mt-4" onClick={() => setSearch("")}>
+                          <Button onClick={() => setSearch("")} variant={"outline"}>
                             Clear search
                           </Button>
                         )}
                       </div>
                     )}
                     {filteredBills.length > 0 && (
-                      <p className="mt-5 flex items-start gap-2 text-caption text-muted-foreground">
+                      <p className="mt-5 flex items-start gap-2 text-body-small text-muted-foreground">
                         <IconLock aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
                         New food ordering is locked on these visits during settlement.
                       </p>
@@ -524,9 +531,8 @@ export function CashierDashboard() {
                     <div id="cashier-dashboard-unpaid" className="mt-4 grid gap-5 sm:grid-cols-2">
                       {renderVisitCards()}
                     </div>
-
                     {!filteredVisits.length && (
-                      <div className="rounded-inset bg-muted p-6 text-center">
+                      <div className="rounded-md bg-muted p-6 text-center">
                         <IconSearch
                           aria-hidden="true"
                           className="mx-auto mb-3 size-6 text-muted-foreground"
@@ -546,7 +552,7 @@ export function CashierDashboard() {
                               : "Visits without a bill request will appear here."}
                         </p>
                         {search && (
-                          <Button variant="outline" className="mt-4" onClick={() => setSearch("")}>
+                          <Button onClick={() => setSearch("")} variant={"outline"}>
                             Clear search
                           </Button>
                         )}
@@ -561,21 +567,18 @@ export function CashierDashboard() {
         <aside
           aria-label="Counter tokens and collections"
           ref={rightRef}
-          className="min-w-0 space-y-(--space-xl) @min-[64rem]:col-span-1"
+          className="min-w-0 space-y-6 @min-[64rem]:col-span-1"
           style={stickyColumn === "right" ? { position: "sticky", top: 120 } : undefined}
         >
-          <Card
-            className="min-w-0 rounded-card ring-border"
-            style={{ borderRadius: "var(--radius-card)", gap: 0, paddingBlock: 0 }}
-          >
-            <CardContent className="p-5 sm:p-6">
+          <Card>
+            <CardContent>
               <section
                 id="counter-tokens"
                 aria-labelledby="tokens-heading"
                 className="scroll-mt-56 xl:scroll-mt-36"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 id="tokens-heading" className="text-heading font-bold">
+                  <h2 id="tokens-heading" className="text-title-large font-bold">
                     Counter tokens
                   </h2>
                   <CashierActivityBadge group="counter-tokens" interactive />
@@ -628,10 +631,7 @@ export function CashierDashboard() {
                                   {cashierItemLabel(item)}
                                 </span>
                               </span>
-                              <Badge
-                                variant="neutral"
-                                className="shrink-0 bg-muted text-foreground dark:bg-muted dark:text-foreground"
-                              >
+                              <Badge variant={"outline"}>
                                 × <CashierValue value={item.quantity} />
                               </Badge>
                             </li>
@@ -647,11 +647,9 @@ export function CashierDashboard() {
                           </p>
                         </div>
                         <Button
-                          variant="outline"
-                          size="sm"
-                          className="w-full"
                           render={<Link href={`/cashier/counter-tokens?token=${token.id}`} />}
                           onClick={() => acknowledge([token.id])}
+                          variant={"outline"}
                         >
                           Review token
                           <IconArrowRight aria-hidden="true" className="size-4" />
@@ -659,7 +657,7 @@ export function CashierDashboard() {
                       </li>
                     ))}
                 </ul>
-                <p className="mt-3 rounded-inset bg-muted px-3 py-2 text-caption text-muted-foreground">
+                <p className="mt-3 rounded-md bg-muted px-3 py-2 text-body-small text-muted-foreground">
                   Tokens are not kitchen orders until payment is confirmed.
                 </p>
               </section>
@@ -667,12 +665,10 @@ export function CashierDashboard() {
             {cashierCounterTokens.length > 1 && (
               <div className="border-t border-border px-5 py-3 sm:px-6">
                 <Button
-                  variant="link"
-                  size="sm"
-                  className="w-full"
                   aria-controls="cashier-dashboard-tokens"
                   aria-expanded={tokensExpanded}
                   onClick={() => setTokensExpanded((expanded) => !expanded)}
+                  variant={"link"}
                 >
                   {tokensExpanded ? "Hide" : "Show all tokens"}
                   <IconArrowDown
@@ -680,10 +676,7 @@ export function CashierDashboard() {
                     className={tokensExpanded ? "size-4 rotate-180" : "size-4"}
                   />
                   {!tokensExpanded && (
-                    <Badge
-                      variant="warning"
-                      className="bg-muted text-restaurant-warning-ink dark:bg-muted"
-                    >
+                    <Badge variant={"tertiary"}>
                       <CashierValue value={cashierCounterTokens.length - 1} />
                     </Badge>
                   )}
@@ -691,17 +684,14 @@ export function CashierDashboard() {
               </div>
             )}
           </Card>
-          <Card
-            className="min-w-0 rounded-card ring-border"
-            style={{ borderRadius: "var(--radius-card)", gap: 0, paddingBlock: 0 }}
-          >
-            <CardContent className="p-5 sm:p-6">
+          <Card>
+            <CardContent>
               <section
                 id="payment-mix"
                 aria-labelledby="mix-heading"
                 className="scroll-mt-56 xl:scroll-mt-36"
               >
-                <h2 id="mix-heading" className="text-heading font-bold">
+                <h2 id="mix-heading" className="text-title-large font-bold">
                   Today’s payment mix
                 </h2>
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -722,7 +712,6 @@ export function CashierDashboard() {
                         />
                       ),
                     }))}
-                    variant="radial"
                     label="Today's collected payments by method"
                   />
                 </div>
@@ -737,10 +726,13 @@ export function CashierDashboard() {
           </Card>
         </aside>
       </div>
-      <Notice tone="neutral" className="items-center" icon={<IconInfoCircle className="size-4" />}>
-        Payment status stays separate from kitchen status. Verify receipt before recording any
-        payment.
-      </Notice>
+      <NativeM3Alert variant={"default"} role={"status"}>
+        {<IconInfoCircle className="size-4" />}
+        <NativeM3AlertDescription>
+          Payment status stays separate from kitchen status. Verify receipt before recording any
+          payment.
+        </NativeM3AlertDescription>
+      </NativeM3Alert>
 
       <Dialog
         open={selected !== null && session === "active"}
@@ -762,12 +754,10 @@ export function CashierDashboard() {
                   : selected.visit}
               </DialogDescription>
             </DialogHeader>
-            <Notice
-              tone={selected.kind === "bill" ? "warning" : "neutral"}
-              icon={<IconInfoCircle className="size-4" />}
-            >
-              {selected.note}
-            </Notice>
+            <NativeM3Alert variant={"default"} role={"status"}>
+              {<IconInfoCircle className="size-4" />}
+              <NativeM3AlertDescription>{selected.note}</NativeM3AlertDescription>
+            </NativeM3Alert>
             <ul className="divide-y divide-border">
               {selected.items.map((item, index) => (
                 <li
@@ -790,7 +780,7 @@ export function CashierDashboard() {
                   <span className="tabular-nums">{cashierMoney(selected.charges)}</span>
                 </p>
               )}
-              <p className="flex justify-between gap-4 text-heading font-bold">
+              <p className="flex justify-between gap-4 text-title-large font-bold">
                 <span>{selected.kind === "token" ? "Total" : "Balance due"}</span>
                 <span className="tabular-nums">
                   {cashierMoney(
@@ -801,7 +791,7 @@ export function CashierDashboard() {
                 </span>
               </p>
             </div>
-            <p className="text-caption text-muted-foreground">
+            <p className="text-body-small text-muted-foreground">
               Read-only design preview. Use Bill Requests to record a preview payment and close a
               visit.
             </p>
@@ -814,7 +804,9 @@ export function CashierDashboard() {
               >
                 Open visit review
               </Button>
-              <DialogClose render={<Button variant="outline" />}>Back to dashboard</DialogClose>
+              <DialogClose render={<Button variant={"outline"}></Button>}>
+                Back to dashboard
+              </DialogClose>
             </DialogFooter>
           </DialogContent>
         )}
