@@ -31,7 +31,7 @@ export function OwnerVerification() {
       <>
         <AuthHeading
           title="Start with your owner account"
-          description="Create your account before setting up a restaurant. If you already started on another device, sign in to continue."
+          description="Create your account before setting up your food business. If you already started on another device, sign in to continue."
         />
         <Button size="xl" className="w-full" nativeButton={false} render={<Link href="/sign-up" />}>
           Create owner account
@@ -45,7 +45,7 @@ export function OwnerVerification() {
       </span>
       <AuthHeading
         title="Verify your email"
-        description="Your email connects you to your restaurant and helps you recover your account. In the live flow, you’ll open a verification link to continue."
+        description="Your email connects you to your business and helps you recover your account. In the live flow, you’ll open a verification link to continue."
       />
       <p className="mb-6 text-label font-semibold wrap-anywhere">{state.owner.email}</p>
       <AuthActionError message={error} />
@@ -76,7 +76,7 @@ export function OwnerVerification() {
             <div className="mt-4 border-t border-border pt-5">
               <p className="text-heading font-bold">Welcome, {state.owner.name.split(/\s+/)[0]}</p>
               <p className="mt-3 text-sm/6 text-muted-foreground">
-                Your next step is to add your restaurant details. This sample message demonstrates
+                Your next step is to add your business details. This sample message demonstrates
                 where the verified email link would take you.
               </p>
               <Button

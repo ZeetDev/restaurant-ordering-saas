@@ -9,7 +9,13 @@ import { LiveAuthUnavailable } from "@/components/auth/live-auth-forms";
 
 import { LiveWorkspaceLoadError, LiveWorkspaceScreen } from "./live-workspace-screen";
 
-export async function LiveWorkspacePage({ section = "overview" }: { section?: string }) {
+export async function LiveWorkspacePage({
+  section = "overview",
+  allowIncomplete = false,
+}: {
+  section?: string;
+  allowIncomplete?: boolean;
+}) {
   const config = authConfigurationStatus();
   if (!config.configured)
     return (
@@ -24,19 +30,20 @@ export async function LiveWorkspacePage({ section = "overview" }: { section?: st
   } catch {
     return <LiveWorkspaceLoadError />;
   }
-  const allowed = ["overview", "restaurant", "menu", "tables", "team", "preferences"];
+  if (!workspace) redirect("/onboarding");
+  if (
+    workspace.member.role === "owner" &&
+    !workspace.restaurant.setupCompletedAt &&
+    !allowIncomplete
+  )
+    redirect(`/onboarding?step=${workspace.restaurant.onboardingStep}`);
+  if (workspace.member.role === "owner" && ["restaurant", "menu", "tables"].includes(section))
+    redirect(`/onboarding?step=${section}`);
+  const allowed = ["overview", "restaurant", "menu", "tables", "team"];
   if (
     !allowed.includes(section) ||
-    (workspace &&
-      workspace.member.role !== "owner" &&
-      !["overview", "preferences"].includes(section))
+    (workspace && workspace.member.role !== "owner" && section !== "overview")
   )
     redirect("/workspace");
-  return (
-    <LiveWorkspaceScreen
-      workspace={workspace}
-      menuRequestId={crypto.randomUUID()}
-      section={section}
-    />
-  );
+  return <LiveWorkspaceScreen workspace={workspace} section={section} />;
 }

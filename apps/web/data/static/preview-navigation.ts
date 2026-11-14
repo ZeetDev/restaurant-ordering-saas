@@ -10,11 +10,6 @@ export const previewNavigation = [
     description: "Browse the menu, build an order and follow a table visit.",
   },
   {
-    title: "Combined service",
-    href: "/service",
-    description: "Run preparation, table service and payments together as the sample owner.",
-  },
-  {
     title: "Floor staff",
     href: "/floor-staff",
     description: "Manage tables, serve ready food and help guests.",

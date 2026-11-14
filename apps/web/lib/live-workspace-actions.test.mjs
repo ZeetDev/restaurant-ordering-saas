@@ -99,7 +99,7 @@ test("unauthenticated, nonowner and stale saves cannot reach a database mutation
   }
 });
 
-test("menu validation preserves paise and members can change only their own presentation preference", async () => {
+test("menu validation preserves paise and a caller cannot select a workspace view", async () => {
   const app = harness();
   const itemId = crypto.randomUUID();
   assert.equal(
@@ -112,26 +112,7 @@ test("menu validation preserves paise and members can change only their own pres
   );
   assert.equal(app.calls[0].args.p_price_minor, 1999);
   assert.equal(app.calls[0].args.p_item_id, itemId);
-  const floorWorkspace = {
-    ...fixture(),
-    member: { id: crypto.randomUUID(), role: "floor", active: true },
-  };
-  const floor = harness({ workspace: floorWorkspace });
-  assert.equal(
-    (
-      await floor.actions.saveWorkspacePreferenceAction(
-        data({ view: "combined", restaurantId: "forged", userId: "forged" }),
-      )
-    ).ok,
-    true,
-  );
-  assert.equal(floor.calls[0].args.p_restaurant_id, floorWorkspace.restaurant.id);
-  assert.equal(floor.calls[0].args.p_user_id, undefined);
-  assert.equal(
-    (await floor.actions.saveWorkspacePreferenceAction(data({ view: "owner" }))).ok,
-    false,
-  );
-  assert.equal(floor.calls.length, 1);
+  assert.equal(app.actions.saveWorkspacePreferenceAction, undefined);
 });
 
 test("database failures do not become false success or leak SQL detail", async () => {
@@ -158,10 +139,6 @@ test("explicit design previews cannot bootstrap or mutate real workspaces", asyn
   const app = harness({ live: false });
   assert.equal((await app.actions.bootstrapWorkspaceAction()).ok, false);
   assert.equal((await app.actions.completeWorkspaceSetupAction(data({ version: 3 }))).ok, false);
-  assert.equal(
-    (await app.actions.saveWorkspacePreferenceAction(data({ view: "combined" }))).ok,
-    false,
-  );
   assert.deepEqual(app.calls, []);
 });
 

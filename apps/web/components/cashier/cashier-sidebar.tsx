@@ -17,7 +17,7 @@ import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 import type { CSSProperties } from "react";
 
 import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
-import { CombinedWorkspaceLink } from "@/components/service/workspace-preference";
+import { RolePanelLinks } from "@/components/service/role-panel-links";
 
 import {
   cashierHref,
@@ -180,7 +180,7 @@ export function CashierSidebar({
         </Tabs>
       </nav>
 
-      <CombinedWorkspaceLink memberId="nikhil-cashier" onNavigate={onNavigate} />
+      <RolePanelLinks memberId="nikhil-cashier" current="cashier" onNavigate={onNavigate} />
 
       <div className="border-t border-sidebar-border pt-4">
         <Link

@@ -19,7 +19,7 @@ do $$ begin
   if (select count(*) from public.restaurant_menu_items) <> 0 then raise exception 'Sample menu seeded into live workspace'; end if;
   if (select count(*) from public.restaurant_tables) <> 0 then raise exception 'Sample tables seeded into live workspace'; end if;
 end $$;
-select public.save_restaurant_profile(current_setting('test.restaurant_a')::uuid, 0, 'Café A', 'Main', '+91 9876543210', '12 Main Street');
+select public.save_business_profile(current_setting('test.restaurant_a')::uuid, 0, 'IN', 'INR', 'cafe', 'Café A', 'Main', 'Owner A', 'owner-a@example.test', '+91 9876543210', '12 Main Street');
 select public.add_restaurant_menu_item(current_setting('test.restaurant_a')::uuid, 1, 'd0000000-0000-4000-8000-000000000004', 'Coffee', 'Drinks', 1999);
 select public.save_restaurant_tables(current_setting('test.restaurant_a')::uuid, 2, 3, 4);
 select public.complete_restaurant_setup(current_setting('test.restaurant_a')::uuid, 3);
@@ -35,6 +35,23 @@ do $$ begin
     update public.restaurant_members set role = 'manager' where user_id = auth.uid();
     raise exception 'Client could mutate its role';
   exception when insufficient_privilege then null; end;
+end $$;
+
+-- Global setup keeps individual table UUIDs through number swaps and never changes prices.
+do $$ declare v_version integer; v_first uuid; v_second uuid; begin
+  select version into v_version from public.restaurants where id=current_setting('test.restaurant_a')::uuid;
+  select id into v_first from public.restaurant_tables where restaurant_id=current_setting('test.restaurant_a')::uuid and number=1;
+  select id into v_second from public.restaurant_tables where restaurant_id=current_setting('test.restaurant_a')::uuid and number=2;
+  perform public.save_business_table_layout(current_setting('test.restaurant_a')::uuid,v_version,jsonb_build_array(jsonb_build_object('id',v_first,'number',21,'seats',2),jsonb_build_object('id',v_second,'number',7,'seats',6)));
+  if not exists(select 1 from public.restaurant_tables where id=v_first and number=21 and seats=2) or not exists(select 1 from public.restaurant_tables where id=v_second and number=7 and seats=6) then raise exception 'Individual table identities or capacities changed'; end if;
+  select version into v_version from public.restaurants where id=current_setting('test.restaurant_a')::uuid;
+  perform public.save_business_table_layout(current_setting('test.restaurant_a')::uuid,v_version,jsonb_build_array(jsonb_build_object('id',v_first,'number',7,'seats',2),jsonb_build_object('id',v_second,'number',21,'seats',6)));
+  if not exists(select 1 from public.restaurant_tables where id=v_first and number=7) then raise exception 'Table number swap replaced identity'; end if;
+  select version into v_version from public.restaurants where id=current_setting('test.restaurant_a')::uuid;
+  begin
+    perform public.save_business_profile(current_setting('test.restaurant_a')::uuid,v_version,'JP','JPY','cafe','Café A','Main','Owner A','owner-a@example.test','+81 123456789','12 Main Street');
+    raise exception 'Currency changed underneath saved menu prices';
+  exception when invalid_parameter_value then null; end;
 end $$;
 
 select set_config('request.jwt.claim.sub', 'b0000000-0000-4000-8000-000000000002', true);
@@ -53,6 +70,27 @@ do $$ begin
     perform public.save_restaurant_workspace_view(current_setting('test.restaurant_a')::uuid, 'dedicated');
     raise exception 'Cross-tenant preference update';
   exception when insufficient_privilege then null; end;
+end $$;
+
+do $$ declare v_version integer; begin
+  select version into v_version from public.restaurants where id=current_setting('test.restaurant_b')::uuid;
+  perform public.save_business_profile(current_setting('test.restaurant_b')::uuid,v_version,'KW','KWD','street-food','Street Food B','Market Stall','Owner B','owner-b@example.test','+965 12345678','Market Lane');
+  select version into v_version from public.restaurants where id=current_setting('test.restaurant_b')::uuid;
+  perform public.save_business_menu_item(current_setting('test.restaurant_b')::uuid,v_version,'e0000000-0000-4000-8000-000000000005','Tea','Drinks',1234,'{}');
+  if (select price_minor from public.restaurant_menu_items limit 1) <>1234 then raise exception 'Three-digit currency precision lost'; end if;
+  select version into v_version from public.restaurants where id=current_setting('test.restaurant_b')::uuid;
+  begin
+    perform public.add_restaurant_menu_item(current_setting('test.restaurant_b')::uuid,v_version,'e0000000-0000-4000-8000-000000000006','Wrong currency','Drinks',1999);
+    raise exception 'Legacy INR writer accepted global currency';
+  exception when invalid_parameter_value then null; end;
+  begin
+    perform public.save_business_table_layout(current_setting('test.restaurant_a')::uuid,v_version,'[]');
+    raise exception 'Cross-tenant global table update';
+  exception when insufficient_privilege then null; end;
+  perform public.save_business_table_layout(current_setting('test.restaurant_b')::uuid,v_version,'[]');
+  select version into v_version from public.restaurants where id=current_setting('test.restaurant_b')::uuid;
+  perform public.complete_business_onboarding(current_setting('test.restaurant_b')::uuid,v_version);
+  if (select ordering_enabled from public.restaurants) then raise exception 'Global onboarding activated service'; end if;
 end $$;
 
 select set_config('request.jwt.claim.sub', 'c0000000-0000-4000-8000-000000000003', true);

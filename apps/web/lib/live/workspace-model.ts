@@ -1,5 +1,13 @@
 import { z } from "zod";
 
+// @ts-expect-error Native Node tests load TypeScript source directly.
+import * as businessLocales from "../../data/static/business-locales.ts";
+import type { SetupMenuDetails } from "../business-setup";
+// @ts-expect-error Native Node tests load TypeScript source directly.
+import { setupMenuDetailsSchema } from "../business-setup.ts";
+
+const { businessCountries, businessCurrencies, businessTypes } = businessLocales;
+
 export const workspaceVersionSchema = z
   .string()
   .regex(/^\d+$/)
@@ -40,7 +48,6 @@ export const liveTablesInputSchema = z.object({
   count: z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int().min(1).max(100)),
   seats: z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int().min(1).max(30)),
 });
-export const workspaceViewSchema = z.enum(["combined", "dedicated"]);
 
 const roleSchema = z.enum(["owner", "manager", "floor", "kitchen", "cashier"]);
 const responsibilitiesSchema = z.array(z.enum(["kitchen", "floor", "cashier"]));
@@ -51,6 +58,22 @@ export const liveRestaurantRowSchema = z.object({
   outlet: boundedText(80),
   phone: z.string().max(40),
   address: z.string().max(240),
+  country_code: z
+    .string()
+    .refine((value) => businessCountries.some((entry) => entry.value === value))
+    .default("IN"),
+  currency_code: z
+    .string()
+    .refine((value) => businessCurrencies.some((entry) => entry.value === value))
+    .default("INR"),
+  business_type: z
+    .string()
+    .refine((value) => businessTypes.some((entry) => entry.value === value))
+    .default("restaurant"),
+  owner_name: z.string().max(80).default(""),
+  contact_email: z.string().max(120).default(""),
+  onboarding_step: z.enum(["restaurant", "menu", "tables", "review"]).default("restaurant"),
+  setup_draft: z.record(z.string(), z.unknown()).default({}),
   version: z.number().int().nonnegative(),
   setup_completed_at: z.string().nullable(),
   ordering_enabled: z.literal(false),
@@ -63,20 +86,20 @@ export const liveMemberRowSchema = z.object({
   role: roleSchema,
   responsibilities: responsibilitiesSchema,
   active: z.boolean(),
-  workspace_view: workspaceViewSchema,
 });
 export const liveMenuRowSchema = z.object({
   id: z.string().uuid(),
   restaurant_id: z.string().uuid(),
   name: boundedText(80),
   category: boundedText(60),
-  price_minor: z.number().int().min(1).max(10000000),
+  price_minor: z.number().int().min(1).max(1000000000),
+  details: setupMenuDetailsSchema.default(() => setupMenuDetailsSchema.parse({})),
 });
 export const liveTableRowSchema = z.object({
   id: z.string().uuid(),
   restaurant_id: z.string().uuid(),
-  number: z.number().int().min(1).max(100),
-  seats: z.number().int().min(1).max(30),
+  number: z.number().int().min(1).max(9999),
+  seats: z.number().int().min(1).max(100),
 });
 
 export type LiveMember = {
@@ -86,7 +109,6 @@ export type LiveMember = {
   role: z.infer<typeof roleSchema>;
   responsibilities: z.infer<typeof responsibilitiesSchema>;
   active: boolean;
-  workspaceView: z.infer<typeof workspaceViewSchema>;
 };
 export type LiveWorkspace = {
   restaurant: {
@@ -95,12 +117,26 @@ export type LiveWorkspace = {
     outlet: string;
     phone: string;
     address: string;
+    country: string;
+    currency: string;
+    businessType: string;
+    ownerName: string;
+    email: string;
+    onboardingStep: "restaurant" | "menu" | "tables" | "review";
+    setupDraft: Record<string, unknown>;
     version: number;
     setupCompletedAt: string | null;
     orderingEnabled: false;
   };
   member: LiveMember;
-  menu: { id: string; name: string; category: string; price: number; priceMinor: number }[];
+  menu: {
+    id: string;
+    name: string;
+    category: string;
+    price: number;
+    priceMinor: number;
+    details: SetupMenuDetails;
+  }[];
   tables: { id: string; number: number; seats: number }[];
   team: LiveMember[];
 };
@@ -113,7 +149,6 @@ export function liveMemberFromRow(row: z.infer<typeof liveMemberRowSchema>): Liv
     role: row.role,
     responsibilities: row.responsibilities,
     active: row.active,
-    workspaceView: row.workspace_view,
   };
 }
 

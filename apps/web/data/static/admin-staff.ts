@@ -29,7 +29,7 @@ export type AdminStaffDraft = {
   role: AdminStaffRole;
   outlet: string;
   active: boolean;
-  /** Optional additional duties for the browser-local combined service preview. */
+  /** Optional additional duties for access to the separate role panels. */
   responsibilities?: ServiceResponsibility[];
 };
 export type AdminStaffMember = AdminStaffDraft & {

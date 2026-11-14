@@ -53,15 +53,16 @@ Supabase's [SSR confirmation setup](https://supabase.com/docs/guides/getting-sta
 and [email template variables](https://supabase.com/docs/guides/auth/auth-email-templates).
 
 Google and email users reach the same authenticated workspace. Verified users
-explicitly create their restaurant, then save restaurant details, menu prices in
-integer paise, table layout and personal combined/dedicated workspace preference.
+follow a guided business setup: country/currency and owner account, business
+details, advanced menu, individual tables and review. Menu prices are stored in
+integer minor units for the saved currency. Staff use separate role panels.
 Accounts, membership and setup are read from the database; browser-local personas,
 sample passwords and query parameters cannot authorize live work.
 
 ## Remaining service work
 
 - Implement tenant/table/visit-scoped operational records and server commands for
-  the existing customer, Kitchen, Floor, Cashier, Admin and combined workspaces.
+  the existing customer, Kitchen, Floor, Cashier and Admin panels.
   Preserve every state and validation listed in `AGENTS.md` and
   `CUSTOMER_ORDERING_UI.md`, including unavailable items, visits, reconnects,
   immutable pricing, bill locks and visit privacy.
@@ -116,3 +117,14 @@ Primary setup references: [Supabase Google OAuth](https://supabase.com/docs/guid
 [Supabase server-side auth](https://supabase.com/docs/guides/auth/server-side/nextjs),
 [production configuration](https://supabase.com/docs/guides/deployment/going-into-prod),
 and [SMTP configuration](https://supabase.com/docs/guides/auth/auth-smtp).
+
+14 November onboarding update: apply the additive global-business onboarding
+migration after the initial workspace migration before using the new live setup
+commands. The same guided screens serve the isolated preview and authenticated
+setup, using separate persistence adapters. Country/currency selection is explicit;
+menu creation supports descriptions, raster photos, dietary labels, ordering rules
+and option groups; tables have independent numbers and capacities. Team setup is
+available from the workspace after onboarding. Existing preview records migrate
+without replacing staff identities, access links, saved prices or table capacities.
+Fresh browser inspection and real Supabase migration/RLS execution still need to be
+completed; automated model/action tests do not substitute for those checks.

@@ -32,7 +32,6 @@ export function isProtectedAppPath(pathname: string) {
     "/floor-staff",
     "/cashier",
     "/kitchen",
-    "/service",
   ].some((path) => pathname === path || pathname.startsWith(`${path}/`));
 }
 
@@ -43,7 +42,7 @@ export function isPreviewOnlyPath(pathname: string) {
 }
 
 export function isDedicatedPreviewPath(pathname: string) {
-  return ["/admin", "/floor-staff", "/cashier", "/kitchen", "/service"].some(
+  return ["/admin", "/floor-staff", "/cashier", "/kitchen"].some(
     (path) => pathname === path || pathname.startsWith(`${path}/`),
   );
 }

@@ -15,7 +15,6 @@ import {
   schemaFieldErrors,
   workspaceErrorMessage,
   workspaceVersionSchema,
-  workspaceViewSchema,
 } from "./workspace-model";
 
 export type WorkspaceActionResult =
@@ -41,22 +40,26 @@ async function command(
   name: string,
   data: FormData,
   values: Record<string, unknown>,
-  owner = true,
 ): Promise<WorkspaceActionResult> {
   if (!isLiveMode())
     return { ok: false, error: "Real workspace changes are disabled in this design preview." };
   try {
     const workspace = await getLiveWorkspace();
     if (!workspace) return { ok: false, error: "Sign in with a verified account to continue." };
-    if (owner && workspace.member.role !== "owner")
+    if (workspace.member.role !== "owner")
       return { ok: false, error: "The restaurant owner manages this setup." };
+    if (name === "add_restaurant_menu_item" && (workspace.restaurant.currency ?? "INR") !== "INR")
+      return {
+        ok: false,
+        error: "Use your business menu editor to add prices in your saved currency.",
+      };
     const version = workspaceVersionSchema.safeParse(text(data, "version"));
-    if (owner && (!version.success || version.data !== workspace.restaurant.version))
+    if (!version.success || version.data !== workspace.restaurant.version)
       return { ok: false, error: workspaceErrorMessage("40001") };
     const supabase = await createSupabaseServerClient();
     const result = await supabase.rpc(name, {
       p_restaurant_id: workspace.restaurant.id,
-      ...(owner && version.success ? { p_expected_version: version.data } : {}),
+      p_expected_version: version.data,
       ...values,
     });
     if (result.error) return { ok: false, error: workspaceErrorMessage(result.error.code) };
@@ -154,13 +157,4 @@ export async function saveRestaurantTablesAction(data: FormData): Promise<Worksp
 
 export async function completeWorkspaceSetupAction(data: FormData): Promise<WorkspaceActionResult> {
   return command("complete_restaurant_setup", data, {});
-}
-
-export async function saveWorkspacePreferenceAction(
-  data: FormData,
-): Promise<WorkspaceActionResult> {
-  const input = workspaceViewSchema.safeParse(text(data, "view"));
-  if (!input.success)
-    return { ok: false, error: "Choose Combined service or Separate role panels." };
-  return command("save_restaurant_workspace_view", data, { p_view: input.data }, false);
 }

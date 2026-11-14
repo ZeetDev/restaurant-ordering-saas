@@ -13,7 +13,7 @@
     "knip": "knip",
     "typecheck": "turbo typecheck",
     "test:activity": "node scripts/test-preview.mjs apps/web/lib/floor-staff-activity.test.mjs packages/ui/src/lib/activity-store.test.mjs packages/ui/src/lib/activity-view.test.mjs",
-    "test:service-workspace": "node scripts/test-preview.mjs apps/web/lib/service-workspace.test.mjs apps/web/lib/service-integration.test.mjs apps/web/lib/service-navigation.test.mjs apps/web/lib/service-boundary.test.mjs apps/web/lib/service-callbacks.test.mjs apps/web/lib/service-orders.test.mjs",
+    "test:service-workspace": "node scripts/test-preview.mjs apps/web/lib/service-workspace.test.mjs apps/web/lib/service-integration.test.mjs apps/web/lib/service-navigation.test.mjs apps/web/lib/service-boundary.test.mjs apps/web/lib/service-callbacks.test.mjs",
     "test:admin": "node scripts/test-preview.mjs apps/web/lib/admin-menu.test.mjs apps/web/lib/admin-setup.test.mjs apps/web/lib/admin-access.test.mjs apps/web/lib/admin-records.test.mjs apps/web/lib/admin-configuration.test.mjs apps/web/lib/admin-integration.test.mjs apps/web/lib/admin-behavior.test.mjs",
     "test:auth": "node scripts/test-preview.mjs apps/web/lib/auth-preview.test.mjs apps/web/lib/auth-components.test.mjs packages/ui/src/lib/form-validation.test.mjs",
     "test:owner-flow": "node scripts/test-preview.mjs apps/web/lib/owner-onboarding.test.mjs",

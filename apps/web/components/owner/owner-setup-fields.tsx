@@ -27,6 +27,9 @@ export function OwnerField({
     value: props.value,
     maxLength: props.maxLength,
     required: props.required,
+    name: props.name,
+    autoComplete: props.autoComplete,
+    disabled: props.disabled,
     "aria-invalid": !!error,
     "aria-describedby": fieldDescription(id, error, !!hint),
   };

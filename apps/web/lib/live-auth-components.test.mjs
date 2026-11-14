@@ -6,6 +6,8 @@ import { runInNewContext } from "node:vm";
 
 import ts from "typescript";
 
+import { businessCountries } from "../data/static/business-locales.ts";
+
 const require = createRequire(import.meta.url);
 const actionNames = [
   "signInAction",
@@ -18,7 +20,13 @@ const actionNames = [
 
 function renderForm(
   name,
-  { states = {}, pending = [], configured = true, sessionReady = true } = {},
+  {
+    states = {},
+    pending = [],
+    configured = true,
+    sessionReady = true,
+    signupStage = "account",
+  } = {},
 ) {
   const actions = Object.fromEntries(
     actionNames.map((action) => [action, Object.assign(async () => ({}), { marker: action })]),
@@ -41,7 +49,7 @@ function renderForm(
       if (specifier === "react/jsx-runtime") return require(specifier);
       if (specifier === "react")
         return {
-          useState: (initial) => [initial, () => {}],
+          useState: (initial) => [initial === "location" ? signupStage : initial, () => {}],
           useActionState(action, initial) {
             const dispatch = () => {};
             dispatches.set(action.marker, dispatch);
@@ -49,6 +57,7 @@ function renderForm(
           },
         };
       if (specifier === "@/lib/auth/actions") return actions;
+      if (specifier === "@/data/static/business-locales") return { businessCountries };
       if (specifier === "./auth-field")
         return {
           AuthField: "AuthField",
@@ -188,4 +197,16 @@ test("signup verification and reset success screens require a successful server 
       elements(succeeded, (node) => node.type === "Link" && node.props.href === "/sign-in").length,
     );
   }
+});
+
+test("first-time signup collects location before showing owner credentials", () => {
+  const { tree } = renderForm("LiveSignUpForm", { signupStage: "location" });
+  assert.equal(elements(tree, (node) => node.type === "form").length, 1);
+  assert.equal(elements(tree, (node) => ["Input", "PasswordInput"].includes(node.type)).length, 0);
+  assert.equal(elements(tree, (node) => node.type === "SignupLocationFields").length, 1);
+  const button = elements(
+    tree,
+    (node) => node.type === "Button" && node.props.type === "submit",
+  )[0];
+  assert.ok(button);
 });

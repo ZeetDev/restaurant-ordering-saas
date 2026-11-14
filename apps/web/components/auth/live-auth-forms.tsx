@@ -20,6 +20,11 @@ import {
   updatePasswordAction,
 } from "@/lib/auth/actions";
 import type { AuthActionState } from "@/lib/auth/types";
+import { validateBusinessLocale } from "@/lib/business-money";
+
+import { SignupLocationFields } from "@/components/owner/signup-location-fields";
+
+import { businessCountries } from "@/data/static/business-locales";
 
 import { AuthActionError, AuthField, fieldDescription } from "./auth-field";
 import { AuthBackLink, AuthHeading } from "./auth-shell";
@@ -44,7 +49,9 @@ function GoogleButtonForm({
   state,
   pending,
   disabled,
+  locale,
 }: {
+  locale?: { country: string; currency: string };
   action: (data: FormData) => void;
   state: AuthActionState;
   pending: boolean;
@@ -52,6 +59,12 @@ function GoogleButtonForm({
 }) {
   return (
     <form action={action}>
+      {locale && (
+        <>
+          <input type="hidden" name="country" value={locale.country} />
+          <input type="hidden" name="currency" value={locale.currency} />
+        </>
+      )}
       <AuthActionError key={state.submission} message={state.message ?? ""} />
       <Button
         type="submit"
@@ -201,6 +214,11 @@ export function LiveSignInForm({ configured = true, message }: LiveAuthProps) {
 
 export function LiveSignUpForm({ configured = true, message }: LiveAuthProps) {
   const auth = useLiveAuth(signUpAction);
+  const [stage, setStage] = useState<"location" | "account">("location");
+  const [country, setCountry] = useState("");
+  const [currency, setCurrency] = useState("");
+  const [regionErrors, setRegionErrors] = useState<Record<string, string>>({});
+  const [regionSubmission, setRegionSubmission] = useState(0);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -215,7 +233,7 @@ export function LiveSignUpForm({ configured = true, message }: LiveAuthProps) {
         </span>
         <AuthHeading
           title="Check your email"
-          description="Follow the verification link to continue to your restaurant setup."
+          description="Follow the verification link to continue setting up your food business."
         />
         <Notice tone="info" role="status">
           {auth.state.message ||
@@ -234,14 +252,70 @@ export function LiveSignUpForm({ configured = true, message }: LiveAuthProps) {
         </p>
       </>
     );
+  if (stage === "location")
+    return (
+      <>
+        <p className="mb-5 text-caption text-muted-foreground">Location · Owner account</p>
+        <AuthHeading
+          title="Where will you serve?"
+          description="From a neighbourhood café to a street-food stall. Choose your country and the currency you use for your menu."
+        />
+        {!configured && <LiveAuthUnavailable />}
+        <form
+          noValidate
+          className="grid gap-5"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (!configured || busy) return;
+            const next = validateBusinessLocale(country, currency);
+            setRegionErrors(next);
+            setRegionSubmission((value) => value + 1);
+            if (!Object.keys(next).length) {
+              setStage("account");
+              requestAnimationFrame(() => document.getElementById("live-sign-up-name")?.focus());
+            }
+          }}
+        >
+          <FormValidationSummary
+            errors={regionErrors}
+            prefix="live-sign-up"
+            submission={regionSubmission}
+          />
+          <SignupLocationFields
+            prefix="live-sign-up"
+            country={country}
+            currency={currency}
+            errors={regionErrors}
+            disabled={!configured || busy}
+            onChange={(field, value) => {
+              if (field === "country") setCountry(value);
+              else setCurrency(value);
+              setRegionErrors({});
+            }}
+          />
+          <Button type="submit" size="xl" disabled={!configured || busy}>
+            Continue to owner account
+            <IconArrowRight aria-hidden="true" />
+          </Button>
+        </form>
+        <p className="mt-6 text-body text-muted-foreground">
+          Already have an account?{" "}
+          <Link href="/sign-in" className={authLinkClass}>
+            Sign in
+          </Link>
+        </p>
+      </>
+    );
   return (
     <>
+      <p className="mb-5 text-caption text-muted-foreground">Location complete · Owner account</p>
       <AuthHeading
         title="Create your owner account"
-        description="Start with your account, then add your restaurant, menu and tables."
+        description="Your account comes first. Next, add your business details, build a menu and set up your tables."
       />
       {!configured && <LiveAuthUnavailable />}
       <GoogleButtonForm
+        locale={{ country, currency }}
         action={auth.googleSubmit}
         state={auth.googleState}
         pending={auth.googlePending}
@@ -255,7 +329,28 @@ export function LiveSignUpForm({ configured = true, message }: LiveAuthProps) {
           prefix="live-sign-up"
           submission={auth.state.submission ?? 0}
         />
-        <AuthField id="live-sign-up-name" label="Your full name" error={errors.name}>
+        <details
+          className="rounded-card border border-border p-4"
+          open={!!errors.country || !!errors.currency || undefined}
+        >
+          <summary className="min-h-11 cursor-pointer content-center text-label font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            {businessCountries.find((option) => option.value === country)?.label} · {currency} ·
+            Change location
+          </summary>
+          <div className="mt-4 grid gap-5">
+            <SignupLocationFields
+              prefix="live-sign-up"
+              country={country}
+              currency={currency}
+              errors={errors}
+              disabled={!configured || busy}
+              onChange={(field, value) =>
+                field === "country" ? setCountry(value) : setCurrency(value)
+              }
+            />
+          </div>
+        </details>
+        <AuthField id="live-sign-up-name" label="Owner full name" error={errors.name}>
           <Input
             id="live-sign-up-name"
             name="name"

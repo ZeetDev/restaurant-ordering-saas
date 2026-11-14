@@ -1,25 +1,31 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 
 import { IconKey, IconUsers } from "@tabler/icons-react";
 import { ActivityRecord, useActivity, useActivityOpened } from "@workspace/ui/components/activity";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
+import { FormValidationSummary } from "@workspace/ui/components/form-validation-summary";
 import { Notice } from "@workspace/ui/components/notice";
 import { Surface } from "@workspace/ui/components/surface";
 
+import { validateStaffDraft } from "@/lib/admin-access";
 import { authLinkPath, inspectAuthLink } from "@/lib/auth-preview";
 import type { OwnerSetupState } from "@/lib/owner-onboarding";
 import { ownerSetup } from "@/lib/owner-setup-store";
 
 import { AdminActivityBadge } from "@/components/admin/admin-activity";
 import { AdminConfirm } from "@/components/admin/admin-confirm";
+import { AdminStaffResponsibilities } from "@/components/admin/admin-staff-responsibilities";
+import { AdminSelect } from "@/components/admin/admin-ui";
 import { AuthActionError } from "@/components/auth/auth-field";
 import { AuthLinkTools } from "@/components/auth/auth-link-tools";
 
+import type { AdminStaffDraft } from "@/data/static/admin-staff";
 import { adminStaffRoles } from "@/data/static/admin-staff";
+
+import { OwnerField } from "./owner-setup-fields";
 
 export function OwnerTeamAccess({ state }: { state: OwnerSetupState }) {
   const { acknowledge } = useActivity();
@@ -30,6 +36,18 @@ export function OwnerTeamAccess({ state }: { state: OwnerSetupState }) {
     `owner-team:${state.id}`,
   );
   const [error, setError] = useState("");
+  const [adding, setAdding] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string | undefined>>({});
+  const [submission, setSubmission] = useState(0);
+  function changeStaff(patch: Partial<AdminStaffDraft>) {
+    try {
+      ownerSetup.dispatch({ type: "staffDraft", patch }, state.revision);
+      setErrors({});
+      setError("");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "We couldn’t keep that change. Try again.");
+    }
+  }
   const [feedback, setFeedback] = useState("");
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
@@ -54,7 +72,7 @@ export function OwnerTeamAccess({ state }: { state: OwnerSetupState }) {
             by this UI preview.
           </p>
         </div>
-        <Button nativeButton={false} render={<Link href="/onboarding?step=team" />}>
+        <Button onClick={() => setAdding(true)}>
           <IconUsers aria-hidden="true" />
           Add team member
         </Button>
@@ -66,6 +84,74 @@ export function OwnerTeamAccess({ state }: { state: OwnerSetupState }) {
         <Notice tone="success" role="status" className="mb-6">
           {feedback}
         </Notice>
+      )}
+      {adding && (
+        <form
+          noValidate
+          className="mb-8 grid gap-5 rounded-card border border-border bg-card p-5 sm:p-6"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const next = validateStaffDraft(state.staffDraft, state.staff);
+            setErrors(next);
+            setSubmission((value) => value + 1);
+            if (Object.values(next).some(Boolean)) return;
+            try {
+              ownerSetup.dispatch({ type: "staffAdd", id: crypto.randomUUID() }, state.revision);
+              setAdding(false);
+              setFeedback("Team member saved. Generate a personal setup link when you’re ready.");
+            } catch (cause) {
+              setError(
+                cause instanceof Error
+                  ? cause.message
+                  : "We couldn’t add this person. Your draft is still here.",
+              );
+            }
+          }}
+        >
+          <h3 className="text-heading font-bold">Add a team member</h3>
+          <FormValidationSummary errors={errors} prefix="owner-team" submission={submission} />
+          <OwnerField
+            id="owner-team-name"
+            label="Full name"
+            value={state.staffDraft.name}
+            maxLength={80}
+            required
+            error={errors.name}
+            onChange={(event) => changeStaff({ name: event.target.value })}
+          />
+          <OwnerField
+            id="owner-team-contact"
+            label="Email or phone"
+            value={state.staffDraft.contact}
+            maxLength={120}
+            required
+            error={errors.contact}
+            onChange={(event) => changeStaff({ contact: event.target.value })}
+          />
+          <AdminSelect
+            id="owner-team-role"
+            label="Primary role"
+            value={state.staffDraft.role}
+            options={adminStaffRoles
+              .filter((role) => role.value !== "owner")
+              .map((role) => ({ value: role.value, label: role.label }))}
+            onChange={(role) =>
+              changeStaff({ role: role as AdminStaffDraft["role"], responsibilities: undefined })
+            }
+          />
+          <AdminStaffResponsibilities
+            id="owner-team-responsibilities"
+            draft={state.staffDraft}
+            error={errors.responsibilities}
+            onChange={(responsibilities) => changeStaff({ responsibilities })}
+          />
+          <div className="flex flex-wrap gap-3">
+            <Button type="submit">Save team member</Button>
+            <Button type="button" variant="ghost" onClick={() => setAdding(false)}>
+              Keep draft for later
+            </Button>
+          </div>
+        </form>
       )}
       <ul className="grid gap-5">
         {state.staff.map((member) => {

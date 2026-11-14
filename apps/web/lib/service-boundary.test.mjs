@@ -6,7 +6,7 @@ import { runInNewContext } from "node:vm";
 
 import ts from "typescript";
 
-import { serviceAccess } from "./service-workspace.ts";
+import { serviceAccess, serviceWorkspaceDestination } from "./service-workspace.ts";
 
 const require = createRequire(import.meta.url);
 const people = [
@@ -50,7 +50,7 @@ function boundary(query, responsibility, ready = true, staff = people) {
       useRestaurantPreview: () => ({ staff }),
       useRestaurantPreviewReady: () => ready,
     },
-    "@/lib/service-workspace": { serviceAccess },
+    "@/lib/service-workspace": { serviceAccess, serviceWorkspaceDestination },
   });
   const suspense = component.DedicatedWorkspaceBoundary({
     responsibility,

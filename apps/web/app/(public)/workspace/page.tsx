@@ -10,11 +10,16 @@ export const metadata: Metadata = {
 export default async function WorkspacePage({
   searchParams,
 }: {
-  searchParams: Promise<{ section?: string | string[] }>;
+  searchParams: Promise<{ section?: string | string[]; setup?: string | string[] }>;
 }) {
   if (!previewMode) {
-    const { section } = await searchParams;
-    return <LiveWorkspacePage section={typeof section === "string" ? section : "overview"} />;
+    const { section, setup } = await searchParams;
+    return (
+      <LiveWorkspacePage
+        section={typeof section === "string" ? section : "overview"}
+        allowIncomplete={setup === "saved"}
+      />
+    );
   }
   return <OwnerWorkspace />;
 }

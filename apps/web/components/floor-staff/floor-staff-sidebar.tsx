@@ -17,7 +17,7 @@ import type { CSSProperties } from "react";
 
 import { useFloorStaffPreview } from "@/components/floor-staff/floor-staff-preview-provider";
 import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
-import { CombinedWorkspaceLink } from "@/components/service/workspace-preference";
+import { RolePanelLinks } from "@/components/service/role-panel-links";
 
 import { floorStaffHeaderPreview, floorStaffNavigation } from "@/data/static/floor-staff";
 
@@ -183,7 +183,7 @@ export function FloorStaffSidebar({
         </Tabs>
       </nav>
 
-      <CombinedWorkspaceLink memberId="riya-floor" onNavigate={onNavigate} />
+      <RolePanelLinks memberId="riya-floor" current="floor" onNavigate={onNavigate} />
 
       <div className="flex items-center gap-3 border-t border-sidebar-border px-1 pt-4">
         <span

@@ -62,7 +62,7 @@ export function AdminRoleGuide({
           </li>
         ))}
       </ul>
-      <h3 className="mt-6 text-label font-semibold">Combined service access</h3>
+      <h3 className="mt-6 text-label font-semibold">Role panel access</h3>
       <ul className="mt-3 grid gap-3">
         {staffServiceResponsibilities
           .filter((duty) => duties.includes(duty.value))

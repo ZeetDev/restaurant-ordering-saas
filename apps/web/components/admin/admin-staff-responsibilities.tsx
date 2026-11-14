@@ -31,8 +31,8 @@ export function AdminStaffResponsibilities({
     >
       <legend className="text-heading font-bold">Service responsibilities</legend>
       <p id={`${id}-help`} className="mt-2 text-body text-muted-foreground">
-        Choose the work this person handles in the combined Service workspace. Their primary role
-        stays included. Changing the primary role restores its default duties.
+        Choose the role panels this person can access. Their primary role stays included. Changing
+        the primary role restores its default duties.
       </p>
       <div className="mt-3 divide-y divide-border">
         {staffServiceResponsibilities.map((duty) => {

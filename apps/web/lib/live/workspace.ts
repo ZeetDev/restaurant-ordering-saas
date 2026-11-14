@@ -1,5 +1,6 @@
 import "server-only";
 
+import { currencyDigits } from "@/lib/business-money";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 import {
@@ -28,7 +29,7 @@ export async function getLiveWorkspace(): Promise<LiveWorkspace | null> {
   if (authError || !user || !user.email_confirmed_at) return null;
   const memberResult = await supabase
     .from("restaurant_members")
-    .select("restaurant_id,user_id,name,email,role,responsibilities,active,workspace_view")
+    .select("restaurant_id,user_id,name,email,role,responsibilities,active")
     .eq("user_id", user.id)
     .eq("active", true)
     .maybeSingle();
@@ -41,13 +42,13 @@ export async function getLiveWorkspace(): Promise<LiveWorkspace | null> {
     supabase
       .from("restaurants")
       .select(
-        "id,owner_user_id,name,outlet,phone,address,version,setup_completed_at,ordering_enabled",
+        "id,owner_user_id,name,outlet,phone,address,country_code,currency_code,business_type,owner_name,contact_email,onboarding_step,setup_draft,version,setup_completed_at,ordering_enabled",
       )
       .eq("id", restaurantId)
       .single(),
     supabase
       .from("restaurant_menu_items")
-      .select("id,restaurant_id,name,category,price_minor")
+      .select("id,restaurant_id,name,category,price_minor,details")
       .eq("restaurant_id", restaurantId)
       .order("created_at")
       .order("id"),
@@ -58,7 +59,7 @@ export async function getLiveWorkspace(): Promise<LiveWorkspace | null> {
       .order("number"),
     supabase
       .from("restaurant_members")
-      .select("restaurant_id,user_id,name,email,role,responsibilities,active,workspace_view")
+      .select("restaurant_id,user_id,name,email,role,responsibilities,active")
       .eq("restaurant_id", restaurantId)
       .order("created_at"),
   ]);
@@ -82,6 +83,13 @@ export async function getLiveWorkspace(): Promise<LiveWorkspace | null> {
       outlet: restaurant.data.outlet,
       phone: restaurant.data.phone,
       address: restaurant.data.address,
+      country: restaurant.data.country_code,
+      currency: restaurant.data.currency_code,
+      businessType: restaurant.data.business_type,
+      ownerName: restaurant.data.owner_name,
+      email: restaurant.data.contact_email,
+      onboardingStep: restaurant.data.onboarding_step,
+      setupDraft: restaurant.data.setup_draft,
       version: restaurant.data.version,
       setupCompletedAt: restaurant.data.setup_completed_at,
       orderingEnabled: restaurant.data.ordering_enabled,
@@ -91,8 +99,9 @@ export async function getLiveWorkspace(): Promise<LiveWorkspace | null> {
       id: row.id,
       name: row.name,
       category: row.category,
-      price: row.price_minor / 100,
+      price: row.price_minor / 10 ** currencyDigits(restaurant.data.currency_code),
       priceMinor: row.price_minor,
+      details: row.details,
     })),
     tables: tables.data.map((row) => ({ id: row.id, number: row.number, seats: row.seats })),
     team: team.data.map(liveMemberFromRow),

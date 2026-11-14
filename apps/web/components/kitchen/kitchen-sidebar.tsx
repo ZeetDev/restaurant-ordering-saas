@@ -15,7 +15,7 @@ import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 import type { CSSProperties } from "react";
 
 import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
-import { CombinedWorkspaceLink } from "@/components/service/workspace-preference";
+import { RolePanelLinks } from "@/components/service/role-panel-links";
 
 import { getKitchenPage, kitchenNavigation, kitchenStationPreview } from "@/data/static/kitchen";
 
@@ -144,7 +144,7 @@ export function KitchenSidebar({
         </Tabs>
       </nav>
 
-      <CombinedWorkspaceLink memberId="kiran-kitchen" onNavigate={onNavigate} />
+      <RolePanelLinks memberId="kiran-kitchen" current="kitchen" onNavigate={onNavigate} />
 
       <div className="space-y-3 border-t border-sidebar-border pt-4">
         <Link

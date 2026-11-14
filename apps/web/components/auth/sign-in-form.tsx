@@ -14,8 +14,7 @@ import { PasswordInput } from "@workspace/ui/components/password-input";
 import { authEntryRoutes, previewSignIn, validateSignIn } from "@/lib/auth-preview";
 import { ownerContactMatches, ownerDestination } from "@/lib/owner-onboarding";
 import { ownerSetup } from "@/lib/owner-setup-store";
-import { serviceWorkspaceDestination, serviceWorkspaceScope } from "@/lib/service-workspace";
-import { connectServiceWorkspace } from "@/lib/service-workspace-store";
+import { serviceWorkspaceDestination } from "@/lib/service-workspace";
 import { useOwnerSetup } from "@/lib/use-owner-setup";
 import { useRestaurantPreview, useRestaurantPreviewReady } from "@/lib/use-restaurant-preview";
 
@@ -94,19 +93,7 @@ export function SignInForm({ scenario = "" }: { scenario?: string }) {
               );
             } else if (demoMode) {
               const member = previewSignIn(state.staff, contact, password);
-              const preference = connectServiceWorkspace(
-                serviceWorkspaceScope({
-                  environment: "preview",
-                  restaurantId: "spice-garden",
-                  userId: member.id,
-                  role: member.role,
-                  outletId: member.outlet,
-                }),
-                "dedicated",
-              ).getSnapshot();
-              startTransition(() =>
-                router.push(serviceWorkspaceDestination(member, preference.view)),
-              );
+              startTransition(() => router.push(serviceWorkspaceDestination(member)));
             } else
               throw new Error(
                 "We couldn’t sign you in with those details. Check your email or phone and password, or create an owner account to get started.",

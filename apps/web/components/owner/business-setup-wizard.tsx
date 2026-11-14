@@ -1,0 +1,716 @@
+"use client";
+
+import { useRef, useState } from "react";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+
+import {
+  IconArrowLeft,
+  IconArrowRight,
+  IconCheck,
+  IconPencil,
+  IconTrash,
+} from "@tabler/icons-react";
+import { Badge } from "@workspace/ui/components/badge";
+import { Button } from "@workspace/ui/components/button";
+import { FormValidationSummary } from "@workspace/ui/components/form-validation-summary";
+import { Notice } from "@workspace/ui/components/notice";
+
+import {
+  businessMenuDraftSchema,
+  type BusinessMenuItem,
+  type BusinessSetupCommand,
+  type BusinessSetupSnapshot,
+  validateBusinessMenu,
+  validateBusinessProfile,
+  validateBusinessTables,
+} from "@/lib/business-setup";
+
+import { AdminConfirm } from "@/components/admin/admin-confirm";
+import { ProductBrand } from "@/components/public/product-brand";
+
+import { businessCountries, businessTypes } from "@/data/static/business-locales";
+import { businessSetupSteps, emptyBusinessMenuDraft } from "@/data/static/business-setup";
+
+import { BusinessMenuEditor } from "./business-menu-editor";
+import { BusinessMoneyValue } from "./business-money-value";
+import { BusinessProfileFields } from "./business-profile-fields";
+import { BusinessTableEditor } from "./business-table-editor";
+import { SetupValue } from "./owner-setup-fields";
+
+type Props = {
+  initial: BusinessSetupSnapshot;
+  requestedStep: string;
+  preview: boolean;
+  storageIssue?: string;
+  run: (command: BusinessSetupCommand, version: number) => Promise<BusinessSetupSnapshot>;
+  reload: () => Promise<BusinessSetupSnapshot>;
+};
+function emptyMenu() {
+  return businessMenuDraftSchema.parse(emptyBusinessMenuDraft);
+}
+
+export function BusinessSetupWizard({
+  initial,
+  requestedStep,
+  preview,
+  run,
+  reload,
+  storageIssue,
+}: Props) {
+  const router = useRouter();
+  const [saved, setSaved] = useState(initial);
+  const [profile, setProfile] = useState(initial.draft.profile ?? initial.profile);
+  const [menuDraft, setMenuDraft] = useState(initial.draft.menuDraft ?? emptyMenu());
+  const [rows, setRows] = useState(
+    initial.draft.tableRows ??
+      initial.tables.map((row) => ({
+        ...row,
+        number: String(row.number),
+        seats: String(row.seats),
+      })),
+  );
+  const [step, setStep] = useState<BusinessSetupSnapshot["step"]>(() =>
+    Object.keys(validateBusinessProfile(initial.profile)).length ||
+    (initial.draft.profile &&
+      JSON.stringify(initial.draft.profile) !== JSON.stringify(initial.profile))
+      ? "restaurant"
+      : (businessSetupSteps.find((entry) => entry.id === requestedStep)?.id ?? initial.step),
+  );
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submission, setSubmission] = useState(0);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const locked = useRef(false);
+  const [imageBusy, setImageBusy] = useState(false);
+  const [editing, setEditing] = useState<string | null>(initial.draft.menuEditingId ?? null);
+  const [remove, setRemove] = useState<BusinessMenuItem | null>(null);
+  const [reloadOpen, setReloadOpen] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const section = businessSetupSteps.find((entry) => entry.id === step)!;
+  const index = businessSetupSteps.findIndex((entry) => entry.id === step);
+  const disabled = busy || imageBusy;
+  const draft = () => ({ profile, menuDraft, menuEditingId: editing, tableRows: rows });
+  function validate(next: Record<string, string>) {
+    setErrors(next);
+    setSubmission((value) => value + 1);
+    return !Object.keys(next).length;
+  }
+  function showStep(next: BusinessSetupSnapshot["step"]) {
+    setStep(next);
+    setErrors({});
+    setError("");
+    setMessage("");
+    router.replace(`/onboarding?step=${next}`, { scroll: false });
+    requestAnimationFrame(() => {
+      heading.current?.focus();
+      heading.current?.scrollIntoView({ block: "start", behavior: "instant" });
+    });
+  }
+  async function execute(command: BusinessSetupCommand): Promise<BusinessSetupSnapshot | null> {
+    if (locked.current || imageBusy) return null;
+    locked.current = true;
+    setBusy(true);
+    setError("");
+    setMessage("");
+    try {
+      const next = await run(command, saved.version);
+      setSaved(next);
+      return next;
+    } catch (cause) {
+      const failure = cause as { message?: string; fieldErrors?: Record<string, string> };
+      setError(
+        failure.message ||
+          "We couldn’t save. Your details are still here. Reconnect and try again.",
+      );
+      if (failure.fieldErrors) validate(failure.fieldErrors);
+      return null;
+    } finally {
+      locked.current = false;
+      setBusy(false);
+    }
+  }
+  async function navigate(next: BusinessSetupSnapshot["step"]) {
+    if (disabled) return;
+    if (step === "restaurant" && next !== "restaurant") {
+      if (!validate(validateBusinessProfile(profile))) return;
+      const result = await execute({ type: "profile", profile });
+      if (!result) return;
+      setProfile(result.profile);
+    } else if (step === "tables" && next === "review") {
+      if (!validate(validateBusinessTables(rows))) return;
+      if (!(await execute({ type: "tables", rows }))) return;
+    } else {
+      const result = await execute({ type: "progress", step: next, draft: draft() });
+      if (!result) return;
+    }
+    showStep(next);
+  }
+  async function saveExit() {
+    if (await execute({ type: "progress", step, draft: draft() }))
+      router.push("/workspace?setup=saved");
+  }
+  async function saveItem() {
+    if (!validate(validateBusinessMenu(menuDraft, profile.currency))) return;
+    const result = await execute({
+      type: "menuSave",
+      id: editing ?? crypto.randomUUID(),
+      draft: menuDraft,
+    });
+    if (result) {
+      setEditing(null);
+      setMenuDraft({ ...emptyMenu(), category: menuDraft.category });
+      setErrors({});
+      setMessage(
+        `Menu item saved. ${result.menu.length} ${result.menu.length === 1 ? "item" : "items"} in your menu.`,
+      );
+    }
+  }
+  function editItem(item: BusinessMenuItem) {
+    setEditing(item.id);
+    setMenuDraft({
+      name: item.name,
+      category: item.category,
+      price: String(item.price),
+      details: structuredClone(item.details),
+    });
+    setErrors({});
+    setError("");
+    requestAnimationFrame(() => document.getElementById("setup-name")?.focus());
+  }
+  const footer = (
+    <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6">
+      <Button
+        type="button"
+        variant="ghost"
+        disabled={disabled}
+        onClick={() => void navigate(businessSetupSteps[Math.max(0, index - 1)]!.id)}
+        className={index === 0 ? "invisible" : ""}
+      >
+        <IconArrowLeft aria-hidden="true" />
+        Back
+      </Button>
+      <div className="flex flex-wrap gap-3">
+        {step === "menu" && (
+          <>
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={disabled}
+              onClick={() => void navigate("tables")}
+            >
+              Set up later
+            </Button>
+            <Button
+              type="button"
+              disabled={disabled}
+              onClick={() => {
+                if (menuDraft.name.trim() || menuDraft.price.trim() || editing) {
+                  setError(
+                    "Save the item you’re editing before continuing, or choose Set up later to keep it as a draft.",
+                  );
+                  return;
+                }
+                void navigate("tables");
+              }}
+            >
+              Continue to tables
+              <IconArrowRight aria-hidden="true" />
+            </Button>
+          </>
+        )}
+        {step === "tables" && (
+          <Button
+            type="button"
+            disabled={disabled}
+            isLoading={busy}
+            loadingText="Saving tables"
+            onClick={async () => {
+              if (!validate(validateBusinessTables(rows))) return;
+              if (await execute({ type: "tables", rows })) showStep("review");
+            }}
+          >
+            {rows.length ? "Save tables & review" : "Continue without tables"}
+            <IconArrowRight aria-hidden="true" />
+          </Button>
+        )}
+        {step === "restaurant" && (
+          <Button
+            type="submit"
+            form="business-profile-form"
+            disabled={disabled}
+            isLoading={busy}
+            loadingText="Saving details"
+          >
+            Save & build your menu
+            <IconArrowRight aria-hidden="true" />
+          </Button>
+        )}
+        {step === "review" && (
+          <Button
+            type="button"
+            size="lg"
+            disabled={disabled}
+            isLoading={busy}
+            loadingText="Opening workspace"
+            onClick={async () => {
+              if (await execute({ type: "complete" })) router.push("/workspace");
+            }}
+          >
+            Open my workspace
+            <IconArrowRight aria-hidden="true" />
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+  return (
+    <div className="min-h-dvh bg-background">
+      <a
+        href="#setup-content"
+        className="sr-only fixed top-3 left-3 z-50 rounded-control bg-primary px-5 py-3 text-primary-foreground focus:not-sr-only"
+      >
+        Skip to setup
+      </a>
+      <header className="border-b border-border bg-card">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 p-5 sm:px-8">
+          <ProductBrand />
+          <div className="flex items-center gap-3">
+            {preview && <Badge variant="neutral">Design preview</Badge>}
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={disabled}
+              onClick={() => void saveExit()}
+              isLoading={busy}
+              loadingText="Saving"
+            >
+              Save & exit
+            </Button>
+          </div>
+        </div>
+      </header>
+      <div className="mx-auto grid max-w-7xl gap-8 px-5 py-6 sm:px-8 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-12 lg:py-10">
+        <aside className="min-w-0">
+          <nav aria-label="Account and business setup">
+            <ol className="flex gap-2 overflow-x-auto pb-3 lg:grid lg:gap-2">
+              <li className="flex min-h-12 shrink-0 items-center gap-3 px-4 text-label text-muted-foreground">
+                <span className="flex size-7 items-center justify-center rounded-full bg-secondary text-primary">
+                  <IconCheck aria-hidden="true" className="size-4" />
+                </span>
+                Account<span className="sr-only">complete</span>
+              </li>
+              {businessSetupSteps.map((entry, i) => (
+                <li key={entry.id} className="shrink-0">
+                  <button
+                    type="button"
+                    disabled={disabled}
+                    aria-current={entry.id === step ? "step" : undefined}
+                    onClick={() => void navigate(entry.id)}
+                    className={`flex min-h-12 w-full items-center gap-3 rounded-control px-4 py-3 text-label outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60 ${entry.id === step ? "bg-secondary font-bold text-foreground" : "text-muted-foreground hover:bg-muted"}`}
+                  >
+                    <span
+                      className={`flex size-7 shrink-0 items-center justify-center rounded-full text-caption ${entry.id === step ? "bg-primary text-primary-foreground" : "border border-border"}`}
+                    >
+                      {i + 2}
+                    </span>
+                    {entry.label}
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </nav>
+          <div className="mt-8 hidden border-t border-border pt-6 lg:block">
+            <p className="text-label font-semibold wrap-anywhere">
+              {profile.name || "Your food business"}
+            </p>
+            <p className="mt-2 text-caption text-muted-foreground">
+              A few useful steps. Your menu and team can grow with you.
+            </p>
+            <p className="mt-4 text-caption text-muted-foreground">
+              {preview ? "Saved in this browser." : "Saved to your business account."}
+            </p>
+          </div>
+        </aside>
+        <main id="setup-content" className="min-w-0 pb-[env(safe-area-inset-bottom)]">
+          <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
+            <div className="max-w-2xl">
+              <h1
+                ref={heading}
+                tabIndex={-1}
+                className="scroll-mt-6 text-display font-bold tracking-tight text-balance outline-none"
+              >
+                {section.title}
+              </h1>
+              <p className="mt-3 text-body text-muted-foreground">{section.description}</p>
+            </div>
+            <span className="text-caption text-muted-foreground">
+              Step <SetupValue value={index + 2} /> of 5
+            </span>
+          </div>
+          {storageIssue && (
+            <Notice tone="warning" className="mb-6">
+              {storageIssue}
+            </Notice>
+          )}
+          {error && (
+            <Notice tone="error" role="alert" className="mb-6">
+              {error}
+              <Button
+                type="button"
+                className="mt-3"
+                variant="outline"
+                disabled={disabled}
+                onClick={() => setReloadOpen(true)}
+              >
+                Review latest saved setup
+              </Button>
+            </Notice>
+          )}
+          <FormValidationSummary errors={errors} prefix="setup" submission={submission} />
+          {message && (
+            <p
+              role="status"
+              className="mb-5 flex items-center gap-2 text-body text-restaurant-success-ink"
+            >
+              <IconCheck aria-hidden="true" className="size-5" />
+              {message}
+            </p>
+          )}
+          {step === "restaurant" && (
+            <form
+              id="business-profile-form"
+              noValidate
+              onSubmit={async (event) => {
+                event.preventDefault();
+                await navigate("menu");
+              }}
+            >
+              <fieldset disabled={disabled} className="min-w-0">
+                <BusinessProfileFields
+                  value={profile}
+                  onChange={(next) => {
+                    setProfile(next);
+                    setErrors({});
+                  }}
+                  errors={errors}
+                  currencyLocked={saved.menu.length > 0}
+                />
+              </fieldset>
+            </form>
+          )}
+          {step === "menu" && (
+            <div className="grid min-w-0 items-start gap-8 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+              <BusinessMenuEditor
+                draft={menuDraft}
+                onChange={(next) => {
+                  setMenuDraft(next);
+                  setErrors({});
+                }}
+                currency={profile.currency}
+                errors={errors}
+                disabled={disabled}
+                editing={!!editing}
+                onCancel={() => {
+                  setEditing(null);
+                  setMenuDraft(emptyMenu());
+                  setErrors({});
+                }}
+                onSave={() => void saveItem()}
+                onBusyChange={setImageBusy}
+                categories={[...new Set(saved.menu.map((item) => item.category))]}
+              />
+              <section
+                className="min-w-0 rounded-card border border-border bg-card p-5 sm:p-6"
+                aria-labelledby="saved-menu-title"
+              >
+                <h2 id="saved-menu-title" className="text-heading font-bold">
+                  Your menu{" "}
+                  <span className="ml-2 text-muted-foreground">
+                    <SetupValue value={saved.menu.length} />
+                  </span>
+                </h2>
+                {!saved.menu.length ? (
+                  <p className="mt-4 text-body text-muted-foreground">
+                    Your first item will appear here. Start with a bestseller or an everyday
+                    favourite.
+                  </p>
+                ) : (
+                  <ul className="mt-4 divide-y divide-border">
+                    {saved.menu.map((item) => (
+                      <li key={item.id} className="min-w-0 py-5 first:pt-0">
+                        <div className="flex items-start gap-3">
+                          {item.details.image && (
+                            <Image
+                              src={item.details.image}
+                              alt={item.name}
+                              width={64}
+                              height={64}
+                              unoptimized={item.details.image.startsWith("data:")}
+                              className="size-16 rounded-inset object-cover"
+                            />
+                          )}
+                          <div className="min-w-0 flex-1">
+                            <h3 className="text-label font-bold wrap-anywhere">{item.name}</h3>
+                            <p className="mt-1 text-caption wrap-anywhere text-muted-foreground">
+                              {item.category}
+                            </p>
+                            <p className="mt-2 text-body font-semibold">
+                              <BusinessMoneyValue
+                                amount={item.price}
+                                currency={saved.profile.currency}
+                              />
+                            </p>
+                          </div>
+                        </div>
+                        {item.details.optionGroups.length > 0 && (
+                          <p className="mt-3 text-caption text-muted-foreground">
+                            <SetupValue value={item.details.optionGroups.length} /> option groups
+                          </p>
+                        )}
+                        <div className="mt-3 flex flex-wrap items-center gap-2">
+                          <Badge
+                            variant={
+                              !item.details.visible
+                                ? "neutral"
+                                : item.details.available
+                                  ? "success"
+                                  : "warning"
+                            }
+                          >
+                            {!item.details.visible
+                              ? "Hidden"
+                              : item.details.available
+                                ? "Available"
+                                : "Sold out"}
+                          </Badge>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            disabled={disabled}
+                            onClick={() => editItem(item)}
+                            aria-label={`Edit ${item.name}`}
+                          >
+                            <IconPencil aria-hidden="true" />
+                            Edit
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            disabled={disabled}
+                            onClick={() => setRemove(item)}
+                            aria-label={`Remove ${item.name}`}
+                          >
+                            <IconTrash aria-hidden="true" />
+                            Remove
+                          </Button>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            </div>
+          )}
+          {step === "tables" && (
+            <fieldset disabled={disabled} className="min-w-0">
+              <BusinessTableEditor
+                rows={rows}
+                onChange={(next) => {
+                  setRows(next);
+                  setErrors({});
+                }}
+                errors={errors}
+                disabled={disabled}
+              />
+            </fieldset>
+          )}
+          {step === "review" && (
+            <div className="grid gap-8">
+              <section className="border-y border-border py-6">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div className="min-w-0">
+                    <h2 className="text-title font-bold wrap-anywhere">{saved.profile.name}</h2>
+                    <p className="mt-2 text-body text-muted-foreground">
+                      {
+                        businessTypes.find((type) => type.value === saved.profile.businessType)
+                          ?.label
+                      }{" "}
+                      · {saved.profile.outlet}
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={disabled}
+                    onClick={() => void navigate("restaurant")}
+                  >
+                    Edit business
+                  </Button>
+                </div>
+                <dl className="mt-6 grid min-w-0 gap-5 sm:grid-cols-2">
+                  {[
+                    [
+                      "Location",
+                      businessCountries.find((country) => country.value === saved.profile.country)
+                        ?.label,
+                    ],
+                    ["Menu currency", saved.profile.currency],
+                    ["Owner", saved.profile.ownerName],
+                    ["Phone", saved.profile.phone],
+                    ["Email", saved.profile.email],
+                    ["Address", saved.profile.address],
+                  ].map(([label, value]) => (
+                    <div key={label}>
+                      <dt className="text-caption text-muted-foreground">{label}</dt>
+                      <dd className="mt-1 text-body wrap-anywhere">{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+              <section>
+                <div className="flex items-center justify-between gap-4">
+                  <h2 className="text-heading font-bold">
+                    Menu · <SetupValue value={saved.menu.length} /> items
+                  </h2>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    disabled={disabled}
+                    onClick={() => void navigate("menu")}
+                  >
+                    Edit menu
+                  </Button>
+                </div>
+                {!saved.menu.length ? (
+                  <p className="mt-3 text-body text-muted-foreground">
+                    Menu setup deferred. You can add items from your workspace.
+                  </p>
+                ) : (
+                  <ul className="mt-3 divide-y divide-border">
+                    {saved.menu.map((item) => (
+                      <li
+                        key={item.id}
+                        className="flex flex-wrap justify-between gap-3 py-3 text-body"
+                      >
+                        <span className="min-w-0 flex-1 basis-40 wrap-anywhere">
+                          {item.name}
+                          <span className="mt-1 block text-caption text-muted-foreground">
+                            {item.category}
+                          </span>
+                        </span>
+                        <BusinessMoneyValue amount={item.price} currency={saved.profile.currency} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+              <section>
+                <div className="flex items-center justify-between gap-4">
+                  <h2 className="text-heading font-bold">
+                    Tables · <SetupValue value={saved.tables.length} />
+                  </h2>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    disabled={disabled}
+                    onClick={() => void navigate("tables")}
+                  >
+                    Edit tables
+                  </Button>
+                </div>
+                {!saved.tables.length ? (
+                  <p className="mt-3 text-body text-muted-foreground">
+                    No tables added. Suitable for counter service, or add them later.
+                  </p>
+                ) : (
+                  <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-3">
+                    {saved.tables.map((table) => (
+                      <li
+                        key={table.id}
+                        className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border py-3 text-body"
+                      >
+                        <span>Table {table.number}</span>
+                        <span className="text-muted-foreground">{table.seats} seats</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+              <Notice tone="info" title="Your setup is ready to keep building">
+                Your details, menu and table layout are saved. Invite your team from your workspace.
+                Live ordering and payment collection remain unavailable until service activation is
+                complete.
+              </Notice>
+            </div>
+          )}
+          {footer}
+          <p className="mt-6 text-caption text-muted-foreground">
+            {preview
+              ? "Design preview. No real account, email, order or payment is created."
+              : "Your business setup is saved to your account. Completing setup does not activate ordering or payments."}
+          </p>
+        </main>
+      </div>
+      <AdminConfirm
+        open={!!remove}
+        onOpenChange={(open) => {
+          if (!open) setRemove(null);
+        }}
+        title="Remove this menu item?"
+        description={`${remove?.name ?? "This item"} will be removed from your setup menu.`}
+        action="Remove item"
+        destructive
+        onConfirm={() => {
+          const item = remove;
+          if (!item) return;
+          setRemove(null);
+          void execute({ type: "menuRemove", id: item.id }).then((result) => {
+            if (result) {
+              if (editing === item.id) {
+                setEditing(null);
+                setMenuDraft(emptyMenu());
+              }
+              setMessage("Menu item removed.");
+            }
+          });
+        }}
+      />
+      <AdminConfirm
+        open={reloadOpen}
+        onOpenChange={setReloadOpen}
+        title="Load the latest saved setup?"
+        description="This replaces unfinished edits on this screen with your latest saved setup. Cancel to keep editing."
+        action="Load saved setup"
+        onConfirm={() => {
+          setReloadOpen(false);
+          void reload()
+            .then((next) => {
+              setSaved(next);
+              setProfile(next.draft.profile ?? next.profile);
+              setMenuDraft(next.draft.menuDraft ?? emptyMenu());
+              setRows(
+                next.draft.tableRows ??
+                  next.tables.map((row) => ({
+                    ...row,
+                    number: String(row.number),
+                    seats: String(row.seats),
+                  })),
+              );
+              setEditing(next.draft.menuEditingId ?? null);
+              setErrors({});
+              setError("");
+              if (
+                next.draft.profile &&
+                JSON.stringify(next.draft.profile) !== JSON.stringify(next.profile)
+              )
+                showStep("restaurant");
+              setMessage("Latest saved setup loaded.");
+            })
+            .catch(() => setError("We couldn’t reconnect. Your current edits are still here."));
+        }}
+      />
+    </div>
+  );
+}

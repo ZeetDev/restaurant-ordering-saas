@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -11,17 +11,29 @@ import { Input } from "@workspace/ui/components/input";
 import { Notice } from "@workspace/ui/components/notice";
 import { PasswordInput } from "@workspace/ui/components/password-input";
 
+import { validateBusinessLocale } from "@/lib/business-money";
 import { ownerDestination, validateOwnerSignup } from "@/lib/owner-onboarding";
 import { ownerSetup } from "@/lib/owner-setup-store";
 import { useOwnerSetup } from "@/lib/use-owner-setup";
 
 import { AuthActionError, AuthField, fieldDescription } from "@/components/auth/auth-field";
-import { AuthHeading } from "@/components/auth/auth-shell";
+
+import { businessCountries, businessCurrencies } from "@/data/static/business-locales";
+
+import { SignupLocationFields } from "./signup-location-fields";
 
 export function OwnerSignupForm() {
   const { state, ready, storageIssue } = useOwnerSetup();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  const [stage, setStage] = useState<"location" | "account">("location");
+  const [country, setCountry] = useState("");
+  const [currency, setCurrency] = useState("");
+  const [opening, setOpening] = useState(0);
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (opening) heading.current?.focus();
+  }, [stage, opening]);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -37,12 +49,59 @@ export function OwnerSignupForm() {
     });
     setError("");
   }
+  function openStage(next: "location" | "account") {
+    setStage(next);
+    setOpening((value) => value + 1);
+    setErrors({});
+    setError("");
+  }
+  const countryLabel = businessCountries.find((option) => option.value === country)?.label;
+  const currencyLabel = businessCurrencies.find((option) => option.value === currency)?.label;
   return (
     <>
-      <AuthHeading
-        title="Your restaurant starts here"
-        description="Create your owner account. Next, we’ll help you add your restaurant, menu and tables."
-      />
+      {!state && (
+        <ol aria-label="Create account progress" className="mb-6 flex flex-wrap gap-3 text-caption">
+          <li
+            aria-current={stage === "location" ? "step" : undefined}
+            className={
+              stage === "location" ? "font-semibold text-foreground" : "text-muted-foreground"
+            }
+          >
+            Location
+          </li>
+          <li aria-hidden="true" className="text-muted-foreground">
+            /
+          </li>
+          <li
+            aria-current={stage === "account" ? "step" : undefined}
+            className={
+              stage === "account" ? "font-semibold text-foreground" : "text-muted-foreground"
+            }
+          >
+            Owner account
+          </li>
+        </ol>
+      )}
+      <div className="mb-8">
+        <h1
+          ref={heading}
+          tabIndex={-1}
+          className="text-display font-bold tracking-tight text-balance wrap-anywhere outline-none"
+        >
+          {state
+            ? "Welcome back to your setup"
+            : stage === "location"
+              ? "Where will you serve?"
+              : "Create your owner account"}
+        </h1>
+        <p className="mt-3 text-sm/6 text-muted-foreground">
+          {state
+            ? "Your saved details are ready whenever you are."
+            : stage === "location"
+              ? "A café, restaurant, food truck or street-food stall — start with where you do business."
+              : "Next, we’ll help you set up your business, menu and tables."}
+        </p>
+      </div>
       {storageIssue && (
         <Notice tone="warning" className="mb-5">
           {storageIssue}
@@ -63,8 +122,55 @@ export function OwnerSignupForm() {
             <IconArrowRight aria-hidden="true" />
           </Button>
         </>
+      ) : stage === "location" ? (
+        <form
+          noValidate
+          className="grid gap-5"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (!ready || pending) return;
+            const next = validateBusinessLocale(country, currency);
+            setErrors(next);
+            if (Object.keys(next).length) {
+              setSubmission((value) => value + 1);
+              return;
+            }
+            openStage("account");
+          }}
+        >
+          <FormValidationSummary errors={errors} prefix="signup" submission={submission} />
+          <SignupLocationFields
+            country={country}
+            currency={currency}
+            disabled={!ready || pending}
+            errors={errors}
+            onChange={(field, value) => {
+              if (field === "country") setCountry(value);
+              else setCurrency(value);
+              clear(field);
+            }}
+          />
+          <Button type="submit" size="xl" className="w-full" disabled={!ready || pending}>
+            Continue to owner account
+            <IconArrowRight aria-hidden="true" />
+          </Button>
+        </form>
       ) : (
         <>
+          <div className="mb-6 flex flex-wrap items-start justify-between gap-3 border-b border-border pb-5">
+            <div className="min-w-0 flex-1 basis-44">
+              <p className="text-label font-semibold wrap-anywhere">{countryLabel}</p>
+              <p className="mt-2 text-body wrap-anywhere text-muted-foreground">{currencyLabel}</p>
+            </div>
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={pending}
+              onClick={() => openStage("location")}
+            >
+              Change location
+            </Button>
+          </div>
           <AuthActionError message={error} />
           <form
             noValidate
@@ -72,15 +178,24 @@ export function OwnerSignupForm() {
             onSubmit={(event) => {
               event.preventDefault();
               if (!ready || pending) return;
-              const next = validateOwnerSignup(name, email, password, confirmation);
+              const locationErrors = validateBusinessLocale(country, currency);
+              const next = {
+                ...locationErrors,
+                ...validateOwnerSignup(name, email, password, confirmation),
+              };
               setErrors(next);
               setError("");
               if (Object.keys(next).length) {
+                if (Object.keys(locationErrors).length) {
+                  setErrors(locationErrors);
+                  setStage("location");
+                  setOpening((value) => value + 1);
+                }
                 setSubmission((previous) => previous + 1);
                 return;
               }
               try {
-                ownerSetup.start(crypto.randomUUID(), name, email);
+                ownerSetup.start(crypto.randomUUID(), name, email, { country, currency });
                 setPassword("");
                 setConfirmation("");
                 startTransition(() => router.push("/verify-email"));
@@ -93,8 +208,10 @@ export function OwnerSignupForm() {
               }
             }}
           >
+            <input type="hidden" name="country" value={country} />
+            <input type="hidden" name="currency" value={currency} />
             <FormValidationSummary errors={errors} prefix="signup" submission={submission} />
-            <AuthField id="signup-name" label="Your full name" error={errors.name}>
+            <AuthField id="signup-name" label="Owner full name" error={errors.name}>
               <Input
                 id="signup-name"
                 name="name"
@@ -110,7 +227,7 @@ export function OwnerSignupForm() {
                 }}
               />
             </AuthField>
-            <AuthField id="signup-email" label="Work email" error={errors.email}>
+            <AuthField id="signup-email" label="Email address" error={errors.email}>
               <Input
                 id="signup-email"
                 name="email"
@@ -200,7 +317,7 @@ export function OwnerSignupForm() {
         </Link>
       </p>
       <p className="mt-3 text-xs/5 text-muted-foreground">
-        Joining an existing team? Ask your restaurant admin for your personal invitation link.
+        Joining an existing team? Ask your business admin for your personal invitation link.
       </p>
     </>
   );

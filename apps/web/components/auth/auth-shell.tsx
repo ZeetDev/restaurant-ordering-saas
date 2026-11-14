@@ -57,7 +57,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
           </ul>
         </div>
         <p className="text-caption text-muted-foreground">
-          Restaurant workspace · Built around your team
+          For cafés, restaurants and every place serving food
         </p>
       </aside>
       <div className="flex min-w-0 flex-col">
@@ -86,7 +86,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
               href="/demo"
               className="inline-flex min-h-11 items-center rounded-control px-2 underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring"
             >
-              Explore a sample restaurant
+              Explore sample role panels
             </Link>
           )}
         </footer>

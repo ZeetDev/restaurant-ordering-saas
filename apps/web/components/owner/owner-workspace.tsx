@@ -28,7 +28,6 @@ import { useOwnerSetup } from "@/lib/use-owner-setup";
 import { AdminActivityBadge } from "@/components/admin/admin-activity";
 import { AuthActionError } from "@/components/auth/auth-field";
 import { ProductBrand } from "@/components/public/product-brand";
-import { WorkspacePreference } from "@/components/service/workspace-preference";
 
 import { adminStaffRoles } from "@/data/static/admin-staff";
 
@@ -102,12 +101,12 @@ export function OwnerWorkspace({ section = "overview" }: { section?: "overview" 
           {!state || !actor ? (
             <div className="mx-auto max-w-lg py-12">
               <h1 className="text-display font-bold">
-                {state ? "Sign in to your workspace" : "Your restaurant starts with you"}
+                {state ? "Sign in to your workspace" : "Your food business starts with you"}
               </h1>
               <p className="mt-4 text-sm/6 text-muted-foreground">
                 {state
                   ? "Your setup is still saved in this browser. Return to sign-in to continue."
-                  : "Create an owner account and add your restaurant details. Your workspace will start with your own menu, tables and team."}
+                  : "Create an owner account and add your business details. Your workspace will start with your own menu, tables and team."}
               </p>
               <Button
                 className="mt-6"
@@ -125,10 +124,11 @@ export function OwnerWorkspace({ section = "overview" }: { section?: "overview" 
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="min-w-0">
                   <h1 className="text-display font-bold wrap-anywhere">
-                    {state.profile.name || "Your restaurant setup"}
+                    {state.profile.name || "Your business setup"}
                   </h1>
                   <p className="mt-3 text-body wrap-anywhere text-muted-foreground">
-                    {state.profile.outlet} · {state.owner.name} · Owner
+                    {state.profile.outlet} · {state.profile.ownerName || state.owner.name} ·{" "}
+                    {state.profile.currency}
                   </p>
                 </div>
                 <Button
@@ -144,15 +144,8 @@ export function OwnerWorkspace({ section = "overview" }: { section?: "overview" 
                   <IconArrowRight aria-hidden="true" />
                 </Button>
               </div>
-              <div className="mt-8">
-                <WorkspacePreference
-                  restaurantId={`owner-onboarding:${state.id}`}
-                  userId={actor.id}
-                  role={actor.role}
-                />
-              </div>
               <nav
-                aria-label="Your restaurant workspace"
+                aria-label="Your business workspace"
                 className="mt-8 flex gap-2 overflow-x-auto border-b border-border pb-4"
               >
                 <Button
@@ -198,7 +191,7 @@ export function OwnerWorkspace({ section = "overview" }: { section?: "overview" 
                   nativeButton={false}
                   render={<Link href="/onboarding?step=restaurant" />}
                 >
-                  Restaurant
+                  Business
                 </Button>
               </nav>
               {section === "team" ? (
@@ -232,8 +225,8 @@ export function OwnerWorkspace({ section = "overview" }: { section?: "overview" 
 function OwnerOverview({ state }: { state: OwnerSetupState }) {
   const steps = [
     {
-      title: "Restaurant details",
-      description: state.profile.name || "Add your restaurant identity",
+      title: "Business details",
+      description: state.profile.name || "Add your business details",
       href: "/onboarding?step=restaurant",
       done: !!state.profile.name && !!state.profile.address,
       icon: IconClipboardList,
@@ -322,18 +315,10 @@ function OwnerOverview({ state }: { state: OwnerSetupState }) {
             className="mt-6"
             variant="outline"
             nativeButton={false}
-            render={<Link href="/service" />}
-          >
-            Try the combined sample
-            <IconArrowRight aria-hidden="true" />
-          </Button>
-          <Button
-            className="mt-3"
-            variant="ghost"
-            nativeButton={false}
             render={<Link href="/demo" />}
           >
-            Explore separate sample panels
+            Explore sample role panels
+            <IconArrowRight aria-hidden="true" />
           </Button>
         </Surface>
         <Notice tone="info" title="Setup saved · Live service not enabled">
@@ -354,13 +339,6 @@ function StaffEmptyWorkspace({ state, actorId }: { state: OwnerSetupState; actor
       <p className="mt-3 text-body wrap-anywhere text-muted-foreground">
         {state.profile.name} · {state.profile.outlet} · {actor.name}
       </p>
-      <div className="mt-8">
-        <WorkspacePreference
-          restaurantId={`owner-onboarding:${state.id}`}
-          userId={actor.id}
-          role={actor.role}
-        />
-      </div>
       <Surface variant="flat" className="mt-8">
         <IconClipboardList aria-hidden="true" className="size-8 text-primary" />
         <h2 className="mt-5 text-title font-bold">Your service workspace is ready to connect</h2>

@@ -4,13 +4,15 @@ The first migration supports authenticated, durable restaurant onboarding only.
 It creates no sample restaurants, menu items, staff, visits, orders or payments.
 Google and email/password accounts use the same Supabase Auth user ID and RLS.
 
-Apply `migrations/202611120001_live_workspaces.sql` to a staging Supabase project
+Apply `migrations/202611120001_live_workspaces.sql`, then
+`migrations/202611140001_global_business_onboarding.sql`, to a staging Supabase project
 using the SQL editor or your existing Supabase CLI migration pipeline. Run
 `tests/workspace-rls.sql` against that disposable database with a database-owner
 connection. It rolls back its synthetic auth users and asserts separate owners
 cannot read or update each other's restaurant, an unverified/anonymous user cannot
 bootstrap a restaurant, direct membership writes are rejected, stale saves fail,
-prices retain paise, and completing setup cannot enable ordering.
+prices retain their currency’s minor units, table numbers and capacities can differ,
+UUIDs survive renumbering, and completing setup cannot enable ordering.
 It also checks that an existing member whose email is no longer verified loses
 restaurant reads and cannot change their workspace preference through a direct RPC.
 
@@ -41,3 +43,27 @@ For rollback during initial staging setup, restore the pre-migration database
 backup or drop these tables/functions in an isolated test project. Do not drop a
 live database to roll back application code. Keep migrated workspace data when
 rolling back the deployed application; these additions do not alter preview data.
+
+## Global business onboarding
+
+The 14 November migration adds country, currency, business type, owner/contact details,
+advanced menu details and a saved onboarding draft/step. Food businesses choose their
+currency explicitly. Menu amounts are integer minor units using that currency’s
+fraction digits; they are never converted using exchange rates. Currency changes
+are blocked while saved menu items exist.
+
+The guided account flow uses `save_business_profile`, `save_business_menu_item`,
+`save_business_table_layout`, `save_business_onboarding_progress` and
+`complete_business_onboarding`. Every RPC derives ownership from the authenticated
+user and compares the saved version. Incomplete drafts cannot create a saved menu
+item or table. Per-table UUIDs stay stable when numbers or capacities change.
+
+The original migration remains unchanged. Legacy INR menu writes remain available
+for INR accounts only; legacy completion delegates to expanded validation. Legacy
+uniform-table saving delegates to the new layout command. No endpoint activates
+ordering or payments. For rollback, retain the additive schema and currency-aware
+readers; an old fixed `/100` reader is unsafe for non-INR data.
+
+The SQL assertions are prepared but have not been run in this environment. Apply
+both migrations and run the rollback-only fixture checks on disposable staging
+before enabling live signup against this schema.

@@ -24,7 +24,7 @@ const checks = [
   ["/workspace/team", 307],
   ["/onboarding", 307],
   ["/reset-password", 307],
-  ["/service?staff=aarav-owner", 307],
+  ["/service?staff=aarav-owner", 404],
   ["/admin", 307],
   ["/kitchen", 307],
   ["/floor-staff", 307],
@@ -59,8 +59,12 @@ const results = await Promise.allSettled(
     if (["/sign-in", "/sign-up", "/session-expired", "/access-denied"].includes(path)) {
       const html = await response.text();
       assert.doesNotMatch(html, /Design preview|Demo password|Choose a preview/, path);
-      if (path === "/sign-in" || path === "/sign-up")
-        assert.match(html, /Continue with Google/, path);
+      if (path === "/sign-in") assert.match(html, /Continue with Google/, path);
+      if (path === "/sign-up") {
+        assert.match(html, /Where will you serve\?/, path);
+        assert.match(html, /Choose country/, path);
+        assert.match(html, /Choose currency/, path);
+      }
     }
     return `${path}: ${response.status}`;
   }),

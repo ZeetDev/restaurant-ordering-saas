@@ -82,7 +82,7 @@ test("staff save rejects duplicate contacts including normalized phone/email", (
   );
 });
 
-test("combined service duties preserve primary responsibilities and reject malformed grants", () => {
+test("role panel duties preserve primary responsibilities and reject malformed grants", () => {
   assert.deepEqual(effectiveStaffResponsibilities({ role: "owner" }), [
     "kitchen",
     "floor",

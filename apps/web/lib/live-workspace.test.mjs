@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import {
+  liveMemberFromRow,
+  liveMemberRowSchema,
   liveMenuItemInputSchema,
   liveRestaurantRowSchema,
   liveTablesInputSchema,
@@ -10,8 +12,25 @@ import {
   restaurantProfileSchema,
   workspaceErrorMessage,
   workspaceVersionSchema,
-  workspaceViewSchema,
 } from "./live/workspace-model.ts";
+
+test("legacy workspace preferences are ignored when loading a member's role access", () => {
+  const member = {
+    restaurant_id: crypto.randomUUID(),
+    user_id: crypto.randomUUID(),
+    name: "Owner",
+    email: "owner@example.com",
+    role: "owner",
+    responsibilities: ["kitchen", "floor", "cashier"],
+    active: true,
+  };
+  const expected = liveMemberFromRow(liveMemberRowSchema.parse(member));
+  for (const workspace_view of ["combined", "dedicated", "obsolete"]) {
+    const mapped = liveMemberFromRow(liveMemberRowSchema.parse({ ...member, workspace_view }));
+    assert.deepEqual(mapped, expected);
+    assert.equal("workspaceView" in mapped, false);
+  }
+});
 
 test("live menu money is precise integer paise and malformed or excessive prices are rejected", () => {
   for (const [value, expected] of [
@@ -116,8 +135,6 @@ test("saved setup cannot be mapped into an ordering-enabled live workspace", () 
     liveRestaurantRowSchema.safeParse({ ...row, ordering_enabled: true }).success,
     false,
   );
-  assert.equal(workspaceViewSchema.safeParse("owner").success, false);
-  assert.equal(workspaceViewSchema.safeParse("combined").success, true);
   assert.match(workspaceErrorMessage("40001"), /changed.*Refresh/);
   assert.doesNotMatch(workspaceErrorMessage("UNKNOWN_DATABASE_SECRET"), /UNKNOWN_DATABASE_SECRET/);
 });

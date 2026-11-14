@@ -25,6 +25,11 @@ const staffId = "33333333-3333-4333-8333-333333333333";
 const token = "demo-44444444-4444-4444-8444-444444444444";
 const now = Date.parse("2026-11-11T10:00:00Z");
 const profile = {
+  country: "IN",
+  currency: "INR",
+  businessType: "restaurant",
+  ownerName: "New Owner",
+  email: "owner@example.com",
   name: "My New Restaurant",
   outlet: "Garden Outlet",
   phone: "+91 98765 43210",
@@ -77,7 +82,7 @@ test("deep links cannot skip account/email and required restaurant details", () 
   );
   const confirmed = apply(fresh(), { type: "emailPreviewConfirmed" });
   assert.equal(ownerStep(confirmed, "review"), "restaurant");
-  assert.throws(() => apply(confirmed, { type: "complete" }), /restaurant name/);
+  assert.throws(() => apply(confirmed, { type: "complete" }), /business name/);
   assert.equal(ownerStep(withRestaurant(), "bogus"), "restaurant");
   assert.equal(ownerStep(withRestaurant(), "review"), "review");
 });

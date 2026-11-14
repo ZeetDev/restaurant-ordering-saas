@@ -6,11 +6,11 @@ product
 
 ## Users
 
-Restaurant guests ordering from a table QR code, plus owners, managers, kitchen teams, floor staff, and cashiers operating the restaurant. Guests may be unfamiliar with the product and use it briefly on a phone. Staff use it repeatedly during busy service, often on shared desktop or tablet stations.
+Guests ordering from a table QR code, plus owners, managers, kitchen teams, floor staff, and cashiers at restaurants, cafés, street-food stalls, food trucks, bakeries and other food businesses. Guests may be unfamiliar with the product and use it briefly on a phone. Staff use it repeatedly during busy service, often on shared desktop or tablet stations.
 
 ## Product Purpose
 
-Help small restaurants run a complete table visit from menu discovery through ordering, preparation, service, billing, and payment. The interface should reduce ambiguity between roles, make operational state obvious, prevent duplicate or unsafe actions, and keep guests informed without requiring an account.
+Help food businesses run a complete table visit from menu discovery through ordering, preparation, service, billing, and payment. The interface should reduce ambiguity between roles, make operational state obvious, prevent duplicate or unsafe actions, and keep guests informed without requiring an account.
 
 ## Brand Personality
 

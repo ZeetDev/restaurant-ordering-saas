@@ -8,7 +8,11 @@ import { Button } from "@workspace/ui/components/button";
 import { Notice } from "@workspace/ui/components/notice";
 import { Skeleton } from "@workspace/ui/components/skeleton";
 
-import { serviceAccess, type ServiceResponsibility } from "@/lib/service-workspace";
+import {
+  serviceAccess,
+  type ServiceResponsibility,
+  serviceWorkspaceDestination,
+} from "@/lib/service-workspace";
 import { useRestaurantPreview, useRestaurantPreviewReady } from "@/lib/use-restaurant-preview";
 
 const DedicatedActorContext = createContext<string | undefined>(undefined);
@@ -68,16 +72,13 @@ function SavedPersonaBoundary({ children, responsibility }: BoundaryProps) {
     <main className="mx-auto min-h-dvh max-w-2xl px-5 py-12 sm:px-8">
       <Notice tone="warning" title="This panel is unavailable">
         {canReturn
-          ? "Your saved responsibilities do not include this panel. Open your combined workspace to continue with the work assigned to you."
+          ? "Your saved responsibilities do not include this panel. Return to your role panel to continue."
           : "This sample person is unavailable or the selection is invalid. Choose an active account with completed setup to continue."}
       </Notice>
       <div className="mt-6 flex flex-wrap gap-3">
         {canReturn && (
-          <Button
-            nativeButton={false}
-            render={<Link href={`/service?staff=${encodeURIComponent(member.id)}`} />}
-          >
-            Open my combined workspace
+          <Button nativeButton={false} render={<Link href={serviceWorkspaceDestination(member)} />}>
+            Open my role panel
           </Button>
         )}
         <Button

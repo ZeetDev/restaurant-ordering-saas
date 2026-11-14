@@ -6,6 +6,11 @@ import { runInNewContext } from "node:vm";
 
 import ts from "typescript";
 
+import { adminStaffSeed } from "../data/static/admin-staff.ts";
+import { rolePanels } from "../data/static/role-panels.ts";
+
+import { serviceAccess } from "./service-workspace.ts";
+
 const require = createRequire(import.meta.url);
 
 function stationLink(query, href) {
@@ -55,7 +60,6 @@ test("station navigation never rewrites customer, external or explicitly selecte
   for (const href of [
     "/r/spice-garden",
     "https://example.com/kitchen",
-    "/service?staff=kiran-kitchen",
     "/cashier?staff=nikhil-cashier",
   ])
     assert.equal(stationLink("staff=aarav-owner", href).href, href);
@@ -69,81 +73,58 @@ test("unhydrated station navigation cannot fall back to a different preview pers
   assert.equal(fallback.props.href, undefined);
 });
 
-function combinedLink(query) {
-  const source = readFileSync(
-    new URL("../components/service/workspace-preference.tsx", import.meta.url),
-    "utf8",
-  );
-  const compiled = ts.transpileModule(source, {
-    compilerOptions: {
-      module: ts.ModuleKind.CommonJS,
-      jsx: ts.JsxEmit.ReactJSX,
-      esModuleInterop: true,
+function panelLinks(actorId, current = "manage", ready = true, staff = adminStaffSeed) {
+  const compiled = ts.transpileModule(
+    readFileSync(new URL("../components/service/role-panel-links.tsx", import.meta.url), "utf8"),
+    {
+      compilerOptions: {
+        module: ts.ModuleKind.CommonJS,
+        jsx: ts.JsxEmit.ReactJSX,
+        esModuleInterop: true,
+      },
     },
-  }).outputText;
+  ).outputText;
   const exports = {};
-  let scope;
-  let selected;
   runInNewContext(compiled, {
     exports,
     require(name) {
       if (name === "react/jsx-runtime") return require(name);
-      if (name === "react") return { Suspense: "Suspense" };
       if (name === "next/link") return { __esModule: true, default: "Link" };
-      if (name === "next/navigation") return { useSearchParams: () => new URLSearchParams(query) };
-      if (name === "@/lib/service-workspace")
-        return { serviceWorkspaceScope: (value) => JSON.stringify(value) };
-      if (name === "@/lib/use-service-workspace")
-        return {
-          useServiceWorkspace(value) {
-            scope = JSON.parse(value);
-            return { ready: true, setView: (next) => (selected = next) };
-          },
-        };
+      if (name === "@/lib/service-workspace") return { serviceAccess };
+      if (name === "@/data/static/role-panels") return { rolePanels };
+      if (name === "./dedicated-workspace-boundary") return { useDedicatedActor: () => actorId };
       if (name === "@/lib/use-restaurant-preview")
         return {
-          useRestaurantPreview: () => ({
-            staff: [
-              { id: "aarav-owner", role: "owner", active: true, outlet: "main-outlet" },
-              { id: "kiran-kitchen", role: "kitchen", active: true, outlet: "main-outlet" },
-              { id: "inactive", role: "floor", active: false, outlet: "main-outlet" },
-              {
-                id: "pending",
-                role: "cashier",
-                active: true,
-                accessReady: false,
-                outlet: "main-outlet",
-              },
-            ],
-          }),
+          useRestaurantPreview: () => ({ staff }),
+          useRestaurantPreviewReady: () => ready,
         };
       return new Proxy({}, { get: (_, key) => String(key) });
     },
   });
-  const boundary = exports.CombinedWorkspaceLink({ memberId: "kiran-kitchen" });
-  const person = boundary.props.children.type(boundary.props.children.props);
-  if (!person) return null;
-  const button = person.type(person.props);
-  button.props.onClick();
-  return { href: button.props.render.props.href, scope, selected };
+  const tree = exports.RolePanelLinks({ memberId: "aarav-owner", current });
+  if (!tree) return [];
+  return tree.props.children[1].map((link) => link.props.href);
 }
 
-test("Owner can return from a dedicated Kitchen panel to their own combined workspace", () => {
-  const result = combinedLink("staff=aarav-owner");
-  assert.equal(result.href, "/service?staff=aarav-owner");
-  assert.equal(result.scope.userId, "aarav-owner");
-  assert.equal(result.scope.role, "owner");
-  assert.equal(result.selected, "combined");
-  assert.equal(combinedLink("").href, "/service?staff=kiran-kitchen");
-});
-
-test("invalid, inactive, unfinished and ambiguous selectors never fall back to a station persona", () => {
-  for (const query of [
-    "staff=",
-    "staff=missing",
-    "staff=inactive",
-    "staff=pending",
-    "staff=aarav-owner&staff=kiran-kitchen",
-  ])
-    assert.equal(combinedLink(query), null);
+test("role-panel shortcuts retain the person and expose only their currently assigned panels", () => {
+  assert.deepEqual(Array.from(panelLinks("aarav-owner")), [
+    "/kitchen?staff=aarav-owner",
+    "/floor-staff?staff=aarav-owner",
+    "/cashier?staff=aarav-owner",
+  ]);
+  assert.deepEqual(Array.from(panelLinks("riya-floor", "floor")), []);
+  const mixed = adminStaffSeed.map((member) =>
+    member.id === "riya-floor" ? { ...member, responsibilities: ["floor", "cashier"] } : member,
+  );
+  assert.deepEqual(Array.from(panelLinks("riya-floor", "floor", true, mixed)), [
+    "/cashier?staff=riya-floor",
+  ]);
+  for (const patch of [{ active: false }, { accessReady: false }]) {
+    const revoked = mixed.map((member) =>
+      member.id === "riya-floor" ? { ...member, ...patch } : member,
+    );
+    assert.deepEqual(Array.from(panelLinks("riya-floor", "floor", true, revoked)), []);
+  }
+  assert.deepEqual(Array.from(panelLinks("missing")), []);
+  assert.deepEqual(Array.from(panelLinks("aarav-owner", "manage", false)), []);
 });

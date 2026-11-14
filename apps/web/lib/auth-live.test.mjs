@@ -14,6 +14,7 @@ import {
   safeAuthDestination,
 } from "./auth/redirects.ts";
 import { authField, validateLiveCredentials } from "./auth/validation.ts";
+import { validateBusinessLocale } from "./business-money.ts";
 
 const configuration = {
   supabaseUrl: "https://tenant.supabase.co",
@@ -97,10 +98,11 @@ test("auth redirects strip privilege selectors and reject external and encoded p
     "/reset-password",
     "/admin/menu",
     "/cashier",
-    "/service",
   ])
     assert.equal(isProtectedAppPath(path), true);
   assert.equal(isProtectedAppPath("/workspaces-elsewhere"), false);
+  assert.equal(isProtectedAppPath("/service"), false);
+  assert.equal(isDedicatedPreviewPath("/service"), false);
   for (const path of ["/demo", "/design-system/checkout", "/r/spice-garden", "/qr-preview/demo/7"])
     assert.equal(isPreviewOnlyPath(path), true);
   assert.equal(isDedicatedPreviewPath("/workspace"), false);
@@ -164,7 +166,11 @@ function actionHarness({ auth = {}, configured = true, origin = configuration.ap
     },
   });
   const actions = compile("./auth/actions.ts", {
-    "next/headers": { headers: async () => new Headers(origin ? { origin } : {}) },
+    "next/headers": {
+      headers: async () => new Headers(origin ? { origin } : {}),
+      cookies: async () => ({ set() {} }),
+    },
+    "../business-money": { validateBusinessLocale },
     "next/navigation": {
       redirect: (destination) => {
         throw { redirect: destination };
@@ -292,6 +298,8 @@ test("signup without a confirmed session offers email confirmation and never cre
     form({
       email: "owner@example.com",
       name: "Owner",
+      country: "GB",
+      currency: "GBP",
       password: "LongPassword12!",
       confirmation: "LongPassword12!",
     }),
@@ -303,6 +311,8 @@ test("signup without a confirmed session offers email confirmation and never cre
     ["signUp"],
   );
   assert.equal(harness.calls[0].args[0].options.data.role, undefined);
+  assert.equal(harness.calls[0].args[0].options.data.country, "GB");
+  assert.equal(harness.calls[0].args[0].options.data.currency, "GBP");
 });
 
 test("recovery keeps generic account-matching copy and provider failures never pretend success", async () => {
@@ -496,7 +506,7 @@ test("live proxy blocks seeded public previews and protects staff paths before r
   );
   assert.deepEqual(harness.calls, []);
   const protectedResponse = await harness.proxy.updateSupabaseSession(
-    request(`${configuration.appUrl}/service?staff=aarav-owner`),
+    request(`${configuration.appUrl}/kitchen?staff=kiran-kitchen`),
   );
   assert.equal(
     protectedResponse.headers.get("location"),

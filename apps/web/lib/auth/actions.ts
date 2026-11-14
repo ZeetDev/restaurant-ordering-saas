@@ -1,8 +1,9 @@
 "use server";
 
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 
+import { validateBusinessLocale } from "../business-money";
 import { createSupabaseServerClient } from "../supabase/server";
 
 import { authConfigurationStatus, getAuthConfig, isLiveMode } from "./config";
@@ -72,7 +73,12 @@ export async function signUpAction(
   const name = authField(form, "name").trim();
   const password = authField(form, "password");
   const confirmation = authField(form, "confirmation");
-  const errors = validateLiveCredentials({ email, name, password, confirmation }, "sign-up");
+  const country = authField(form, "country");
+  const currency = authField(form, "currency");
+  const errors = {
+    ...validateLiveCredentials({ email, name, password, confirmation }, "sign-up"),
+    ...validateBusinessLocale(country, currency),
+  };
   if (Object.keys(errors).length) return result(previous, { errors });
   let verifiedSession = false;
   try {
@@ -81,7 +87,7 @@ export async function signUpAction(
       email,
       password,
       options: {
-        data: { full_name: name },
+        data: { full_name: name, country, currency },
         emailRedirectTo: `${getAuthConfig().appUrl}/auth/callback?next=%2Fworkspace`,
       },
     });
@@ -117,6 +123,19 @@ export async function googleSignInAction(
   const problem = await readyForAuth();
   if (problem) return unavailable(previous, problem);
   const config = getAuthConfig();
+  const country = authField(form, "country");
+  const currency = authField(form, "currency");
+  if (country || currency) {
+    const errors = validateBusinessLocale(country, currency);
+    if (Object.keys(errors).length) return result(previous, { errors });
+    (await cookies()).set("business-setup-locale", JSON.stringify({ country, currency }), {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: config.appUrl.startsWith("https:"),
+      path: "/",
+      maxAge: 3600,
+    });
+  }
   const callback = new URL("/auth/callback", config.appUrl);
   callback.searchParams.set("next", safeAuthDestination(authField(form, "next")));
   let destination: string;

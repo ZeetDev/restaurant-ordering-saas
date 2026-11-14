@@ -70,13 +70,13 @@ export function createOwnerSetupStore() {
       read();
       if (previous !== snapshot) emit();
     },
-    start(id: string, name: string, email: string) {
+    start(id: string, name: string, email: string, locale?: { country: string; currency: string }) {
       read();
       if (snapshot)
         throw new Error(
           "An owner setup is already saved in this browser. Resume it instead of creating a duplicate.",
         );
-      persist(createOwnerSetup(id, name, email));
+      persist(createOwnerSetup(id, name, email, locale));
     },
     dispatch(command: OwnerSetupCommand, expectedRevision?: number) {
       read();
@@ -86,6 +86,17 @@ export function createOwnerSetupStore() {
           "Your setup changed in another tab. Review the updated details and try again.",
         );
       persist(applyOwnerSetup(snapshot, command));
+    },
+    dispatchBatch(commands: OwnerSetupCommand[], expectedRevision: number) {
+      read();
+      if (!snapshot) throw new Error("Start your owner account setup first.");
+      if (snapshot.revision !== expectedRevision)
+        throw new Error(
+          "Your setup changed in another tab. Review the latest saved setup before trying again.",
+        );
+      // Validate the whole user action before persisting any of its steps.
+      const next = commands.reduce((state, command) => applyOwnerSetup(state, command), snapshot);
+      persist(next);
     },
   };
 }

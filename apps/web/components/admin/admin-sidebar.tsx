@@ -17,7 +17,7 @@ import {
 import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
 
 import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
-import { CombinedWorkspaceLink } from "@/components/service/workspace-preference";
+import { RolePanelLinks } from "@/components/service/role-panel-links";
 
 import { adminNavigation, adminWorkspacePreview, getAdminPage } from "@/data/static/admin";
 
@@ -121,7 +121,7 @@ export function AdminSidebar({
         </ul>
       </nav>
 
-      <CombinedWorkspaceLink memberId="aarav-owner" onNavigate={onNavigate} />
+      <RolePanelLinks memberId="aarav-owner" current="manage" onNavigate={onNavigate} />
 
       <div className="border-t border-sidebar-border pt-4">
         <Link
