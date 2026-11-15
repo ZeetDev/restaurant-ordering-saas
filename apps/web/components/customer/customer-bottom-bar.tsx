@@ -3,16 +3,10 @@
 import { type ReactNode } from "react";
 import Link from "next/link";
 
-import {
-  IconArrowRight,
-  IconBell,
-  IconClipboardList,
-  IconShoppingBag,
-  IconToolsKitchen2,
-} from "@tabler/icons-react";
 import { useActivity } from "@workspace/ui/behavior/activity";
 import { SlidingNumber } from "@workspace/ui/behavior/sliding-number";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import {
   Item,
   ItemActions,
@@ -52,7 +46,7 @@ export function CustomerBottomBar({
         ) : cartItemCount > 0 && cartTotal ? (
           <Item variant="muted">
             <ItemMedia>
-              <IconShoppingBag aria-hidden="true" className="size-5 shrink-0" />
+              <Icon name="shopping_bag" aria-hidden="true" className="size-5 shrink-0" />
             </ItemMedia>
             <ItemContent>
               <ItemTitle aria-live="polite">
@@ -78,7 +72,7 @@ export function CustomerBottomBar({
                 role="link"
               >
                 View cart
-                <IconArrowRight aria-hidden="true" className="size-4" />
+                <Icon name="arrow_forward" aria-hidden="true" className="size-4" />
               </Button>
             </ItemActions>
           </Item>
@@ -89,7 +83,7 @@ export function CustomerBottomBar({
           id: "menu",
           label: "Menu",
           href: activeItem === "menu" ? "#menu" : base,
-          icon: <IconToolsKitchen2 className="size-5" />,
+          icon: <Icon name="restaurant" className="size-5" />,
         },
         {
           id: "orders",
@@ -97,7 +91,7 @@ export function CustomerBottomBar({
           href: `${base}/orders`,
           icon: (
             <span className="relative">
-              <IconClipboardList className="size-5" />
+              <Icon name="assignment" className="size-5" />
               <span className="absolute -top-1 -right-2">
                 <CustomerActivityBadge group="orders" compact></CustomerActivityBadge>
               </span>
@@ -110,7 +104,7 @@ export function CustomerBottomBar({
           href: `${base}/request-service`,
           icon: (
             <span className="relative">
-              <IconBell className="size-5" />
+              <Icon name="notifications" className="size-5" />
               <span className="absolute -top-1 -right-2">
                 <CustomerActivityBadge group="service" compact></CustomerActivityBadge>
               </span>

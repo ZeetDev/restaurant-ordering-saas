@@ -4,7 +4,6 @@ import { useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { IconArrowRight, IconChevronDown, IconLock } from "@tabler/icons-react";
 import { FormValidationSummary } from "@workspace/ui/behavior/form-validation-summary";
 import { PasswordInput } from "@workspace/ui/behavior/password-input";
 import {
@@ -13,6 +12,7 @@ import {
   AlertTitle as NativeM3AlertTitle,
 } from "@workspace/ui/components/m3e/alert";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
 import { Item as NativeM3Item } from "@workspace/ui/components/m3e/item";
 
@@ -176,7 +176,7 @@ export function SignInForm({ scenario = "" }: { scenario?: string }) {
           ) : (
             <>
               Sign in to workspace
-              <IconArrowRight aria-hidden="true" />
+              <Icon name="arrow_forward" aria-hidden="true" />
             </>
           )}
         </Button>
@@ -217,7 +217,7 @@ export function SignInForm({ scenario = "" }: { scenario?: string }) {
         </Link>
       </p>
       <p className="mt-6 flex items-start gap-2 text-xs/5 text-muted-foreground">
-        <IconLock aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+        <Icon name="lock" aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
         New to the team? Open the setup link from your restaurant admin. Guests don’t need an
         account.
       </p>
@@ -225,7 +225,7 @@ export function SignInForm({ scenario = "" }: { scenario?: string }) {
         <details className="mt-8 border-t border-border pt-3">
           <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-full px-2 text-label-large font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring">
             Choose a demo account
-            <IconChevronDown aria-hidden="true" className="size-4" />
+            <Icon name="expand_more" aria-hidden="true" className="size-4" />
           </summary>
           <p className="mt-3 text-xs/5 text-muted-foreground">
             Preview only. Choose a person to fill the public demo details. Password:{" "}

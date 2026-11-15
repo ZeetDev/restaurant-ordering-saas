@@ -3,17 +3,6 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 
-import {
-  IconArrowRight,
-  IconBell,
-  IconCheck,
-  IconChefHat,
-  IconChevronRight,
-  IconClockHour3,
-  IconReceipt,
-  IconRefresh,
-  IconShieldCheck,
-} from "@tabler/icons-react";
 import { useActivityOpened } from "@workspace/ui/behavior/activity";
 import {
   Alert as NativeM3Alert,
@@ -26,6 +15,7 @@ import {
   Card as NativeM3Card,
   CardContent as NativeM3CardContent,
 } from "@workspace/ui/components/m3e/card";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import { useCustomerCheckout } from "@/lib/customer-cart";
 import { type CustomerOrder, customerOrderPaymentLabel } from "@/lib/customer-checkout";
@@ -127,7 +117,7 @@ export function CustomerOrdersScreen({ restaurantSlug }: { restaurantSlug: strin
                 <NativeM3CardContent>
                   <div className="flex items-center gap-3">
                     <span className="grid size-11 place-items-center rounded-full bg-secondary-container text-primary">
-                      <IconReceipt aria-hidden="true" className="size-5" />
+                      <Icon name="receipt_long" aria-hidden="true" className="size-5" />
                     </span>
                     <div className="min-w-0">
                       <p className={"text-label-large"}>
@@ -149,7 +139,7 @@ export function CustomerOrdersScreen({ restaurantSlug }: { restaurantSlug: strin
                     variant={"outline"}
                   >
                     Resume checkout
-                    <IconArrowRight aria-hidden="true" className="size-4" />
+                    <Icon name="arrow_forward" aria-hidden="true" className="size-4" />
                   </Button>
                 </NativeM3CardContent>
               </NativeM3Card>
@@ -206,7 +196,7 @@ export function CustomerOrdersScreen({ restaurantSlug }: { restaurantSlug: strin
                         <OrderPaymentBadge order={order} />
                         <span className="inline-flex items-center gap-3 text-label-large font-bold">
                           <CheckoutMoney value={order.total} />
-                          <IconChevronRight aria-hidden="true" className="size-4" />
+                          <Icon name="chevron_right" aria-hidden="true" className="size-4" />
                         </span>
                       </div>
                     </Link>
@@ -216,7 +206,7 @@ export function CustomerOrdersScreen({ restaurantSlug }: { restaurantSlug: strin
             ) : (
               <div className="py-12 text-center">
                 <span className="mx-auto grid size-16 place-items-center rounded-full bg-secondary-container text-primary">
-                  <IconChefHat aria-hidden="true" className="size-7" />
+                  <Icon name="chef_hat" aria-hidden="true" className="size-7" />
                 </span>
                 <h2 className={"text-title-large"}>Your next meal starts here</h2>
                 <p className={"text-body-medium"}>
@@ -242,7 +232,7 @@ export function CustomerOrdersScreen({ restaurantSlug }: { restaurantSlug: strin
                     render={<Link href={`${base}/bill`} />}
                     variant={"outline"}
                   >
-                    <IconReceipt aria-hidden="true" className="size-4" />
+                    <Icon name="receipt_long" aria-hidden="true" className="size-4" />
                     View table bill
                     <CustomerActivityBadge group="bill"></CustomerActivityBadge>
                   </Button>
@@ -343,7 +333,7 @@ export function CustomerOrderScreen({
         description={screen.description}
         statusLabel={screen.label}
         tone="success"
-        icon={<IconCheck className="size-8" />}
+        icon={<Icon name="check" className="size-8" />}
         actions={
           <>
             <Button nativeButton={false} role="link" render={<Link href={base} />}>
@@ -433,9 +423,9 @@ export function CustomerOrderScreen({
             className={`mx-auto grid size-20 place-items-center rounded-full ${rejected ? "bg-error-container text-on-error-container" : "bg-secondary-container text-primary"}`}
           >
             {confirmed ? (
-              <IconCheck aria-hidden="true" className="size-9" />
+              <Icon name="check" aria-hidden="true" className="size-9" />
             ) : (
-              <IconChefHat aria-hidden="true" className="size-8" />
+              <Icon name="chef_hat" aria-hidden="true" className="size-8" />
             )}
           </span>
           <h1 id="order-heading" className={"text-headline-small"}>
@@ -504,9 +494,9 @@ export function CustomerOrderScreen({
                   className={`relative grid size-10 shrink-0 place-items-center rounded-full ${index <= stage ? "bg-secondary-container text-primary" : "bg-muted text-muted-foreground"}`}
                 >
                   {index < stage || order.status === "served" ? (
-                    <IconCheck className="size-4" />
+                    <Icon name="check" className="size-4" />
                   ) : index === stage ? (
-                    <IconClockHour3 className="size-4" />
+                    <Icon name="schedule" className="size-4" />
                   ) : (
                     <span className="text-body-small font-semibold">{index + 1}</span>
                   )}
@@ -527,7 +517,7 @@ export function CustomerOrderScreen({
           </ol>
         ) : null}
         <NativeM3Alert variant={"default"} role={"status"}>
-          {<IconShieldCheck className="size-5" />}
+          {<Icon name="verified_user" className="size-5" />}
           <NativeM3AlertTitle>
             {order.refundStatus === "refunded"
               ? "Refund completed"
@@ -565,7 +555,7 @@ export function CustomerOrderScreen({
             render={<Link href={`${base}/request-service`} />}
             variant={"outline"}
           >
-            <IconBell aria-hidden="true" className="size-4" />
+            <Icon name="notifications" aria-hidden="true" className="size-4" />
             Request service
           </Button>
         </div>
@@ -586,7 +576,7 @@ export function CustomerOrderScreen({
             render={<Link href={`${base}/orders/${order.orderId}`} />}
           >
             View order status
-            <IconArrowRight aria-hidden="true" className="size-5" />
+            <Icon name="arrow_forward" aria-hidden="true" className="size-5" />
           </Button>
         ) : (
           <Button
@@ -599,7 +589,7 @@ export function CustomerOrderScreen({
               "Checking status"
             ) : (
               <>
-                <IconRefresh aria-hidden="true" className="size-5" />
+                <Icon name="refresh" aria-hidden="true" className="size-5" />
                 {order.refundStatus ? "Check refund status" : "Check order status"}
               </>
             )}

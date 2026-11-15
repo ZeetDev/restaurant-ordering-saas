@@ -1,11 +1,11 @@
 "use client";
 
-import { IconQrcode } from "@tabler/icons-react";
 import { Button } from "@workspace/ui/components/m3e/button";
 import {
   Card as NativeM3Card,
   CardContent as NativeM3CardContent,
 } from "@workspace/ui/components/m3e/card";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import { tableName } from "@/lib/admin-access";
 import { customerTablePreviewSlug } from "@/lib/customer-table-preview";
@@ -22,7 +22,7 @@ export function AdminQrLanding({ number }: { number: number }) {
   return (
     <CustomerAppShell>
       <div className="grid min-h-dvh content-center gap-5 p-5 sm:p-6">
-        <IconQrcode aria-hidden="true" className="size-10 text-primary" />
+        <Icon name="qr_code_2" aria-hidden="true" className="size-10 text-primary" />
         <h1 className="text-headline-small font-bold">
           {!ready
             ? "Checking preview code…"

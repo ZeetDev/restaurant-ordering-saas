@@ -2,7 +2,6 @@
 
 import { useRef, useState } from "react";
 
-import { IconArrowLeft, IconCheck, IconInfoCircle } from "@tabler/icons-react";
 import { useActivity, useActivityOpened } from "@workspace/ui/behavior/activity";
 import {
   Alert as NativeM3Alert,
@@ -15,6 +14,7 @@ import {
   Card as NativeM3Card,
   CardContent as NativeM3CardContent,
 } from "@workspace/ui/components/m3e/card";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
 
 import { previewBillingTotal, validateBillingSettings } from "@/lib/admin-records";
@@ -71,13 +71,13 @@ export function AdminBillingSettingsScreen() {
     <div className="grid min-w-0 gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Button nativeButton={false} render={<Link href="/admin/payments" />} variant={"ghost"}>
-          <IconArrowLeft aria-hidden="true" />
+          <Icon name="arrow_back" aria-hidden="true" />
           Back to payments
         </Button>
         <AdminActivityBadge ids={["config:billing"]} interactive />
       </div>
       <NativeM3Alert variant={"info"} role={"status"}>
-        {<IconInfoCircle className="size-5" />}
+        {<Icon name="info" className="size-5" />}
         <NativeM3AlertTitle>{"Shared preview billing"}</NativeM3AlertTitle>
         <NativeM3AlertDescription>
           Save payment choices and charges for future preview checkouts. Existing orders and
@@ -424,7 +424,8 @@ export function AdminBillingSettingsScreen() {
               <ul className="grid gap-4">
                 {adminBillSafetyRules.map((rule) => (
                   <li key={rule} className="flex gap-3 text-body-medium">
-                    <IconCheck
+                    <Icon
+                      name="check"
                       aria-hidden="true"
                       className="size-5 shrink-0 text-on-secondary-container"
                     />

@@ -3,13 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 
 import {
-  IconCheck,
-  IconDownload,
-  IconFileTypeCsv,
-  IconInfoCircle,
-  IconUpload,
-} from "@tabler/icons-react";
-import {
   Alert as NativeM3Alert,
   AlertDescription as NativeM3AlertDescription,
   AlertTitle as NativeM3AlertTitle,
@@ -30,6 +23,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/m3e/dialog";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
 
 import { readPreviewImage } from "@/lib/admin-image";
@@ -208,7 +202,7 @@ export function AdminImport() {
     <div className="grid min-w-0 grid-cols-1 gap-6">
       <AdminMenuNav active="import" />
       <NativeM3Alert variant={"info"} role={"status"}>
-        {<IconInfoCircle className="size-5" />}
+        {<Icon name="info" className="size-5" />}
         <NativeM3AlertTitle>{"Review before publishing"}</NativeM3AlertTitle>
         <NativeM3AlertDescription>
           Upload a CSV exported from your spreadsheet. Nothing changes until you review the rows and
@@ -218,7 +212,7 @@ export function AdminImport() {
       </NativeM3Alert>
       {feedback && (
         <NativeM3Alert variant={"default"} role={feedback.error ? "alert" : "status"}>
-          {<IconInfoCircle className="size-5" />}
+          {<Icon name="info" className="size-5" />}
           <NativeM3AlertDescription>{feedback.text}</NativeM3AlertDescription>
         </NativeM3Alert>
       )}
@@ -243,7 +237,7 @@ export function AdminImport() {
               ))}
             </dl>
             <Button onClick={downloadTemplate} variant={"outline"}>
-              <IconDownload aria-hidden="true" />
+              <Icon name="download" aria-hidden="true" />
               Download CSV template
             </Button>
             <p className="mt-4 text-body-small text-muted-foreground">
@@ -266,7 +260,7 @@ export function AdminImport() {
               }}
               className="grid justify-items-center gap-4 rounded-md border border-dashed border-border bg-muted p-6 text-center"
             >
-              <IconUpload aria-hidden="true" className="size-8 text-muted-foreground" />
+              <Icon name="upload" aria-hidden="true" className="size-8 text-muted-foreground" />
               <p className="text-body-medium">Drop a CSV here or choose a file.</p>
               <Button
                 onClick={() => fileInput.current?.click()}
@@ -350,7 +344,7 @@ export function AdminImport() {
             )}
             {session && (
               <div className="mt-5 flex items-start gap-3">
-                <IconFileTypeCsv aria-hidden="true" className="size-6 shrink-0" />
+                <Icon name="csv" aria-hidden="true" className="size-6 shrink-0" />
                 <div className="min-w-0">
                   <p className="text-label-large font-semibold wrap-anywhere">{session.name}</p>
                   <p className="mt-1 text-body-small text-muted-foreground">
@@ -383,7 +377,7 @@ export function AdminImport() {
             />
             {!session ? (
               <div className="grid justify-items-start gap-3 py-8">
-                <IconFileTypeCsv aria-hidden="true" className="size-8 text-muted-foreground" />
+                <Icon name="csv" aria-hidden="true" className="size-8 text-muted-foreground" />
                 <h3 className="text-title-large font-bold">No file selected</h3>
                 <p className="text-body-medium text-muted-foreground">
                   Download the template or try the sample to see row review.
@@ -450,7 +444,7 @@ export function AdminImport() {
                 </ul>
                 {session.completed ? (
                   <Button nativeButton={false} render={<Link href="/admin/menu" />}>
-                    <IconCheck aria-hidden="true" />
+                    <Icon name="check" aria-hidden="true" />
                     View published menu
                   </Button>
                 ) : (

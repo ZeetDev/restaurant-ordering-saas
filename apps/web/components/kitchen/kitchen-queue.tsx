@@ -2,16 +2,6 @@
 
 import { useId, useRef, useState } from "react";
 
-import {
-  IconAlertCircle,
-  IconArrowRight,
-  IconCheck,
-  IconChefHat,
-  IconClipboardList,
-  IconClockHour3,
-  IconInfoCircle,
-  IconRefresh,
-} from "@tabler/icons-react";
 import { ActivityRecord, useActivity, useActivityOpened } from "@workspace/ui/behavior/activity";
 import { SlidingNumber } from "@workspace/ui/behavior/sliding-number";
 import {
@@ -28,6 +18,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/m3e/dialog";
+// @icons assignment check chef_hat error
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Item as NativeM3Item } from "@workspace/ui/components/m3e/item";
 import {
   Select,
@@ -58,7 +50,7 @@ const lanes = [
     label: "New orders",
     short: "New",
     hint: "waiting",
-    icon: IconClipboardList,
+    icon: "assignment",
     tone: "bg-secondary-container text-foreground",
   },
   {
@@ -66,7 +58,7 @@ const lanes = [
     label: "Preparing",
     short: "Preparing",
     hint: "in the kitchen",
-    icon: IconChefHat,
+    icon: "chef_hat",
     tone: "bg-tertiary-container text-on-tertiary-container",
   },
   {
@@ -74,7 +66,7 @@ const lanes = [
     label: "Ready",
     short: "Ready",
     hint: "for floor pickup",
-    icon: IconCheck,
+    icon: "check",
     tone: "bg-secondary-container text-on-secondary-container",
   },
 ] as const;
@@ -220,7 +212,7 @@ export function KitchenQueue() {
             id: "attention",
             short: "Attention",
             hint: `over ${preferences.attentionMinutes} minutes`,
-            icon: IconAlertCircle,
+            icon: "error",
             tone: "bg-error-container text-on-error-container",
           },
         ].map((metric) => {
@@ -229,7 +221,7 @@ export function KitchenQueue() {
               ? kitchenNeedsAttention(ticket, preferences.attentionMinutes)
               : kitchenLane(ticket) === metric.id,
           ).length;
-          const Icon = metric.icon;
+          const iconName = metric.icon;
           return (
             <NativeM3Item
               key={metric.id}
@@ -254,7 +246,7 @@ export function KitchenQueue() {
                 </span>
               </span>
               <span aria-hidden="true" className={`${styles.metricIcon} ${metric.tone}`}>
-                <Icon className="size-5" stroke={1.75} />
+                <Icon name={iconName} className="size-5" />
               </span>
             </NativeM3Item>
           );
@@ -263,7 +255,7 @@ export function KitchenQueue() {
 
       {preferences.readyReminder && tickets.some((ticket) => ticket.status === "ready") && (
         <NativeM3Alert variant={"default"} role={"status"}>
-          {<IconCheck className="size-4" />}
+          {<Icon name="check" className="size-4" />}
           <NativeM3AlertDescription>
             <div className="flex flex-wrap items-center gap-3">
               <p>Prepared food is waiting for floor pickup.</p>
@@ -326,7 +318,7 @@ export function KitchenQueue() {
           {filter === "attention" && (
             <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-md bg-error-container px-4 py-2 text-sm text-on-error-container">
               <span className="flex items-center gap-2">
-                <IconAlertCircle aria-hidden="true" className="size-4" />
+                <Icon name="error" aria-hidden="true" className="size-4" />
                 Showing tickets over {preferences.attentionMinutes} minutes
               </span>
               <Button onClick={() => changeView("all")} variant={"ghost"}>
@@ -340,12 +332,12 @@ export function KitchenQueue() {
             >
               {displayedLanes.map((lane) => {
                 const laneTickets = visible.filter((ticket) => kitchenLane(ticket) === lane.id);
-                const Icon = lane.icon;
+                const iconName = lane.icon;
                 return (
                   <section key={lane.id} className={styles.lane} aria-label={lane.label}>
                     <div className={`${styles.laneHeader} ${lane.tone}`}>
                       <h2 className="flex items-center gap-2 text-sm font-semibold">
-                        <Icon aria-hidden="true" className="size-4" />
+                        <Icon name={iconName} aria-hidden="true" className="size-4" />
                         {lane.label}
                       </h2>
                       <div className="flex items-center gap-2">
@@ -371,7 +363,7 @@ export function KitchenQueue() {
                               <span
                                 className={`flex items-center gap-1 text-body-small font-medium tabular-nums ${needsAttention(ticket) ? "text-on-error-container" : "text-muted-foreground"}`}
                               >
-                                <IconClockHour3 aria-hidden="true" className="size-3.5" />
+                                <Icon name="schedule" aria-hidden="true" className="size-3.5" />
                                 <span className="sr-only">Order age: </span>
                                 {ticket.minutes} min
                               </span>
@@ -387,7 +379,7 @@ export function KitchenQueue() {
                               </span>
                               <span className="flex items-center gap-1 text-body-small font-medium text-muted-foreground">
                                 #<PreviewReference id={ticket.id} />
-                                <IconArrowRight aria-hidden="true" className="size-4" />
+                                <Icon name="arrow_forward" aria-hidden="true" className="size-4" />
                               </span>
                             </Link>
                             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -406,7 +398,7 @@ export function KitchenQueue() {
                             </Button>
                             {needsAttention(ticket) && (
                               <p className="flex items-center gap-1.5 text-body-small font-semibold text-on-error-container">
-                                <IconAlertCircle aria-hidden="true" className="size-4 shrink-0" />
+                                <Icon name="error" aria-hidden="true" className="size-4 shrink-0" />
                                 Needs attention · over {preferences.attentionMinutes} min
                               </p>
                             )}
@@ -430,11 +422,7 @@ export function KitchenQueue() {
             </div>
           ) : (
             <div className="grid justify-items-center gap-3 rounded-md border border-border bg-card px-5 py-14 text-center">
-              <IconClipboardList
-                aria-hidden="true"
-                className="size-9 text-muted-foreground"
-                stroke={1.5}
-              />
+              <Icon name="assignment" aria-hidden="true" className="size-9 text-muted-foreground" />
               <h2 className="text-title-large font-bold">
                 {openTickets.length ? "No tickets match this view" : "Kitchen is all clear"}
               </h2>
@@ -463,7 +451,7 @@ export function KitchenQueue() {
       >
         {feedback && (
           <NativeM3Alert variant={"default"} role={"status"}>
-            {<IconCheck className="size-4" />}
+            {<Icon name="check" className="size-4" />}
             <NativeM3AlertDescription>{feedback}</NativeM3AlertDescription>
           </NativeM3Alert>
         )}
@@ -506,14 +494,14 @@ export function KitchenQueue() {
 
       <div className={styles.queueFoot}>
         <p className="flex items-center gap-2">
-          <IconInfoCircle aria-hidden="true" className="size-4 shrink-0" />
+          <Icon name="info" aria-hidden="true" className="size-4 shrink-0" />
           {preferences.attentionWarning
             ? `Tickets over ${preferences.attentionMinutes} minutes are highlighted.`
             : "Attention styling is off."}{" "}
           Floor staff handle pickup and serving.
         </p>
         <Button onClick={() => setResetOpen(true)} variant={"ghost"}>
-          <IconRefresh aria-hidden="true" className="size-4" />
+          <Icon name="refresh" aria-hidden="true" className="size-4" />
           Restore shared demo
         </Button>
       </div>

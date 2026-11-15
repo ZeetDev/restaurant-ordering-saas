@@ -3,16 +3,6 @@
 import { useId, useRef, useState } from "react";
 
 import {
-  IconAlertCircle,
-  IconCheck,
-  IconHistory,
-  IconInfoCircle,
-  IconLayersIntersect,
-  IconRefresh,
-  IconSearch,
-  IconX,
-} from "@tabler/icons-react";
-import {
   ActivityRecord,
   useActivity,
   useActivityAcknowledgement,
@@ -35,6 +25,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/m3e/dialog";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
 import {
   Select,
@@ -154,9 +145,9 @@ function MenuRow({
           >
             <span className="flex items-center gap-1">
               {item.available ? (
-                <IconCheck aria-hidden="true" className="size-3.5" />
+                <Icon name="check" aria-hidden="true" className="size-3.5" />
               ) : (
-                <IconX aria-hidden="true" className="size-3.5" />
+                <Icon name="close" aria-hidden="true" className="size-3.5" />
               )}
               {item.available ? "Available" : "Sold out"}
             </span>
@@ -290,7 +281,8 @@ export function KitchenAvailability() {
                 Search menu
               </label>
               <div className="relative">
-                <IconSearch
+                <Icon
+                  name="search"
                   aria-hidden="true"
                   className="pointer-events-none absolute top-3.5 left-4 size-5 text-muted-foreground"
                 />
@@ -311,7 +303,7 @@ export function KitchenAvailability() {
                     variant={"ghost"}
                     size={"icon"}
                   >
-                    <IconX aria-hidden="true" className="size-4" />
+                    <Icon name="close" aria-hidden="true" className="size-4" />
                   </Button>
                 )}
               </div>
@@ -321,11 +313,11 @@ export function KitchenAvailability() {
               onClick={() => changeView(category, query, !soldOutOnly)}
               variant={soldOutOnly ? "secondary" : "outline"}
             >
-              <IconAlertCircle aria-hidden="true" className="size-4" />
+              <Icon name="error" aria-hidden="true" className="size-4" />
               Sold out only
             </Button>
             <Button onClick={openBulk} variant={"outline"}>
-              <IconLayersIntersect aria-hidden="true" className="size-4" />
+              <Icon name="layers" aria-hidden="true" className="size-4" />
               Bulk actions
             </Button>
           </div>
@@ -407,7 +399,7 @@ export function KitchenAvailability() {
                 </table>
               ) : (
                 <div className="grid justify-items-center gap-3 px-5 py-14 text-center">
-                  <IconSearch aria-hidden="true" className="size-8 text-muted-foreground" />
+                  <Icon name="search" aria-hidden="true" className="size-8 text-muted-foreground" />
                   <h3 className="text-title-large font-semibold">No menu items match</h3>
                   <p className="text-body-medium text-muted-foreground">
                     Try another search or clear the category and sold-out filters.
@@ -429,7 +421,7 @@ export function KitchenAvailability() {
                 </p>
               </div>
               <NativeM3Alert variant={"tertiary"} role={"status"}>
-                {<IconLayersIntersect className="size-4" />}
+                {<Icon name="layers" className="size-4" />}
                 <NativeM3AlertTitle>{"A whole category sold out?"}</NativeM3AlertTitle>
                 <NativeM3AlertDescription>
                   Use bulk actions to update a category together.
@@ -440,7 +432,7 @@ export function KitchenAvailability() {
                   id="menu-recent-changes"
                   className="mb-3 flex items-center gap-2 text-sm font-semibold"
                 >
-                  <IconHistory aria-hidden="true" className="size-4" />
+                  <Icon name="history" aria-hidden="true" className="size-4" />
                   Recent changes
                 </h3>
                 <ul className="divide-y divide-border">
@@ -473,7 +465,7 @@ export function KitchenAvailability() {
                 </ul>
               </section>
               <NativeM3Alert variant={"default"} role={"status"}>
-                {<IconInfoCircle className="size-4" />}
+                {<Icon name="info" className="size-4" />}
                 <NativeM3AlertTitle>{"Existing tickets stay unchanged"}</NativeM3AlertTitle>
                 <NativeM3AlertDescription>
                   This separate sample menu controls future ordering availability only. Accepted
@@ -494,7 +486,7 @@ export function KitchenAvailability() {
       >
         {feedback && (
           <NativeM3Alert variant={"default"} role={"status"}>
-            {<IconCheck className="size-4" />}
+            {<Icon name="check" className="size-4" />}
             <NativeM3AlertDescription>{feedback}</NativeM3AlertDescription>
           </NativeM3Alert>
         )}
@@ -511,7 +503,7 @@ export function KitchenAvailability() {
           }}
           variant={"ghost"}
         >
-          <IconRefresh aria-hidden="true" className="size-4" />
+          <Icon name="refresh" aria-hidden="true" className="size-4" />
           Reset sample menu
         </Button>
       </div>
@@ -544,7 +536,7 @@ export function KitchenAvailability() {
             onChange={setBulkAction}
           />
           <NativeM3Alert variant={"default"} role={"status"}>
-            {<IconInfoCircle className="size-4" />}
+            {<Icon name="info" className="size-4" />}
             <NativeM3AlertDescription>
               <span aria-hidden="true">
                 <SlidingNumber value={bulkChanges.length} />

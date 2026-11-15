@@ -1,6 +1,5 @@
 "use client";
 
-import { IconCheck, IconPlayerPause } from "@tabler/icons-react";
 import { ActivityRecord } from "@workspace/ui/behavior/activity";
 import {
   Alert as NativeM3Alert,
@@ -8,6 +7,7 @@ import {
   AlertTitle as NativeM3AlertTitle,
 } from "@workspace/ui/components/m3e/alert";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
 
@@ -22,9 +22,9 @@ export function KitchenOrderingNotice() {
       <ActivityRecord ids={["station:ordering"]}>
         <NativeM3Alert variant={"default"} role={"status"}>
           {orderingPaused ? (
-            <IconPlayerPause className="size-4" />
+            <Icon name="pause" className="size-4" />
           ) : (
-            <IconCheck className="size-4" />
+            <Icon name="check" className="size-4" />
           )}
           <NativeM3AlertTitle>
             {orderingPaused ? "Ordering paused" : "Ordering resumed"}

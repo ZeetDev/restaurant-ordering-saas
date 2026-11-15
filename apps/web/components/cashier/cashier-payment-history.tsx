@@ -2,16 +2,6 @@
 
 import { useState } from "react";
 
-import {
-  IconAlertCircle,
-  IconArrowLeft,
-  IconArrowRight,
-  IconCheck,
-  IconClockHour3,
-  IconDownload,
-  IconReceipt,
-  IconRotateClockwise,
-} from "@tabler/icons-react";
 import { useActivity, useActivityOpened } from "@workspace/ui/behavior/activity";
 import {
   Alert as NativeM3Alert,
@@ -20,6 +10,8 @@ import {
 } from "@workspace/ui/components/m3e/alert";
 import { Badge } from "@workspace/ui/components/m3e/badge";
 import { Button } from "@workspace/ui/components/m3e/button";
+// @icons check error rotate_right schedule
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
 import {
   Pagination,
@@ -47,14 +39,14 @@ import { CashierValue } from "./cashier-value";
 import styles from "./cashier-workspace.module.css";
 
 function PaymentStatus({ status }: { status: CashierReceipt["status"] }) {
-  const Icon =
+  const iconName =
     status === "Completed"
-      ? IconCheck
+      ? "check"
       : status === "Refunded"
-        ? IconRotateClockwise
+        ? "rotate_right"
         : status === "Pending"
-          ? IconClockHour3
-          : IconAlertCircle;
+          ? "schedule"
+          : "error";
   return (
     <Badge
       variant={((value: string) =>
@@ -76,7 +68,7 @@ function PaymentStatus({ status }: { status: CashierReceipt["status"] }) {
               : "neutral",
       )}
     >
-      <Icon aria-hidden="true" className="size-4" />
+      <Icon name={iconName} aria-hidden="true" className="size-4" />
       {status}
     </Badge>
   );
@@ -159,14 +151,18 @@ export function CashierPaymentHistory({ initialReceiptId }: { initialReceiptId?:
               render={<Link href="/cashier/payment-history" />}
               variant={"outline"}
             >
-              <IconArrowLeft aria-hidden="true" />
+              <Icon name="arrow_back" aria-hidden="true" />
               Back to history
             </Button>
             <section className="mx-auto max-w-3xl" aria-labelledby="receipt-heading">
               <div className={styles.section}>
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
-                    <IconReceipt className="mb-4 size-8 text-primary" aria-hidden="true" />
+                    <Icon
+                      name="receipt_long"
+                      className="mb-4 size-8 text-primary"
+                      aria-hidden="true"
+                    />
                     <h2 id="receipt-heading" className="text-headline-small font-bold">
                       {selected.id}
                     </h2>
@@ -227,7 +223,7 @@ export function CashierPaymentHistory({ initialReceiptId }: { initialReceiptId?:
                     variant={"outline"}
                   >
                     Open source record
-                    <IconArrowRight aria-hidden="true" />
+                    <Icon name="arrow_forward" aria-hidden="true" />
                   </Button>
                 )}
                 {selected.status === "Completed" && (
@@ -257,7 +253,7 @@ export function CashierPaymentHistory({ initialReceiptId }: { initialReceiptId?:
                       )
                     }
                   >
-                    <IconDownload aria-hidden="true" />
+                    <Icon name="download" aria-hidden="true" />
                     Download preview receipt
                   </Button>
                 )}
@@ -302,7 +298,7 @@ export function CashierPaymentHistory({ initialReceiptId }: { initialReceiptId?:
               }
               variant={"outline"}
             >
-              <IconDownload aria-hidden="true" />
+              <Icon name="download" aria-hidden="true" />
               Export CSV
             </Button>
           </div>
@@ -465,7 +461,7 @@ export function CashierPaymentHistory({ initialReceiptId }: { initialReceiptId?:
                       variant={"outline"}
                     >
                       View details
-                      <IconArrowRight aria-hidden="true" className="size-4" />
+                      <Icon name="arrow_forward" aria-hidden="true" className="size-4" />
                     </Button>
                   </div>
                 </li>
@@ -497,7 +493,7 @@ export function CashierPaymentHistory({ initialReceiptId }: { initialReceiptId?:
                       }}
                       variant={"outline"}
                     >
-                      <IconArrowLeft aria-hidden="true" />
+                      <Icon name="arrow_back" aria-hidden="true" />
                       Previous
                     </Button>
                   </PaginationItem>
@@ -517,7 +513,7 @@ export function CashierPaymentHistory({ initialReceiptId }: { initialReceiptId?:
                       variant={"outline"}
                     >
                       Next
-                      <IconArrowRight aria-hidden="true" />
+                      <Icon name="arrow_forward" aria-hidden="true" />
                     </Button>
                   </PaginationItem>
                 </PaginationContent>

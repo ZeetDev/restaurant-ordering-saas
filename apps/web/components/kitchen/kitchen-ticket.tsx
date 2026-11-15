@@ -1,15 +1,9 @@
 "use client";
 
-import {
-  IconAlertCircle,
-  IconCheck,
-  IconChefHat,
-  IconClipboardList,
-  IconInfoCircle,
-  IconToolsKitchen2,
-} from "@tabler/icons-react";
+// @icons assignment check chef_hat error
 import { Badge } from "@workspace/ui/components/m3e/badge";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import { type KitchenStatus, type KitchenTicket } from "@/data/static/kitchen-queue";
 
@@ -17,16 +11,16 @@ import styles from "./kitchen-queue.module.css";
 
 export function TicketStatus({ ticket }: { ticket: KitchenTicket }) {
   const status = ticket.status;
-  const Icon =
+  const iconName =
     status === "ready"
-      ? IconCheck
+      ? "check"
       : status === "preparing"
-        ? IconChefHat
+        ? "chef_hat"
         : status === "accepted"
-          ? IconCheck
+          ? "check"
           : status === "rejected"
-            ? IconAlertCircle
-            : IconClipboardList;
+            ? "error"
+            : "assignment";
   return (
     <Badge
       variant={((value: string) =>
@@ -48,7 +42,7 @@ export function TicketStatus({ ticket }: { ticket: KitchenTicket }) {
               : "info",
       )}
     >
-      <Icon aria-hidden="true" className="size-3.5" />
+      <Icon name={iconName} aria-hidden="true" className="size-3.5" />
       {status === "new"
         ? "New order"
         : status === "picked-up"
@@ -80,7 +74,7 @@ export function TicketItems({
           </div>
           {item.note && (
             <div className={styles.note}>
-              <IconAlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+              <Icon name="error" aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
               <span>
                 <span className="sr-only">Preparation note for {item.name}: </span>
                 {item.note}
@@ -91,7 +85,7 @@ export function TicketItems({
       ))}
       {ticket.note && (
         <li className={styles.note}>
-          <IconInfoCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+          <Icon name="info" aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
           <span>{ticket.note}</span>
         </li>
       )}
@@ -115,7 +109,7 @@ export function KitchenOrderActions({
           aria-label={`Accept order ${ticket.id}`}
           onClick={() => onTransition(ticket, "accepted")}
         >
-          <IconCheck aria-hidden="true" className="size-4" />
+          <Icon name="check" aria-hidden="true" className="size-4" />
           Accept
         </Button>
         <Button
@@ -134,7 +128,7 @@ export function KitchenOrderActions({
         onClick={() => onTransition(ticket, "preparing")}
         variant={"filled"}
       >
-        <IconChefHat aria-hidden="true" className="size-4" />
+        <Icon name="chef_hat" aria-hidden="true" className="size-4" />
         Start preparing
       </Button>
     );
@@ -145,13 +139,13 @@ export function KitchenOrderActions({
         onClick={() => onTransition(ticket, "ready")}
         variant={"filled"}
       >
-        <IconCheck aria-hidden="true" className="size-4" />
+        <Icon name="check" aria-hidden="true" className="size-4" />
         Mark ready
       </Button>
     );
   return (
     <div className="flex min-h-10 items-center justify-center gap-2 rounded-md bg-secondary-container px-3 py-2 text-center text-sm font-medium text-on-secondary-container">
-      <IconToolsKitchen2 aria-hidden="true" className="size-4 shrink-0" />
+      <Icon name="restaurant" aria-hidden="true" className="size-4 shrink-0" />
       {ticket.status === "picked-up"
         ? "Picked up by floor staff"
         : ticket.status === "served"

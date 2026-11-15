@@ -2,10 +2,11 @@
 
 import { type ReactNode } from "react";
 
-import { IconClockHour3, IconVolume, IconVolumeOff } from "@tabler/icons-react";
 import { StaffClock } from "@workspace/ui/behavior/staff-clock";
 import { Badge } from "@workspace/ui/components/m3e/badge";
 import { Button } from "@workspace/ui/components/m3e/button";
+// @icons volume_off volume_up
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import { StaffHeader } from "@/components/layout/staff-header";
 
@@ -24,7 +25,7 @@ export function KitchenHeader({
   onToggleSound: () => void;
   disconnected?: boolean;
 }) {
-  const SoundIcon = soundEnabled ? IconVolume : IconVolumeOff;
+  const soundIconName = soundEnabled ? "volume_up" : "volume_off";
 
   return (
     <StaffHeader
@@ -57,11 +58,11 @@ export function KitchenHeader({
             onClick={onToggleSound}
             variant={"outline"}
           >
-            <SoundIcon aria-hidden="true" className="size-4" />
+            <Icon name={soundIconName} aria-hidden="true" className="size-4" />
             Sound {soundEnabled ? "on" : "off"}
           </Button>
           <div className="flex min-h-10 items-center gap-2 text-body-medium font-semibold sm:ml-2 sm:border-l sm:border-border sm:pl-5">
-            <IconClockHour3 aria-hidden="true" className="size-4 text-muted-foreground" />
+            <Icon name="schedule" aria-hidden="true" className="size-4 text-muted-foreground" />
             <StaffClock />
           </div>
         </>

@@ -1,18 +1,7 @@
 "use client";
 
-import {
-  IconAdjustments,
-  IconBuildingStore,
-  IconCashBanknote,
-  IconCheck,
-  IconChevronRight,
-  IconClipboardList,
-  IconLayoutDashboard,
-  IconMapPin,
-  IconQrcode,
-  IconToolsKitchen2,
-  IconUsers,
-} from "@tabler/icons-react";
+// @icons assignment dashboard group payments qr_code_2 restaurant storefront tune
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
 
@@ -24,14 +13,14 @@ import { adminNavigation, adminWorkspacePreview, getAdminPage } from "@/data/sta
 import { AdminActivityBadge } from "./admin-activity";
 
 const icons = {
-  dashboard: IconLayoutDashboard,
-  menu: IconToolsKitchen2,
-  tables: IconQrcode,
-  staff: IconUsers,
-  orders: IconClipboardList,
-  payments: IconCashBanknote,
-  setup: IconBuildingStore,
-  settings: IconAdjustments,
+  dashboard: "dashboard",
+  menu: "restaurant",
+  tables: "qr_code_2",
+  staff: "group",
+  orders: "assignment",
+  payments: "payments",
+  setup: "storefront",
+  settings: "tune",
 };
 
 export function AdminSidebar({
@@ -79,7 +68,7 @@ export function AdminSidebar({
         className="rounded-md border border-sidebar-border bg-sidebar-accent/50 p-4"
       >
         <p className="flex items-center gap-2 text-sm font-semibold text-sidebar-foreground">
-          <IconMapPin aria-hidden="true" className="size-4 shrink-0" />
+          <Icon name="location_on" aria-hidden="true" className="size-4 shrink-0" />
           {workspace.outletName}
         </p>
         <p className="mt-2 text-body-small text-sidebar-foreground/75">Restaurant administration</p>
@@ -92,7 +81,7 @@ export function AdminSidebar({
         <ul className="grid gap-1.5">
           {adminNavigation.map((page) => {
             const active = page === current;
-            const Icon = icons[page.icon];
+            const iconName = icons[page.icon];
             return (
               <li key={page.href}>
                 <Link
@@ -101,7 +90,7 @@ export function AdminSidebar({
                   aria-current={active ? "page" : undefined}
                   className={`flex min-h-10 items-center gap-3 rounded-full p-3 text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring active:bg-sidebar-accent ${active ? "bg-sidebar-accent font-semibold text-sidebar-accent-foreground" : "text-sidebar-foreground/80 hover:bg-sidebar-accent/70 hover:text-sidebar-foreground"}`}
                 >
-                  <Icon aria-hidden="true" className="size-5 shrink-0" stroke={1.75} />
+                  <Icon name={iconName} aria-hidden="true" className="size-5 shrink-0" />
                   <span className="min-w-0 flex-1 wrap-anywhere">{page.label}</span>
                   {[
                     "dashboard",
@@ -113,7 +102,7 @@ export function AdminSidebar({
                     "settings",
                     "setup",
                   ].includes(page.icon) && <AdminActivityBadge group={page.icon} />}
-                  {active && <IconCheck aria-hidden="true" className="size-4 shrink-0" />}
+                  {active && <Icon name="check" aria-hidden="true" className="size-4 shrink-0" />}
                 </Link>
               </li>
             );
@@ -142,7 +131,7 @@ export function AdminSidebar({
               {workspace.role} · {workspace.outletName}
             </span>
           </span>
-          <IconChevronRight aria-hidden="true" className="size-4 shrink-0" />
+          <Icon name="chevron_right" aria-hidden="true" className="size-4 shrink-0" />
         </Link>
       </div>
     </div>

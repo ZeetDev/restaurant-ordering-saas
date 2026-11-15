@@ -1,12 +1,12 @@
 "use client";
 
-import { IconPlus, IconTable, IconTrash } from "@tabler/icons-react";
 import {
   Alert as NativeM3Alert,
   AlertDescription as NativeM3AlertDescription,
   AlertTitle as NativeM3AlertTitle,
 } from "@workspace/ui/components/m3e/alert";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import { type BusinessTableDraft } from "@/lib/business-setup";
 
@@ -88,7 +88,7 @@ export function BusinessTableEditor({
                   variant={"ghost"}
                   size={"icon"}
                 >
-                  <IconTrash aria-hidden="true" />
+                  <Icon name="delete" aria-hidden="true" />
                 </Button>
               </li>
             ))}
@@ -96,7 +96,7 @@ export function BusinessTableEditor({
         </>
       ) : (
         <div className="grid justify-items-start gap-4 rounded-md border border-dashed border-border p-6 sm:p-8">
-          <IconTable aria-hidden="true" className="size-8 text-primary" />
+          <Icon name="table_restaurant" aria-hidden="true" className="size-8 text-primary" />
           <h2 className="text-title-large font-bold">Start with your first table</h2>
           <p className="max-w-prose text-body-medium text-muted-foreground">
             Add only the tables you use. If you serve from a counter, stall or takeaway window, you
@@ -110,7 +110,7 @@ export function BusinessTableEditor({
         onClick={add}
         variant={"outline"}
       >
-        <IconPlus aria-hidden="true" />
+        <Icon name="add" aria-hidden="true" />
         Add a table
       </Button>
       {errors.tables && (

@@ -2,8 +2,8 @@
 
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 
-import { IconVolume } from "@tabler/icons-react";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import {
   Select,
   SelectContent,
@@ -140,7 +140,7 @@ export function KitchenSoundTest() {
   return (
     <div className="grid justify-items-start gap-2">
       <Button disabled={status === "playing"} onClick={() => void play()} variant={"outline"}>
-        <IconVolume aria-hidden="true" className="size-4" />
+        <Icon name="volume_up" aria-hidden="true" className="size-4" />
         {status === "playing" ? "Playing test sound…" : "Play test sound"}
       </Button>
       <p

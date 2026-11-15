@@ -821,24 +821,32 @@
   display: none;
 }
 :is(
-    [data-pressed],
+    [data-pressed]:not([data-pressed="false"]),
     [aria-pressed="true"],
     [aria-selected="true"],
-    [data-active],
-    [aria-current="page"],
-    [data-checked]
+    [data-active]:not([data-active="false"]),
+    [aria-current]:not([aria-current="false"]),
+    [aria-checked="true"],
+    [data-checked]:not([data-checked="false"]),
+    [data-selected]:not([data-selected="false"]),
+    [data-state="active"],
+    [data-state="checked"]
   )
   .m3-icon-auto
   > .m3-icon-filled {
   display: inline-block;
 }
 :is(
-    [data-pressed],
+    [data-pressed]:not([data-pressed="false"]),
     [aria-pressed="true"],
     [aria-selected="true"],
-    [data-active],
-    [aria-current="page"],
-    [data-checked]
+    [data-active]:not([data-active="false"]),
+    [aria-current]:not([aria-current="false"]),
+    [aria-checked="true"],
+    [data-checked]:not([data-checked="false"]),
+    [data-selected]:not([data-selected="false"]),
+    [data-state="active"],
+    [data-state="checked"]
   )
   .m3-icon-auto
   > .m3-icon-outline {

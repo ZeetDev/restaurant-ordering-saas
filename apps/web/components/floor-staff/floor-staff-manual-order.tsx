@@ -3,22 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 
-import {
-  IconArrowLeft,
-  IconArrowRight,
-  IconChecks,
-  IconChefHat,
-  IconChevronDown,
-  IconClipboardList,
-  IconInfoCircle,
-  IconLock,
-  IconPlus,
-  IconSearch,
-  IconShoppingBag,
-  IconTrash,
-  IconUsers,
-  IconX,
-} from "@tabler/icons-react";
 import { ActivityRecord } from "@workspace/ui/behavior/activity";
 import { QuantityControl } from "@workspace/ui/behavior/quantity-control";
 import { TextareaField } from "@workspace/ui/behavior/textarea-field";
@@ -36,6 +20,7 @@ import {
   CollapsibleTrigger,
 } from "@workspace/ui/components/m3e/collapsible";
 import { Field, FieldLabel } from "@workspace/ui/components/m3e/field";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
 import { ScrollArea } from "@workspace/ui/components/m3e/scroll-area";
 import {
@@ -197,11 +182,11 @@ export function FloorStaffManualOrder() {
         <ActivityRecord ids={[`order:${submission.id}`]}>
           <div ref={successRef} tabIndex={-1} className={styles.success}>
             <span className={styles.successIcon}>
-              <IconChecks aria-hidden="true" className="size-7" />
+              <Icon name="done_all" aria-hidden="true" className="size-7" />
             </span>
             <div className="flex flex-wrap items-center justify-center gap-2">
               <Badge variant={"secondary"}>
-                <IconChecks aria-hidden="true" />
+                <Icon name="done_all" aria-hidden="true" />
                 Accepted
               </Badge>
               <FloorActivityBadge id={`order:${submission.id}`} interactive></FloorActivityBadge>
@@ -236,11 +221,11 @@ export function FloorStaffManualOrder() {
                 role="link"
               >
                 View table
-                <IconArrowRight aria-hidden="true" />
+                <Icon name="arrow_forward" aria-hidden="true" />
               </Button>
               <Button onClick={() => setSubmission(null)} variant={"outline"}>
                 Start another order
-                <IconPlus aria-hidden="true" />
+                <Icon name="add" aria-hidden="true" />
               </Button>
             </div>
           </div>
@@ -302,7 +287,7 @@ export function FloorStaffManualOrder() {
                   <>
                     <span className="font-semibold text-foreground">{table.visitId}</span>
                     <span className="mx-2">·</span>
-                    <IconUsers aria-hidden="true" className="mr-1 inline size-4" />
+                    <Icon name="group" aria-hidden="true" className="mr-1 inline size-4" />
                     <FloorCount value={table.guests} /> {table.guests === 1 ? "guest" : "guests"}
                   </>
                 ) : (
@@ -332,7 +317,11 @@ export function FloorStaffManualOrder() {
                             ? "outline"
                             : "default")(canOrder ? "success" : "warning")}
                 >
-                  {canOrder ? <IconChecks aria-hidden="true" /> : <IconLock aria-hidden="true" />}
+                  {canOrder ? (
+                    <Icon name="done_all" aria-hidden="true" />
+                  ) : (
+                    <Icon name="lock" aria-hidden="true" />
+                  )}
                   {canOrder ? "Active visit" : "Ordering locked"}
                 </Badge>
               </div>
@@ -340,7 +329,7 @@ export function FloorStaffManualOrder() {
           </section>
           {table && !canOrder && (
             <NativeM3Alert variant={"tertiary"} role={"status"}>
-              {<IconLock aria-hidden="true" className="size-4" />}
+              {<Icon name="lock" aria-hidden="true" className="size-4" />}
               <NativeM3AlertTitle>{"This table cannot receive orders"}</NativeM3AlertTitle>
               <NativeM3AlertDescription>
                 {!table.visitId
@@ -350,7 +339,7 @@ export function FloorStaffManualOrder() {
                     : "Cashier is settling this visit. Your draft is preserved; new food orders are locked."}
                 <Link href={`/floor-staff/tables/${table.number}`} className={styles.contextLink}>
                   View table
-                  <IconArrowRight aria-hidden="true" className="size-4" />
+                  <Icon name="arrow_forward" aria-hidden="true" className="size-4" />
                 </Link>
               </NativeM3AlertDescription>
             </NativeM3Alert>
@@ -362,7 +351,7 @@ export function FloorStaffManualOrder() {
                 Open an active visit from Floor Service before creating an order.
                 <Link href="/floor-staff" className={styles.contextLink}>
                   Go to Floor Service
-                  <IconArrowRight aria-hidden="true" className="size-4" />
+                  <Icon name="arrow_forward" aria-hidden="true" className="size-4" />
                 </Link>
               </NativeM3AlertDescription>
             </NativeM3Alert>
@@ -375,7 +364,8 @@ export function FloorStaffManualOrder() {
                     <label htmlFor="manual-menu-search" className="sr-only">
                       Search menu
                     </label>
-                    <IconSearch
+                    <Icon
+                      name="search"
                       aria-hidden="true"
                       className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground"
                     />
@@ -393,7 +383,7 @@ export function FloorStaffManualOrder() {
                         variant={"ghost"}
                         size={"icon"}
                       >
-                        <IconX aria-hidden="true" />
+                        <Icon name="close" aria-hidden="true" />
                       </Button>
                     )}
                   </div>
@@ -443,7 +433,7 @@ export function FloorStaffManualOrder() {
                                       <h3 className="text-base font-semibold">{item.name}</h3>
                                       {!item.available && (
                                         <Badge variant={"tertiary"}>
-                                          <IconInfoCircle aria-hidden="true" />
+                                          <Icon name="info" aria-hidden="true" />
                                           Sold out
                                         </Badge>
                                       )}
@@ -498,7 +488,11 @@ export function FloorStaffManualOrder() {
                                   <div className={styles.menuAction}>
                                     {inOrder ? (
                                       <span className="inline-flex min-h-11 items-center gap-2 px-4 text-sm font-medium text-muted-foreground">
-                                        <IconChecks aria-hidden="true" className="size-4" />
+                                        <Icon
+                                          name="done_all"
+                                          aria-hidden="true"
+                                          className="size-4"
+                                        />
                                         Added
                                         <span className="sr-only"> to your order: {item.name}</span>
                                       </span>
@@ -509,7 +503,7 @@ export function FloorStaffManualOrder() {
                                         onClick={() => changeQuantity(item.id, 1)}
                                         variant={"outline"}
                                       >
-                                        <IconPlus aria-hidden="true" />
+                                        <Icon name="add" aria-hidden="true" />
                                         {item.available ? "Add" : "Sold out"}
                                       </Button>
                                     )}
@@ -521,7 +515,8 @@ export function FloorStaffManualOrder() {
                         </ul>
                       ) : (
                         <div className={styles.empty}>
-                          <IconSearch
+                          <Icon
+                            name="search"
                             aria-hidden="true"
                             className="mb-3 size-6 text-muted-foreground"
                           />
@@ -568,7 +563,7 @@ export function FloorStaffManualOrder() {
                     </p>
                   </div>
                   <span className={styles.summaryIcon}>
-                    <IconClipboardList aria-hidden="true" className="size-5" />
+                    <Icon name="assignment" aria-hidden="true" className="size-5" />
                   </span>
                 </div>
                 {lines.length ? (
@@ -642,7 +637,7 @@ export function FloorStaffManualOrder() {
                                   variant={"ghost"}
                                   size={"icon"}
                                 >
-                                  <IconTrash aria-hidden="true" />
+                                  <Icon name="delete" aria-hidden="true" />
                                 </Button>
                               </div>
                               {line.item.optionGroups?.map((group) => (
@@ -708,9 +703,10 @@ export function FloorStaffManualOrder() {
                               ))}
                               <Collapsible>
                                 <CollapsibleTrigger render={<Button variant={"ghost"}></Button>}>
-                                  <IconPlus aria-hidden="true" />
+                                  <Icon name="add" aria-hidden="true" />
                                   {line.note ? "Edit kitchen note" : "Add kitchen note"}
-                                  <IconChevronDown
+                                  <Icon
+                                    name="expand_more"
                                     aria-hidden="true"
                                     className={styles.noteChevron}
                                   />
@@ -820,12 +816,12 @@ export function FloorStaffManualOrder() {
                         onClick={reviewing ? sendOrder : reviewOrder}
                       >
                         {reviewing ? (
-                          <IconChefHat aria-hidden="true" />
+                          <Icon name="chef_hat" aria-hidden="true" />
                         ) : (
-                          <IconClipboardList aria-hidden="true" />
+                          <Icon name="assignment" aria-hidden="true" />
                         )}
                         {reviewing ? "Send to kitchen" : "Review order"}
-                        <IconArrowRight aria-hidden="true" />
+                        <Icon name="arrow_forward" aria-hidden="true" />
                       </Button>
                       {reviewing && (
                         <Button
@@ -835,19 +831,20 @@ export function FloorStaffManualOrder() {
                           }}
                           variant={"ghost"}
                         >
-                          <IconArrowLeft aria-hidden="true" />
+                          <Icon name="arrow_back" aria-hidden="true" />
                           Edit order
                         </Button>
                       )}
                       <p className="flex items-start gap-2 text-xs/5 text-muted-foreground">
-                        <IconInfoCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                        <Icon name="info" aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
                         <span>Design preview. No real order or payment is created.</span>
                       </p>
                     </div>
                   </>
                 ) : (
                   <div className={styles.empty}>
-                    <IconShoppingBag
+                    <Icon
+                      name="shopping_bag"
                       aria-hidden="true"
                       className="mb-3 size-7 text-muted-foreground"
                     />
@@ -878,10 +875,10 @@ export function FloorStaffManualOrder() {
                   />
                 }
               >
-                <IconShoppingBag aria-hidden="true" className="size-5" />
+                <Icon name="shopping_bag" aria-hidden="true" className="size-5" />
                 View order (<FloorCount value={quantity} />) ·
                 <FloorMoney value={total} />
-                <IconArrowRight aria-hidden="true" className="size-5" />
+                <Icon name="arrow_forward" aria-hidden="true" className="size-5" />
               </Button>
             </div>
           )}

@@ -2,16 +2,6 @@
 
 import { useState } from "react";
 
-import {
-  IconArrowRight,
-  IconArrowUpRight,
-  IconChecks,
-  IconClockHour3,
-  IconInfoCircle,
-  IconLock,
-  IconMessage,
-  IconX,
-} from "@tabler/icons-react";
 import { ActivityRecord, useActivity, useActivityOpened } from "@workspace/ui/behavior/activity";
 import {
   Alert as NativeM3Alert,
@@ -21,6 +11,7 @@ import {
 import { Badge } from "@workspace/ui/components/m3e/badge";
 import { Button } from "@workspace/ui/components/m3e/button";
 import { Checkbox as NativeM3Checkbox } from "@workspace/ui/components/m3e/checkbox";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import { billableOrderTotal } from "@/lib/order-pricing";
 
@@ -100,11 +91,11 @@ export function FloorStaffBillReview({
                       : "default")(locked ? "info" : canHandoff ? "success" : "warning")}
           >
             {locked ? (
-              <IconLock aria-hidden="true" />
+              <Icon name="lock" aria-hidden="true" />
             ) : canHandoff ? (
-              <IconChecks aria-hidden="true" />
+              <Icon name="done_all" aria-hidden="true" />
             ) : (
-              <IconClockHour3 aria-hidden="true" />
+              <Icon name="schedule" aria-hidden="true" />
             )}
             {locked ? "With cashier" : canHandoff ? "Ready for handoff" : "Needs attention"}
           </Badge>
@@ -114,7 +105,7 @@ export function FloorStaffBillReview({
             variant={"ghost"}
             size={"icon"}
           >
-            <IconX aria-hidden="true" />
+            <Icon name="close" aria-hidden="true" />
           </Button>
         </div>
       </header>
@@ -165,7 +156,8 @@ export function FloorStaffBillReview({
         )}
         {table.note && (
           <div className={styles.visitNote}>
-            <IconMessage
+            <Icon
+              name="chat"
               aria-hidden="true"
               className="mt-0.5 size-4 shrink-0 text-muted-foreground"
             />
@@ -188,7 +180,7 @@ export function FloorStaffBillReview({
         </div>
         {locked ? (
           <NativeM3Alert variant={"info"} role={"status"}>
-            {<IconLock aria-hidden="true" className="size-4" />}
+            {<Icon name="lock" aria-hidden="true" className="size-4" />}
             <NativeM3AlertTitle>{"With cashier for settlement"}</NativeM3AlertTitle>
             <NativeM3AlertDescription>
               New food ordering is locked. Cashier handles payment and visit closure; guest service
@@ -198,14 +190,14 @@ export function FloorStaffBillReview({
         ) : (
           <>
             <p id={`bill-lock-help-${table.number}`} className={styles.lockExplanation}>
-              <IconLock aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+              <Icon name="lock" aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
               <span>
                 Handoff locks new food orders. Cashier takes payment and closes the visit.
               </span>
             </p>
             {!canHandoff && (
               <NativeM3Alert variant={"tertiary"} role={"status"}>
-                {<IconInfoCircle aria-hidden="true" className="size-4" />}
+                {<Icon name="info" aria-hidden="true" className="size-4" />}
                 <NativeM3AlertDescription>
                   {blocker ? (
                     blocker.message
@@ -222,7 +214,7 @@ export function FloorStaffBillReview({
                     className={styles.recoveryLink}
                   >
                     {blocker?.action ?? "Open table"}{" "}
-                    <IconArrowUpRight aria-hidden="true" className="size-4" />
+                    <Icon name="north_east" aria-hidden="true" className="size-4" />
                   </Link>
                 </NativeM3AlertDescription>
               </NativeM3Alert>
@@ -268,7 +260,7 @@ export function FloorStaffBillReview({
                   if (!message) onHandedOff();
                 }}
               >
-                Send to cashier <IconArrowRight aria-hidden="true" />
+                Send to cashier <Icon name="arrow_forward" aria-hidden="true" />
               </Button>
             </div>
           </>

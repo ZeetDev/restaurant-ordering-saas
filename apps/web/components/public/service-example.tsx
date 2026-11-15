@@ -1,7 +1,7 @@
 "use client";
 
-import { IconChefHat, IconQrcode, IconReceipt } from "@tabler/icons-react";
 import { Badge } from "@workspace/ui/components/m3e/badge";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/m3e/tabs";
 
 import { serviceExample } from "@/data/static/public-site";
@@ -12,15 +12,15 @@ export function ServiceExample() {
       <Tabs defaultValue="guest">
         <TabsList aria-label="Explore a sample table visit">
           <TabsTrigger value="guest">
-            <IconQrcode aria-hidden="true" className="size-4" />
+            <Icon name="qr_code_2" aria-hidden="true" className="size-4" />
             Guest
           </TabsTrigger>
           <TabsTrigger value="kitchen">
-            <IconChefHat aria-hidden="true" className="size-4" />
+            <Icon name="chef_hat" aria-hidden="true" className="size-4" />
             Kitchen
           </TabsTrigger>
           <TabsTrigger value="bill">
-            <IconReceipt aria-hidden="true" className="size-4" />
+            <Icon name="receipt_long" aria-hidden="true" className="size-4" />
             Bill
           </TabsTrigger>
         </TabsList>

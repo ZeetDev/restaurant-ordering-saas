@@ -1,6 +1,7 @@
-import type { M3Theme } from "@workspace/ui/components/m3e/m3-theme-provider";
+import { COLOR_ROLES } from "@workspace/ui/lib/m3e/color";
 
 export const COLOR_THEME_STORAGE_KEY = "restaurant-color-theme";
+export const M3_THEME_STORAGE_KEY = "restaurant-m3-theme";
 // Keep existing stored IDs compatible; the old default now selects M3E baseline.
 export const DEFAULT_COLOR_THEME = "achromatic";
 const themes = [
@@ -19,29 +20,42 @@ const themes = [
   ["slate", "Slate", "#5f5e62"],
 ] as const;
 
-export const colorThemes = themes.map(([id, name, primary]) => ({ id, name, primary }));
-export type ColorThemeId = (typeof themes)[number][0];
-export function isColorThemeId(value: unknown): value is ColorThemeId {
-  return colorThemes.some((theme) => theme.id === value);
-}
-export function m3ThemeForColor(id: ColorThemeId): Partial<M3Theme> {
-  return {
-    source: { primary: colorThemes.find((theme) => theme.id === id)?.primary ?? "#6750a4" },
-    variant: id === DEFAULT_COLOR_THEME ? "baseline" : "tonalSpot",
-    motion: "expressive",
-    shapeScale: 1,
-  };
-}
-const allowedColorThemes = colorThemes.map((theme) => theme.id);
+// Restore the full scheme before hydration. Only known roles and hex values may
+// enter the stylesheet; never insert raw CSS read from browser storage.
 export const COLOR_THEME_BOOT_SCRIPT = `
 (function () {
-  var fallback = ${JSON.stringify(DEFAULT_COLOR_THEME)};
   try {
-    var value = window.localStorage.getItem(${JSON.stringify(COLOR_THEME_STORAGE_KEY)});
-    var allowed = ${JSON.stringify(allowedColorThemes)};
-    document.documentElement.dataset.colorTheme = allowed.indexOf(value) >= 0 ? value : fallback;
-  } catch (_) {
-    document.documentElement.dataset.colorTheme = fallback;
-  }
+    var key = ${JSON.stringify(M3_THEME_STORAGE_KEY)};
+    var raw = localStorage.getItem(key);
+    if (!raw) {
+      var legacyKey = ${JSON.stringify(COLOR_THEME_STORAGE_KEY)};
+      var legacy = localStorage.getItem(legacyKey);
+      var presets = ${JSON.stringify(themes)};
+      var preset = presets.find(function (entry) { return entry[0] === legacy; });
+      if (preset) {
+        localStorage.setItem(key, JSON.stringify({
+          source: { primary: preset[2] },
+          variant: legacy === ${JSON.stringify(DEFAULT_COLOR_THEME)} ? "baseline" : "tonalSpot"
+        }));
+        localStorage.removeItem(legacyKey);
+      }
+      return;
+    }
+    var saved = JSON.parse(raw);
+    var roles = ${JSON.stringify(COLOR_ROLES)};
+    var hex = /^#[0-9a-f]{6}$/i;
+    if (!saved.colors || !hex.test(saved.source.primary)) return;
+    var css = ["light", "dark"].map(function (mode) {
+      var scheme = saved.colors[mode];
+      if (!scheme || !roles.every(function (role) { return hex.test(scheme[role]); })) throw Error();
+      return (mode === "dark" ? ".dark" : ":root") + "{" + roles.map(function (role) {
+        return "--md-sys-color-" + role + ":" + scheme[role] + ";";
+      }).join("") + "}";
+    }).join("\\n");
+    var style = document.createElement("style");
+    style.id = "m3-theme";
+    style.textContent = css;
+    document.head.appendChild(style);
+  } catch (_) {}
 })();
 `;

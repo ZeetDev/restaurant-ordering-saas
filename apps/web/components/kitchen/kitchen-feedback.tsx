@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 
-import { IconAlertCircle, IconArrowLeft, IconRefresh } from "@tabler/icons-react";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
 
 import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
@@ -24,7 +24,7 @@ export function KitchenLoadingScreen({ preview = false }: { preview?: boolean })
             nativeButton={false}
             variant={"outline"}
           >
-            <IconArrowLeft aria-hidden="true" className="size-4" />
+            <Icon name="arrow_back" aria-hidden="true" className="size-4" />
             Back to preview screens
           </Button>
           <p className="mt-4 text-body-small text-muted-foreground">
@@ -80,11 +80,7 @@ export function KitchenErrorScreen({
       className={`${styles.panel} mx-auto grid max-w-2xl justify-items-start gap-5`}
       aria-labelledby="kitchen-error-title"
     >
-      <IconAlertCircle
-        aria-hidden="true"
-        className="size-10 text-on-error-container"
-        stroke={1.5}
-      />
+      <Icon name="error" aria-hidden="true" className="size-10 text-on-error-container" />
       <h2 id="kitchen-error-title" className="text-headline-small font-bold">
         Something went wrong
       </h2>
@@ -104,7 +100,7 @@ export function KitchenErrorScreen({
             else setAttempted(true);
           }}
         >
-          <IconRefresh aria-hidden="true" className="size-4" />
+          <Icon name="refresh" aria-hidden="true" className="size-4" />
           {preview ? "Try preview retry" : "Try again"}
         </Button>
         <Button
@@ -112,7 +108,7 @@ export function KitchenErrorScreen({
           nativeButton={false}
           variant={"outline"}
         >
-          <IconArrowLeft aria-hidden="true" className="size-4" />
+          <Icon name="arrow_back" aria-hidden="true" className="size-4" />
           {preview ? "Back to preview screens" : "Back to queue"}
         </Button>
       </div>

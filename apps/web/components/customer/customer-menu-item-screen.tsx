@@ -4,7 +4,6 @@ import { useState, useTransition } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 
-import { IconAlertCircle, IconClock, IconPhotoOff, IconShoppingBag } from "@tabler/icons-react";
 import { QuantityControl } from "@workspace/ui/behavior/quantity-control";
 import { SlidingNumber } from "@workspace/ui/behavior/sliding-number";
 import { TextareaField } from "@workspace/ui/behavior/textarea-field";
@@ -28,6 +27,7 @@ import {
   FieldLegend,
   FieldSet,
 } from "@workspace/ui/components/m3e/field";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { RadioGroup, RadioGroupItem } from "@workspace/ui/components/m3e/radio-group";
 
 import { useCustomerCart, useCustomerMenu } from "@/lib/customer-cart";
@@ -203,7 +203,11 @@ export function CustomerMenuItemScreen({
                                 ) : (
                                   <div className="grid size-full place-items-center px-6 text-center text-muted-foreground">
                                     <span className="grid justify-items-center gap-2 text-label-large font-semibold">
-                                      <IconPhotoOff aria-hidden="true" className="size-6" />
+                                      <Icon
+                                        name="hide_image"
+                                        aria-hidden="true"
+                                        className="size-6"
+                                      />
                                       Image unavailable
                                     </span>
                                   </div>
@@ -270,7 +274,7 @@ export function CustomerMenuItemScreen({
                     <p className={"text-body-medium"}>{item.fullDescription || item.description}</p>
 
                     <p className="mt-3 flex items-center gap-2 text-body-small text-muted-foreground">
-                      <IconClock aria-hidden="true" className="size-4 shrink-0" />
+                      <Icon name="schedule" aria-hidden="true" className="size-4 shrink-0" />
                       Usually ready in{" "}
                       {item.estimatedPrepTime ?? customerMenuItemDetails.estimatedPrepTime}
                     </p>
@@ -297,7 +301,7 @@ export function CustomerMenuItemScreen({
 
                     {!item.available ? (
                       <div className="mt-6 flex items-start gap-3 rounded-md bg-tertiary-container p-4 text-on-tertiary-container">
-                        <IconAlertCircle aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
+                        <Icon name="error" aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
                         <div>
                           <h2 className={"text-label-large"}>Currently unavailable</h2>
                           <p className={"text-body-small"}>
@@ -417,7 +421,7 @@ export function CustomerMenuItemScreen({
                 "Opening cart…"
               ) : (
                 <>
-                  <IconShoppingBag aria-hidden="true" />
+                  <Icon name="shopping_bag" aria-hidden="true" />
                   Continue to cart
                   <span aria-hidden="true" className="inline-flex items-center tabular-nums">
                     ₹<SlidingNumber locale="en-IN" useGrouping value={itemTotal} />

@@ -2,9 +2,9 @@
 
 import { type MouseEventHandler } from "react";
 
-import { IconArrowRight } from "@tabler/icons-react";
 import { useActivity } from "@workspace/ui/behavior/activity";
 import { Badge } from "@workspace/ui/components/m3e/badge";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Item as NativeM3Item } from "@workspace/ui/components/m3e/item";
 
 import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
@@ -119,7 +119,7 @@ export function FloorStaffTableCard({
         )}
         <span>
           {table.visitId ? "View visit" : "Start a visit"}
-          <IconArrowRight aria-hidden="true" className="size-4" />
+          <Icon name="arrow_forward" aria-hidden="true" className="size-4" />
         </span>
       </div>
     </>

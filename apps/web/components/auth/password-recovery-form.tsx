@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { IconArrowRight, IconMail } from "@tabler/icons-react";
 import { FormValidationSummary } from "@workspace/ui/behavior/form-validation-summary";
 import {
   Alert as NativeM3Alert,
@@ -10,6 +9,7 @@ import {
   AlertTitle as NativeM3AlertTitle,
 } from "@workspace/ui/components/m3e/alert";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
 
 import { staffContactKey } from "@/lib/admin-access";
@@ -109,7 +109,7 @@ export function PasswordRecoveryForm({ demoMode = false }: { demoMode?: boolean 
     return (
       <>
         <span className="mb-6 grid size-14 place-items-center rounded-full bg-secondary-container text-primary">
-          <IconMail aria-hidden="true" className="size-7" stroke={1.6} />
+          <Icon name="mail" aria-hidden="true" className="size-7" />
         </span>
         <div ref={confirmation} tabIndex={-1} className="outline-none">
           <AuthHeading
@@ -210,7 +210,7 @@ export function PasswordRecoveryForm({ demoMode = false }: { demoMode?: boolean 
         </AuthField>
         <Button type="submit" disabled={!ready}>
           Send reset link
-          <IconArrowRight aria-hidden="true" />
+          <Icon name="arrow_forward" aria-hidden="true" />
         </Button>
       </form>
       <p className="mt-6 text-xs/5 text-muted-foreground">

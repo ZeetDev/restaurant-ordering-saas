@@ -1,20 +1,25 @@
 import Link from "next/link";
 
 import { Button } from "@workspace/ui/components/m3e/button";
-import { ButtonGroup } from "@workspace/ui/components/m3e/button-group";
 
-export function DesignSystemNav({ current }: { current: "m3e" }) {
+export function DesignSystemNav({ current }: { current: "m3e" | "colors" }) {
   return (
     <nav aria-label="Design system">
-      <ButtonGroup>
+      <div className="flex flex-wrap gap-3">
         <Button
+          variant={current === "m3e" ? "filled" : "tonal"}
           render={<Link href="/design-system/m3e" />}
           nativeButton={false}
           aria-current={current === "m3e" ? "page" : undefined}
         >
           Material 3 Expressive
         </Button>
-        <Button variant="tonal" render={<Link href="/design-system/colors" />} nativeButton={false}>
+        <Button
+          variant={current === "colors" ? "filled" : "tonal"}
+          aria-current={current === "colors" ? "page" : undefined}
+          render={<Link href="/design-system/colors" />}
+          nativeButton={false}
+        >
           Theme
         </Button>
         <Button
@@ -24,7 +29,7 @@ export function DesignSystemNav({ current }: { current: "m3e" }) {
         >
           Checkout preview
         </Button>
-      </ButtonGroup>
+      </div>
     </nav>
   );
 }

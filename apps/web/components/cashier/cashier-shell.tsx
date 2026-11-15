@@ -3,14 +3,9 @@
 import { type ReactNode, useEffect, useId, useState } from "react";
 import { usePathname } from "next/navigation";
 
-import {
-  IconLayoutSidebarLeftCollapse,
-  IconLayoutSidebarRightCollapse,
-  IconMenu2,
-  IconX,
-} from "@tabler/icons-react";
 import { useActivity } from "@workspace/ui/behavior/activity";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import {
   CashierActivityBadge,
@@ -103,9 +98,9 @@ function CashierShellContent({ children }: { children: ReactNode }) {
                     >
                       <span className="relative">
                         {sidebarExpanded ? (
-                          <IconLayoutSidebarLeftCollapse aria-hidden="true" className="size-5" />
+                          <Icon name="left_panel_close" aria-hidden="true" className="size-5" />
                         ) : (
-                          <IconLayoutSidebarRightCollapse aria-hidden="true" className="size-5" />
+                          <Icon name="left_panel_open" aria-hidden="true" className="size-5" />
                         )}
                         {!sidebarExpanded && (
                           <span className="absolute -top-1 -right-1 flex">
@@ -122,7 +117,7 @@ function CashierShellContent({ children }: { children: ReactNode }) {
                       }
                     >
                       <span className="relative">
-                        <IconMenu2 aria-hidden="true" className="size-5" />
+                        <Icon name="menu" aria-hidden="true" className="size-5" />
                         <span className="absolute -top-1 -right-1 flex">
                           <CashierActivityBadge compact />
                         </span>
@@ -147,7 +142,7 @@ function CashierShellContent({ children }: { children: ReactNode }) {
           <NavigationDrawerPanel
             title="Cashier navigation"
             closeLabel="Close cashier navigation"
-            closeIcon={<IconX aria-hidden="true" className="size-5" />}
+            closeIcon={<Icon name="close" aria-hidden="true" className="size-5" />}
           >
             <CashierSidebar
               pathname={pathname}

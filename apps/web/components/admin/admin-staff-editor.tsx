@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-import { IconArrowLeft, IconInfoCircle } from "@tabler/icons-react";
 import { useActivity, useActivityOpened } from "@workspace/ui/behavior/activity";
 import { FormValidationSummary } from "@workspace/ui/behavior/form-validation-summary";
 import {
@@ -17,6 +16,7 @@ import {
   Card as NativeM3Card,
   CardContent as NativeM3CardContent,
 } from "@workspace/ui/components/m3e/card";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
 import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
 
@@ -138,13 +138,13 @@ export function AdminStaffEditor({ id }: { id?: string }) {
     <div className="grid min-w-0 gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Button nativeButton={false} render={<Link href="/admin/staff" />} variant={"ghost"}>
-          <IconArrowLeft aria-hidden="true" />
+          <Icon name="arrow_back" aria-hidden="true" />
           Back to staff
         </Button>
         {member && <AdminActivityBadge ids={[`staff:${member.id}`]} interactive />}
       </div>
       <NativeM3Alert variant={"info"} role={"status"}>
-        {<IconInfoCircle className="size-5" />}
+        {<Icon name="info" className="size-5" />}
         <NativeM3AlertTitle>{"One person can cover several duties"}</NativeM3AlertTitle>
         <NativeM3AlertDescription>
           Choose a primary role and add the service responsibilities they handle. This is a

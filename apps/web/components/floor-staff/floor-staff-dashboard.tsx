@@ -4,21 +4,6 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 
-import {
-  IconArrowRight,
-  IconBellRinging,
-  IconCheck,
-  IconChecks,
-  IconClockHour3,
-  IconInfoCircle,
-  IconLock,
-  IconReceipt,
-  IconSearch,
-  IconTable,
-  IconToolsKitchen,
-  IconWifiOff,
-  IconX,
-} from "@tabler/icons-react";
 import { useActivity } from "@workspace/ui/behavior/activity";
 import { SlidingNumber } from "@workspace/ui/behavior/sliding-number";
 import {
@@ -43,6 +28,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/m3e/dialog";
+// @icons notifications_active receipt_long skillet table_restaurant
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/m3e/tabs";
 import { Textarea } from "@workspace/ui/components/m3e/textarea";
@@ -100,7 +87,7 @@ function TableStatus({ label, tone }: { label: string; tone: StatusTone }) {
 function EmptyQueue({ children }: { children: ReactNode }) {
   return (
     <p className="flex items-center gap-3 rounded-md bg-muted px-4 py-5 text-sm/6 text-muted-foreground">
-      <IconChecks aria-hidden="true" className="size-5 shrink-0" />
+      <Icon name="done_all" aria-hidden="true" className="size-5 shrink-0" />
       {children}
     </p>
   );
@@ -171,7 +158,8 @@ function PriorityQueueCard({
               variant={"link"}
             >
               <span>{expanded ? "Hide all" : viewAllLabel}</span>
-              <IconArrowRight
+              <Icon
+                name="arrow_forward"
                 aria-hidden="true"
                 className={expanded ? "-rotate-90" : "rotate-90"}
               />
@@ -253,13 +241,13 @@ function VisitDetail({ table }: { table: FloorTable }) {
       </DialogHeader>
       {feedback?.table === table.number && (
         <NativeM3Alert variant={"default"} role={"status"}>
-          {<IconCheck className="size-4" />}
+          {<Icon name="check" className="size-4" />}
           <NativeM3AlertDescription>{feedback.message}</NativeM3AlertDescription>
         </NativeM3Alert>
       )}
       {!online && (
         <NativeM3Alert variant={"tertiary"} role={"status"}>
-          {<IconWifiOff className="size-4" />}
+          {<Icon name="wifi_off" className="size-4" />}
           <NativeM3AlertDescription>
             You’re offline. Your visit and draft note are preserved. Reconnect to continue.
           </NativeM3AlertDescription>
@@ -284,7 +272,7 @@ function VisitDetail({ table }: { table: FloorTable }) {
               <span className="text-headline-small font-bold tabular-nums">{rupees(total)}</span>
             </p>
             <p className="mt-3 flex gap-2 text-sm/6 text-muted-foreground">
-              <IconLock aria-hidden="true" className="mt-1 size-4 shrink-0" />
+              <Icon name="lock" aria-hidden="true" className="mt-1 size-4 shrink-0" />
               New food ordering will be locked. Guest service can continue.
             </p>
           </div>
@@ -308,14 +296,14 @@ function VisitDetail({ table }: { table: FloorTable }) {
                 if (!message) setConfirmBill(false);
               }}
             >
-              Confirm handoff <IconArrowRight aria-hidden="true" />
+              Confirm handoff <Icon name="arrow_forward" aria-hidden="true" />
             </Button>
           </DialogFooter>
         </>
       ) : !table.visitId ? (
         <>
           <NativeM3Alert variant={"default"} role={"status"}>
-            {<IconTable className="size-4" />}
+            {<Icon name="table_restaurant" className="size-4" />}
             <NativeM3AlertTitle>
               {table.enabled === false ? "Table disabled" : "No active visit"}
             </NativeM3AlertTitle>
@@ -354,7 +342,7 @@ function VisitDetail({ table }: { table: FloorTable }) {
                 router.push(operationHref(`/floor-staff/tables/${table.number}`));
             }}
           >
-            Start preview visit <IconArrowRight aria-hidden="true" />
+            Start preview visit <Icon name="arrow_forward" aria-hidden="true" />
           </Button>
         </>
       ) : (
@@ -435,7 +423,7 @@ function VisitDetail({ table }: { table: FloorTable }) {
                           }}
                         >
                           {order.status === "Ready" ? "Pick up" : "Mark served"}
-                          <IconCheck aria-hidden="true" />
+                          <Icon name="check" aria-hidden="true" />
                         </Button>
                       )}
                     </div>
@@ -475,7 +463,7 @@ function VisitDetail({ table }: { table: FloorTable }) {
                       }}
                       variant={"outline"}
                     >
-                      Complete <IconCheck aria-hidden="true" />
+                      Complete <Icon name="check" aria-hidden="true" />
                     </Button>
                   </li>
                 ))}
@@ -509,7 +497,7 @@ function VisitDetail({ table }: { table: FloorTable }) {
           </section>
           {table.bill === "settling" ? (
             <NativeM3Alert variant={"info"} role={"status"}>
-              {<IconLock className="size-4" />}
+              {<Icon name="lock" className="size-4" />}
               <NativeM3AlertTitle>{"Bill with cashier"}</NativeM3AlertTitle>
               <NativeM3AlertDescription>
                 Ordering is locked. Cashier will settle payment and close this visit.
@@ -531,9 +519,9 @@ function VisitDetail({ table }: { table: FloorTable }) {
                 }}
                 variant={"outline"}
               >
-                <IconReceipt aria-hidden="true" />
+                <Icon name="receipt_long" aria-hidden="true" />
                 {table.bill === "requested" ? "Hand bill to cashier" : "Request bill handoff"}
-                <IconArrowRight aria-hidden="true" />
+                <Icon name="arrow_forward" aria-hidden="true" />
               </Button>
             </section>
           )}
@@ -665,7 +653,11 @@ export function FloorStaffDashboard() {
     <>
       {visibleTables.length === 0 ? (
         <div className="rounded-md bg-muted p-6 text-center">
-          <IconSearch aria-hidden="true" className="mx-auto mb-3 size-6 text-muted-foreground" />
+          <Icon
+            name="search"
+            aria-hidden="true"
+            className="mx-auto mb-3 size-6 text-muted-foreground"
+          />
           <h3 className="font-semibold">
             {search
               ? "No matching tables"
@@ -742,7 +734,7 @@ export function FloorStaffDashboard() {
     <div className="mx-auto max-w-400 space-y-6 p-5 sm:p-6 lg:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
         <p className="flex items-center gap-2 text-muted-foreground">
-          <IconInfoCircle aria-hidden="true" className="size-4 shrink-0" />
+          <Icon name="info" aria-hidden="true" className="size-4 shrink-0" />
           Design preview · Sample visits and actions
         </p>
         <span className="text-xs text-muted-foreground">
@@ -751,7 +743,7 @@ export function FloorStaffDashboard() {
       </div>
       {!online && (
         <NativeM3Alert variant={"tertiary"} role={"status"}>
-          {<IconWifiOff className="size-4" />}
+          {<Icon name="wifi_off" className="size-4" />}
           <NativeM3AlertTitle>{"Connection lost"}</NativeM3AlertTitle>
           <NativeM3AlertDescription>
             You can still view your floor. Reconnect to resume actions; your visits and notes stay
@@ -764,7 +756,7 @@ export function FloorStaffDashboard() {
       </div>
       {feedback && (
         <NativeM3Alert variant={"default"} role={"status"}>
-          {<IconCheck className="size-4" />}
+          {<Icon name="check" className="size-4" />}
           <NativeM3AlertDescription>{feedback.message}</NativeM3AlertDescription>
         </NativeM3Alert>
       )}
@@ -777,7 +769,7 @@ export function FloorStaffDashboard() {
             label: "Active tables",
             count: active,
             detail: `${tables.length} tables on this floor`,
-            icon: IconTable,
+            icon: "table_restaurant",
             target: "all",
             surface: "border-border bg-muted/45 hover:bg-muted/65",
             iconStyle: "bg-background text-foreground ring-border",
@@ -787,7 +779,7 @@ export function FloorStaffDashboard() {
             label: "Ready to serve",
             count: readyCount,
             detail: "Waiting for pickup",
-            icon: IconToolsKitchen,
+            icon: "skillet",
             target: "ready",
             surface:
               "border-on-secondary-container/20 bg-secondary-container/55 hover:bg-secondary-container/75",
@@ -799,7 +791,7 @@ export function FloorStaffDashboard() {
             label: "Service requests",
             count: requestCount,
             detail: "Guests waiting for help",
-            icon: IconBellRinging,
+            icon: "notifications_active",
             target: "requests",
             surface:
               "border-on-tertiary-container/20 bg-tertiary-container/55 hover:bg-tertiary-container/75",
@@ -811,7 +803,7 @@ export function FloorStaffDashboard() {
             label: "Bills requested",
             count: bills.length,
             detail: "Hand off to cashier",
-            icon: IconReceipt,
+            icon: "receipt_long",
             target: "bills",
             surface:
               "border-secondary/20 bg-secondary-container/55 hover:bg-secondary-container/75",
@@ -836,7 +828,7 @@ export function FloorStaffDashboard() {
               aria-hidden="true"
               className={`hidden size-11 shrink-0 place-items-center rounded-md ring-1 sm:grid ${metric.iconStyle}`}
             >
-              <metric.icon className="size-5" stroke={1.8} />
+              <Icon name={metric.icon} className="size-5" />
             </span>
             <div className="min-w-0 flex-1">
               <span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-foreground">
@@ -918,7 +910,8 @@ export function FloorStaffDashboard() {
                   <label className="sr-only" htmlFor="floor-table-search">
                     Search table or visit
                   </label>
-                  <IconSearch
+                  <Icon
+                    name="search"
                     aria-hidden="true"
                     className="pointer-events-none absolute top-3.5 left-4 size-5 text-muted-foreground"
                   />
@@ -935,7 +928,7 @@ export function FloorStaffDashboard() {
                       variant={"ghost"}
                       size={"icon"}
                     >
-                      <IconX aria-hidden="true" className="size-4" />
+                      <Icon name="close" aria-hidden="true" className="size-4" />
                     </Button>
                   )}
                 </div>
@@ -1004,7 +997,7 @@ export function FloorStaffDashboard() {
                       <p className="mt-1 text-xs/5 text-muted-foreground">Note: {order.note}</p>
                     )}
                     <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
-                      <IconClockHour3 aria-hidden="true" className="size-3.5" />
+                      <Icon name="schedule" aria-hidden="true" className="size-3.5" />
                       {order.status === "Picked up"
                         ? "In delivery"
                         : `Ready ${order.readyMinutes} min`}
@@ -1019,7 +1012,7 @@ export function FloorStaffDashboard() {
                       variant={"outline"}
                     >
                       {order.status === "Ready" ? "Pick up" : "Mark served"}
-                      <IconCheck aria-hidden="true" />
+                      <Icon name="check" aria-hidden="true" />
                     </Button>
                   </li>
                 ))}
@@ -1049,7 +1042,7 @@ export function FloorStaffDashboard() {
                         Table {request.table}
                       </Button>
                       <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                        <IconClockHour3 aria-hidden="true" className="size-3.5" />
+                        <Icon name="schedule" aria-hidden="true" className="size-3.5" />
                         {request.minutes} min
                       </span>
                     </div>
@@ -1083,7 +1076,7 @@ export function FloorStaffDashboard() {
                       }}
                       variant={"outline"}
                     >
-                      Complete request <IconCheck aria-hidden="true" />
+                      Complete request <Icon name="check" aria-hidden="true" />
                     </Button>
                   </li>
                 ))}
@@ -1136,13 +1129,13 @@ export function FloorStaffDashboard() {
                       </div>
                     </div>
                     <Button onClick={() => openTable(table.number)} variant={"outline"}>
-                      Review bill <IconArrowRight aria-hidden="true" />
+                      Review bill <Icon name="arrow_forward" aria-hidden="true" />
                     </Button>
                   </li>
                 ))}
               </ul>
               <p className="mt-6 flex gap-2 text-xs/5 text-muted-foreground">
-                <IconReceipt aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                <Icon name="receipt_long" aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
                 Payment and visit closure stay with cashier.
               </p>
             </PriorityQueueCard>

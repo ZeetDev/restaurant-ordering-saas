@@ -2,17 +2,6 @@
 
 import { useState } from "react";
 
-import {
-  IconArrowDown,
-  IconArrowUp,
-  IconCheck,
-  IconEyeOff,
-  IconInfoCircle,
-  IconPencil,
-  IconPlus,
-  IconSearch,
-  IconX,
-} from "@tabler/icons-react";
 import { ActivityRecord, useActivity, useActivityOpened } from "@workspace/ui/behavior/activity";
 import {
   Alert as NativeM3Alert,
@@ -33,6 +22,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/m3e/dialog";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
 import { Item as NativeM3Item } from "@workspace/ui/components/m3e/item";
 import { Switch } from "@workspace/ui/components/m3e/switch";
@@ -181,7 +171,8 @@ export function AdminMenuManagement() {
             Search menu items
           </label>
           <div className="relative">
-            <IconSearch
+            <Icon
+              name="search"
               aria-hidden="true"
               className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground"
             />
@@ -210,7 +201,7 @@ export function AdminMenuManagement() {
             Category setup
           </Button>
           <Button nativeButton={false} render={<Link href={newHref} />}>
-            <IconPlus aria-hidden="true" />
+            <Icon name="add" aria-hidden="true" />
             Add item
           </Button>
         </div>
@@ -233,9 +224,9 @@ export function AdminMenuManagement() {
       {feedback && (
         <NativeM3Alert variant={"default"} role={feedback.error ? "alert" : "status"}>
           {feedback.error ? (
-            <IconInfoCircle className="size-5" />
+            <Icon name="info" className="size-5" />
           ) : (
-            <IconCheck className="size-5" />
+            <Icon name="check" className="size-5" />
           )}
           <NativeM3AlertDescription>{feedback.message}</NativeM3AlertDescription>
         </NativeM3Alert>
@@ -288,7 +279,7 @@ export function AdminMenuManagement() {
                   {reordering ? "Done reordering" : "Reorder items"}
                 </Button>
                 <Button nativeButton={false} render={<Link href={newHref} />}>
-                  <IconPlus aria-hidden="true" />
+                  <Icon name="add" aria-hidden="true" />
                   Add item
                 </Button>
               </div>
@@ -299,7 +290,7 @@ export function AdminMenuManagement() {
             </p>
             {!visible.length && !rowDrafts.length ? (
               <div className="grid justify-items-center gap-3 py-14 text-center">
-                <IconSearch aria-hidden="true" className="size-7 text-muted-foreground" />
+                <Icon name="search" aria-hidden="true" className="size-7 text-muted-foreground" />
                 <h3 className="text-title-large font-bold">No matching menu items</h3>
                 <p className="max-w-prose text-body-medium text-muted-foreground">
                   Try another category or clear the filters. You can also add a new item.
@@ -382,11 +373,15 @@ export function AdminMenuManagement() {
                               )}
                             >
                               {!isAdminMenuItemVisible(item, categories) ? (
-                                <IconEyeOff aria-hidden="true" className="size-3.5" />
+                                <Icon
+                                  name="visibility_off"
+                                  aria-hidden="true"
+                                  className="size-3.5"
+                                />
                               ) : item.available ? (
-                                <IconCheck aria-hidden="true" className="size-3.5" />
+                                <Icon name="check" aria-hidden="true" className="size-3.5" />
                               ) : (
-                                <IconX aria-hidden="true" className="size-3.5" />
+                                <Icon name="close" aria-hidden="true" className="size-3.5" />
                               )}
                               {!isAdminMenuItemVisible(item, categories)
                                 ? detail.visible
@@ -424,7 +419,7 @@ export function AdminMenuManagement() {
                                   variant={"outline"}
                                   size={"icon"}
                                 >
-                                  <IconArrowUp aria-hidden="true" />
+                                  <Icon name="arrow_upward" aria-hidden="true" />
                                 </Button>
                                 <Button
                                   aria-label={`Move ${item.name} down`}
@@ -433,7 +428,7 @@ export function AdminMenuManagement() {
                                   variant={"outline"}
                                   size={"icon"}
                                 >
-                                  <IconArrowDown aria-hidden="true" />
+                                  <Icon name="arrow_downward" aria-hidden="true" />
                                 </Button>
                               </>
                             ) : (
@@ -443,7 +438,7 @@ export function AdminMenuManagement() {
                                 render={<Link href={`/admin/menu/${item.id}`} />}
                                 variant={"ghost"}
                               >
-                                <IconPencil aria-hidden="true" />
+                                <Icon name="edit" aria-hidden="true" />
                                 Edit
                               </Button>
                             )}
@@ -487,7 +482,7 @@ export function AdminMenuManagement() {
               </table>
             )}
             <NativeM3Alert variant={"info"} role={"status"}>
-              {<IconInfoCircle className="size-5" />}
+              {<Icon name="info" className="size-5" />}
               <NativeM3AlertDescription>
                 Accepted kitchen tickets keep their original dishes, prices and notes. Configure
                 options and add-ons from the menu navigation.

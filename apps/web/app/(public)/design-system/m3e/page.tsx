@@ -27,8 +27,8 @@ export default function M3ePage() {
             Installed component library
           </h2>
           <p className="mt-3 text-body-large text-on-surface-variant">
-            The complete @m3e/all source is available in the shared UI package. Image-derived themes
-            remain an optional upstream extension.
+            The complete @m3e/all source is available in the shared UI package, including
+            image-derived themes.
           </p>
           <ul className="mt-6 grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
             {m3eComponents.map((name) => (

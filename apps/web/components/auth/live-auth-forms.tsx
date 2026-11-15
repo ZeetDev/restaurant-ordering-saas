@@ -4,7 +4,6 @@ import { useActionState, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
-import { IconArrowRight, IconMail, IconShieldLock } from "@tabler/icons-react";
 import { FormValidationSummary } from "@workspace/ui/behavior/form-validation-summary";
 import { PasswordInput } from "@workspace/ui/behavior/password-input";
 import {
@@ -13,6 +12,7 @@ import {
   AlertTitle as NativeM3AlertTitle,
 } from "@workspace/ui/components/m3e/alert";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
 
 import {
@@ -202,7 +202,7 @@ export function LiveSignInForm({ configured = true, message }: LiveAuthProps) {
           ) : (
             <>
               Sign in to workspace
-              <IconArrowRight aria-hidden="true" />
+              <Icon name="arrow_forward" aria-hidden="true" />
             </>
           )}
         </Button>
@@ -214,7 +214,7 @@ export function LiveSignInForm({ configured = true, message }: LiveAuthProps) {
         </Link>
       </p>
       <p className="mt-5 flex items-start gap-2 text-xs/5 text-muted-foreground">
-        <IconShieldLock aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+        <Icon name="shield_lock" aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
         Use the email address on your restaurant account. Guests don’t need an account.
       </p>
     </>
@@ -238,7 +238,7 @@ export function LiveSignUpForm({ configured = true, message }: LiveAuthProps) {
     return (
       <>
         <span className="mb-6 grid size-14 place-items-center rounded-full bg-secondary-container text-primary">
-          <IconMail aria-hidden="true" className="size-7" />
+          <Icon name="mail" aria-hidden="true" className="size-7" />
         </span>
         <AuthHeading
           title="Check your email"
@@ -306,7 +306,7 @@ export function LiveSignUpForm({ configured = true, message }: LiveAuthProps) {
           />
           <Button type="submit" disabled={!configured || busy}>
             Continue to owner account
-            <IconArrowRight aria-hidden="true" />
+            <Icon name="arrow_forward" aria-hidden="true" />
           </Button>
         </form>
         <p className="mt-6 text-body-medium text-muted-foreground">
@@ -443,7 +443,7 @@ export function LiveSignUpForm({ configured = true, message }: LiveAuthProps) {
           ) : (
             <>
               Create owner account
-              <IconArrowRight aria-hidden="true" />
+              <Icon name="arrow_forward" aria-hidden="true" />
             </>
           )}
         </Button>
@@ -505,7 +505,7 @@ export function LiveForgotPasswordForm({ configured = true, message }: LiveAuthP
             ) : (
               <>
                 Send reset link
-                <IconArrowRight aria-hidden="true" />
+                <Icon name="arrow_forward" aria-hidden="true" />
               </>
             )}
           </Button>
@@ -610,7 +610,7 @@ export function LiveResetPasswordForm({
             ) : (
               <>
                 Update password
-                <IconArrowRight aria-hidden="true" />
+                <Icon name="arrow_forward" aria-hidden="true" />
               </>
             )}
           </Button>
@@ -669,7 +669,7 @@ export function LiveVerifyEmailForm({ configured = true, message }: LiveAuthProp
           ) : (
             <>
               Send verification email
-              <IconArrowRight aria-hidden="true" />
+              <Icon name="arrow_forward" aria-hidden="true" />
             </>
           )}
         </Button>

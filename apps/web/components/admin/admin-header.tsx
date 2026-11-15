@@ -2,9 +2,9 @@
 
 import { type ReactNode } from "react";
 
-import { IconClockHour3, IconMapPin, IconShieldCheck } from "@tabler/icons-react";
 import { StaffClock } from "@workspace/ui/behavior/staff-clock";
 import { Badge } from "@workspace/ui/components/m3e/badge";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
 
@@ -28,15 +28,15 @@ export function AdminHeader({
       actions={
         <>
           <Badge variant={"outline"}>
-            <IconMapPin aria-hidden="true" className="size-4" />
+            <Icon name="location_on" aria-hidden="true" className="size-4" />
             {profile.outlet}
           </Badge>
           <Badge variant={"secondary"}>
-            <IconShieldCheck aria-hidden="true" className="size-4" />
+            <Icon name="verified_user" aria-hidden="true" className="size-4" />
             {adminWorkspacePreview.role}
           </Badge>
           <div className="flex min-h-10 items-center gap-2 text-body-medium font-semibold sm:ml-2 sm:border-l sm:border-border sm:pl-5">
-            <IconClockHour3 aria-hidden="true" className="size-4 text-muted-foreground" />
+            <Icon name="schedule" aria-hidden="true" className="size-4 text-muted-foreground" />
             <StaffClock />
           </div>
         </>

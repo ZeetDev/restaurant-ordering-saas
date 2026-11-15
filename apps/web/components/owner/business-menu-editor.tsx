@@ -3,10 +3,10 @@
 import { useState } from "react";
 import Image from "next/image";
 
-import { IconCheck, IconPhoto, IconPlus, IconTrash } from "@tabler/icons-react";
 import { Badge } from "@workspace/ui/components/m3e/badge";
 import { Button } from "@workspace/ui/components/m3e/button";
 import { Checkbox as NativeM3Checkbox } from "@workspace/ui/components/m3e/checkbox";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
 import { NativeSelectOption as NativeM3SelectOption } from "@workspace/ui/components/m3e/native-select";
 
@@ -153,7 +153,7 @@ export function BusinessMenuEditor({
             )}
             <label className="grid gap-2 text-label-large font-semibold">
               <span className="flex items-center gap-2">
-                <IconPhoto aria-hidden="true" className="size-5" />
+                <Icon name="image" aria-hidden="true" className="size-5" />
                 {details.image ? "Change photo" : "Upload item photo"}
               </span>
               <Input
@@ -276,7 +276,7 @@ export function BusinessMenuEditor({
                     variant={"ghost"}
                     size={"icon"}
                   >
-                    <IconTrash aria-hidden="true" />
+                    <Icon name="delete" aria-hidden="true" />
                   </Button>
                 </div>
                 <div className="flex flex-wrap gap-x-8 gap-y-2">
@@ -340,7 +340,7 @@ export function BusinessMenuEditor({
                       variant={"ghost"}
                       size={"icon"}
                     >
-                      <IconTrash aria-hidden="true" />
+                      <Icon name="delete" aria-hidden="true" />
                     </Button>
                   </div>
                 ))}
@@ -357,7 +357,7 @@ export function BusinessMenuEditor({
                   }
                   variant={"ghost"}
                 >
-                  <IconPlus aria-hidden="true" />
+                  <Icon name="add" aria-hidden="true" />
                   Add a choice
                 </Button>
               </section>
@@ -379,7 +379,7 @@ export function BusinessMenuEditor({
               }
               variant={"outline"}
             >
-              <IconPlus aria-hidden="true" />
+              <Icon name="add" aria-hidden="true" />
               Add an option group
             </Button>
           </div>
@@ -430,7 +430,7 @@ export function BusinessMenuEditor({
               </Button>
             )}
             <Button type="submit" disabled={disabled || imageBusy}>
-              <IconCheck aria-hidden="true" />
+              <Icon name="check" aria-hidden="true" />
               {editing ? "Save item changes" : "Add to menu"}
             </Button>
           </div>

@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 
-import { IconToolsKitchen2 } from "@tabler/icons-react";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
 
 import { useCustomerMenu, useCustomerSessionReady } from "@/lib/customer-cart";
@@ -43,7 +43,7 @@ export function CustomerPreviewMenuItem({
       <CustomerStateScreen
         title="This dish is no longer on the menu"
         description="Your cart is preserved. Return to the menu to choose another dish."
-        icon={<IconToolsKitchen2 className="size-8" />}
+        icon={<Icon name="restaurant" className="size-8" />}
         tone="neutral"
         actions={
           <Button nativeButton={false} render={<Link href={`/r/${restaurantSlug}`} />}>

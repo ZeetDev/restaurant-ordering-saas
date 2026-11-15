@@ -2,11 +2,11 @@
 
 import { type ReactNode, useEffect, useRef } from "react";
 
-import { IconMapPin } from "@tabler/icons-react";
 import {
   Card as NativeM3Card,
   CardContent as NativeM3CardContent,
 } from "@workspace/ui/components/m3e/card";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import { CustomerAppShell } from "@/components/layout/app-shell";
 
@@ -56,7 +56,7 @@ export function CustomerStateScreen({
           className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-5 py-[max(3rem,env(safe-area-inset-top))] sm:px-6 sm:py-16"
         >
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-body-small text-muted-foreground">
-            <IconMapPin aria-hidden="true" className="size-3.5 text-primary" />
+            <Icon name="location_on" aria-hidden="true" className="size-3.5 text-primary" />
             <span className="font-semibold text-foreground">{restaurant.tableLabel}</span>
             <span aria-hidden="true">·</span>
             <span>{restaurant.name}</span>

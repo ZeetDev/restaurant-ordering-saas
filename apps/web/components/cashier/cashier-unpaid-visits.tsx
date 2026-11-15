@@ -3,13 +3,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-import {
-  IconArrowLeft,
-  IconArrowRight,
-  IconClockHour3,
-  IconLock,
-  IconReceipt,
-} from "@tabler/icons-react";
 import { useActivity, useActivityOpened } from "@workspace/ui/behavior/activity";
 import {
   Alert as NativeM3Alert,
@@ -28,6 +21,7 @@ import {
 } from "@workspace/ui/components/m3e/alert-dialog";
 import { Badge } from "@workspace/ui/components/m3e/badge";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
 import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/m3e/tabs";
 
@@ -110,7 +104,7 @@ export function CashierUnpaidVisits({ initialVisitId }: { initialVisitId?: strin
               render={<Link href="/cashier/unpaid-visits" />}
               variant={"outline"}
             >
-              <IconArrowLeft aria-hidden="true" />
+              <Icon name="arrow_back" aria-hidden="true" />
               Back to visits
             </Button>
             <div className={styles.details}>
@@ -171,7 +165,7 @@ export function CashierUnpaidVisits({ initialVisitId }: { initialVisitId?: strin
                       : "Confirm with the guest and floor staff that all orders are included before starting settlement. The visit stays open until payment and separate closure."}
                 </p>
                 <NativeM3Alert variant={"tertiary"} role={"status"}>
-                  {<IconLock className="size-4" />}
+                  {<Icon name="lock" className="size-4" />}
                   <NativeM3AlertDescription>
                     {emptyVisit
                       ? (emptyVisitIssue ??
@@ -194,12 +188,12 @@ export function CashierUnpaidVisits({ initialVisitId }: { initialVisitId?: strin
                     }
                   >
                     Review settlement
-                    <IconArrowRight aria-hidden="true" />
+                    <Icon name="arrow_forward" aria-hidden="true" />
                   </Button>
                 ) : (
                   <Button disabled={offline || !!emptyVisitIssue} onClick={() => setConfirm(true)}>
                     {emptyVisit ? "Close unused visit" : "Start bill settlement"}
-                    <IconArrowRight aria-hidden="true" />
+                    <Icon name="arrow_forward" aria-hidden="true" />
                   </Button>
                 )}
                 {offline && (
@@ -305,7 +299,7 @@ export function CashierUnpaidVisits({ initialVisitId }: { initialVisitId?: strin
             </div>
             {oldest && (
               <NativeM3Alert variant={"tertiary"} role={"status"}>
-                {<IconClockHour3 className="size-4" />}
+                {<Icon name="schedule" className="size-4" />}
                 <NativeM3AlertTitle>{"Oldest unpaid visit"}</NativeM3AlertTitle>
                 <NativeM3AlertDescription>
                   <div className="flex flex-wrap items-center justify-between gap-4">
@@ -333,7 +327,7 @@ export function CashierUnpaidVisits({ initialVisitId }: { initialVisitId?: strin
                       variant={"outline"}
                     >
                       Review oldest visit
-                      <IconArrowRight aria-hidden="true" />
+                      <Icon name="arrow_forward" aria-hidden="true" />
                     </Button>
                   </div>
                 </NativeM3AlertDescription>
@@ -361,7 +355,7 @@ export function CashierUnpaidVisits({ initialVisitId }: { initialVisitId?: strin
               </TabsList>
             </Tabs>
             <p className="flex items-center gap-2 text-sm text-muted-foreground">
-              <IconClockHour3 className="size-4" aria-hidden="true" />
+              <Icon name="schedule" className="size-4" aria-hidden="true" />
               Fixed sample wait times
             </p>
           </div>
@@ -430,7 +424,7 @@ export function CashierUnpaidVisits({ initialVisitId }: { initialVisitId?: strin
                                 ? "outline"
                                 : "default")(isRequested(visit.id) ? "info" : "neutral")}
                     >
-                      <IconReceipt className="size-4" aria-hidden="true" />
+                      <Icon name="receipt_long" className="size-4" aria-hidden="true" />
                       {isRequested(visit.id) ? "Bill requested" : "Visit open"}
                     </Badge>
                     <p className="mt-2 text-xs text-muted-foreground">
@@ -452,7 +446,7 @@ export function CashierUnpaidVisits({ initialVisitId }: { initialVisitId?: strin
                     variant={"outline"}
                   >
                     Review visit
-                    <IconArrowRight className="size-4" aria-hidden="true" />
+                    <Icon name="arrow_forward" className="size-4" aria-hidden="true" />
                   </Button>
                 </li>
               ))}

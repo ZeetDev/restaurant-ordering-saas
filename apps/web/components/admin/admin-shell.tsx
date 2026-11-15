@@ -3,13 +3,8 @@
 import { type ReactNode, useEffect, useId, useState } from "react";
 import { usePathname } from "next/navigation";
 
-import {
-  IconLayoutSidebarLeftCollapse,
-  IconLayoutSidebarRightCollapse,
-  IconMenu2,
-  IconX,
-} from "@tabler/icons-react";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import { StaffAppShell } from "@/components/layout/app-shell";
 import {
@@ -129,13 +124,13 @@ function AdminWorkspace({ children }: { children: ReactNode }) {
                   size={"icon"}
                 >
                   {sidebarExpanded ? (
-                    <IconLayoutSidebarLeftCollapse aria-hidden="true" className="size-5" />
+                    <Icon name="left_panel_close" aria-hidden="true" className="size-5" />
                   ) : (
-                    <IconLayoutSidebarRightCollapse aria-hidden="true" className="size-5" />
+                    <Icon name="left_panel_open" aria-hidden="true" className="size-5" />
                   )}
                 </Button>
                 <NavigationDrawerTrigger label="Open admin navigation">
-                  <IconMenu2 aria-hidden="true" className="size-5" />
+                  <Icon name="menu" aria-hidden="true" className="size-5" />
                 </NavigationDrawerTrigger>
               </>
             }
@@ -155,7 +150,7 @@ function AdminWorkspace({ children }: { children: ReactNode }) {
       <NavigationDrawerPanel
         title="Admin navigation"
         closeLabel="Close admin navigation"
-        closeIcon={<IconX aria-hidden="true" className="size-5" />}
+        closeIcon={<Icon name="close" aria-hidden="true" className="size-5" />}
       >
         <AdminSidebar pathname={pathname} mobile onNavigate={() => setNavigationOpen(false)} />
       </NavigationDrawerPanel>

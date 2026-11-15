@@ -1,10 +1,10 @@
-import { IconArrowLeft } from "@tabler/icons-react";
 import { Badge } from "@workspace/ui/components/m3e/badge";
 import { Button } from "@workspace/ui/components/m3e/button";
 import {
   Card as NativeM3Card,
   CardContent as NativeM3CardContent,
 } from "@workspace/ui/components/m3e/card";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
 
@@ -35,7 +35,7 @@ export function AdminSectionPreview({ page }: { page: AdminPage }) {
         </p>
         {!dashboard && (
           <Button nativeButton={false} render={<Link href="/admin" />} variant={"outline"}>
-            <IconArrowLeft aria-hidden="true" className="size-4" />
+            <Icon name="arrow_back" aria-hidden="true" className="size-4" />
             Back to dashboard
           </Button>
         )}

@@ -2,39 +2,17 @@
 
 import * as React from "react";
 
+import { generateScheme, schemeToCss } from "../../lib/m3e/color";
 import {
-  BASELINE_SEED,
-  CONTRAST_LEVELS,
-  type ContrastLevel,
-  SCHEME_VARIANTS,
-  type SchemeSource,
-  type SchemeVariant,
-  SPEC_VERSIONS,
-  type SpecVersion,
-  themeCss,
-} from "../../lib/m3e/color";
+  DEFAULT_M3_THEME,
+  isHexColor,
+  loadTheme,
+  type M3Theme,
+  parseTheme,
+} from "../../lib/m3e/theme";
 
-export type MotionScheme = "expressive" | "standard";
-
-export type M3Theme = {
-  source: SchemeSource;
-  variant: SchemeVariant;
-  contrast: ContrastLevel;
-  /** color spec for dynamic schemes (Compose uses 2021) */
-  spec: SpecVersion;
-  motion: MotionScheme;
-  /** multiplies every corner radius: 0.35 ≈ square, 1 = M3, 1.6 ≈ round */
-  shapeScale: number;
-};
-
-export const DEFAULT_M3_THEME: M3Theme = {
-  source: { primary: BASELINE_SEED },
-  variant: "baseline",
-  contrast: "standard",
-  spec: "2021",
-  motion: "expressive",
-  shapeScale: 1,
-};
+export type { M3Theme, MotionScheme } from "../../lib/m3e/theme";
+export { DEFAULT_M3_THEME } from "../../lib/m3e/theme";
 
 type M3ThemeContextValue = {
   theme: M3Theme;
@@ -46,7 +24,7 @@ type M3ThemeContextValue = {
    * `tonalSpot`.
    */
   setSeedColor: (hex: string, patch?: Partial<M3Theme>) => void;
-  /** back to `defaultTheme` and forget the saved one */
+  /** restore `defaultTheme`, including its color palettes */
   resetTheme: () => void;
   /** the CSS this theme writes, ready to paste into a stylesheet */
   css: string;
@@ -55,26 +33,6 @@ type M3ThemeContextValue = {
 const M3ThemeContext = React.createContext<M3ThemeContextValue | undefined>(undefined);
 
 const STYLE_ID = "m3-theme";
-const HEX = /^#[0-9a-f]{6}$/i;
-
-function load(key: string, fallback: M3Theme, persist: boolean): M3Theme {
-  if (!persist) return fallback;
-  try {
-    const raw = localStorage.getItem(key);
-    if (!raw) return fallback;
-    const parsed: unknown = JSON.parse(raw);
-    if (typeof parsed !== "object" || parsed === null) return fallback;
-    const t: M3Theme = { ...fallback, ...parsed };
-    if (!SCHEME_VARIANTS.includes(t.variant)) t.variant = fallback.variant;
-    if (!SPEC_VERSIONS.includes(t.spec)) t.spec = fallback.spec;
-    if (!(t.contrast in CONTRAST_LEVELS)) t.contrast = fallback.contrast;
-    if (typeof t.source?.primary !== "string" || !HEX.test(t.source.primary))
-      t.source = fallback.source;
-    return t;
-  } catch {
-    return fallback;
-  }
-}
 
 export type M3ThemeProviderProps = {
   children: React.ReactNode;
@@ -105,17 +63,25 @@ export function M3ThemeProvider({
     () => ({ ...DEFAULT_M3_THEME, ...defaultTheme }),
     [defaultTheme],
   );
-  const [theme, setThemeState] = React.useState<M3Theme>(() => load(storageKey, defaults, persist));
+  const [theme, setThemeState] = React.useState<M3Theme>(() =>
+    persist ? loadTheme(storageKey, defaults) : defaults,
+  );
 
+  const schemes = React.useMemo(() => {
+    const options = {
+      source: theme.source,
+      variant: theme.variant,
+      contrast: theme.contrast,
+      spec: theme.spec,
+    };
+    return {
+      light: generateScheme({ ...options, dark: false }),
+      dark: generateScheme({ ...options, dark: true }),
+    };
+  }, [theme.source, theme.variant, theme.contrast, theme.spec]);
   const css = React.useMemo(
-    () =>
-      themeCss({
-        source: theme.source,
-        variant: theme.variant,
-        contrast: theme.contrast,
-        spec: theme.spec,
-      }),
-    [theme.source, theme.variant, theme.contrast, theme.spec],
+    () => `:root {\n${schemeToCss(schemes.light)}\n}\n.dark {\n${schemeToCss(schemes.dark)}\n}\n`,
+    [schemes],
   );
 
   React.useLayoutEffect(() => {
@@ -126,7 +92,15 @@ export function M3ThemeProvider({
       document.head.appendChild(style);
     }
     style.textContent = css;
-  }, [css]);
+    if (persist) {
+      try {
+        // Cache validated role values for the pre-hydration boot script as well.
+        localStorage.setItem(storageKey, JSON.stringify({ ...theme, colors: schemes }));
+      } catch {
+        // Storage may be full or blocked; the in-memory theme still works.
+      }
+    }
+  }, [css, persist, storageKey, theme, schemes]);
 
   React.useLayoutEffect(() => {
     const root = document.documentElement;
@@ -134,48 +108,40 @@ export function M3ThemeProvider({
     root.style.setProperty("--md-sys-shape-scale", String(theme.shapeScale));
   }, [theme.motion, theme.shapeScale]);
 
-  const save = React.useCallback(
-    (next: M3Theme) => {
-      if (!persist) return;
-      try {
-        localStorage.setItem(storageKey, JSON.stringify(next));
-      } catch {
-        // storage may be full or blocked: the theme still applies
-      }
-    },
-    [storageKey, persist],
-  );
+  React.useEffect(() => {
+    if (!persist) return;
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== storageKey && event.key !== null) return;
+      setThemeState(loadTheme(storageKey, defaults));
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [defaults, persist, storageKey]);
 
   const updateTheme = React.useCallback(
     (patch: Partial<M3Theme>) =>
       setThemeState((prev) => {
-        const next = { ...prev, ...patch };
-        save(next);
-        return next;
+        return parseTheme({ ...prev, ...patch }, prev);
       }),
-    [save],
+    [],
   );
 
-  const setSeedColor = React.useCallback(
-    (hex: string, patch?: Partial<M3Theme>) => {
-      if (!HEX.test(hex)) return;
-      setThemeState((prev) => {
-        const variant =
-          prev.variant === "baseline" || prev.variant === "image" ? "tonalSpot" : prev.variant;
-        const next = { ...prev, source: { primary: hex }, variant, ...patch };
-        save(next);
-        return next;
-      });
-    },
-    [save],
-  );
+  const setSeedColor = React.useCallback((hex: string, patch?: Partial<M3Theme>) => {
+    if (!isHexColor(hex)) return;
+    setThemeState((prev) => {
+      const variant =
+        prev.variant === "baseline" || prev.variant === "image" ? "tonalSpot" : prev.variant;
+      const next = { ...prev, source: { primary: hex }, variant, ...patch };
+      return parseTheme(next, prev);
+    });
+  }, []);
 
   const resetTheme = React.useCallback(() => {
     if (persist) {
       try {
         localStorage.removeItem(storageKey);
       } catch {
-        // see save
+        // The in-memory reset still works when storage is blocked.
       }
     }
     setThemeState(defaults);

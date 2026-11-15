@@ -3,18 +3,6 @@
 import { useRef, useState } from "react";
 import Image from "next/image";
 
-import {
-  IconArrowDown,
-  IconArrowRight,
-  IconCashBanknote,
-  IconClockHour3,
-  IconInfoCircle,
-  IconLock,
-  IconReceipt,
-  IconSearch,
-  IconTicket,
-  IconX,
-} from "@tabler/icons-react";
 import { useActivity } from "@workspace/ui/behavior/activity";
 import { AmountBreakdownChart } from "@workspace/ui/behavior/amount-breakdown-chart";
 import {
@@ -33,6 +21,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/m3e/dialog";
+// @icons confirmation_number payments receipt_long schedule
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
 import { Item as NativeM3Item } from "@workspace/ui/components/m3e/item";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/m3e/tabs";
@@ -158,7 +148,7 @@ export function CashierDashboard() {
                 status === "paid" ? "success" : status === "pending" ? "warning" : "info",
               )}
             >
-              <IconReceipt aria-hidden="true" className="size-3.5" />
+              <Icon name="receipt_long" aria-hidden="true" className="size-3.5" />
               {status === "paid"
                 ? "Paid · Visit open"
                 : status === "pending"
@@ -193,7 +183,7 @@ export function CashierDashboard() {
             </div>
             <span className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold group-hover:underline">
               Review bill
-              <IconArrowRight aria-hidden="true" className="size-4" />
+              <Icon name="arrow_forward" aria-hidden="true" className="size-4" />
             </span>
           </div>
         </Link>
@@ -220,7 +210,7 @@ export function CashierDashboard() {
             <p className="mt-1 text-xs/5 text-muted-foreground">{visit.visit}</p>
           </div>
           <Badge variant={"outline"}>
-            <IconClockHour3 aria-hidden="true" className="size-3.5" />
+            <Icon name="schedule" aria-hidden="true" className="size-3.5" />
             {visit.billRequested ? "Bill requested · Floor review" : "Visit open"}
           </Badge>
         </div>
@@ -251,7 +241,7 @@ export function CashierDashboard() {
           </div>
           <span className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold group-hover:underline">
             Review visit
-            <IconArrowRight aria-hidden="true" className="size-4" />
+            <Icon name="arrow_forward" aria-hidden="true" className="size-4" />
           </span>
         </div>
       </NativeM3Item>
@@ -262,7 +252,7 @@ export function CashierDashboard() {
       label: "Bill requests",
       value: billCount,
       detail: "Visits awaiting closure",
-      icon: IconReceipt,
+      icon: "receipt_long",
       href: "#tables-bills",
       group: "bill-requests",
       surface: "border-secondary/20 bg-secondary-container/55 hover:bg-secondary-container/75",
@@ -273,7 +263,7 @@ export function CashierDashboard() {
       label: "Counter tokens",
       value: cashierCounterTokens.length,
       detail: "Payment not confirmed",
-      icon: IconTicket,
+      icon: "confirmation_number",
       href: "#counter-tokens",
       group: "counter-tokens",
       surface:
@@ -285,7 +275,7 @@ export function CashierDashboard() {
       label: "Before settlement",
       value: cashierUnpaidVisits.length,
       detail: "Includes visits with no orders",
-      icon: IconClockHour3,
+      icon: "schedule",
       href: "#tables-bills",
       group: "unpaid-visits",
       surface: "border-border bg-muted/45 hover:bg-muted/65",
@@ -297,7 +287,7 @@ export function CashierDashboard() {
       value: cashierCollected,
       money: true,
       detail: `${cashierReceipts.length} sample payments`,
-      icon: IconCashBanknote,
+      icon: "payments",
       href: "#payment-mix",
       group: undefined,
       surface:
@@ -312,7 +302,7 @@ export function CashierDashboard() {
     <div className="@container mx-auto max-w-400 space-y-6 p-5 sm:p-6 lg:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
         <p className="flex items-center gap-2">
-          <IconInfoCircle aria-hidden="true" className="size-4 shrink-0" />
+          <Icon name="info" aria-hidden="true" className="size-4 shrink-0" />
           Design preview · Sample activity
         </p>
         <p className="text-xs">Snapshot at {cashierSnapshotLabel} · Wait times are fixed</p>
@@ -344,7 +334,7 @@ export function CashierDashboard() {
               aria-hidden="true"
               className={`hidden size-11 shrink-0 place-items-center rounded-md ring-1 sm:grid ${metric.iconStyle}`}
             >
-              <metric.icon className="size-5" stroke={1.8} />
+              <Icon name={metric.icon} className="size-5" />
             </span>
             <span className="min-w-0 flex-1">
               <span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-foreground">
@@ -429,7 +419,8 @@ export function CashierDashboard() {
                     <label className="sr-only" htmlFor="cashier-dashboard-search">
                       Search table or visit
                     </label>
-                    <IconSearch
+                    <Icon
+                      name="search"
                       aria-hidden="true"
                       className="pointer-events-none absolute top-3.5 left-4 size-5 text-muted-foreground"
                     />
@@ -451,7 +442,7 @@ export function CashierDashboard() {
                         variant={"ghost"}
                         size={"icon"}
                       >
-                        <IconX aria-hidden="true" className="size-4" />
+                        <Icon name="close" aria-hidden="true" className="size-4" />
                       </Button>
                     )}
                   </div>
@@ -492,7 +483,8 @@ export function CashierDashboard() {
                     </div>
                     {!filteredBills.length && (
                       <div className="rounded-md bg-muted p-6 text-center">
-                        <IconSearch
+                        <Icon
+                          name="search"
                           aria-hidden="true"
                           className="mx-auto mb-3 size-6 text-muted-foreground"
                         />
@@ -519,7 +511,7 @@ export function CashierDashboard() {
                     )}
                     {filteredBills.length > 0 && (
                       <p className="mt-5 flex items-start gap-2 text-body-small text-muted-foreground">
-                        <IconLock aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
+                        <Icon name="lock" aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
                         New food ordering is locked on these visits during settlement.
                       </p>
                     )}
@@ -533,7 +525,8 @@ export function CashierDashboard() {
                     </div>
                     {!filteredVisits.length && (
                       <div className="rounded-md bg-muted p-6 text-center">
-                        <IconSearch
+                        <Icon
+                          name="search"
                           aria-hidden="true"
                           className="mx-auto mb-3 size-6 text-muted-foreground"
                         />
@@ -639,7 +632,7 @@ export function CashierDashboard() {
                         </ul>
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                            <IconClockHour3 aria-hidden="true" className="size-3.5" />
+                            <Icon name="schedule" aria-hidden="true" className="size-3.5" />
                             Waiting {token.minutes} min
                           </p>
                           <p className="text-sm font-semibold tabular-nums">
@@ -652,7 +645,7 @@ export function CashierDashboard() {
                           variant={"outline"}
                         >
                           Review token
-                          <IconArrowRight aria-hidden="true" className="size-4" />
+                          <Icon name="arrow_forward" aria-hidden="true" className="size-4" />
                         </Button>
                       </li>
                     ))}
@@ -671,7 +664,8 @@ export function CashierDashboard() {
                   variant={"link"}
                 >
                   {tokensExpanded ? "Hide" : "Show all tokens"}
-                  <IconArrowDown
+                  <Icon
+                    name="arrow_downward"
                     aria-hidden="true"
                     className={tokensExpanded ? "size-4 rotate-180" : "size-4"}
                   />
@@ -717,7 +711,7 @@ export function CashierDashboard() {
                 </div>
                 <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4 text-sm">
                   <span className="flex items-center gap-2 text-xs text-muted-foreground">
-                    <IconReceipt aria-hidden="true" className="size-4" />
+                    <Icon name="receipt_long" aria-hidden="true" className="size-4" />
                     <CashierValue value={cashierReceipts.length} /> completed sample payments
                   </span>
                 </div>
@@ -727,7 +721,7 @@ export function CashierDashboard() {
         </aside>
       </div>
       <NativeM3Alert variant={"default"} role={"status"}>
-        {<IconInfoCircle className="size-4" />}
+        {<Icon name="info" className="size-4" />}
         <NativeM3AlertDescription>
           Payment status stays separate from kitchen status. Verify receipt before recording any
           payment.
@@ -755,7 +749,7 @@ export function CashierDashboard() {
               </DialogDescription>
             </DialogHeader>
             <NativeM3Alert variant={"default"} role={"status"}>
-              {<IconInfoCircle className="size-4" />}
+              {<Icon name="info" className="size-4" />}
               <NativeM3AlertDescription>{selected.note}</NativeM3AlertDescription>
             </NativeM3Alert>
             <ul className="divide-y divide-border">

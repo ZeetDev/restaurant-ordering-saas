@@ -1,16 +1,8 @@
 "use client";
 
-import {
-  IconAdjustments,
-  IconChefHat,
-  IconChevronRight,
-  IconClipboardList,
-  IconLayoutGrid,
-  IconLayoutKanban,
-  IconListCheck,
-  IconLock,
-} from "@tabler/icons-react";
+// @icons assignment checklist tune view_kanban
 import { Button } from "@workspace/ui/components/m3e/button";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/m3e/tabs";
 
 import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
@@ -22,10 +14,10 @@ import { KitchenActivityBadge } from "./kitchen-activity";
 import { useKitchenPreview } from "./kitchen-preview-provider";
 
 const icons = {
-  queue: IconLayoutKanban,
-  order: IconClipboardList,
-  availability: IconListCheck,
-  settings: IconAdjustments,
+  queue: "view_kanban",
+  order: "assignment",
+  availability: "checklist",
+  settings: "tune",
 };
 
 export function KitchenSidebar({
@@ -57,7 +49,7 @@ export function KitchenSidebar({
           aria-hidden="true"
           className="grid size-11 shrink-0 place-items-center rounded-full bg-sidebar-primary text-sidebar-primary-foreground"
         >
-          <IconChefHat className="size-6" stroke={1.75} />
+          <Icon name="chef_hat" className="size-6" />
         </span>
         <span className="min-w-0">
           <span className="block text-base font-bold wrap-anywhere">{station.restaurantName}</span>
@@ -86,7 +78,7 @@ export function KitchenSidebar({
           <TabsList role="presentation" aria-orientation={undefined} activateOnFocus={false}>
             {kitchenNavigation.map((item) => {
               const active = page === item;
-              const Icon = icons[item.icon];
+              const iconName = icons[item.icon];
 
               return (
                 <TabsTrigger
@@ -99,7 +91,7 @@ export function KitchenSidebar({
                   aria-current={active ? "page" : undefined}
                   onClick={onNavigate}
                 >
-                  <Icon aria-hidden="true" className="size-5 shrink-0" stroke={1.75} />
+                  <Icon name={iconName} aria-hidden="true" className="size-5 shrink-0" />
                   <span className="min-w-0 flex-1 wrap-anywhere">{item.label}</span>
                   {item.icon === "queue" && <KitchenActivityBadge />}
                   {item.icon === "availability" && (
@@ -122,11 +114,11 @@ export function KitchenSidebar({
           aria-current={pathname.startsWith("/kitchen/design-states") ? "page" : undefined}
           className="flex min-h-10 items-center gap-3 rounded-full px-4 text-sm outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring"
         >
-          <IconLayoutGrid aria-hidden="true" className="size-5" />
+          <Icon name="grid_view" aria-hidden="true" className="size-5" />
           Preview screens
         </Link>
         <Button onClick={onLock} variant={"ghost"}>
-          <IconLock aria-hidden="true" className="size-5" stroke={1.75} />
+          <Icon name="lock" aria-hidden="true" className="size-5" />
           Lock station
         </Button>
         <Link
@@ -147,7 +139,7 @@ export function KitchenSidebar({
               Orders-only role
             </span>
           </span>
-          <IconChevronRight aria-hidden="true" className="size-4 shrink-0" />
+          <Icon name="chevron_right" aria-hidden="true" className="size-4 shrink-0" />
         </Link>
       </div>
     </div>

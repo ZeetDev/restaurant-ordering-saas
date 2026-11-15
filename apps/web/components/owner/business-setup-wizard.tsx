@@ -4,13 +4,6 @@ import { useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 
-import {
-  IconArrowLeft,
-  IconArrowRight,
-  IconCheck,
-  IconPencil,
-  IconTrash,
-} from "@tabler/icons-react";
 import { FormValidationSummary } from "@workspace/ui/behavior/form-validation-summary";
 import {
   Alert as NativeM3Alert,
@@ -19,6 +12,7 @@ import {
 } from "@workspace/ui/components/m3e/alert";
 import { Badge } from "@workspace/ui/components/m3e/badge";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Item as NativeM3Item } from "@workspace/ui/components/m3e/item";
 
 import {
@@ -192,7 +186,7 @@ export function BusinessSetupWizard({
         onClick={() => void navigate(businessSetupSteps[Math.max(0, index - 1)]!.id)}
         variant={"ghost"}
       >
-        <IconArrowLeft aria-hidden="true" />
+        <Icon name="arrow_back" aria-hidden="true" />
         Back
       </Button>
       <div className="flex flex-wrap gap-3">
@@ -220,7 +214,7 @@ export function BusinessSetupWizard({
               }}
             >
               Continue to tables
-              <IconArrowRight aria-hidden="true" />
+              <Icon name="arrow_forward" aria-hidden="true" />
             </Button>
           </>
         )}
@@ -239,7 +233,7 @@ export function BusinessSetupWizard({
             ) : (
               <>
                 {rows.length ? "Save tables & review" : "Continue without tables"}
-                <IconArrowRight aria-hidden="true" />
+                <Icon name="arrow_forward" aria-hidden="true" />
               </>
             )}
           </Button>
@@ -256,7 +250,7 @@ export function BusinessSetupWizard({
             ) : (
               <>
                 Save & build your menu
-                <IconArrowRight aria-hidden="true" />
+                <Icon name="arrow_forward" aria-hidden="true" />
               </>
             )}
           </Button>
@@ -275,7 +269,7 @@ export function BusinessSetupWizard({
             ) : (
               <>
                 Open my workspace
-                <IconArrowRight aria-hidden="true" />
+                <Icon name="arrow_forward" aria-hidden="true" />
               </>
             )}
           </Button>
@@ -314,7 +308,7 @@ export function BusinessSetupWizard({
             <ol className="flex gap-2 overflow-x-auto pb-3 lg:grid lg:gap-2">
               <li className="flex min-h-12 shrink-0 items-center gap-3 px-4 text-label-large text-muted-foreground">
                 <span className="flex size-7 items-center justify-center rounded-full bg-secondary-container text-primary">
-                  <IconCheck aria-hidden="true" className="size-4" />
+                  <Icon name="check" aria-hidden="true" className="size-4" />
                 </span>
                 Account<span className="sr-only">complete</span>
               </li>
@@ -395,7 +389,7 @@ export function BusinessSetupWizard({
               role="status"
               className="mb-5 flex items-center gap-2 text-body-medium text-on-secondary-container"
             >
-              <IconCheck aria-hidden="true" className="size-5" />
+              <Icon name="check" aria-hidden="true" className="size-5" />
               {message}
             </p>
           )}
@@ -527,7 +521,7 @@ export function BusinessSetupWizard({
                             aria-label={`Edit ${item.name}`}
                             variant={"ghost"}
                           >
-                            <IconPencil aria-hidden="true" />
+                            <Icon name="edit" aria-hidden="true" />
                             Edit
                           </Button>
                           <Button
@@ -537,7 +531,7 @@ export function BusinessSetupWizard({
                             aria-label={`Remove ${item.name}`}
                             variant={"ghost"}
                           >
-                            <IconTrash aria-hidden="true" />
+                            <Icon name="delete" aria-hidden="true" />
                             Remove
                           </Button>
                         </div>

@@ -61,7 +61,7 @@ export const isOneOf = <T extends string>(list: readonly T[], v: unknown): v is 
   typeof v === "string" && list.some((x) => x === v);
 
 export const isContrastLevel = (v: unknown): v is ContrastLevel =>
-  typeof v === "string" && v in CONTRAST_LEVELS;
+  typeof v === "string" && Object.hasOwn(CONTRAST_LEVELS, v);
 
 export const SPEC_VERSIONS = ["2021", "2025"] as const;
 export type SpecVersion = (typeof SPEC_VERSIONS)[number];

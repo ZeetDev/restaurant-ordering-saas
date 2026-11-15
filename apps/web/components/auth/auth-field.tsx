@@ -2,7 +2,6 @@
 
 import { type ReactNode, useEffect, useRef } from "react";
 
-import { IconAlertCircle } from "@tabler/icons-react";
 import {
   Alert as NativeM3Alert,
   AlertDescription as NativeM3AlertDescription,
@@ -13,6 +12,7 @@ import {
   FieldError,
   FieldLabel,
 } from "@workspace/ui/components/m3e/field";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 export function AuthField({
   id,
@@ -49,7 +49,7 @@ export function AuthActionError({ message }: { message: string }) {
   if (!message) return null;
   return (
     <NativeM3Alert ref={target} tabIndex={-1} variant={"destructive"} role={"alert"}>
-      {<IconAlertCircle className="size-5" />}
+      {<Icon name="error" className="size-5" />}
       <NativeM3AlertDescription>{message}</NativeM3AlertDescription>
     </NativeM3Alert>
   );

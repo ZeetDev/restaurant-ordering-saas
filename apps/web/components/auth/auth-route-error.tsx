@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { IconAlertCircle } from "@tabler/icons-react";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import { AuthHeading, AuthShell } from "./auth-shell";
 
@@ -13,7 +13,7 @@ export function AuthRouteError({ retry }: { retry?: () => void }) {
   return (
     <AuthShell>
       <span className="mb-6 grid size-14 place-items-center rounded-full bg-error-container text-on-error-container">
-        <IconAlertCircle aria-hidden="true" className="size-7" />
+        <Icon name="error" aria-hidden="true" className="size-7" />
       </span>
       <AuthHeading
         title="We couldn’t load this screen"

@@ -1,6 +1,5 @@
 "use client";
 
-import { IconArrowLeft, IconArrowRight } from "@tabler/icons-react";
 import { ActivityRecord, useActivity, useActivityOpened } from "@workspace/ui/behavior/activity";
 import {
   Alert as NativeM3Alert,
@@ -13,6 +12,7 @@ import {
   Card as NativeM3Card,
   CardContent as NativeM3CardContent,
 } from "@workspace/ui/components/m3e/card";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import { adminOrdersCsv, buildAdminOrders, filterAdminOrders } from "@/lib/admin-records";
 import { previewReference } from "@/lib/preview-reference";
@@ -69,7 +69,7 @@ export function AdminOrders({ initialOrderKey }: { initialOrderKey?: string }) {
   const reset = () => setRecordFilters("orders", { ...adminRecordFilterSeed, from: "", to: "" });
   const back = (
     <Button nativeButton={false} render={<Link href="/admin/orders" />} variant={"outline"}>
-      <IconArrowLeft aria-hidden="true" />
+      <Icon name="arrow_back" aria-hidden="true" />
       Back to orders
     </Button>
   );
@@ -319,7 +319,7 @@ export function AdminOrders({ initialOrderKey }: { initialOrderKey?: string }) {
                       variant={"outline"}
                     >
                       View order
-                      <IconArrowRight aria-hidden="true" />
+                      <Icon name="arrow_forward" aria-hidden="true" />
                     </Button>
                   </div>
                 </ActivityRecord>

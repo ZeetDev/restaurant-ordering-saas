@@ -4,7 +4,6 @@ import { type ReactNode, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
-import { IconFlask, IconMapPin, IconPhotoOff, IconShoppingBag } from "@tabler/icons-react";
 import {
   Alert as NativeM3Alert,
   AlertDescription as NativeM3AlertDescription,
@@ -21,6 +20,7 @@ import {
   FieldDescription,
   FieldLabel,
 } from "@workspace/ui/components/m3e/field";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { RadioGroupItem } from "@workspace/ui/components/m3e/radio-group";
 import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
 import { formatMoney } from "@workspace/ui/lib/currency";
@@ -96,7 +96,7 @@ export function MissingCheckout({
   return (
     <section className="mx-auto grid max-w-lg justify-items-center px-5 py-16 text-center sm:px-6">
       <span className="grid size-20 place-items-center rounded-full bg-secondary-container text-primary">
-        <IconShoppingBag aria-hidden="true" className="size-8" />
+        <Icon name="shopping_bag" aria-hidden="true" className="size-8" />
       </span>
       <h1 className={"text-headline-small"}>{title}</h1>
       <p className={"text-body-medium"}>{description}</p>
@@ -110,7 +110,7 @@ export function MissingCheckout({
 export function CheckoutContext({ checkout }: { checkout: Checkout }) {
   return (
     <p className="mb-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-body-small text-muted-foreground">
-      <IconMapPin aria-hidden="true" className="size-3.5 text-primary" />
+      <Icon name="location_on" aria-hidden="true" className="size-3.5 text-primary" />
       <span className="font-semibold text-foreground">{checkout.tableLabel}</span>
       <span aria-hidden="true">·</span>
       <span>{checkout.restaurantName}</span>
@@ -121,7 +121,7 @@ export function CheckoutContext({ checkout }: { checkout: Checkout }) {
 export function CheckoutPreviewNotice() {
   return checkoutPreview ? (
     <NativeM3Alert variant={"default"} role={"status"}>
-      {<IconFlask className="size-4" />}
+      {<Icon name="science" className="size-4" />}
       <NativeM3AlertTitle>{"Checkout preview"}</NativeM3AlertTitle>
       <NativeM3AlertDescription>
         This is a local preview. No money is charged and no real order is sent.
@@ -170,7 +170,7 @@ function CheckoutDish({ line }: { line: CheckoutLine }) {
         <div className="relative size-14 shrink-0 overflow-hidden rounded-md bg-muted">
           {failed ? (
             <span className="grid size-full place-items-center text-muted-foreground">
-              <IconPhotoOff className="size-4" aria-hidden="true" />
+              <Icon name="hide_image" className="size-4" aria-hidden="true" />
               <span className="sr-only">Image unavailable</span>
             </span>
           ) : (

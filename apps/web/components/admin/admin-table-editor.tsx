@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-import { IconArrowLeft, IconInfoCircle, IconPrinter } from "@tabler/icons-react";
 import { useActivity, useActivityOpened } from "@workspace/ui/behavior/activity";
 import {
   Alert as NativeM3Alert,
@@ -16,6 +15,7 @@ import {
   Card as NativeM3Card,
   CardContent as NativeM3CardContent,
 } from "@workspace/ui/components/m3e/card";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
 import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
 
@@ -171,13 +171,13 @@ export function AdminTableEditor({ number }: { number?: number }) {
     <div className="grid min-w-0 gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Button nativeButton={false} render={<Link href="/admin/tables" />} variant={"ghost"}>
-          <IconArrowLeft aria-hidden="true" />
+          <Icon name="arrow_back" aria-hidden="true" />
           Back to tables
         </Button>
         {table && <AdminActivityBadge ids={[`table-setup:${table.number}`]} interactive />}
       </div>
       <NativeM3Alert variant={"info"} role={"status"}>
-        {<IconInfoCircle className="size-5" />}
+        {<Icon name="info" className="size-5" />}
         <NativeM3AlertTitle>{"Permanent restaurant + table identity"}</NativeM3AlertTitle>
         <NativeM3AlertDescription>
           Rename or disable a physical table without changing its QR. These codes open an isolated
@@ -379,7 +379,7 @@ export function AdminTableEditor({ number }: { number?: number }) {
                   render={<Link href={`/admin/tables/print?table=${table.number}`} />}
                   variant={"outline"}
                 >
-                  <IconPrinter aria-hidden="true" />
+                  <Icon name="print" aria-hidden="true" />
                   Print this QR
                 </Button>
               </div>

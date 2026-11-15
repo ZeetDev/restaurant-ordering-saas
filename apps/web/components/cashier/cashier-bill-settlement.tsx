@@ -4,16 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 
-import {
-  IconCashBanknote,
-  IconChecks,
-  IconClockHour3,
-  IconDownload,
-  IconLock,
-  IconReceipt,
-  IconShieldCheck,
-  IconWifiOff,
-} from "@tabler/icons-react";
 import { useActivity } from "@workspace/ui/behavior/activity";
 import {
   Alert as NativeM3Alert,
@@ -46,6 +36,7 @@ import {
   FieldError,
   FieldLabel,
 } from "@workspace/ui/components/m3e/field";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
 import { RadioGroup, RadioGroupItem } from "@workspace/ui/components/m3e/radio-group";
 import { useStickyColumns } from "@workspace/ui/hooks/use-sticky-columns";
@@ -168,7 +159,7 @@ export function CashierBillSettlement({
       <header className={styles.visitHeader}>
         <div className="flex min-w-0 items-center gap-4">
           <span className="grid size-14 shrink-0 place-items-center rounded-md bg-muted text-primary">
-            <IconReceipt aria-hidden="true" className="size-7" />
+            <Icon name="receipt_long" aria-hidden="true" className="size-7" />
           </span>
           <div>
             <div className="flex flex-wrap items-center gap-2">
@@ -197,11 +188,11 @@ export function CashierBillSettlement({
           )}
         >
           {paid ? (
-            <IconChecks aria-hidden="true" />
+            <Icon name="done_all" aria-hidden="true" />
           ) : settlement.status === "pending" ? (
-            <IconClockHour3 aria-hidden="true" />
+            <Icon name="schedule" aria-hidden="true" />
           ) : (
-            <IconReceipt aria-hidden="true" />
+            <Icon name="receipt_long" aria-hidden="true" />
           )}
           {closed
             ? "Visit closed"
@@ -213,22 +204,22 @@ export function CashierBillSettlement({
         </Badge>
         <div className={styles.headerFooter}>
           <p className={styles.visitNotice}>
-            <IconLock aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+            <Icon name="lock" aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
             {closed
               ? "Preview visit closed and table reset. The physical QR stays unchanged."
               : "New food ordering is locked while this visit is being settled."}
           </p>
           <ol aria-label="Settlement progress" className={styles.progress}>
             <li data-complete="true">
-              <IconReceipt aria-hidden="true" />
+              <Icon name="receipt_long" aria-hidden="true" />
               Review bill
             </li>
             <li aria-current={!paid ? "step" : undefined} data-complete={paid}>
-              <IconCashBanknote aria-hidden="true" />
+              <Icon name="payments" aria-hidden="true" />
               Record payment
             </li>
             <li aria-current={paid && !closed ? "step" : undefined} data-complete={closed}>
-              <IconShieldCheck aria-hidden="true" />
+              <Icon name="verified_user" aria-hidden="true" />
               Close visit
             </li>
           </ol>
@@ -237,7 +228,7 @@ export function CashierBillSettlement({
 
       {!online && (
         <NativeM3Alert variant={"tertiary"} role={"status"}>
-          {<IconWifiOff aria-hidden="true" className="size-4" />}
+          {<Icon name="wifi_off" aria-hidden="true" className="size-4" />}
           <NativeM3AlertTitle>
             {offlinePreview ? "Preview: connection lost" : "Connection lost"}
           </NativeM3AlertTitle>
@@ -260,7 +251,7 @@ export function CashierBillSettlement({
               Final bill
             </h3>
             <Badge variant={"outline"}>
-              <IconChecks aria-hidden="true" />
+              <Icon name="done_all" aria-hidden="true" />
               {bill.orders} accepted orders
             </Badge>
           </div>
@@ -369,13 +360,13 @@ export function CashierBillSettlement({
                 </p>
               </div>
               <span className="grid size-12 shrink-0 place-items-center rounded-full bg-background/70 text-primary">
-                <IconShieldCheck aria-hidden="true" className="size-6" />
+                <Icon name="verified_user" aria-hidden="true" className="size-6" />
               </span>
             </div>
             {paid ? (
               <div className="mt-5 space-y-5">
                 <NativeM3Alert variant={"default"} role={"status"}>
-                  {<IconChecks aria-hidden="true" className="size-4" />}
+                  {<Icon name="done_all" aria-hidden="true" className="size-4" />}
                   <NativeM3AlertTitle>
                     {preview.emptyVisitIds.includes(bill.id)
                       ? "Unused visit closed"
@@ -420,7 +411,7 @@ export function CashierBillSettlement({
                     }}
                     variant={"outline"}
                   >
-                    <IconReceipt aria-hidden="true" />
+                    <Icon name="receipt_long" aria-hidden="true" />
                     View preview receipt
                   </Button>
                 )}
@@ -434,7 +425,7 @@ export function CashierBillSettlement({
             ) : settlement.status === "pending" ? (
               <div className="mt-5 space-y-5">
                 <NativeM3Alert variant={"tertiary"} role={"status"}>
-                  {<IconClockHour3 aria-hidden="true" className="size-4" />}
+                  {<Icon name="schedule" aria-hidden="true" className="size-4" />}
                   <NativeM3AlertTitle>{"Preview: verification pending"}</NativeM3AlertTitle>
                   <NativeM3AlertDescription>
                     The payment outcome is uncertain. Check the existing payment before recording
@@ -582,7 +573,7 @@ export function CashierBillSettlement({
                 </Field>
                 <div className={styles.verification}>
                   <p className="mb-2 flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-                    <IconShieldCheck aria-hidden="true" className="size-4" />
+                    <Icon name="verified_user" aria-hidden="true" className="size-4" />
                     Confirm before recording
                   </p>
                   <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
@@ -608,7 +599,7 @@ export function CashierBillSettlement({
                 </div>
                 {error && <FieldError role="alert">{error}</FieldError>}
                 <Button type="submit" disabled={!online}>
-                  <IconCashBanknote aria-hidden="true" />
+                  <Icon name="payments" aria-hidden="true" />
                   Review payment
                 </Button>
                 <p className="text-xs/5 text-muted-foreground">
@@ -620,7 +611,11 @@ export function CashierBillSettlement({
 
           <section aria-labelledby="close-visit-title" className={styles.closePanel}>
             <div className="flex items-start gap-3">
-              <IconShieldCheck aria-hidden="true" className="mt-1 size-5 shrink-0 text-primary" />
+              <Icon
+                name="verified_user"
+                aria-hidden="true"
+                className="mt-1 size-5 shrink-0 text-primary"
+              />
               <div>
                 <h3 id="close-visit-title" className="text-title-large font-bold">
                   {closed ? "Visit complete" : "Close visit & reset table"}
@@ -665,7 +660,7 @@ export function CashierBillSettlement({
                 onClick={() => setConfirmation("close")}
                 variant={paid ? "default" : "outline"}
               >
-                <IconLock aria-hidden="true" />
+                <Icon name="lock" aria-hidden="true" />
                 Close visit & reset table
               </Button>
             )}
@@ -707,7 +702,7 @@ export function CashierBillSettlement({
           </AlertDialogHeader>
           {!online && (
             <NativeM3Alert variant={"tertiary"} role={"status"}>
-              {<IconWifiOff aria-hidden="true" className="size-4" />}
+              {<Icon name="wifi_off" aria-hidden="true" className="size-4" />}
               <NativeM3AlertDescription>
                 Reconnect to continue. Your review is preserved.
               </NativeM3AlertDescription>
@@ -762,7 +757,7 @@ export function CashierBillSettlement({
             <DialogDescription>{bill.visit} · Not a payment or tax receipt</DialogDescription>
           </DialogHeader>
           <NativeM3Alert variant={"default"} role={"status"}>
-            {<IconChecks aria-hidden="true" className="size-4" />}
+            {<Icon name="done_all" aria-hidden="true" className="size-4" />}
             <NativeM3AlertTitle>{"Payment recorded in preview"}</NativeM3AlertTitle>
             <NativeM3AlertDescription>
               {cashierMoney(due)} · {settlement.payment?.method}
@@ -775,7 +770,7 @@ export function CashierBillSettlement({
             {closed ? "Visit closed in preview" : "Visit remains open"}
           </p>
           <Button onClick={downloadReceipt} variant={"outline"}>
-            <IconDownload aria-hidden="true" />
+            <Icon name="download" aria-hidden="true" />
             Download preview receipt
           </Button>
           {downloaded && (

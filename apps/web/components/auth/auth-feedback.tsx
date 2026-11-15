@@ -1,12 +1,13 @@
 import Link from "next/link";
 
-import { IconArrowRight, IconClock, IconKey, IconLock, IconShieldLock } from "@tabler/icons-react";
 import {
   Alert as NativeM3Alert,
   AlertDescription as NativeM3AlertDescription,
   AlertTitle as NativeM3AlertTitle,
 } from "@workspace/ui/components/m3e/alert";
 import { Button } from "@workspace/ui/components/m3e/button";
+// @icons schedule shield_lock
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import { authEntryRoutes, type AuthLinkIssue, type PreviewAuthLink } from "@/lib/auth-preview";
 import { previewMode } from "@/lib/deployment-mode";
@@ -65,7 +66,7 @@ export function AuthLinkFeedback({
   return (
     <>
       <span className="mb-6 grid size-14 place-items-center rounded-full bg-tertiary-container text-on-tertiary-container">
-        <IconKey aria-hidden="true" className="size-6" stroke={1.6} />
+        <Icon name="key" aria-hidden="true" className="size-6" />
       </span>
       <AuthHeading {...message} />
       {!canRecover && issue !== "used" && (
@@ -83,7 +84,7 @@ export function AuthLinkFeedback({
           render={<Link href={canRecover ? routes.recovery : routes.signIn} />}
         >
           {canRecover ? "Request a new reset link" : "Back to sign in"}
-          <IconArrowRight aria-hidden="true" />
+          <Icon name="arrow_forward" aria-hidden="true" />
         </Button>
         {issue === "used" && kind === "invite" && (
           <Button nativeButton={false} render={<Link href={routes.recovery} />} variant={"outline"}>
@@ -101,11 +102,11 @@ export function AuthLinkFeedback({
 
 export function AuthSessionFeedback({ screen }: { screen: "session-expired" | "access-denied" }) {
   const expired = screen === "session-expired";
-  const Icon = expired ? IconClock : IconShieldLock;
+  const iconName = expired ? "schedule" : "shield_lock";
   return (
     <>
       <span className="mb-6 grid size-14 place-items-center rounded-full bg-secondary-container text-primary">
-        <Icon aria-hidden="true" className="size-7" stroke={1.6} />
+        <Icon name={iconName} aria-hidden="true" className="size-7" />
       </span>
       <AuthHeading
         title={expired ? "Let’s get you signed back in" : "This workspace needs a different role"}
@@ -116,7 +117,7 @@ export function AuthSessionFeedback({ screen }: { screen: "session-expired" | "a
         }
       />
       <NativeM3Alert variant={"default"} role={"status"}>
-        {<IconLock className="size-5" />}
+        {<Icon name="lock" className="size-5" />}
         <NativeM3AlertTitle>
           {expired ? "Restaurant work stays in place" : "Access is assigned by your admin"}
         </NativeM3AlertTitle>
@@ -128,7 +129,7 @@ export function AuthSessionFeedback({ screen }: { screen: "session-expired" | "a
       </NativeM3Alert>
       <Button nativeButton={false} render={<Link href="/sign-in" />}>
         {expired ? "Sign in again" : "Sign in with another account"}
-        <IconArrowRight aria-hidden="true" />
+        <Icon name="arrow_forward" aria-hidden="true" />
       </Button>
       {previewMode && (
         <p className="mt-6 text-xs/5 text-muted-foreground">

@@ -3,18 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 
-import {
-  IconArrowLeft,
-  IconArrowUpRight,
-  IconChecks,
-  IconClockHour3,
-  IconInfoCircle,
-  IconLock,
-  IconReceipt,
-  IconSearch,
-  IconUsers,
-  IconX,
-} from "@tabler/icons-react";
 import { useActivity, useActivityOpened } from "@workspace/ui/behavior/activity";
 import {
   Alert as NativeM3Alert,
@@ -23,6 +11,7 @@ import {
 } from "@workspace/ui/components/m3e/alert";
 import { Badge } from "@workspace/ui/components/m3e/badge";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
 import {
   Select,
@@ -145,7 +134,7 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
             href="/cashier/bill-requests"
             className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-semibold text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
           >
-            <IconArrowLeft aria-hidden="true" className="size-4" />
+            <Icon name="arrow_back" aria-hidden="true" className="size-4" />
             Back to requests
           </Link>
           <p className="text-xs">Design preview · No live payments</p>
@@ -173,9 +162,9 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
                 ].map(([value, label]) => (
                   <TabsTrigger key={value} value={value!}>
                     {value === "waiting" ? (
-                      <IconReceipt aria-hidden="true" />
+                      <Icon name="receipt_long" aria-hidden="true" />
                     ) : (
-                      <IconChecks aria-hidden="true" />
+                      <Icon name="done_all" aria-hidden="true" />
                     )}
                     {label}
                     <CashierActivityBadge
@@ -199,7 +188,8 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
                 <label htmlFor="bill-search" className="sr-only">
                   Search by table or visit
                 </label>
-                <IconSearch
+                <Icon
+                  name="search"
                   aria-hidden="true"
                   className="pointer-events-none absolute top-4 left-4 size-4 text-muted-foreground"
                 />
@@ -225,7 +215,7 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
                     variant={"ghost"}
                     size={"icon"}
                   >
-                    <IconX aria-hidden="true" />
+                    <Icon name="close" aria-hidden="true" />
                   </Button>
                 )}
               </div>
@@ -276,7 +266,7 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
             <p className="flex items-center gap-2">
-              <IconLock aria-hidden="true" className="size-4" />
+              <Icon name="lock" aria-hidden="true" className="size-4" />
               {tab === "waiting"
                 ? "Food ordering locked during settlement"
                 : tab === "paid"
@@ -317,7 +307,8 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
                               className={styles.tableLink}
                             >
                               Table {bill.table}
-                              <IconArrowUpRight
+                              <Icon
+                                name="north_east"
                                 aria-hidden="true"
                                 className="size-4 text-muted-foreground"
                               />
@@ -361,7 +352,11 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
                             ))}
                           </ul>
                           <p className="mt-4 flex items-start gap-2 text-sm/6 text-muted-foreground">
-                            <IconUsers aria-hidden="true" className="mt-1 size-4 shrink-0" />
+                            <Icon
+                              name="group"
+                              aria-hidden="true"
+                              className="mt-1 size-4 shrink-0"
+                            />
                             <span>
                               {bill.requestedBy} · Requested {bill.requestedAt}
                             </span>
@@ -386,9 +381,9 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
                             )}
                           >
                             {paid ? (
-                              <IconChecks aria-hidden="true" />
+                              <Icon name="done_all" aria-hidden="true" />
                             ) : (
-                              <IconClockHour3 aria-hidden="true" />
+                              <Icon name="schedule" aria-hidden="true" />
                             )}
                             {paid
                               ? status === "closed"
@@ -424,7 +419,7 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
                             onClick={() => acknowledge([bill.id])}
                             variant={"outline"}
                           >
-                            <IconReceipt aria-hidden="true" className="size-4" />
+                            <Icon name="receipt_long" aria-hidden="true" className="size-4" />
                             {status === "unpaid" ? "Review & settle" : "View details"}
                           </Button>
                         </span>
@@ -435,7 +430,11 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
               </ul>
             ) : (
               <div className="px-5 py-14 text-center">
-                <IconReceipt aria-hidden="true" className="mx-auto size-8 text-muted-foreground" />
+                <Icon
+                  name="receipt_long"
+                  aria-hidden="true"
+                  className="mx-auto size-8 text-muted-foreground"
+                />
                 <h3 className="mt-4 text-base font-bold">
                   {query || source !== "all"
                     ? "No matching requests"
@@ -482,7 +481,7 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
       )}
       {!selected && (
         <p className="flex flex-wrap items-center gap-2 text-xs/5 text-muted-foreground">
-          <IconInfoCircle aria-hidden="true" className="size-4" />
+          <Icon name="info" aria-hidden="true" className="size-4" />
           Design preview · No live payments · Snapshot at {cashierSnapshotLabel} · Wait times are
           fixed
         </p>

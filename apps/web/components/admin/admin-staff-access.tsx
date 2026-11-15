@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 
-import { IconArrowLeft, IconCheck, IconKey, IconLink, IconShieldLock } from "@tabler/icons-react";
 import { useActivity, useActivityOpened } from "@workspace/ui/behavior/activity";
 import {
   Alert as NativeM3Alert,
@@ -15,6 +14,7 @@ import {
   Card as NativeM3Card,
   CardContent as NativeM3CardContent,
 } from "@workspace/ui/components/m3e/card";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
 
 import { authLinkPath, inspectAuthLink, type PreviewAuthLink } from "@/lib/auth-preview";
@@ -96,13 +96,13 @@ export function AdminStaffAccess({ id }: { id: string }) {
           render={<Link href={`/admin/staff/${id}`} />}
           variant={"ghost"}
         >
-          <IconArrowLeft aria-hidden="true" />
+          <Icon name="arrow_back" aria-hidden="true" />
           Back to staff details
         </Button>
         <AdminActivityBadge ids={[`staff:${id}`]} interactive />
       </div>
       <NativeM3Alert variant={"info"} role={"status"}>
-        {<IconShieldLock className="size-5" />}
+        {<Icon name="shield_lock" className="size-5" />}
         <NativeM3AlertTitle>{"Personal access, assigned by you"}</NativeM3AlertTitle>
         <NativeM3AlertDescription>
           Generate a setup or reset link for this person. They enter their own password; admins
@@ -117,7 +117,7 @@ export function AdminStaffAccess({ id }: { id: string }) {
       )}
       {feedback && (
         <NativeM3Alert variant={"default"} role={"status"}>
-          {<IconCheck className="size-5" />}
+          {<Icon name="check" className="size-5" />}
           <NativeM3AlertDescription>{feedback}</NativeM3AlertDescription>
         </NativeM3Alert>
       )}
@@ -160,18 +160,19 @@ export function AdminStaffAccess({ id }: { id: string }) {
             </dl>
             <ol className="my-6 grid gap-3 text-body-medium">
               <li className="flex items-center gap-3">
-                <IconCheck
+                <Icon
+                  name="check"
                   aria-hidden="true"
                   className="size-5 shrink-0 text-on-secondary-container"
                 />
                 Account details saved
               </li>
               <li className="flex items-center gap-3">
-                <IconLink aria-hidden="true" className="size-5 shrink-0 text-primary" />
+                <Icon name="link" aria-hidden="true" className="size-5 shrink-0 text-primary" />
                 Generate and share a personal link
               </li>
               <li className="flex items-center gap-3">
-                <IconKey aria-hidden="true" className="size-5 shrink-0 text-primary" />
+                <Icon name="key" aria-hidden="true" className="size-5 shrink-0 text-primary" />
                 Staff member completes password setup
               </li>
             </ol>
@@ -220,7 +221,7 @@ export function AdminStaffAccess({ id }: { id: string }) {
                   });
                 }}
               >
-                <IconKey aria-hidden="true" />
+                <Icon name="key" aria-hidden="true" />
                 {available
                   ? "Generate replacement link"
                   : kind === "invite"

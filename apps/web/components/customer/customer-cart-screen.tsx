@@ -5,16 +5,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import {
-  IconArrowRight,
-  IconChefHat,
-  IconClockHour3,
-  IconPhotoOff,
-  IconRefresh,
-  IconShoppingBag,
-  IconTrash,
-  IconWifiOff,
-} from "@tabler/icons-react";
 import { QuantityControl } from "@workspace/ui/behavior/quantity-control";
 import { SlidingNumber } from "@workspace/ui/behavior/sliding-number";
 import {
@@ -35,6 +25,7 @@ import {
   FieldDescription,
   FieldLabel,
 } from "@workspace/ui/components/m3e/field";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Textarea } from "@workspace/ui/components/m3e/textarea";
 
 import { useCustomerCart, useCustomerCheckout, useCustomerMenu } from "@/lib/customer-cart";
@@ -102,7 +93,7 @@ function CartItemRow({
             />
           ) : (
             <span className="grid size-full place-items-center text-muted-foreground">
-              <IconPhotoOff aria-hidden="true" className="size-5" />
+              <Icon name="hide_image" aria-hidden="true" className="size-5" />
               <span className="sr-only">Image unavailable</span>
             </span>
           )}
@@ -177,7 +168,7 @@ function CartItemRow({
             type="button"
             variant={"ghost"}
           >
-            <IconTrash aria-hidden="true" />
+            <Icon name="delete" aria-hidden="true" />
             Remove
           </Button>
         </div>
@@ -191,7 +182,7 @@ function EmptyCart({ restaurantSlug }: { restaurantSlug: string }) {
     <section className="grid min-h-[calc(100dvh-5rem-env(safe-area-inset-top))] place-items-center px-5 py-12 text-center sm:px-6">
       <div className="grid max-w-sm justify-items-center">
         <span className="grid size-20 place-items-center rounded-full bg-secondary-container text-primary">
-          <IconShoppingBag aria-hidden="true" className="size-8" stroke={1.75} />
+          <Icon name="shopping_bag" aria-hidden="true" className="size-8" />
         </span>
         <h1 className={"text-headline-small"}>Your cart is waiting</h1>
         <p className={"text-body-medium"}>
@@ -199,7 +190,7 @@ function EmptyCart({ restaurantSlug }: { restaurantSlug: string }) {
         </p>
         <Button nativeButton={false} render={<Link href={`/r/${restaurantSlug}`} />} role="link">
           Explore the menu
-          <IconArrowRight aria-hidden="true" />
+          <Icon name="arrow_forward" aria-hidden="true" />
         </Button>
       </div>
     </section>
@@ -346,7 +337,7 @@ export function CustomerCartScreen({
               <NativeM3Card role="alert" aria-labelledby="clear-cart-title" variant={"outlined"}>
                 <NativeM3CardContent>
                   <span className="grid size-9 shrink-0 place-items-center rounded-full bg-secondary-container text-primary">
-                    <IconTrash aria-hidden="true" className="size-4.5" />
+                    <Icon name="delete" aria-hidden="true" className="size-4.5" />
                   </span>
                   <div className="min-w-0">
                     <h2 id="clear-cart-title" className={"text-label-large"}>
@@ -368,7 +359,7 @@ export function CustomerCartScreen({
 
             {!isOnline ? (
               <NativeM3Alert variant={"destructive"} role={"status"}>
-                {<IconWifiOff className="size-5" />}
+                {<Icon name="wifi_off" className="size-5" />}
                 <NativeM3AlertTitle>{"You are offline"}</NativeM3AlertTitle>
                 <NativeM3AlertDescription>
                   Your cart is safe. Reconnect before placing the order.
@@ -406,7 +397,7 @@ export function CustomerCartScreen({
                         type="button"
                         variant={"link"}
                       >
-                        <IconTrash aria-hidden="true" />
+                        <Icon name="delete" aria-hidden="true" />
                         Clear cart
                       </Button>
                     </div>
@@ -472,12 +463,12 @@ export function CustomerCartScreen({
                   <NativeM3CardContent>
                     <div className="flex items-center gap-3">
                       <span className="grid size-10 place-items-center rounded-full bg-secondary-container text-primary">
-                        <IconChefHat aria-hidden="true" className="size-5" />
+                        <Icon name="chef_hat" aria-hidden="true" className="size-5" />
                       </span>
                       <div>
                         <h2 className={"text-title-large"}>Order summary</h2>
                         <p className={"text-body-small"}>
-                          <IconClockHour3 aria-hidden="true" className="size-3.5" />
+                          <Icon name="schedule" aria-hidden="true" className="size-3.5" />
                           Ready in about {customerCartPricing.estimatedPrepTime}
                         </p>
                       </div>
@@ -537,7 +528,11 @@ export function CustomerCartScreen({
                       </FieldContent>
                     </Field>
                     <p className="mt-5 flex items-start gap-2 rounded-md bg-secondary-container p-3 text-body-small text-on-secondary-container">
-                      <IconRefresh aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
+                      <Icon
+                        name="refresh"
+                        aria-hidden="true"
+                        className="mt-0.5 size-3.5 shrink-0"
+                      />
                       Review your payment options next. Nothing has been sent to the kitchen yet.
                     </p>
                   </NativeM3CardContent>
@@ -559,7 +554,7 @@ export function CustomerCartScreen({
               ) : (
                 <>
                   Place order
-                  <IconArrowRight aria-hidden="true" />
+                  <Icon name="arrow_forward" aria-hidden="true" />
                 </>
               )}
             </Button>

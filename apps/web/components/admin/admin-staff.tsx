@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 
-import { IconArrowRight, IconInfoCircle, IconPlus } from "@tabler/icons-react";
 import { ActivityRecord, useActivity, useActivityOpened } from "@workspace/ui/behavior/activity";
 import {
   Alert as NativeM3Alert,
@@ -15,6 +14,7 @@ import {
   Card as NativeM3Card,
   CardContent as NativeM3CardContent,
 } from "@workspace/ui/components/m3e/card";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
 import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
 
@@ -48,7 +48,7 @@ export function AdminStaff() {
   return (
     <div className="grid min-w-0 gap-6">
       <NativeM3Alert variant={"info"} role={"status"}>
-        {<IconInfoCircle className="size-5" />}
+        {<Icon name="info" className="size-5" />}
         <NativeM3AlertTitle>{"One person, one account"}</NativeM3AlertTitle>
         <NativeM3AlertDescription>
           Give each person a primary role. These individual sample accounts are a design preview; no
@@ -99,7 +99,7 @@ export function AdminStaff() {
           ]}
         />
         <Button nativeButton={false} render={<Link href="/admin/staff/new" />} disabled={!ready}>
-          <IconPlus aria-hidden="true" />
+          <Icon name="add" aria-hidden="true" />
           Add staff
         </Button>
       </div>
@@ -217,7 +217,7 @@ export function AdminStaff() {
                               variant={"outline"}
                             >
                               Edit account
-                              <IconArrowRight aria-hidden="true" />
+                              <Icon name="arrow_forward" aria-hidden="true" />
                             </Button>
                           </div>
                         </div>

@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Image from "next/image";
 
-import { IconBell, IconCheck, IconDeviceDesktop } from "@tabler/icons-react";
 import {
   Alert as NativeM3Alert,
   AlertDescription as NativeM3AlertDescription,
@@ -15,6 +14,7 @@ import {
   Card as NativeM3Card,
   CardContent as NativeM3CardContent,
 } from "@workspace/ui/components/m3e/card";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
 
@@ -211,7 +211,8 @@ export function AdminOrderingRules() {
               <ul className="grid gap-4">
                 {adminVisitSafeguards.map((text) => (
                   <li key={text} className="flex gap-3 text-body-medium">
-                    <IconCheck
+                    <Icon
+                      name="check"
                       aria-hidden="true"
                       className="size-5 shrink-0 text-on-secondary-container"
                     />
@@ -359,7 +360,7 @@ export function AdminNotificationsDevices() {
                 }
                 variant={"outline"}
               >
-                <IconBell aria-hidden="true" />
+                <Icon name="notifications" aria-hidden="true" />
                 Show sample alert
               </Button>
               {sample && (
@@ -400,7 +401,7 @@ export function AdminNotificationsDevices() {
                 ).map(([label, href]) => (
                   <li key={href} className="flex flex-wrap items-center justify-between gap-3 py-4">
                     <span className="flex min-w-0 flex-1 items-center gap-2 text-body-medium wrap-anywhere">
-                      <IconDeviceDesktop aria-hidden="true" className="size-5 shrink-0" />
+                      <Icon name="desktop_windows" aria-hidden="true" className="size-5 shrink-0" />
                       {label || "Station"}
                     </span>
                     <Button

@@ -4,19 +4,6 @@ import { useId, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
-import {
-  IconArrowLeft,
-  IconArrowRight,
-  IconBell,
-  IconCheck,
-  IconCircleDot,
-  IconDroplet,
-  IconInfoCircle,
-  IconNote,
-  IconReceipt,
-  IconSparkles,
-  IconToolsKitchen2,
-} from "@tabler/icons-react";
 import { useActivityOpened } from "@workspace/ui/behavior/activity";
 import { TextareaField } from "@workspace/ui/behavior/textarea-field";
 import {
@@ -29,6 +16,8 @@ import {
   Card as NativeM3Card,
   CardContent as NativeM3CardContent,
 } from "@workspace/ui/components/m3e/card";
+// @icons auto_awesome note notifications radio_button_checked restaurant water_drop
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { RadioGroup, RadioGroupItem } from "@workspace/ui/components/m3e/radio-group";
 
 import { useCustomerVisit } from "@/lib/customer-cart";
@@ -52,12 +41,12 @@ import { CustomerStateScreen } from "./customer-state-screen";
 import { CustomerTopBar } from "./customer-top-bar";
 
 const fallbackIcons = {
-  staff: IconBell,
-  clean: IconSparkles,
-  water: IconDroplet,
-  plate: IconCircleDot,
-  cutlery: IconToolsKitchen2,
-  tissues: IconNote,
+  staff: "notifications",
+  clean: "auto_awesome",
+  water: "water_drop",
+  plate: "radio_button_checked",
+  cutlery: "restaurant",
+  tissues: "note",
 };
 type ServiceOption = (typeof customerServiceOptions)[number];
 
@@ -69,14 +58,14 @@ function ServiceIllustration({
   className?: string;
 }) {
   const [failed, setFailed] = useState(false);
-  const Fallback = fallbackIcons[option.id];
+  const fallbackIconName = fallbackIcons[option.id];
   return (
     <span
       aria-hidden="true"
       className={`relative inline-grid shrink-0 place-items-center ${className}`}
     >
       {failed ? (
-        <Fallback className="size-8 text-primary" stroke={1.5} />
+        <Icon name={fallbackIconName} className="size-8 text-primary" />
       ) : (
         <Image
           fill
@@ -106,6 +95,7 @@ function ServiceChoice({
   return (
     <label
       htmlFor={`${idPrefix}-${option.id}`}
+      data-selected={selected || undefined}
       className={`relative cursor-pointer rounded-md border p-4 transition-[background-color,border-color] duration-200 ease-out active:border-primary has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-background ${wide ? "col-span-2 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 @max-[17rem]:col-span-1 @max-[17rem]:gap-2" : "flex min-h-36 flex-col items-start gap-2"} ${selected ? "border-primary bg-secondary-container" : "border-border bg-card [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted"}`}
     >
       <ServiceIllustration
@@ -221,7 +211,7 @@ export function CustomerServiceScreen({
             ? "Your table team has completed this request."
             : "Your table team has been notified. You can keep browsing while they make their way over."
         }
-        icon={<IconCheck className="size-9" />}
+        icon={<Icon name="check" className="size-9" />}
         statusLabel={request.completed ? "Request completed" : "Request sent"}
         title={
           request.completed ? `${request.label} · Completed` : `${request.label} is on the way`
@@ -275,13 +265,13 @@ export function CustomerServiceScreen({
                     "Sending request"
                   ) : (
                     <>
-                      {presenting ? <IconArrowLeft aria-hidden="true" /> : null}
+                      {presenting ? <Icon name="arrow_back" aria-hidden="true" /> : null}
                       {customerDesignPreview
                         ? "Send request"
                         : presenting
                           ? "Change request"
                           : "Show request to staff"}
-                      {!presenting ? <IconArrowRight aria-hidden="true" /> : null}
+                      {!presenting ? <Icon name="arrow_forward" aria-hidden="true" /> : null}
                     </>
                   )}
                 </Button>
@@ -339,7 +329,7 @@ export function CustomerServiceScreen({
                 variant={"ghost"}
               >
                 Back to the menu
-                <IconArrowRight aria-hidden="true" />
+                <Icon name="arrow_forward" aria-hidden="true" />
               </Button>
             </section>
           ) : (
@@ -360,7 +350,7 @@ export function CustomerServiceScreen({
                 id="service-availability"
                 className="mt-5 flex items-start gap-2 text-body-small text-muted-foreground"
               >
-                <IconInfoCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                <Icon name="info" aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
                 <span>
                   {customerDesignPreview
                     ? "Design preview · No real request will be sent."
@@ -426,7 +416,7 @@ export function CustomerServiceScreen({
               render={<Link href={`/r/${restaurantSlug}/bill`} />}
               variant={"outline"}
             >
-              <IconReceipt aria-hidden="true" className="size-4" />
+              <Icon name="receipt_long" aria-hidden="true" className="size-4" />
               View bill
             </Button>
           </NativeM3CardContent>

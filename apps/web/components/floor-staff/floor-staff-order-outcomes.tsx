@@ -1,18 +1,13 @@
 "use client";
 
-import {
-  IconArrowLeft,
-  IconCircleOff,
-  IconClockHour3,
-  IconInfoCircle,
-  IconX,
-} from "@tabler/icons-react";
+// @icons block close schedule
 import {
   Alert as NativeM3Alert,
   AlertDescription as NativeM3AlertDescription,
 } from "@workspace/ui/components/m3e/alert";
 import { Badge } from "@workspace/ui/components/m3e/badge";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import { PreviewReference } from "@/components/preview-reference";
 import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
@@ -30,7 +25,7 @@ export function FloorStaffOrderOutcomes({ returnTable }: { returnTable?: number 
         role="link"
         variant={"ghost"}
       >
-        <IconArrowLeft aria-hidden="true" />
+        <Icon name="arrow_back" aria-hidden="true" />
         {returnTable ? `Back to Table ${returnTable}` : "Floor service"}
       </Button>
       <div>
@@ -43,7 +38,7 @@ export function FloorStaffOrderOutcomes({ returnTable }: { returnTable?: number 
         </p>
       </div>
       <NativeM3Alert variant={"info"} role={"status"}>
-        {<IconInfoCircle aria-hidden="true" className="size-4" />}
+        {<Icon name="info" aria-hidden="true" className="size-4" />}
         <NativeM3AlertDescription>
           Kitchen and managers own acceptance and cancellation. Floor staff see the result and help
           the guest. These previews send no real operations.
@@ -51,12 +46,8 @@ export function FloorStaffOrderOutcomes({ returnTable }: { returnTable?: number 
       </NativeM3Alert>
       <ul className="grid items-start gap-6 xl:grid-cols-3">
         {floorOrderOutcomePreviews.map((order) => {
-          const Icon =
-            order.tone === "warning"
-              ? IconClockHour3
-              : order.tone === "error"
-                ? IconX
-                : IconCircleOff;
+          const iconName =
+            order.tone === "warning" ? "schedule" : order.tone === "error" ? "close" : "block";
           return (
             <li
               key={order.id}
@@ -79,7 +70,7 @@ export function FloorStaffOrderOutcomes({ returnTable }: { returnTable?: number 
                             ? "outline"
                             : "default")(order.tone === "error" ? "destructive" : order.tone)}
                 >
-                  <Icon aria-hidden="true" />
+                  <Icon name={iconName} aria-hidden="true" />
                   {order.status}
                 </Badge>
               </div>

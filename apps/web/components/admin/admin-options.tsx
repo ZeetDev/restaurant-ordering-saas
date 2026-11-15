@@ -2,14 +2,6 @@
 
 import { type FormEvent, useState } from "react";
 
-import {
-  IconArrowDown,
-  IconArrowUp,
-  IconCheck,
-  IconInfoCircle,
-  IconPlus,
-  IconTrash,
-} from "@tabler/icons-react";
 import { useActivityOpened } from "@workspace/ui/behavior/activity";
 import {
   Alert as NativeM3Alert,
@@ -32,6 +24,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/m3e/dialog";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
 import { Item as NativeM3Item } from "@workspace/ui/components/m3e/item";
 
@@ -142,7 +135,7 @@ export function AdminOptions({ initialItem }: { initialItem?: string }) {
     <div className="grid min-w-0 grid-cols-1 gap-6">
       <AdminMenuNav active="options" />
       <NativeM3Alert variant={"info"} role={"status"}>
-        {<IconInfoCircle className="size-5" />}
+        {<Icon name="info" className="size-5" />}
         <NativeM3AlertTitle>{"Keep choices simple"}</NativeM3AlertTitle>
         <NativeM3AlertDescription>
           Configure required choices, optional extras and price differences. Test the selection
@@ -267,7 +260,7 @@ export function AdminOptions({ initialItem }: { initialItem?: string }) {
               ))}
             </div>
             <Button disabled={!item || groups.length >= 8} onClick={addGroup} variant={"outline"}>
-              <IconPlus aria-hidden="true" />
+              <Icon name="add" aria-hidden="true" />
               Add option group
             </Button>
             <div className="mt-4">
@@ -289,7 +282,7 @@ export function AdminOptions({ initialItem }: { initialItem?: string }) {
               />
               {feedback && (
                 <NativeM3Alert variant={"default"} role={feedback.error ? "alert" : "status"}>
-                  {<IconInfoCircle className="size-5" />}
+                  {<Icon name="info" className="size-5" />}
                   <NativeM3AlertDescription>{feedback.text}</NativeM3AlertDescription>
                 </NativeM3Alert>
               )}
@@ -366,7 +359,7 @@ export function AdminOptions({ initialItem }: { initialItem?: string }) {
                       }
                       variant={"outline"}
                     >
-                      <IconPlus aria-hidden="true" />
+                      <Icon name="add" aria-hidden="true" />
                       Add option
                     </Button>
                   </div>
@@ -442,7 +435,7 @@ export function AdminOptions({ initialItem }: { initialItem?: string }) {
                               variant={"ghost"}
                               size={"icon"}
                             >
-                              <IconArrowUp aria-hidden="true" />
+                              <Icon name="arrow_upward" aria-hidden="true" />
                             </Button>
                             <Button
                               type="button"
@@ -456,7 +449,7 @@ export function AdminOptions({ initialItem }: { initialItem?: string }) {
                               variant={"ghost"}
                               size={"icon"}
                             >
-                              <IconArrowDown aria-hidden="true" />
+                              <Icon name="arrow_downward" aria-hidden="true" />
                             </Button>
                             <Button
                               type="button"
@@ -470,7 +463,7 @@ export function AdminOptions({ initialItem }: { initialItem?: string }) {
                               variant={"ghost"}
                               size={"icon"}
                             >
-                              <IconTrash aria-hidden="true" />
+                              <Icon name="delete" aria-hidden="true" />
                             </Button>
                           </div>
                         </div>
@@ -494,7 +487,7 @@ export function AdminOptions({ initialItem }: { initialItem?: string }) {
                   </Button>
                 )}
                 <Button type="submit" disabled={!session || conflict || !ready}>
-                  <IconCheck aria-hidden="true" />
+                  <Icon name="check" aria-hidden="true" />
                   Save groups
                 </Button>
               </div>

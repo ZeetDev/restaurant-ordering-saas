@@ -1,8 +1,8 @@
 import Link from "next/link";
 
-import { IconArrowLeft, IconArrowRight } from "@tabler/icons-react";
 import { Badge } from "@workspace/ui/components/m3e/badge";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import { pageMetadata } from "@/lib/page-metadata";
 
@@ -14,7 +14,7 @@ export default function DemoPage() {
   return (
     <main className="mx-auto min-h-dvh max-w-4xl px-5 py-8 sm:px-6">
       <Button nativeButton={false} render={<Link href="/" />} variant={"ghost"}>
-        <IconArrowLeft aria-hidden="true" />
+        <Icon name="arrow_back" aria-hidden="true" />
         Back to home
       </Button>
       <div className="mt-8">
@@ -36,7 +36,11 @@ export default function DemoPage() {
                 <h2 className="text-title-large font-bold">{page.title}</h2>
                 <p className="mt-1 text-body-medium text-muted-foreground">{page.description}</p>
               </div>
-              <IconArrowRight aria-hidden="true" className="size-5 shrink-0 text-primary" />
+              <Icon
+                name="arrow_forward"
+                aria-hidden="true"
+                className="size-5 shrink-0 text-primary"
+              />
             </Link>
           </li>
         ))}

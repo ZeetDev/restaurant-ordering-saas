@@ -2,18 +2,10 @@
 
 import { type CSSProperties } from "react";
 
-import {
-  IconBellRinging,
-  IconHistory,
-  IconHotelService,
-  IconLayoutDashboard,
-  IconMapPin,
-  IconPlus,
-  IconReceipt,
-  IconToolsKitchen,
-} from "@tabler/icons-react";
 import { SlidingNumber } from "@workspace/ui/behavior/sliding-number";
 import { Badge } from "@workspace/ui/components/m3e/badge";
+// @icons add dashboard history notifications_active receipt_long room_service
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/m3e/tabs";
 
 import { useFloorStaffPreview } from "@/components/floor-staff/floor-staff-preview-provider";
@@ -25,12 +17,12 @@ import { floorStaffHeaderPreview, floorStaffNavigation } from "@/data/static/flo
 import { FloorActivityBadge } from "./floor-staff-activity";
 
 const navigationIcons = {
-  dashboard: IconLayoutDashboard,
-  ready: IconHotelService,
-  requests: IconBellRinging,
-  bills: IconReceipt,
-  order: IconPlus,
-  history: IconHistory,
+  dashboard: "dashboard",
+  ready: "room_service",
+  requests: "notifications_active",
+  bills: "receipt_long",
+  order: "add",
+  history: "history",
 };
 
 export function FloorStaffSidebar({
@@ -74,7 +66,7 @@ export function FloorStaffSidebar({
           aria-hidden="true"
           className="grid size-11 shrink-0 place-items-center rounded-full bg-sidebar-accent text-sidebar-accent-foreground"
         >
-          <IconToolsKitchen className="size-5" stroke={1.75} />
+          <Icon name="skillet" className="size-5" />
         </span>
         <div className="min-w-0 flex-[1_1_8rem]">
           <p className="text-base font-bold wrap-anywhere">
@@ -91,7 +83,7 @@ export function FloorStaffSidebar({
         }}
       >
         <p className="flex items-center gap-2 text-sm font-semibold">
-          <IconMapPin aria-hidden="true" className="size-4" />
+          <Icon name="location_on" aria-hidden="true" className="size-4" />
           {floorStaffHeaderPreview.floorName}
         </p>
         <p className="mt-1 text-body-small text-sidebar-foreground/70">
@@ -107,7 +99,7 @@ export function FloorStaffSidebar({
               const active = item.segment
                 ? pathname === href || pathname.startsWith(`${href}/`)
                 : pathname === href;
-              const Icon = navigationIcons[item.icon];
+              const iconName = navigationIcons[item.icon];
               const countKey = "count" in item ? item.count : undefined;
               const count = countKey ? counts[countKey] : undefined;
               return (
@@ -121,7 +113,7 @@ export function FloorStaffSidebar({
                   onClick={onNavigate}
                   aria-current={active ? "page" : undefined}
                 >
-                  <Icon aria-hidden="true" className="size-5 shrink-0" stroke={1.75} />
+                  <Icon name={iconName} aria-hidden="true" className="size-5 shrink-0" />
                   <span className="min-w-0 flex-1 wrap-anywhere">{item.label}</span>
                   <FloorActivityBadge group={item.segment || "dashboard"}></FloorActivityBadge>
                   {count !== undefined ? (

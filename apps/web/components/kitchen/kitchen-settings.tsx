@@ -2,17 +2,6 @@
 
 import { useRef, useState } from "react";
 
-import {
-  IconCheck,
-  IconDeviceDesktop,
-  IconInfoCircle,
-  IconLock,
-  IconLogout,
-  IconPlayerPause,
-  IconPlayerPlay,
-  IconShieldCheck,
-  IconWifiOff,
-} from "@tabler/icons-react";
 import { ActivityRecord, useActivity, useActivityOpened } from "@workspace/ui/behavior/activity";
 import {
   Alert as NativeM3Alert,
@@ -30,6 +19,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/m3e/dialog";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
 
@@ -93,7 +83,7 @@ export function KitchenSettings() {
         </div>
         <div className="flex flex-wrap gap-2">
           <Badge variant={"outline"}>
-            <IconDeviceDesktop aria-hidden="true" className="size-4" />
+            <Icon name="desktop_windows" aria-hidden="true" className="size-4" />
             Connected preview
           </Badge>
           <Badge
@@ -172,7 +162,7 @@ export function KitchenSettings() {
             </div>
             <div className="mt-6">
               <NativeM3Alert variant={"default"} role={"status"}>
-                {<IconShieldCheck className="size-4" />}
+                {<Icon name="verified_user" className="size-4" />}
                 <NativeM3AlertTitle>{"Ready-ticket cleanup"}</NativeM3AlertTitle>
                 <NativeM3AlertDescription>
                   Ready tickets leave the kitchen queue only after floor staff confirm pickup.
@@ -209,7 +199,7 @@ export function KitchenSettings() {
               onClick={() => preview.setConnected(false)}
               variant={"outline"}
             >
-              <IconWifiOff aria-hidden="true" className="size-4" />
+              <Icon name="wifi_off" aria-hidden="true" className="size-4" />
               Preview connection loss
             </Button>
           </section>
@@ -232,9 +222,9 @@ export function KitchenSettings() {
                 variant={preview.orderingPaused ? "default" : "destructive"}
               >
                 {preview.orderingPaused ? (
-                  <IconPlayerPlay aria-hidden="true" className="size-4" />
+                  <Icon name="play_arrow" aria-hidden="true" className="size-4" />
                 ) : (
-                  <IconPlayerPause aria-hidden="true" className="size-4" />
+                  <Icon name="pause" aria-hidden="true" className="size-4" />
                 )}
                 {preview.orderingPaused ? "Resume ordering" : "Pause ordering"}
               </Button>
@@ -254,11 +244,11 @@ export function KitchenSettings() {
             </p>
             <div className="mt-5 flex flex-wrap gap-3">
               <Button onClick={() => preview.setSession("locked")} variant={"outline"}>
-                <IconLock aria-hidden="true" className="size-4" />
+                <Icon name="lock" aria-hidden="true" className="size-4" />
                 Lock
               </Button>
               <Button onClick={() => showConfirmation("logout")} variant={"outline"}>
-                <IconLogout aria-hidden="true" className="size-4" />
+                <Icon name="logout" aria-hidden="true" className="size-4" />
                 Log out
               </Button>
             </div>
@@ -274,7 +264,7 @@ export function KitchenSettings() {
       >
         {feedback && (
           <NativeM3Alert variant={"default"} role={"status"}>
-            {<IconCheck className="size-4" />}
+            {<Icon name="check" className="size-4" />}
             <NativeM3AlertDescription>{feedback}</NativeM3AlertDescription>
           </NativeM3Alert>
         )}
@@ -313,7 +303,7 @@ export function KitchenSettings() {
             </DialogDescription>
           </DialogHeader>
           <NativeM3Alert variant={"default"} role={"status"}>
-            {<IconInfoCircle className="size-4" />}
+            {<Icon name="info" className="size-4" />}
             <NativeM3AlertDescription>
               This control updates ordering for customer, floor staff, and cashier previews.
             </NativeM3AlertDescription>

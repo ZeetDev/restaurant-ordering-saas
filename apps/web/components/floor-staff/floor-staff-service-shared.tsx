@@ -3,14 +3,6 @@
 import { type ReactNode } from "react";
 import Image from "next/image";
 
-import {
-  IconCheck,
-  IconChecks,
-  IconChefHat,
-  IconHotelService,
-  IconTruck,
-  IconWifiOff,
-} from "@tabler/icons-react";
 import { SlidingNumber } from "@workspace/ui/behavior/sliding-number";
 import {
   Alert as NativeM3Alert,
@@ -18,6 +10,8 @@ import {
   AlertTitle as NativeM3AlertTitle,
 } from "@workspace/ui/components/m3e/alert";
 import { Badge } from "@workspace/ui/components/m3e/badge";
+// @icons check chef_hat done_all local_shipping room_service
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { formatMoney, roundMoney } from "@workspace/ui/lib/currency";
 
 import { type CheckoutLine } from "@/lib/customer-checkout";
@@ -128,7 +122,7 @@ export function FloorPreviewNotice({ showFeedback = true }: { showFeedback?: boo
     <div className="space-y-3">
       {!online && (
         <NativeM3Alert variant={"tertiary"} role={"alert"}>
-          {<IconWifiOff className="size-4" />}
+          {<Icon name="wifi_off" className="size-4" />}
           <NativeM3AlertTitle>{"Connection lost"}</NativeM3AlertTitle>
           <NativeM3AlertDescription>
             Your preview work is preserved. Reconnect to update orders, requests, or visits.
@@ -137,7 +131,7 @@ export function FloorPreviewNotice({ showFeedback = true }: { showFeedback?: boo
       )}
       {showFeedback && feedback && (
         <NativeM3Alert variant={"default"} role={"status"}>
-          {<IconCheck className="size-4" />}
+          {<Icon name="check" className="size-4" />}
           <NativeM3AlertDescription>{feedback.message}</NativeM3AlertDescription>
         </NativeM3Alert>
       )}
@@ -149,7 +143,7 @@ export function FloorEmpty({ title, children }: { title: string; children: React
   return (
     <div className="flex flex-col items-center px-5 py-12 text-center">
       <span className="mb-4 grid size-12 place-items-center rounded-full bg-muted">
-        <IconChecks aria-hidden="true" className="size-6 text-primary" />
+        <Icon name="done_all" aria-hidden="true" className="size-6 text-primary" />
       </span>
       <h3 className="text-base font-semibold">{title}</h3>
       <p className="mt-2 max-w-sm text-sm/6 text-muted-foreground">{children}</p>
@@ -158,16 +152,16 @@ export function FloorEmpty({ title, children }: { title: string; children: React
 }
 
 export function FloorOrderStatus({ status }: { status: FloorOrder["status"] }) {
-  const Icon =
+  const iconName =
     status === "Preparing"
-      ? IconChefHat
+      ? "chef_hat"
       : status === "Ready"
-        ? IconHotelService
+        ? "room_service"
         : status === "Served"
-          ? IconChecks
+          ? "done_all"
           : status === "Picked up"
-            ? IconTruck
-            : IconCheck;
+            ? "local_shipping"
+            : "check";
   return (
     <Badge
       variant={((value: string) =>
@@ -189,7 +183,7 @@ export function FloorOrderStatus({ status }: { status: FloorOrder["status"] }) {
               : "info",
       )}
     >
-      <Icon aria-hidden="true" className="size-3.5" />
+      <Icon name={iconName} aria-hidden="true" className="size-3.5" />
       {status}
     </Badge>
   );

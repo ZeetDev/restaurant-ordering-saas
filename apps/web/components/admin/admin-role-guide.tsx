@@ -1,6 +1,5 @@
 "use client";
 
-import { IconArrowUpRight, IconCheck, IconMinus } from "@tabler/icons-react";
 import {
   Alert as NativeM3Alert,
   AlertDescription as NativeM3AlertDescription,
@@ -8,6 +7,7 @@ import {
 } from "@workspace/ui/components/m3e/alert";
 import { Badge } from "@workspace/ui/components/m3e/badge";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import { effectiveStaffResponsibilities } from "@/lib/admin-access";
 
@@ -54,14 +54,18 @@ export function AdminRoleGuide({
           render={<Link href={selected.href} target="_blank" rel="noopener noreferrer" />}
           variant={"outline"}
         >
-          Open dashboard preview <IconArrowUpRight aria-hidden="true" />
+          Open dashboard preview <Icon name="north_east" aria-hidden="true" />
         </Button>
       </div>
       <h3 className="mt-6 text-label-large font-semibold">Primary role includes</h3>
       <ul className="mt-3 grid gap-3">
         {selected.allowed.map((label) => (
           <li key={label} className="flex gap-2 text-body-medium">
-            <IconCheck aria-hidden="true" className="size-5 shrink-0 text-on-secondary-container" />
+            <Icon
+              name="check"
+              aria-hidden="true"
+              className="size-5 shrink-0 text-on-secondary-container"
+            />
             {label}
           </li>
         ))}
@@ -77,7 +81,8 @@ export function AdminRoleGuide({
           .filter((duty) => duties.includes(duty.value))
           .map((duty) => (
             <li key={duty.value} className="flex gap-2 text-body-medium">
-              <IconCheck
+              <Icon
+                name="check"
                 aria-hidden="true"
                 className="size-5 shrink-0 text-on-secondary-container"
               />
@@ -92,7 +97,7 @@ export function AdminRoleGuide({
       <ul className="mt-3 grid gap-3">
         {restrictions.map((label) => (
           <li key={label} className="flex gap-2 text-body-medium text-muted-foreground">
-            <IconMinus aria-hidden="true" className="size-5 shrink-0" />
+            <Icon name="remove" aria-hidden="true" className="size-5 shrink-0" />
             {label}
           </li>
         ))}

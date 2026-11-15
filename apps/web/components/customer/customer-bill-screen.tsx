@@ -3,13 +3,6 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 
-import {
-  IconCheck,
-  IconClockHour3,
-  IconLock,
-  IconReceipt,
-  IconShieldCheck,
-} from "@tabler/icons-react";
 import { useActivityOpened } from "@workspace/ui/behavior/activity";
 import { SlidingNumber } from "@workspace/ui/behavior/sliding-number";
 import {
@@ -23,6 +16,7 @@ import {
   Card as NativeM3Card,
   CardContent as NativeM3CardContent,
 } from "@workspace/ui/components/m3e/card";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import { useCustomerCheckout, useCustomerVisit } from "@/lib/customer-cart";
 import { customerVisitAdapter } from "@/lib/customer-visit-adapter";
@@ -126,7 +120,7 @@ export function CustomerBillScreen({ restaurantSlug }: { restaurantSlug: string 
           </Button>
         }
         description="Accepted dine-in orders will appear here with their fees, taxes, and table total."
-        icon={<IconReceipt className="size-8" />}
+        icon={<Icon name="receipt_long" className="size-8" />}
         statusLabel="Table bill"
         title="No accepted orders yet"
         tone="neutral"
@@ -157,7 +151,7 @@ export function CustomerBillScreen({ restaurantSlug }: { restaurantSlug: string 
           </>
         }
         description="Your table team has been notified. New food orders are locked while they review the total and arrange payment."
-        icon={<IconCheck className="size-9" />}
+        icon={<Icon name="check" className="size-9" />}
         statusLabel="Bill requested"
         title="Your bill is on the way"
         tone="success"
@@ -184,7 +178,7 @@ export function CustomerBillScreen({ restaurantSlug }: { restaurantSlug: string 
         description="No further payment is due. Cashier will close this visit once your table is ready."
         statusLabel="Paid · Awaiting visit closure"
         tone="success"
-        icon={<IconCheck className="size-9" />}
+        icon={<Icon name="check" className="size-9" />}
         actions={
           <Button onClick={() => void checkBill()} disabled={isSubmitting} aria-busy={isSubmitting}>
             {isSubmitting ? "Checking visit" : <>Check visit status</>}
@@ -225,7 +219,7 @@ export function CustomerBillScreen({ restaurantSlug }: { restaurantSlug: string 
           </>
         }
         description="Staff are settling this table’s bill. Ordering is locked so the total cannot change."
-        icon={<IconLock className="size-8" />}
+        icon={<Icon name="lock" className="size-8" />}
         statusLabel="Bill settlement locked"
         title="Payment is being completed"
         tone="warning"
@@ -267,7 +261,7 @@ export function CustomerBillScreen({ restaurantSlug }: { restaurantSlug: string 
           </>
         }
         description="Staff will review the table total and help you settle it. Requesting the final bill locks new food orders. Existing orders and guest service continue."
-        icon={<IconReceipt className="size-8" />}
+        icon={<Icon name="receipt_long" className="size-8" />}
         statusLabel="Request bill"
         title="Ready to settle your table?"
         tone="brand"
@@ -319,7 +313,7 @@ export function CustomerBillScreen({ restaurantSlug }: { restaurantSlug: string 
               </p>
             </div>
             <NativeM3Badge variant={"default"}>
-              {<IconClockHour3 className="size-3.5" />}Open visit
+              {<Icon name="schedule" className="size-3.5" />}Open visit
             </NativeM3Badge>
             {visit.visitId && (
               <CustomerActivityBadge
@@ -397,7 +391,7 @@ export function CustomerBillScreen({ restaurantSlug }: { restaurantSlug: string 
           </NativeM3Card>
 
           <NativeM3Alert variant={"default"} role={"status"}>
-            {<IconShieldCheck className="size-5" />}
+            {<Icon name="verified_user" className="size-5" />}
             <NativeM3AlertTitle>{"Staff confirms the final bill"}</NativeM3AlertTitle>
             <NativeM3AlertDescription>
               Only accepted orders are included. Staff will review adjustments and payments before

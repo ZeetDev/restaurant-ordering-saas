@@ -4,15 +4,8 @@ import { type ReactNode, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import {
-  IconDoor,
-  IconLock,
-  IconPlayerPause,
-  IconRefresh,
-  IconRosetteDiscountCheck,
-  IconWifiOff,
-} from "@tabler/icons-react";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import {
   finishCustomerPreview,
@@ -110,7 +103,7 @@ export function CustomerVisitGate({
       <CustomerStateScreen
         actions={<Button onClick={() => void checkConnection()}>Try again</Button>}
         description="Your cart and order details are saved on this device. Reconnect before sending a request, order, or payment."
-        icon={<IconWifiOff className="size-8" />}
+        icon={<Icon name="wifi_off" className="size-8" />}
         statusLabel="Connection lost"
         title="You’re offline"
         tone="error"
@@ -149,7 +142,7 @@ export function CustomerVisitGate({
           </>
         }
         description="Staff are clearing the previous visit before this QR code can accept another order."
-        icon={<IconRefresh className="size-8" />}
+        icon={<Icon name="refresh" className="size-8" />}
         statusLabel="Table reset in progress"
         title="This table will be ready shortly"
         tone="info"
@@ -193,7 +186,7 @@ export function CustomerVisitGate({
           </>
         }
         description="Your table bill is settled and this visit is closed. Thank you for dining with us."
-        icon={<IconRosetteDiscountCheck className="size-9" />}
+        icon={<Icon name="verified" className="size-9" />}
         statusLabel="Visit complete"
         title="You’re all settled"
         tone="success"
@@ -211,7 +204,7 @@ export function CustomerVisitGate({
       <CustomerStateScreen
         actions={<ActionLink href={`${base}/orders`}>View past orders</ActionLink>}
         description="New orders and table requests are closed for this QR visit."
-        icon={<IconDoor className="size-8" />}
+        icon={<Icon name="meeting_room" className="size-8" />}
         statusLabel="Table visit ended"
         title="This visit is no longer active"
         tone="neutral"
@@ -239,7 +232,7 @@ export function CustomerVisitGate({
           </>
         }
         description="The kitchen isn’t accepting new orders right now. Your cart and submitted orders are unchanged."
-        icon={<IconPlayerPause className="size-8" />}
+        icon={<Icon name="pause" className="size-8" />}
         statusLabel="Ordering paused"
         title="Ordering will resume soon"
         tone="warning"
@@ -270,7 +263,7 @@ export function CustomerVisitGate({
             ? "Your bill is paid. New orders stay locked while cashier closes this visit."
             : "Your final bill has been requested. New food orders are locked while the table team reviews and settles it."
         }
-        icon={<IconLock className="size-8" />}
+        icon={<Icon name="lock" className="size-8" />}
         statusLabel="Bill settlement locked"
         title={
           visit.billStatus === "paid"

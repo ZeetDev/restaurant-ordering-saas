@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
-import { IconArrowRight, IconCheck, IconCircle, IconMail } from "@tabler/icons-react";
 import { FormValidationSummary } from "@workspace/ui/behavior/form-validation-summary";
 import { PasswordInput } from "@workspace/ui/behavior/password-input";
 import {
@@ -13,6 +12,8 @@ import {
 } from "@workspace/ui/components/m3e/alert";
 import { Badge } from "@workspace/ui/components/m3e/badge";
 import { Button } from "@workspace/ui/components/m3e/button";
+// @icons check circle
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
 
 import {
@@ -96,7 +97,7 @@ export function PasswordSetup({
     return (
       <>
         <span className="mb-6 grid size-14 place-items-center rounded-full bg-secondary-container text-on-secondary-container">
-          <IconCheck aria-hidden="true" className="size-7" />
+          <Icon name="check" aria-hidden="true" className="size-7" />
         </span>
         <div ref={successHeading} tabIndex={-1} className="outline-none">
           <AuthHeading
@@ -121,7 +122,7 @@ export function PasswordSetup({
         </NativeM3Alert>
         <Button nativeButton={false} render={<Link href={routes.signIn} />}>
           Continue to sign in
-          <IconArrowRight aria-hidden="true" />
+          <Icon name="arrow_forward" aria-hidden="true" />
         </Button>
       </>
     );
@@ -156,7 +157,11 @@ export function PasswordSetup({
           {ownerState?.profile.outlet ?? "Main Outlet"} · {role.dashboard} workspace
         </p>
         <p className="mt-3 flex items-start gap-2 text-body-medium wrap-anywhere">
-          <IconMail aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+          <Icon
+            name="mail"
+            aria-hidden="true"
+            className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+          />
           {member.contact}
         </p>
         {kind === "invite" && (
@@ -231,13 +236,13 @@ export function PasswordSetup({
             ["12–128 characters", password.length >= 12 && password.length <= 128],
             ["At least one letter and one number", /[a-z]/i.test(password) && /\d/.test(password)],
           ].map(([label, met]) => {
-            const Icon = met ? IconCheck : IconCircle;
+            const iconName = met ? "check" : "circle";
             return (
               <li
                 key={String(label)}
                 className={`flex items-center gap-2 ${met ? "text-on-secondary-container" : ""}`}
               >
-                <Icon aria-hidden="true" className="size-4 shrink-0" />
+                <Icon name={iconName} aria-hidden="true" className="size-4 shrink-0" />
                 <span className="sr-only">{met ? "Met: " : "Needed: "}</span>
                 {label}
               </li>
@@ -264,7 +269,7 @@ export function PasswordSetup({
         </AuthField>
         <Button type="submit">
           {kind === "invite" ? "Finish account setup" : "Reset password"}
-          <IconArrowRight aria-hidden="true" />
+          <Icon name="arrow_forward" aria-hidden="true" />
         </Button>
       </form>
       <p className="mt-6 text-xs/5 text-muted-foreground">

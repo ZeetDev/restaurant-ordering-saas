@@ -4,13 +4,13 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { IconArrowRight, IconMail } from "@tabler/icons-react";
 import {
   Alert as NativeM3Alert,
   AlertDescription as NativeM3AlertDescription,
   AlertTitle as NativeM3AlertTitle,
 } from "@workspace/ui/components/m3e/alert";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
 
 import { ownerDestination } from "@/lib/owner-onboarding";
@@ -45,7 +45,7 @@ export function OwnerVerification() {
   return (
     <>
       <span className="mb-6 grid size-14 place-items-center rounded-full bg-secondary-container text-primary">
-        <IconMail aria-hidden="true" className="size-7" stroke={1.6} />
+        <Icon name="mail" aria-hidden="true" className="size-7" />
       </span>
       <AuthHeading
         title="Verify your email"
@@ -56,7 +56,7 @@ export function OwnerVerification() {
       {state.emailStep === "preview-confirmed" ? (
         <Button nativeButton={false} render={<Link href={ownerDestination(state)} />}>
           Continue your setup
-          <IconArrowRight aria-hidden="true" />
+          <Icon name="arrow_forward" aria-hidden="true" />
         </Button>
       ) : (
         <>
@@ -94,7 +94,7 @@ export function OwnerVerification() {
                 }}
               >
                 Continue setup preview
-                <IconArrowRight aria-hidden="true" />
+                <Icon name="arrow_forward" aria-hidden="true" />
               </Button>
             </div>
           </details>

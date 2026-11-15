@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 
-import { IconInfoCircle, IconPencil, IconPlus, IconPrinter, IconQrcode } from "@tabler/icons-react";
 import { ActivityRecord, useActivity, useActivityOpened } from "@workspace/ui/behavior/activity";
 import {
   Alert as NativeM3Alert,
@@ -16,6 +15,7 @@ import {
   CardContent as NativeM3CardContent,
 } from "@workspace/ui/components/m3e/card";
 import { Checkbox } from "@workspace/ui/components/m3e/checkbox";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
 import { Item as NativeM3Item } from "@workspace/ui/components/m3e/item";
 import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
@@ -81,7 +81,7 @@ export function AdminTables() {
   return (
     <div className="grid min-w-0 gap-6">
       <NativeM3Alert variant={"info"} role={"status"}>
-        {<IconInfoCircle className="size-5" />}
+        {<Icon name="info" className="size-5" />}
         <NativeM3AlertTitle>{"Permanent table identity"}</NativeM3AlertTitle>
         <NativeM3AlertDescription>
           A QR identifies the restaurant and table only. Preview codes cannot start a visit or
@@ -142,11 +142,11 @@ export function AdminTables() {
             render={<Link href="/admin/tables/print" />}
             variant={"outline"}
           >
-            <IconPrinter aria-hidden="true" />
+            <Icon name="print" aria-hidden="true" />
             Print all QRs
           </Button>
           <Button nativeButton={false} render={<Link href="/admin/tables/new" />} disabled={!ready}>
-            <IconPlus aria-hidden="true" />
+            <Icon name="add" aria-hidden="true" />
             Add table
           </Button>
         </div>
@@ -179,7 +179,7 @@ export function AdminTables() {
           render={<Link href={`/admin/tables/print?tables=${selectedPrintNumbers.join(",")}`} />}
           variant={"outline"}
         >
-          <IconPrinter aria-hidden="true" />
+          <Icon name="print" aria-hidden="true" />
           Print selected
         </Button>
         <p className="w-full text-body-small text-muted-foreground">
@@ -275,7 +275,7 @@ export function AdminTables() {
                           aria-label={`Edit ${tableName(entry)} setup`}
                           variant={"ghost"}
                         >
-                          <IconPencil aria-hidden="true" />
+                          <Icon name="edit" aria-hidden="true" />
                           Edit setup
                         </Button>
                         <Button
@@ -283,7 +283,7 @@ export function AdminTables() {
                           aria-label={`View QR for ${tableName(entry)}`}
                           variant={"ghost"}
                         >
-                          <IconQrcode aria-hidden="true" />
+                          <Icon name="qr_code_2" aria-hidden="true" />
                           QR
                         </Button>
                         <AdminActivityBadge ids={[`table-setup:${entry.number}`]} interactive />
@@ -359,7 +359,7 @@ export function AdminTables() {
                     render={<Link href={`/admin/tables/print?table=${table.number}`} />}
                     variant={"outline"}
                   >
-                    <IconPrinter aria-hidden="true" />
+                    <Icon name="print" aria-hidden="true" />
                     Print this QR
                   </Button>
                   <Button

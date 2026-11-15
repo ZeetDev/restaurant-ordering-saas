@@ -4,15 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import {
-  IconAlertCircle,
-  IconCheck,
-  IconReceipt,
-  IconToolsKitchen2,
-  IconWifiOff,
-  IconZoomCancel,
-} from "@tabler/icons-react";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import {
   clearCustomerDesignCart,
@@ -173,17 +166,17 @@ export function CustomerCheckoutPreviewScreen() {
         statusLabel={feedback.label}
         icon={
           feedback.id === "counter-complete" ? (
-            <IconCheck className="size-8" />
+            <Icon name="check" className="size-8" />
           ) : feedback.id === "welcome" ? (
-            <IconToolsKitchen2 className="size-8" />
+            <Icon name="restaurant" className="size-8" />
           ) : feedback.id === "connection-lost" ? (
-            <IconWifiOff className="size-8" />
+            <Icon name="wifi_off" className="size-8" />
           ) : feedback.id === "no-results" ? (
-            <IconZoomCancel className="size-8" />
+            <Icon name="search_off" className="size-8" />
           ) : feedback.id === "request-confirmation" ? (
-            <IconReceipt className="size-8" />
+            <Icon name="receipt_long" className="size-8" />
           ) : (
-            <IconAlertCircle className="size-8" />
+            <Icon name="error" className="size-8" />
           )
         }
         tone={

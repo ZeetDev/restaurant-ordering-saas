@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 
-import { IconInfoCircle, IconSearch } from "@tabler/icons-react";
 import {
   Alert as NativeM3Alert,
   AlertDescription as NativeM3AlertDescription,
 } from "@workspace/ui/components/m3e/alert";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import {
   Select,
   SelectContent,
@@ -69,7 +69,7 @@ export function CashierEmpty({
 }) {
   return (
     <div className="grid justify-items-center gap-3 px-5 py-14 text-center">
-      <IconSearch className="size-7 text-muted-foreground" aria-hidden="true" />
+      <Icon name="search" className="size-7 text-muted-foreground" aria-hidden="true" />
       <h3 className="text-title-large font-semibold">{title}</h3>
       <p className="max-w-prose text-sm/6 text-muted-foreground">{description}</p>
       {onReset && (
@@ -84,7 +84,7 @@ export function CashierEmpty({
 export function CashierPreviewNotice() {
   return (
     <NativeM3Alert variant={"default"} role={"status"}>
-      {<IconInfoCircle className="size-4" />}
+      {<Icon name="info" className="size-4" />}
       <NativeM3AlertDescription>
         Design preview · Fixed sample snapshot: 18 October 2026, 12:24 PM. Changes stay within this
         shared browser demo. Customer, floor staff and cashier use the same visits. Restore the

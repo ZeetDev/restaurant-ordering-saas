@@ -3,19 +3,14 @@
 import { type ReactNode, useState } from "react";
 
 import {
-  IconAlertCircle,
-  IconCheck,
-  IconClockHour3,
-  IconDownload,
-  IconInfoCircle,
-} from "@tabler/icons-react";
-import {
   Alert as NativeM3Alert,
   AlertDescription as NativeM3AlertDescription,
   AlertTitle as NativeM3AlertTitle,
 } from "@workspace/ui/components/m3e/alert";
 import { Badge } from "@workspace/ui/components/m3e/badge";
 import { Button } from "@workspace/ui/components/m3e/button";
+// @icons check error info schedule
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
 import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
 
@@ -28,7 +23,7 @@ import { AdminValue } from "./admin-ui";
 export function AdminRecordsNotice() {
   return (
     <NativeM3Alert variant={"info"} role={"status"}>
-      {<IconInfoCircle className="size-5" />}
+      {<Icon name="info" className="size-5" />}
       <NativeM3AlertTitle>{"Shared service preview"}</NativeM3AlertTitle>
       <NativeM3AlertDescription>
         Orders and payments come from the same preview used by Kitchen, Floor Staff and Cashier.
@@ -99,13 +94,7 @@ export function AdminRecordStatus({ status }: { status: string }) {
   const positive = ["Completed", "Paid", "Served", "Refunded"].includes(status);
   const negative = ["Rejected", "Canceled", "Failed"].includes(status);
   const waiting = ["New", "Pending", "Refund review", "Due at settlement"].includes(status);
-  const Icon = positive
-    ? IconCheck
-    : negative
-      ? IconAlertCircle
-      : waiting
-        ? IconClockHour3
-        : IconInfoCircle;
+  const iconName = positive ? "check" : negative ? "error" : waiting ? "schedule" : "info";
   return (
     <Badge
       variant={((value: string) =>
@@ -121,7 +110,7 @@ export function AdminRecordStatus({ status }: { status: string }) {
         positive ? "success" : negative ? "destructive" : waiting ? "warning" : "neutral",
       )}
     >
-      <Icon aria-hidden="true" className="size-4" />
+      <Icon name={iconName} aria-hidden="true" className="size-4" />
       {status}
     </Badge>
   );
@@ -210,7 +199,7 @@ export function AdminExportButton({
         }}
         variant={"outline"}
       >
-        <IconDownload aria-hidden="true" />
+        <Icon name="download" aria-hidden="true" />
         Export filtered CSV
       </Button>
       {message && (

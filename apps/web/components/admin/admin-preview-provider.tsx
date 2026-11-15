@@ -2,13 +2,13 @@
 
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from "react";
 
-import { IconCheck, IconX } from "@tabler/icons-react";
 import { ActivityProvider } from "@workspace/ui/behavior/activity";
 import {
   Alert as NativeM3Alert,
   AlertDescription as NativeM3AlertDescription,
 } from "@workspace/ui/components/m3e/alert";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import { adminActivity } from "@/lib/admin-activity";
 import { type AdminImportRow } from "@/lib/admin-setup";
@@ -199,7 +199,7 @@ export function AdminFeedback() {
   return feedback ? (
     <div className="mb-6 flex items-start gap-2 print:hidden">
       <NativeM3Alert variant={"default"} role={"status"}>
-        {<IconCheck className="size-5" />}
+        {<Icon name="check" className="size-5" />}
         <NativeM3AlertDescription>{feedback}</NativeM3AlertDescription>
       </NativeM3Alert>
       <Button
@@ -208,7 +208,7 @@ export function AdminFeedback() {
         variant={"ghost"}
         size={"icon"}
       >
-        <IconX aria-hidden="true" />
+        <Icon name="close" aria-hidden="true" />
       </Button>
     </div>
   ) : null;

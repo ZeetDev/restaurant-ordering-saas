@@ -4,9 +4,9 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
-import { IconMapPin, IconShoppingBag, IconToolsKitchen } from "@tabler/icons-react";
 import { SlidingNumber } from "@workspace/ui/behavior/sliding-number";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import { useCustomerCart } from "@/lib/customer-cart";
 import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
@@ -61,14 +61,14 @@ export function CustomerTopBar({
               className="size-12 rounded-full object-contain"
             />
           ) : (
-            <IconToolsKitchen aria-hidden="true" className="size-6" stroke={1.75} />
+            <Icon name="skillet" aria-hidden="true" className="size-6" />
           )}
         </Link>
         <div className="min-w-0">
           <p className="text-title-large/tight font-bold wrap-anywhere">{restaurantName}</p>
           <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-body-small">
             <span className="inline-flex items-center gap-1 font-semibold text-on-secondary-container">
-              <IconMapPin aria-hidden="true" className="size-3.5 text-primary" />
+              <Icon name="location_on" aria-hidden="true" className="size-3.5 text-primary" />
               {tableLabel}
             </span>
             <span className="text-muted-foreground">{subtitle}</span>
@@ -82,7 +82,7 @@ export function CustomerTopBar({
         aria-label={`View cart, ${count} ${count === 1 ? "item" : "items"}`}
         variant={"outline"}
       >
-        <IconShoppingBag aria-hidden="true" className="size-5" />
+        <Icon name="shopping_bag" aria-hidden="true" className="size-5" />
         Cart
         {count > 0 ? (
           <span

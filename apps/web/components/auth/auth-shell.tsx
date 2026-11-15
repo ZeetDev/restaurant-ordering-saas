@@ -1,14 +1,9 @@
 import { type ReactNode } from "react";
 import Link from "next/link";
 
-import {
-  IconArrowLeft,
-  IconChefHat,
-  IconReceipt,
-  IconToolsKitchen2,
-  IconUsers,
-} from "@tabler/icons-react";
 import { Badge } from "@workspace/ui/components/m3e/badge";
+// @icons chef_hat group receipt_long
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import { previewMode } from "@/lib/deployment-mode";
 
@@ -26,11 +21,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
       <aside className="hidden flex-col justify-between border-r border-border bg-secondary-container p-10 lg:flex xl:px-16">
         <ProductBrand />
         <div className="my-16 max-w-sm">
-          <IconToolsKitchen2
-            aria-hidden="true"
-            className="mb-8 size-10 text-primary"
-            stroke={1.3}
-          />
+          <Icon name="restaurant" aria-hidden="true" className="mb-8 size-10 text-primary" />
           <h2 className="text-headline-large font-bold tracking-tight text-balance">
             Every role.
             <br />
@@ -42,12 +33,16 @@ export function AuthShell({ children }: { children: ReactNode }) {
           </p>
           <ul className="mt-10 divide-y divide-border border-y border-border">
             {[
-              { icon: IconChefHat, title: "Kitchen", text: "Keep preparation moving." },
-              { icon: IconUsers, title: "Floor staff", text: "Take care of every table." },
-              { icon: IconReceipt, title: "Cashier & admin", text: "Bring the service together." },
-            ].map(({ icon: Icon, title, text }) => (
+              { icon: "chef_hat", title: "Kitchen", text: "Keep preparation moving." },
+              { icon: "group", title: "Floor staff", text: "Take care of every table." },
+              {
+                icon: "receipt_long",
+                title: "Cashier & admin",
+                text: "Bring the service together.",
+              },
+            ].map(({ icon: iconName, title, text }) => (
               <li key={title} className="flex items-center gap-4 py-4">
-                <Icon aria-hidden="true" className="size-5 shrink-0 text-primary" stroke={1.6} />
+                <Icon name={iconName} aria-hidden="true" className="size-5 shrink-0 text-primary" />
                 <div>
                   <p className="text-label-large font-semibold">{title}</p>
                   <p className="mt-1 text-body-medium text-muted-foreground">{text}</p>
@@ -78,7 +73,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
             href="/"
             className="inline-flex min-h-11 items-center gap-2 rounded-full px-2 underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <IconArrowLeft aria-hidden="true" className="size-4" />
+            <Icon name="arrow_back" aria-hidden="true" className="size-4" />
             Back to home
           </Link>
           {previewMode && (
@@ -118,7 +113,7 @@ export function AuthBackLink({
       href={href}
       className="mb-6 inline-flex min-h-11 items-center gap-2 rounded-full px-2 text-label-large font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <IconArrowLeft aria-hidden="true" className="size-4" />
+      <Icon name="arrow_back" aria-hidden="true" className="size-4" />
       {children}
     </Link>
   );

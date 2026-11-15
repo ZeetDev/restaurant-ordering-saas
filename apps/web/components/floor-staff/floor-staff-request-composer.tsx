@@ -2,7 +2,6 @@
 
 import { useId, useRef, useState } from "react";
 
-import { IconBellRinging, IconCheck, IconPlus } from "@tabler/icons-react";
 import { TextareaField } from "@workspace/ui/behavior/textarea-field";
 import {
   Alert as NativeM3Alert,
@@ -14,6 +13,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@workspace/ui/components/m3e/collapsible";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import {
   Select,
   SelectContent,
@@ -56,7 +56,7 @@ export function FloorStaffRequestComposer({
   return (
     <Collapsible open={open} onOpenChange={setOpen}>
       <CollapsibleTrigger ref={triggerRef} render={<Button variant={"outline"}></Button>}>
-        <IconPlus aria-hidden="true" />
+        <Icon name="add" aria-hidden="true" />
         Add service request
       </CollapsibleTrigger>
       <CollapsibleContent>
@@ -85,7 +85,7 @@ export function FloorStaffRequestComposer({
           }}
         >
           <h3 className="flex items-center gap-2 text-base font-bold">
-            <IconBellRinging aria-hidden="true" className="size-4" />
+            <Icon name="notifications_active" aria-hidden="true" className="size-4" />
             {table ? `Help for Table ${table.number}` : "New service request"}
           </h3>
           <p className="text-sm/6 text-muted-foreground">
@@ -139,7 +139,7 @@ export function FloorStaffRequestComposer({
           )}
           {success && (
             <NativeM3Alert variant={"default"} role={"status"}>
-              {<IconCheck aria-hidden="true" className="size-4" />}
+              {<Icon name="check" aria-hidden="true" className="size-4" />}
               <NativeM3AlertDescription>
                 Preview request added to this visit and Service Requests. No real request was sent.
               </NativeM3AlertDescription>
@@ -201,7 +201,7 @@ export function FloorStaffRequestComposer({
               Close
             </Button>
             <Button type="submit" disabled={!online || !visitId || !draft.message.trim()}>
-              <IconPlus aria-hidden="true" />
+              <Icon name="add" aria-hidden="true" />
               Add preview request
             </Button>
           </div>

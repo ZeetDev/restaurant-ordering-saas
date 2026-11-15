@@ -2,22 +2,11 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 
-import {
-  IconArrowDown,
-  IconArrowRight,
-  IconArrowUpRight,
-  IconChecks,
-  IconClockHour3,
-  IconHotelService,
-  IconInfoCircle,
-  IconSearch,
-  IconSortDescending,
-  IconTruck,
-  IconX,
-} from "@tabler/icons-react";
 import { ActivityRecord, useActivity, useActivityOpened } from "@workspace/ui/behavior/activity";
 import { Badge } from "@workspace/ui/components/m3e/badge";
 import { Button } from "@workspace/ui/components/m3e/button";
+// @icons done_all local_shipping room_service
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/m3e/tabs";
 
@@ -43,7 +32,7 @@ import {
   FloorPreviewNotice,
 } from "./floor-staff-service-shared";
 
-const stageIcons = { Ready: IconHotelService, "Picked up": IconTruck, Served: IconChecks };
+const stageIcons = { Ready: "room_service", "Picked up": "local_shipping", Served: "done_all" };
 
 function compareOrders(stage: DeliveryStatus, a: FloorOrder, b: FloorOrder) {
   if (stage === "Served")
@@ -72,11 +61,11 @@ function DeliveryTime({ order }: { order: FloorOrder }) {
                   : "default")(order.status === "Picked up" ? "info" : "success")}
       >
         {ready ? (
-          <IconClockHour3 aria-hidden="true" />
+          <Icon name="schedule" aria-hidden="true" />
         ) : served ? (
-          <IconChecks aria-hidden="true" />
+          <Icon name="done_all" aria-hidden="true" />
         ) : (
-          <IconTruck aria-hidden="true" />
+          <Icon name="local_shipping" aria-hidden="true" />
         )}
         {ready ? (
           <>
@@ -154,7 +143,7 @@ export function FloorStaffReadyQueue() {
     ? [...visible, receipt].sort((a, b) => compareOrders(selected, a, b))
     : visible;
   const lane = floorDeliveryLanes.find((item) => item.status === selected)!;
-  const EmptyIcon = stageIcons[selected];
+  const emptyIconName = stageIcons[selected];
 
   useActivityOpened(
     visible.map((order) => `order:${order.id}`),
@@ -209,7 +198,7 @@ export function FloorStaffReadyQueue() {
           <div className={styles.toolbar}>
             <TabsList aria-label="Delivery status" variant={"segmented"}>
               {floorDeliveryLanes.map((stage) => {
-                const Icon = stageIcons[stage.status];
+                const iconName = stageIcons[stage.status];
                 return (
                   <TabsTrigger
                     key={stage.status}
@@ -222,7 +211,7 @@ export function FloorStaffReadyQueue() {
                       )
                     }
                   >
-                    <Icon aria-hidden="true" />
+                    <Icon name={iconName} aria-hidden="true" />
                     {stage.status}
                     <span className={styles.tabCount}>
                       <FloorCount
@@ -238,7 +227,8 @@ export function FloorStaffReadyQueue() {
               <label htmlFor={`${queueId}-search`} className="sr-only">
                 Search table, order, or item
               </label>
-              <IconSearch
+              <Icon
+                name="search"
                 aria-hidden="true"
                 className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground"
               />
@@ -256,14 +246,14 @@ export function FloorStaffReadyQueue() {
                   variant={"ghost"}
                   size={"icon"}
                 >
-                  <IconX aria-hidden="true" />
+                  <Icon name="close" aria-hidden="true" />
                 </Button>
               )}
             </div>
           </div>
           <div className={styles.queueContext}>
             <p className="flex items-center gap-2">
-              <IconSortDescending aria-hidden="true" className="size-4" />
+              <Icon name="sort" aria-hidden="true" className="size-4" />
               {selected === "Ready"
                 ? "Oldest ready orders first"
                 : selected === "Picked up"
@@ -312,9 +302,13 @@ export function FloorStaffReadyQueue() {
                             <div ref={receiptRef} tabIndex={-1} className={styles.receipt}>
                               <span className={styles.receiptIcon}>
                                 {lastMove?.to === "Served" ? (
-                                  <IconChecks aria-hidden="true" className="size-5" />
+                                  <Icon name="done_all" aria-hidden="true" className="size-5" />
                                 ) : (
-                                  <IconTruck aria-hidden="true" className="size-5" />
+                                  <Icon
+                                    name="local_shipping"
+                                    aria-hidden="true"
+                                    className="size-5"
+                                  />
                                 )}
                               </span>
                               <div className="min-w-0 flex-1" role="status">
@@ -330,7 +324,7 @@ export function FloorStaffReadyQueue() {
                               </div>
                               <Button onClick={openDestination} variant={"outline"}>
                                 View {lastMove?.to === "Served" ? "served" : "picked up"}
-                                <IconArrowRight aria-hidden="true" />
+                                <Icon name="arrow_forward" aria-hidden="true" />
                               </Button>
                             </div>
                           ) : (
@@ -348,7 +342,8 @@ export function FloorStaffReadyQueue() {
                                       className={styles.tableLink}
                                     >
                                       Table {order.table}
-                                      <IconArrowUpRight
+                                      <Icon
+                                        name="north_east"
                                         aria-hidden="true"
                                         className="size-4 text-muted-foreground"
                                       />
@@ -370,7 +365,8 @@ export function FloorStaffReadyQueue() {
                                   />
                                   {order.note && (
                                     <p className={styles.note}>
-                                      <IconInfoCircle
+                                      <Icon
+                                        name="info"
                                         aria-hidden="true"
                                         className="mt-1 size-4 shrink-0"
                                       />
@@ -393,7 +389,7 @@ export function FloorStaffReadyQueue() {
                                   </div>
                                   {order.status === "Served" ? (
                                     <span className={styles.served}>
-                                      <IconChecks aria-hidden="true" className="size-4" />
+                                      <Icon name="done_all" aria-hidden="true" className="size-4" />
                                       Guest served
                                     </span>
                                   ) : (
@@ -404,9 +400,9 @@ export function FloorStaffReadyQueue() {
                                       variant={"outline"}
                                     >
                                       {order.status === "Ready" ? (
-                                        <IconHotelService aria-hidden="true" />
+                                        <Icon name="room_service" aria-hidden="true" />
                                       ) : (
-                                        <IconChecks aria-hidden="true" />
+                                        <Icon name="done_all" aria-hidden="true" />
                                       )}
                                       {order.status === "Ready" ? "Pick up order" : "Mark served"}
                                     </Button>
@@ -431,7 +427,7 @@ export function FloorStaffReadyQueue() {
                           variant={"outline"}
                         >
                           Load more
-                          <IconArrowDown aria-hidden="true" />
+                          <Icon name="arrow_downward" aria-hidden="true" />
                           <span className="text-muted-foreground">
                             <FloorCount value={remaining} /> remaining
                           </span>
@@ -443,9 +439,9 @@ export function FloorStaffReadyQueue() {
                   <div className={styles.empty}>
                     <span className={styles.emptyIcon}>
                       {query ? (
-                        <IconSearch aria-hidden="true" className="size-6" />
+                        <Icon name="search" aria-hidden="true" className="size-6" />
                       ) : (
-                        <EmptyIcon aria-hidden="true" className="size-6" />
+                        <Icon name={emptyIconName} aria-hidden="true" className="size-6" />
                       )}
                     </span>
                     <h2 className="text-title-large font-bold">
@@ -468,7 +464,7 @@ export function FloorStaffReadyQueue() {
           ))}
         </Tabs>
         <p className="flex items-start gap-2 text-xs/5 text-muted-foreground">
-          <IconInfoCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+          <Icon name="info" aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
           <span className="min-w-0">
             Kitchen controls preparation. Pick up ready orders, deliver them to the table, then mark
             served.

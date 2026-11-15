@@ -1,11 +1,11 @@
 "use client";
 
-import { IconArrowRight, IconInfoCircle } from "@tabler/icons-react";
 import {
   Alert as NativeM3Alert,
   AlertDescription as NativeM3AlertDescription,
 } from "@workspace/ui/components/m3e/alert";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
 
@@ -20,7 +20,7 @@ export function KitchenDesignStates() {
   return (
     <div className={styles.workspace}>
       <NativeM3Alert variant={"default"} role={"status"}>
-        {<IconInfoCircle className="size-4" />}
+        {<Icon name="info" className="size-4" />}
         <NativeM3AlertDescription>
           Explore all six kitchen screens with sample data. Opening an empty or offline screen keeps
           your working tickets and menu edits.
@@ -49,7 +49,7 @@ export function KitchenDesignStates() {
                 {screen.description}
               </span>
             </span>
-            <IconArrowRight aria-hidden="true" className="size-5 shrink-0" />
+            <Icon name="arrow_forward" aria-hidden="true" className="size-5 shrink-0" />
           </Link>
         ))}
       </section>

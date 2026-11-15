@@ -2,13 +2,6 @@
 
 import { useEffect, useRef } from "react";
 
-import {
-  IconAlertCircle,
-  IconArrowLeft,
-  IconInfoCircle,
-  IconRefresh,
-  IconWifiOff,
-} from "@tabler/icons-react";
 import { ActivityRecord, useActivityOpened } from "@workspace/ui/behavior/activity";
 import { SlidingNumber } from "@workspace/ui/behavior/sliding-number";
 import {
@@ -17,6 +10,7 @@ import {
 } from "@workspace/ui/components/m3e/alert";
 import { Badge } from "@workspace/ui/components/m3e/badge";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import { kitchenLane, kitchenNeedsAttention } from "@/lib/kitchen-queue";
 
@@ -47,7 +41,7 @@ export function KitchenConnectionLost() {
   return (
     <div className={styles.workspace}>
       <NativeM3Alert variant={"destructive"} role={"status"}>
-        {<IconWifiOff className="size-5" />}
+        {<Icon name="wifi_off" className="size-5" />}
         <NativeM3AlertDescription>
           <h2
             id="kitchen-connection-title"
@@ -106,7 +100,7 @@ export function KitchenConnectionLost() {
                     <div className="mt-4">
                       <TicketItems ticket={ticket} detailed />
                       <p className="mt-4 flex items-start gap-2 text-body-small text-muted-foreground">
-                        <IconAlertCircle aria-hidden="true" className="size-4 shrink-0" />
+                        <Icon name="error" aria-hidden="true" className="size-4 shrink-0" />
                         Actions are paused until you return to the connected preview.
                       </p>
                     </div>
@@ -116,7 +110,7 @@ export function KitchenConnectionLost() {
             </div>
           ) : (
             <NativeM3Alert variant={"default"} role={"status"}>
-              {<IconInfoCircle className="size-4" />}
+              {<Icon name="info" className="size-4" />}
               <NativeM3AlertDescription>
                 There are no active tickets in this sample snapshot.
               </NativeM3AlertDescription>
@@ -124,7 +118,7 @@ export function KitchenConnectionLost() {
           )}
           <div className="mt-5">
             <NativeM3Alert variant={"default"} role={"status"}>
-              {<IconInfoCircle className="size-4" />}
+              {<Icon name="info" className="size-4" />}
               <NativeM3AlertDescription>
                 Do not recreate received orders while offline. This preview preserves the existing
                 tickets, menu edits, and preferences.
@@ -141,7 +135,7 @@ export function KitchenConnectionLost() {
             aria-hidden="true"
             className="grid size-20 place-items-center rounded-full bg-muted text-muted-foreground"
           >
-            <IconWifiOff className="size-9" stroke={1.5} />
+            <Icon name="wifi_off" className="size-9" />
           </span>
           <div>
             <h2 id="kitchen-recovery-heading" className="text-headline-small font-bold">
@@ -172,7 +166,7 @@ export function KitchenConnectionLost() {
           <div role="status" aria-atomic="true" className="w-full">
             {preview.retryAttempts > 0 && (
               <NativeM3Alert variant={"tertiary"} role={"status"}>
-                {<IconAlertCircle className="size-4" />}
+                {<Icon name="error" className="size-4" />}
                 <NativeM3AlertDescription>
                   Preview retry did not reconnect. Your work is still preserved.
                 </NativeM3AlertDescription>
@@ -181,7 +175,7 @@ export function KitchenConnectionLost() {
           </div>
           <div className="grid w-full gap-3">
             <Button onClick={preview.retryConnection} variant={"outline"}>
-              <IconRefresh aria-hidden="true" className="size-4" />
+              <Icon name="refresh" aria-hidden="true" className="size-4" />
               Retry preview
             </Button>
             <Button
@@ -189,7 +183,7 @@ export function KitchenConnectionLost() {
               nativeButton={false}
               onClick={() => preview.setConnected(true)}
             >
-              <IconArrowLeft aria-hidden="true" className="size-4" />
+              <Icon name="arrow_back" aria-hidden="true" className="size-4" />
               Restore connected preview
             </Button>
           </div>

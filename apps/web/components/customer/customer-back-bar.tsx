@@ -4,8 +4,8 @@ import { type ReactNode, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { IconBell, IconChevronLeft, IconSearch, IconShare } from "@tabler/icons-react";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 type CustomerBackBarProps = {
   pageTitle: string;
@@ -85,7 +85,7 @@ export function CustomerBackBar({
           variant={"outline"}
           size={"icon"}
         >
-          <IconChevronLeft aria-hidden="true" className="size-5" />
+          <Icon name="chevron_left" aria-hidden="true" className="size-5" />
         </Button>
         <p className="min-w-[7ch] flex-1 text-title-large font-semibold wrap-break-word">
           {pageTitle}
@@ -101,7 +101,7 @@ export function CustomerBackBar({
               variant={"outline"}
               size={"icon"}
             >
-              <IconSearch aria-hidden="true" className="size-5" />
+              <Icon name="search" aria-hidden="true" className="size-5" />
             </Button>
           ) : null}
           {serviceHref ? (
@@ -113,7 +113,7 @@ export function CustomerBackBar({
               variant={"outline"}
               size={"icon"}
             >
-              <IconBell aria-hidden="true" className="size-5" />
+              <Icon name="notifications" aria-hidden="true" className="size-5" />
             </Button>
           ) : null}
           {share ? (
@@ -126,7 +126,7 @@ export function CustomerBackBar({
               variant={"outline"}
               size={"icon"}
             >
-              <IconShare aria-hidden="true" className="size-5" />
+              <Icon name="share" aria-hidden="true" className="size-5" />
             </Button>
           ) : null}
         </div>

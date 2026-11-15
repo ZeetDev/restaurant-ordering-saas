@@ -4,7 +4,6 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { IconArrowRight, IconLock } from "@tabler/icons-react";
 import {
   Alert as NativeM3Alert,
   AlertDescription as NativeM3AlertDescription,
@@ -12,6 +11,7 @@ import {
 } from "@workspace/ui/components/m3e/alert";
 import { Badge } from "@workspace/ui/components/m3e/badge";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import { signOutAction } from "@/lib/auth/actions";
 import { type LiveWorkspace } from "@/lib/live/workspace-model";
@@ -101,7 +101,7 @@ export function LiveWorkspaceScreen({
             <h1 className="text-headline-large font-bold">Your food business starts here</h1>
             <Button nativeButton={false} render={<Link href="/onboarding" />}>
               Set up my business
-              <IconArrowRight aria-hidden="true" />
+              <Icon name="arrow_forward" aria-hidden="true" />
             </Button>
           </>
         ) : (
@@ -139,7 +139,7 @@ export function LiveWorkspaceScreen({
                   }
                 >
                   {business.setupCompletedAt ? "Review setup" : "Continue setup"}
-                  <IconArrowRight aria-hidden="true" />
+                  <Icon name="arrow_forward" aria-hidden="true" />
                 </Button>
               )}
             </div>
@@ -165,7 +165,7 @@ export function LiveWorkspaceScreen({
               )}
             </nav>
             <NativeM3Alert variant={"info"} role={"status"}>
-              {<IconLock aria-hidden="true" className="size-5" />}
+              {<Icon name="lock" aria-hidden="true" className="size-5" />}
               <NativeM3AlertTitle>{"Setup saved · Live service not activated"}</NativeM3AlertTitle>
               <NativeM3AlertDescription>
                 Your business details are saved to your account. Ordering, staff invitations and
@@ -233,7 +233,11 @@ export function LiveWorkspaceScreen({
                               {row.description}
                             </span>
                           </span>
-                          <IconArrowRight aria-hidden="true" className="size-5 shrink-0" />
+                          <Icon
+                            name="arrow_forward"
+                            aria-hidden="true"
+                            className="size-5 shrink-0"
+                          />
                         </Link>
                       </li>
                     ))}

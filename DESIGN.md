@@ -53,6 +53,8 @@ Use M3 semantic pairs directly: primary/on-primary, secondary-container/on-secon
 
 Operational statuses retain explicit text and icons. Unseen activity uses native Material notification badges and the existing audience-scoped read store; its meaning is independent of workflow status.
 
+All interface icons use the bundled Material Symbols Rounded through the native M3E `Icon` component. Icons are outlined by default and use their filled glyph when their control is active, selected, pressed, or checked. Keep route and selection semantics (`aria-current`, `aria-selected`, `aria-pressed`, or `aria-checked`) on the actual control. Glyphs are bundled locally; no icon font or runtime icon request is required.
+
 ## Typography
 
 Use the native M3 type utilities (`text-headline-small`, `text-title-large`, `text-body-medium`, `text-label-large`, and related roles). Roboto Flex is the interface family; JetBrains Mono is the mono family. Do not add a product font-size/weight scale or restore the removed Text/Description components. Semantic HTML headings and labels remain required.

@@ -4,19 +4,11 @@ import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
-import {
-  IconLayoutGrid,
-  IconList,
-  IconPhotoOff,
-  IconPlus,
-  IconSearch,
-  IconX,
-  IconZoomCancel,
-} from "@tabler/icons-react";
 import { QuantityControl } from "@workspace/ui/behavior/quantity-control";
 import { SlidingNumber } from "@workspace/ui/behavior/sliding-number";
 import { Badge } from "@workspace/ui/components/m3e/badge";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/m3e/tabs";
 
@@ -106,7 +98,7 @@ function MenuItemCard({
       ) : (
         <div className="grid size-full place-items-center text-center text-muted-foreground">
           <span className="grid justify-items-center gap-1 text-body-small font-semibold">
-            <IconPhotoOff aria-hidden="true" className="size-5" />
+            <Icon name="hide_image" aria-hidden="true" className="size-5" />
             Image unavailable
           </span>
         </div>
@@ -130,7 +122,7 @@ function MenuItemCard({
       title={`Add ${item.name}`}
       size={"icon"}
     >
-      <IconPlus aria-hidden="true" />
+      <Icon name="add" aria-hidden="true" />
     </Button>
   ) : (
     <QuantityControl
@@ -259,7 +251,7 @@ function EmptyResults({ onClear }: { onClear: () => void }) {
     <div className="col-span-full grid min-h-72 place-items-center rounded-md border border-dashed border-border bg-card px-6 py-12 text-center">
       <div className="grid justify-items-center">
         <span className="grid size-14 place-items-center rounded-full bg-secondary-container text-on-secondary-container">
-          <IconZoomCancel aria-hidden="true" className="size-6" />
+          <Icon name="search_off" aria-hidden="true" className="size-6" />
         </span>
         <h3 className={"text-title-large"}>No dishes found</h3>
         <p className={"text-body-medium"}>Try another dish, ingredient, or category.</p>
@@ -381,7 +373,8 @@ export function CustomerMenuScreen({ data: initialData, restaurantSlug }: Custom
               Search the menu
             </label>
             <div className="relative mt-4">
-              <IconSearch
+              <Icon
+                name="search"
                 aria-hidden="true"
                 className="pointer-events-none absolute top-1/2 left-4 z-10 size-5 -translate-y-1/2 text-muted-foreground"
               />
@@ -401,7 +394,7 @@ export function CustomerMenuScreen({ data: initialData, restaurantSlug }: Custom
                   variant={"ghost"}
                   size={"icon"}
                 >
-                  <IconX aria-hidden="true" />
+                  <Icon name="close" aria-hidden="true" />
                 </Button>
               ) : null}
             </div>
@@ -459,7 +452,7 @@ export function CustomerMenuScreen({ data: initialData, restaurantSlug }: Custom
                       variant={"ghost"}
                       size={"icon"}
                     >
-                      <IconLayoutGrid aria-hidden="true" />
+                      <Icon name="grid_view" aria-hidden="true" />
                     </Button>
                     <Button
                       aria-label="List view"
@@ -470,7 +463,7 @@ export function CustomerMenuScreen({ data: initialData, restaurantSlug }: Custom
                       variant={"ghost"}
                       size={"icon"}
                     >
-                      <IconList aria-hidden="true" />
+                      <Icon name="list" aria-hidden="true" />
                     </Button>
                   </div>
                 </div>

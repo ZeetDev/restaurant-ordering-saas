@@ -3,14 +3,6 @@
 import { useState } from "react";
 
 import {
-  IconCheck,
-  IconDeviceDesktop,
-  IconLock,
-  IconLogout,
-  IconPrinter,
-  IconShieldCheck,
-} from "@tabler/icons-react";
-import {
   Alert as NativeM3Alert,
   AlertDescription as NativeM3AlertDescription,
 } from "@workspace/ui/components/m3e/alert";
@@ -27,6 +19,7 @@ import {
 import { Badge } from "@workspace/ui/components/m3e/badge";
 import { Button } from "@workspace/ui/components/m3e/button";
 import { Checkbox } from "@workspace/ui/components/m3e/checkbox";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
 import { Switch } from "@workspace/ui/components/m3e/switch";
 
@@ -129,7 +122,7 @@ export function CashierSettings() {
               </label>
             </div>
             <NativeM3Alert variant={"default"} role={"status"}>
-              {<IconShieldCheck className="size-4" />}
+              {<Icon name="verified_user" className="size-4" />}
               <NativeM3AlertDescription>
                 Payment confirmation and a note for Other payments are always required. Selecting a
                 bill request opens its settlement directly.
@@ -138,7 +131,7 @@ export function CashierSettings() {
           </section>
           <section className={styles.section} aria-labelledby="receipt-settings-heading">
             <div className="flex items-center gap-3">
-              <IconPrinter className="size-5 text-primary" aria-hidden="true" />
+              <Icon name="print" className="size-5 text-primary" aria-hidden="true" />
               <h2 id="receipt-settings-heading" className="text-title-large font-bold">
                 Receipt preferences
               </h2>
@@ -221,7 +214,7 @@ export function CashierSettings() {
             <div className="text-sm" role="status">
               {saved && !dirty ? (
                 <span className="flex items-center gap-2 text-on-secondary-container">
-                  <IconCheck className="size-4" aria-hidden="true" />
+                  <Icon name="check" className="size-4" aria-hidden="true" />
                   Preferences saved for this preview session
                 </span>
               ) : dirty ? (
@@ -256,7 +249,7 @@ export function CashierSettings() {
         <div className="space-y-6">
           <section className={styles.section} aria-labelledby="devices-heading">
             <div className="flex items-center gap-3">
-              <IconDeviceDesktop className="size-5 text-primary" aria-hidden="true" />
+              <Icon name="desktop_windows" className="size-5 text-primary" aria-hidden="true" />
               <h2 id="devices-heading" className="text-title-large font-bold">
                 Station devices
               </h2>
@@ -347,7 +340,7 @@ export function CashierSettings() {
               </div>
             </dl>
             <NativeM3Alert variant={"default"} role={"status"}>
-              {<IconShieldCheck className="size-4" />}
+              {<Icon name="verified_user" className="size-4" />}
               <NativeM3AlertDescription>
                 Payment verification and separate visit-closure confirmation cannot be disabled.
                 Refunds and corrections require an authorized manager; this preview cannot perform
@@ -356,7 +349,7 @@ export function CashierSettings() {
             </NativeM3Alert>
             <div className="mt-5 grid gap-3">
               <Button onClick={() => preview.setSession("locked")} variant={"outline"}>
-                <IconLock aria-hidden="true" />
+                <Icon name="lock" aria-hidden="true" />
                 Lock preview station
               </Button>
               <Button
@@ -367,7 +360,7 @@ export function CashierSettings() {
                 }}
                 variant={"outline"}
               >
-                <IconLogout aria-hidden="true" />
+                <Icon name="logout" aria-hidden="true" />
                 End preview shift
               </Button>
             </div>
@@ -440,7 +433,7 @@ export function CashierSessionScreen() {
         aria-label="Cashier station unavailable"
         className="w-full max-w-lg rounded-md border border-border bg-card p-6 text-center sm:p-8"
       >
-        <IconLock className="mx-auto size-10 text-primary" aria-hidden="true" />
+        <Icon name="lock" className="mx-auto size-10 text-primary" aria-hidden="true" />
         <h1 className="mt-6 text-headline-small font-bold">
           {session === "locked" ? "Preview station locked" : "Preview shift ended"}
         </h1>

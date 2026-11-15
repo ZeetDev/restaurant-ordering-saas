@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 
-import { IconArrowRight, IconCheck } from "@tabler/icons-react";
 import { useActivity, useActivityOpened } from "@workspace/ui/behavior/activity";
 import {
   Alert as NativeM3Alert,
@@ -16,6 +15,7 @@ import {
   CardContent as NativeM3CardContent,
 } from "@workspace/ui/components/m3e/card";
 import { Checkbox } from "@workspace/ui/components/m3e/checkbox";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import { adminReviewSignature, adminReviewSteps } from "@/lib/admin-configuration";
 import { restaurantPreview } from "@/lib/restaurant-preview";
@@ -160,7 +160,7 @@ export function AdminLaunchChecklist() {
                 </div>
                 <Button nativeButton={false} render={<Link href={step.href} />} variant={"outline"}>
                   Review setup
-                  <IconArrowRight aria-hidden="true" />
+                  <Icon name="arrow_forward" aria-hidden="true" />
                 </Button>
               </li>
             ))}
@@ -176,7 +176,7 @@ export function AdminLaunchChecklist() {
           </div>
           {complete && (
             <NativeM3Alert variant={"default"} role={"status"}>
-              {<IconCheck className="size-5" />}
+              {<Icon name="check" className="size-5" />}
               <NativeM3AlertTitle>{"Saved design versions reviewed"}</NativeM3AlertTitle>
               <NativeM3AlertDescription>
                 The preview review is recorded. Live ordering is still unavailable; the requirements

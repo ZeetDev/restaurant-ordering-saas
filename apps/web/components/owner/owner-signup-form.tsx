@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { IconArrowRight } from "@tabler/icons-react";
 import { FormValidationSummary } from "@workspace/ui/behavior/form-validation-summary";
 import { PasswordInput } from "@workspace/ui/behavior/password-input";
 import {
@@ -13,6 +12,7 @@ import {
   AlertTitle as NativeM3AlertTitle,
 } from "@workspace/ui/components/m3e/alert";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
 
 import { validateBusinessLocale } from "@/lib/business-money";
@@ -124,7 +124,7 @@ export function OwnerSignupForm() {
           </NativeM3Alert>
           <Button nativeButton={false} render={<Link href={ownerDestination(state)} />}>
             Continue your setup
-            <IconArrowRight aria-hidden="true" />
+            <Icon name="arrow_forward" aria-hidden="true" />
           </Button>
         </>
       ) : stage === "location" ? (
@@ -157,7 +157,7 @@ export function OwnerSignupForm() {
           />
           <Button type="submit" disabled={!ready || pending}>
             Continue to owner account
-            <IconArrowRight aria-hidden="true" />
+            <Icon name="arrow_forward" aria-hidden="true" />
           </Button>
         </form>
       ) : (
@@ -302,7 +302,7 @@ export function OwnerSignupForm() {
               ) : (
                 <>
                   Create owner account
-                  <IconArrowRight aria-hidden="true" />
+                  <Icon name="arrow_forward" aria-hidden="true" />
                 </>
               )}
             </Button>

@@ -4,15 +4,6 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import {
-  IconArrowRight,
-  IconCheck,
-  IconChefHat,
-  IconClipboardList,
-  IconReceipt,
-  IconTable,
-  IconUsers,
-} from "@tabler/icons-react";
 import { ActivityProvider } from "@workspace/ui/behavior/activity";
 import {
   Alert as NativeM3Alert,
@@ -25,6 +16,8 @@ import {
   Card as NativeM3Card,
   CardContent as NativeM3CardContent,
 } from "@workspace/ui/components/m3e/card";
+// @icons assignment chef_hat group table_restaurant
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
 
 import { ownerActivity } from "@/lib/owner-activity";
@@ -117,7 +110,7 @@ export function OwnerWorkspace({ section = "overview" }: { section?: "overview" 
               </p>
               <Button nativeButton={false} render={<Link href={state ? "/sign-in" : "/sign-up"} />}>
                 {state ? "Sign in" : "Create owner account"}
-                <IconArrowRight aria-hidden="true" />
+                <Icon name="arrow_forward" aria-hidden="true" />
               </Button>
             </div>
           ) : actor.role !== "owner" ? (
@@ -144,7 +137,7 @@ export function OwnerWorkspace({ section = "overview" }: { section?: "overview" 
                   variant={"outline"}
                 >
                   {state.completed ? "Review setup" : "Continue setup"}
-                  <IconArrowRight aria-hidden="true" />
+                  <Icon name="arrow_forward" aria-hidden="true" />
                 </Button>
               </div>
               <nav
@@ -235,7 +228,7 @@ function OwnerOverview({ state }: { state: OwnerSetupState }) {
       description: state.profile.name || "Add your business details",
       href: "/onboarding?step=restaurant",
       done: !!state.profile.name && !!state.profile.address,
-      icon: IconClipboardList,
+      icon: "assignment",
     },
     {
       title: "Your menu",
@@ -246,7 +239,7 @@ function OwnerOverview({ state }: { state: OwnerSetupState }) {
       ),
       href: "/onboarding?step=menu",
       done: !!state.menu.length,
-      icon: IconChefHat,
+      icon: "chef_hat",
     },
     {
       title: "Tables",
@@ -257,7 +250,7 @@ function OwnerOverview({ state }: { state: OwnerSetupState }) {
       ),
       href: "/onboarding?step=tables",
       done: !!state.tables.length,
-      icon: IconTable,
+      icon: "table_restaurant",
     },
     {
       title: "Team access",
@@ -268,7 +261,7 @@ function OwnerOverview({ state }: { state: OwnerSetupState }) {
       ),
       href: "/workspace/team",
       done: state.staff.some((member) => member.id !== state.id && member.accessReady),
-      icon: IconUsers,
+      icon: "group",
     },
   ];
   return (
@@ -281,13 +274,17 @@ function OwnerOverview({ state }: { state: OwnerSetupState }) {
             at your own pace.
           </p>
           <ul className="mt-6 divide-y divide-border">
-            {steps.map(({ icon: Icon, ...step }) => (
+            {steps.map(({ icon: iconName, ...step }) => (
               <li key={step.title}>
                 <Link
                   href={step.href}
                   className="flex min-h-24 items-center gap-4 rounded-md px-2 py-5 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <Icon aria-hidden="true" className="size-5 shrink-0 text-primary" />
+                  <Icon
+                    name={iconName}
+                    aria-hidden="true"
+                    className="size-5 shrink-0 text-primary"
+                  />
                   <div className="min-w-0 flex-1">
                     <h3 className="text-label-large font-semibold">
                       {step.title}{" "}
@@ -298,12 +295,13 @@ function OwnerOverview({ state }: { state: OwnerSetupState }) {
                     </p>
                   </div>
                   {step.done ? (
-                    <IconCheck
+                    <Icon
+                      name="check"
                       aria-label="Saved"
                       className="size-5 shrink-0 text-on-secondary-container"
                     />
                   ) : (
-                    <IconArrowRight aria-hidden="true" className="size-5 shrink-0" />
+                    <Icon name="arrow_forward" aria-hidden="true" className="size-5 shrink-0" />
                   )}
                 </Link>
               </li>
@@ -314,7 +312,7 @@ function OwnerOverview({ state }: { state: OwnerSetupState }) {
       <div className="grid gap-6">
         <NativeM3Card variant={"outlined"}>
           <NativeM3CardContent>
-            <IconReceipt aria-hidden="true" className="size-8 text-muted-foreground" stroke={1.5} />
+            <Icon name="receipt_long" aria-hidden="true" className="size-8 text-muted-foreground" />
             <h2 className="mt-5 text-title-large font-bold">No orders yet</h2>
             <p className="mt-3 text-sm/6 text-muted-foreground">
               Your orders will appear here once your restaurant is connected and ready to welcome
@@ -322,7 +320,7 @@ function OwnerOverview({ state }: { state: OwnerSetupState }) {
             </p>
             <Button nativeButton={false} render={<Link href="/demo" />} variant={"outline"}>
               Explore sample role panels
-              <IconArrowRight aria-hidden="true" />
+              <Icon name="arrow_forward" aria-hidden="true" />
             </Button>
           </NativeM3CardContent>
         </NativeM3Card>
@@ -349,7 +347,7 @@ function StaffEmptyWorkspace({ state, actorId }: { state: OwnerSetupState; actor
       </p>
       <NativeM3Card variant={"outlined"}>
         <NativeM3CardContent>
-          <IconClipboardList aria-hidden="true" className="size-8 text-primary" />
+          <Icon name="assignment" aria-hidden="true" className="size-8 text-primary" />
           <h2 className="mt-5 text-headline-small font-bold">
             Your service workspace is ready to connect
           </h2>
@@ -359,7 +357,7 @@ function StaffEmptyWorkspace({ state, actorId }: { state: OwnerSetupState; actor
           </p>
           <Button nativeButton={false} render={<Link href={role.href} />} variant={"outline"}>
             Explore the sample {role.label.toLowerCase()} workspace
-            <IconArrowRight aria-hidden="true" />
+            <Icon name="arrow_forward" aria-hidden="true" />
           </Button>
         </NativeM3CardContent>
       </NativeM3Card>

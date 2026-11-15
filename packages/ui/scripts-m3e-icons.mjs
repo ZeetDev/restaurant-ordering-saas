@@ -80,7 +80,8 @@ const scan = (inCore) => {
       const file = relative(process.cwd(), p).replaceAll("\\", "/");
       for (const n of iconAttrs(src)) addTo(logical, n, file);
       for (const m of src.matchAll(/\bicon:\s*"([a-z0-9_]+)"/g)) addTo(logical, m[1], file);
-      for (const m of src.matchAll(/\["([a-z0-9_]+)",\s*"[A-Z]/g)) addTo(logical, m[1], file);
+      if (core)
+        for (const m of src.matchAll(/\["([a-z0-9_]+)",\s*"[A-Z]/g)) addTo(logical, m[1], file);
       for (const m of src.matchAll(/\/\/\s*@icons\s+([a-z0-9_ ]+)/g))
         for (const n of m[1].trim().split(/\s+/)) addTo(logical, n, file);
       for (const m of src.matchAll(/\bsymbol\("([a-z0-9-]+)"\)/g)) addTo(raw, m[1], file);
@@ -129,7 +130,15 @@ async function fetchIcons(names) {
     Object.assign(aliases, json.aliases);
     missing.push(...(json.not_found ?? []));
   }
-  return { icons, aliases, missing };
+  // Some directional symbols have one glyph for both fill states. Iconify
+  // provides only the rounded name; bundle the outlined name as a local alias.
+  const unresolved = missing.filter((name) => {
+    const filled = name.replace(/-outline-rounded$/, "-rounded");
+    if (filled === name || (!icons[filled] && !aliases[filled])) return true;
+    aliases[name] = { parent: filled };
+    return false;
+  });
+  return { icons, aliases, missing: unresolved };
 }
 
 const sortKeys = (o) =>
@@ -163,15 +172,15 @@ const keysOf = (file) => {
     .flatMap((statement) => [...statement.declarationList.declarations])
     .find((declaration) => ts.isIdentifier(declaration.name) && declaration.name.text === "data");
   if (!data?.initializer || !ts.isObjectLiteralExpression(data.initializer)) return null;
-  const icons = data.initializer.properties.find(
-    (property) =>
-      ts.isPropertyAssignment(property) &&
-      (ts.isIdentifier(property.name) || ts.isStringLiteral(property.name)) &&
-      property.name.text === "icons",
-  );
-  if (!icons || !ts.isPropertyAssignment(icons) || !ts.isObjectLiteralExpression(icons.initializer))
-    return null;
-  return icons.initializer.properties
+  return data.initializer.properties
+    .filter(
+      (property) =>
+        ts.isPropertyAssignment(property) &&
+        (ts.isIdentifier(property.name) || ts.isStringLiteral(property.name)) &&
+        ["icons", "aliases"].includes(property.name.text) &&
+        ts.isObjectLiteralExpression(property.initializer),
+    )
+    .flatMap((property) => property.initializer.properties)
     .filter(ts.isPropertyAssignment)
     .map((property) => property.name)
     .filter((name) => ts.isIdentifier(name) || ts.isStringLiteral(name))
@@ -202,7 +211,7 @@ for (const [inCore, out, note] of [
     icons: sortKeys(icons),
     ...(Object.keys(aliases).length ? { aliases: sortKeys(aliases) } : {}),
   };
-  const want = Object.keys(data.icons);
+  const want = [...Object.keys(data.icons), ...Object.keys(data.aliases ?? {})].toSorted();
   const have = keysOf(out);
   const same = have && have.length === want.length && have.every((k, i) => k === want[i]);
 

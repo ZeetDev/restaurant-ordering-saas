@@ -1,7 +1,7 @@
 import Link from "next/link";
 
-import { IconArrowRight, IconCheck } from "@tabler/icons-react";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import { previewMode } from "@/lib/deployment-mode";
 
@@ -33,7 +33,7 @@ export function PublicHome() {
           </Button>
           <Button nativeButton={false} render={<Link href="/sign-up" />}>
             Get started
-            <IconArrowRight aria-hidden="true" />
+            <Icon name="arrow_forward" aria-hidden="true" />
           </Button>
         </nav>
       </header>
@@ -52,7 +52,7 @@ export function PublicHome() {
             <div className="mt-8 flex flex-wrap gap-3">
               <Button nativeButton={false} render={<Link href="/sign-up" />}>
                 Set up your restaurant
-                <IconArrowRight aria-hidden="true" />
+                <Icon name="arrow_forward" aria-hidden="true" />
               </Button>
               {previewMode && (
                 <Button nativeButton={false} render={<Link href="/demo" />} variant={"outline"}>
@@ -96,7 +96,7 @@ export function PublicHome() {
             </p>
             <Button nativeButton={false} render={<Link href="/sign-up" />}>
               Create your owner account
-              <IconArrowRight aria-hidden="true" />
+              <Icon name="arrow_forward" aria-hidden="true" />
             </Button>
           </div>
           <ul className="divide-y divide-border">
@@ -107,7 +107,7 @@ export function PublicHome() {
               "Give each team member the right role",
             ].map((item) => (
               <li key={item} className="flex items-center gap-4 py-5 first:pt-0">
-                <IconCheck aria-hidden="true" className="size-5 shrink-0 text-primary" />
+                <Icon name="check" aria-hidden="true" className="size-5 shrink-0 text-primary" />
                 <span className="text-body-medium font-semibold">{item}</span>
               </li>
             ))}

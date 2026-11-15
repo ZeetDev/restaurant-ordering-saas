@@ -2,28 +2,6 @@
 
 import { useMemo, useState } from "react";
 
-import {
-  IconAdjustmentsHorizontal,
-  IconCheck,
-  IconChevronDown,
-  IconChevronLeft,
-  IconChevronRight,
-  IconChevronUp,
-  IconCircleCheck,
-  IconCircleOff,
-  IconDownload,
-  IconFileTime,
-  IconHistory,
-  IconHotelService,
-  IconNotebook,
-  IconReceipt,
-  IconRotate,
-  IconSearch,
-  IconSortDescending,
-  IconToolsKitchen,
-  IconX,
-  IconZoomCancel,
-} from "@tabler/icons-react";
 import { ActivityRecord, useActivityOpened } from "@workspace/ui/behavior/activity";
 import { SlidingNumber } from "@workspace/ui/behavior/sliding-number";
 import {
@@ -33,6 +11,8 @@ import {
 import { Badge as NativeM3Badge } from "@workspace/ui/components/m3e/badge";
 import { Button } from "@workspace/ui/components/m3e/button";
 import { Field, FieldError, FieldLabel } from "@workspace/ui/components/m3e/field";
+// @icons block check check_circle history menu_book receipt_long room_service skillet work_history
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
 import {
   Select,
@@ -109,28 +89,28 @@ function Count({ value }: { value: number }) {
 }
 
 const typeIcons = {
-  order: IconToolsKitchen,
-  service: IconHotelService,
-  bill: IconReceipt,
-  visit: IconNotebook,
+  order: "skillet",
+  service: "room_service",
+  bill: "receipt_long",
+  visit: "menu_book",
 };
 
 const resultConfig: Record<
   FloorHistoryResult,
   {
     tone: "neutral" | "brand" | "info" | "success" | "warning" | "error";
-    icon: typeof IconCircleCheck;
+    icon: string;
   }
 > = {
-  served: { tone: "success", icon: IconCircleCheck },
-  completed: { tone: "success", icon: IconCheck },
-  "handed-off": { tone: "info", icon: IconReceipt },
-  recorded: { tone: "neutral", icon: IconFileTime },
-  canceled: { tone: "error", icon: IconCircleOff },
+  served: { tone: "success", icon: "check_circle" },
+  completed: { tone: "success", icon: "check" },
+  "handed-off": { tone: "info", icon: "receipt_long" },
+  recorded: { tone: "neutral", icon: "work_history" },
+  canceled: { tone: "error", icon: "block" },
 };
 
 function TypeMark({ record }: { record: FloorHistoryRecord }) {
-  const Icon = typeIcons[record.type];
+  const iconName = typeIcons[record.type];
   const tone = {
     order: "bg-secondary-container text-on-secondary-container",
     service: "bg-tertiary-container text-on-tertiary-container",
@@ -140,14 +120,14 @@ function TypeMark({ record }: { record: FloorHistoryRecord }) {
 
   return (
     <span className={`grid size-10 shrink-0 place-items-center rounded-md ${tone}`}>
-      <Icon aria-hidden="true" className="size-4.5" />
+      <Icon name={iconName} aria-hidden="true" className="size-4.5" />
       <span className="sr-only">{record.typeLabel}</span>
     </span>
   );
 }
 
 function ResultBadge({ record }: { record: FloorHistoryRecord }) {
-  const { tone, icon: Icon } = resultConfig[record.result];
+  const { tone, icon: iconName } = resultConfig[record.result];
 
   return (
     <NativeM3Badge
@@ -164,7 +144,7 @@ function ResultBadge({ record }: { record: FloorHistoryRecord }) {
         )[tone]
       }
     >
-      {<Icon aria-hidden="true" className="size-3.5" />}
+      {<Icon name={iconName} aria-hidden="true" className="size-3.5" />}
       {record.resultLabel}
     </NativeM3Badge>
   );
@@ -530,14 +510,14 @@ export function FloorStaffHistory() {
             aria-label={`Export all ${filteredRecords.length} matching history records as CSV`}
             variant={"outline"}
           >
-            <IconDownload aria-hidden="true" data-icon="inline-start" />
+            <Icon name="download" aria-hidden="true" data-icon="inline-start" />
             Export CSV
           </Button>
         </div>
 
         {exportFeedback && (
           <NativeM3Alert variant={"default"} role={exportFeedback.error ? "alert" : "status"}>
-            {<IconDownload className="size-4" />}
+            {<Icon name="download" className="size-4" />}
             <NativeM3AlertDescription>
               <div className="flex items-center justify-between gap-4">
                 <span>{exportFeedback.message}</span>
@@ -547,7 +527,7 @@ export function FloorStaffHistory() {
                   variant={"ghost"}
                   size={"icon"}
                 >
-                  <IconX aria-hidden="true" />
+                  <Icon name="close" aria-hidden="true" />
                 </Button>
               </div>
             </NativeM3AlertDescription>
@@ -565,10 +545,10 @@ export function FloorStaffHistory() {
           <div className={styles.categoryBar}>
             <TabsList aria-label="History activity type" variant={"segmented"}>
               {(["all", "order", "service", "bill", "visit"] as const).map((category) => {
-                const Icon = category === "all" ? IconHistory : typeIcons[category];
+                const iconName = category === "all" ? "history" : typeIcons[category];
                 return (
                   <TabsTrigger key={category} value={category}>
-                    <Icon aria-hidden="true" />
+                    <Icon name={iconName} aria-hidden="true" />
                     {category === "all"
                       ? "All activity"
                       : category === "service"
@@ -602,7 +582,8 @@ export function FloorStaffHistory() {
                 Search history
               </label>
               <div className="relative mt-2">
-                <IconSearch
+                <Icon
+                  name="search"
                   aria-hidden="true"
                   className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground"
                 />
@@ -626,7 +607,7 @@ export function FloorStaffHistory() {
                     variant={"ghost"}
                     size={"icon"}
                   >
-                    <IconX aria-hidden="true" />
+                    <Icon name="close" aria-hidden="true" />
                   </Button>
                 )}
               </div>
@@ -651,12 +632,12 @@ export function FloorStaffHistory() {
               onClick={() => setFiltersOpen(!filtersOpen)}
               variant={filtersOpen ? "secondary" : "outline"}
             >
-              <IconAdjustmentsHorizontal aria-hidden="true" data-icon="inline-start" />
+              <Icon name="tune" aria-hidden="true" data-icon="inline-start" />
               Filters {secondaryFilterCount > 0 && <Count value={secondaryFilterCount} />}
               {filtersOpen ? (
-                <IconChevronUp aria-hidden="true" />
+                <Icon name="expand_less" aria-hidden="true" />
               ) : (
-                <IconChevronDown aria-hidden="true" />
+                <Icon name="expand_more" aria-hidden="true" />
               )}
             </Button>
           </div>
@@ -750,7 +731,7 @@ export function FloorStaffHistory() {
                   variant={"secondary"}
                 >
                   <span className="truncate">{chip.label}</span>
-                  <IconX aria-hidden="true" data-icon="inline-end" />
+                  <Icon name="close" aria-hidden="true" data-icon="inline-end" />
                 </Button>
               ))}
               <Button onClick={resetFilters} variant={"ghost"}>
@@ -761,7 +742,7 @@ export function FloorStaffHistory() {
           <TabsContent value={type}>
             <div className={styles.context}>
               <p className="flex items-center gap-2">
-                <IconSortDescending aria-hidden="true" className="size-4" />
+                <Icon name="sort" aria-hidden="true" className="size-4" />
                 {sortLabels[sort]}
               </p>
               <p role="status" aria-atomic="true">
@@ -839,9 +820,9 @@ export function FloorStaffHistory() {
                                 size={"icon"}
                               >
                                 {expanded ? (
-                                  <IconChevronUp aria-hidden="true" />
+                                  <Icon name="expand_less" aria-hidden="true" />
                                 ) : (
-                                  <IconChevronDown aria-hidden="true" />
+                                  <Icon name="expand_more" aria-hidden="true" />
                                 )}
                               </Button>
                             </div>
@@ -869,7 +850,7 @@ export function FloorStaffHistory() {
                       }}
                       variant={"outline"}
                     >
-                      <IconChevronLeft aria-hidden="true" /> Previous
+                      <Icon name="chevron_left" aria-hidden="true" /> Previous
                     </Button>
                     <Button
                       disabled={currentPage === totalPages}
@@ -879,14 +860,18 @@ export function FloorStaffHistory() {
                       }}
                       variant={"outline"}
                     >
-                      Next <IconChevronRight aria-hidden="true" />
+                      Next <Icon name="chevron_right" aria-hidden="true" />
                     </Button>
                   </div>
                 </div>
               </div>
             ) : (
               <div className={styles.empty}>
-                <IconZoomCancel aria-hidden="true" className="mb-4 size-8 text-muted-foreground" />
+                <Icon
+                  name="search_off"
+                  aria-hidden="true"
+                  className="mb-4 size-8 text-muted-foreground"
+                />
                 <h3 className={"text-title-large"}>
                   {activeFilterCount ? "No matching activity" : "Your service history starts here"}
                 </h3>
@@ -899,7 +884,7 @@ export function FloorStaffHistory() {
                 </p>
                 {activeFilterCount > 0 && (
                   <Button onClick={resetFilters} variant={"outline"}>
-                    <IconRotate aria-hidden="true" /> Clear filters
+                    <Icon name="rotate_left" aria-hidden="true" /> Clear filters
                   </Button>
                 )}
               </div>

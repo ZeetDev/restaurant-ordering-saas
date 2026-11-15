@@ -2,13 +2,6 @@
 
 import { useRef, useState } from "react";
 
-import {
-  IconAlertCircle,
-  IconArrowLeft,
-  IconCheck,
-  IconClipboardList,
-  IconInfoCircle,
-} from "@tabler/icons-react";
 import { ActivityRecord, useActivity, useActivityOpened } from "@workspace/ui/behavior/activity";
 import {
   Alert as NativeM3Alert,
@@ -17,6 +10,7 @@ import {
 } from "@workspace/ui/components/m3e/alert";
 import { Badge } from "@workspace/ui/components/m3e/badge";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import { kitchenNeedsAttention } from "@/lib/kitchen-queue";
 
@@ -75,18 +69,14 @@ export function KitchenOrderDetail({ orderId }: { orderId: string }) {
     return (
       <div className={styles.workspace}>
         <div className={`${styles.panel} grid justify-items-center gap-4 py-14 text-center`}>
-          <IconClipboardList
-            aria-hidden="true"
-            className="size-10 text-muted-foreground"
-            stroke={1.5}
-          />
+          <Icon name="assignment" aria-hidden="true" className="size-10 text-muted-foreground" />
           <h2 className="text-title-large font-bold">Order not found</h2>
           <p className="max-w-prose text-body-medium text-muted-foreground">
             This ticket is not part of the sample kitchen queue. Return to the queue to open an
             available order.
           </p>
           <Button render={<Link href="/kitchen" />} nativeButton={false} variant={"outline"}>
-            <IconArrowLeft aria-hidden="true" className="size-4" />
+            <Icon name="arrow_back" aria-hidden="true" className="size-4" />
             Back to queue
           </Button>
         </div>
@@ -101,7 +91,7 @@ export function KitchenOrderDetail({ orderId }: { orderId: string }) {
     <div className={styles.workspace}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Button render={<Link href="/kitchen" />} nativeButton={false} variant={"ghost"}>
-          <IconArrowLeft aria-hidden="true" className="size-4" />
+          <Icon name="arrow_back" aria-hidden="true" className="size-4" />
           Back to queue
         </Button>
         <p className="text-body-small text-muted-foreground">
@@ -180,7 +170,7 @@ export function KitchenOrderDetail({ orderId }: { orderId: string }) {
               >
                 <span className={styles.stepNumber} data-complete={index <= ranks[ticket.status]}>
                   {index < ranks[ticket.status] ? (
-                    <IconCheck aria-label="Completed" className="size-4" />
+                    <Icon name="check" aria-label="Completed" className="size-4" />
                   ) : (
                     <span aria-hidden="true">{index + 1}</span>
                   )}
@@ -237,7 +227,7 @@ export function KitchenOrderDetail({ orderId }: { orderId: string }) {
           </p>
           {ticket.status === "rejected" ? (
             <NativeM3Alert variant={"destructive"} role={"status"}>
-              {<IconAlertCircle className="size-4" />}
+              {<Icon name="error" className="size-4" />}
               <NativeM3AlertTitle>{"Order rejected"}</NativeM3AlertTitle>
               <NativeM3AlertDescription>{ticket.rejectionReason}</NativeM3AlertDescription>
             </NativeM3Alert>
@@ -249,7 +239,7 @@ export function KitchenOrderDetail({ orderId }: { orderId: string }) {
             />
           )}
           <NativeM3Alert variant={"default"} role={"status"}>
-            {<IconInfoCircle className="size-4" />}
+            {<Icon name="info" className="size-4" />}
             <NativeM3AlertDescription>
               Kitchen never records payment or closes a table visit.
             </NativeM3AlertDescription>
@@ -265,7 +255,7 @@ export function KitchenOrderDetail({ orderId }: { orderId: string }) {
       >
         {feedback && (
           <NativeM3Alert variant={"default"} role={"status"}>
-            {<IconCheck className="size-4" />}
+            {<Icon name="check" className="size-4" />}
             <NativeM3AlertDescription>{feedback}</NativeM3AlertDescription>
           </NativeM3Alert>
         )}

@@ -2,19 +2,10 @@
 
 import { type CSSProperties } from "react";
 
-import {
-  IconAdjustments,
-  IconCashBanknote,
-  IconChevronRight,
-  IconHistory,
-  IconLayoutDashboard,
-  IconMapPin,
-  IconReceipt,
-  IconTicket,
-  IconToolsKitchen,
-} from "@tabler/icons-react";
 import { SlidingNumber } from "@workspace/ui/behavior/sliding-number";
 import { Badge } from "@workspace/ui/components/m3e/badge";
+// @icons confirmation_number dashboard history payments receipt_long tune
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/m3e/tabs";
 
 import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
@@ -31,12 +22,12 @@ import { CashierActivityBadge } from "./cashier-activity";
 import { useCashierPreview } from "./cashier-preview-provider";
 
 const icons = {
-  dashboard: IconLayoutDashboard,
-  bills: IconReceipt,
-  tokens: IconTicket,
-  unpaid: IconCashBanknote,
-  history: IconHistory,
-  settings: IconAdjustments,
+  dashboard: "dashboard",
+  bills: "receipt_long",
+  tokens: "confirmation_number",
+  unpaid: "payments",
+  history: "history",
+  settings: "tune",
 };
 
 export function CashierSidebar({
@@ -75,7 +66,7 @@ export function CashierSidebar({
           aria-hidden="true"
           className="grid size-11 shrink-0 place-items-center rounded-full bg-sidebar-accent text-sidebar-accent-foreground"
         >
-          <IconToolsKitchen className="size-5" stroke={1.75} />
+          <Icon name="skillet" className="size-5" />
         </span>
         <span className="min-w-0">
           <span className="block text-base font-bold wrap-anywhere">{station.restaurantName}</span>
@@ -92,7 +83,7 @@ export function CashierSidebar({
         }}
       >
         <p className="flex items-center gap-2 text-sm font-semibold">
-          <IconMapPin aria-hidden="true" className="size-4" />
+          <Icon name="location_on" aria-hidden="true" className="size-4" />
           {station.counterName}
         </p>
         <p className="mt-1 text-body-small text-sidebar-foreground/70">
@@ -105,7 +96,7 @@ export function CashierSidebar({
           <TabsList role="presentation" aria-orientation={undefined} activateOnFocus={false}>
             {cashierNavigation.map((item) => {
               const active = item === activePage;
-              const Icon = icons[item.icon];
+              const iconName = icons[item.icon];
               const count =
                 "count" in item
                   ? item.count === "billRequests"
@@ -123,7 +114,7 @@ export function CashierSidebar({
                   aria-current={active ? "page" : undefined}
                   onClick={onNavigate}
                 >
-                  <Icon aria-hidden="true" className="size-5 shrink-0" stroke={1.75} />
+                  <Icon name={iconName} aria-hidden="true" className="size-5 shrink-0" />
                   <span className="min-w-0 flex-1 wrap-anywhere">{item.label}</span>
                   <CashierActivityBadge group={item.segment || "dashboard"} />
                   {count !== undefined && (
@@ -179,7 +170,7 @@ export function CashierSidebar({
               Cashier · {station.counterName}
             </span>
           </span>
-          <IconChevronRight aria-hidden="true" className="size-4 shrink-0" />
+          <Icon name="chevron_right" aria-hidden="true" className="size-4 shrink-0" />
         </Link>
         <p className="mt-3 px-2 text-body-small text-sidebar-foreground/70">
           Sample shift · Started {station.shiftStarted}

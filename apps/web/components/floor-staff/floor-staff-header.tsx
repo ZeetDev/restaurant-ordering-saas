@@ -2,9 +2,9 @@
 
 import { type ReactNode, useEffect, useState } from "react";
 
-import { IconBellRinging, IconChecks, IconClockHour3 } from "@tabler/icons-react";
 import { SlidingNumber } from "@workspace/ui/behavior/sliding-number";
 import { Badge } from "@workspace/ui/components/m3e/badge";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import { StaffHeader } from "@/components/layout/staff-header";
 
@@ -33,7 +33,7 @@ function FloorClock() {
 
   return (
     <div className="flex min-h-10 items-center gap-2 text-body-medium font-semibold tabular-nums">
-      <IconClockHour3 aria-hidden="true" className="size-4 text-muted-foreground" />
+      <Icon name="schedule" aria-hidden="true" className="size-4 text-muted-foreground" />
       {now ? (
         <time
           dateTime={now.toISOString()}
@@ -80,7 +80,7 @@ export function FloorStaffHeader({
                         ? "outline"
                         : "default")(readyCount > 0 ? "success" : "neutral")}
             >
-              <IconChecks aria-hidden="true" className="size-4" />
+              <Icon name="done_all" aria-hidden="true" className="size-4" />
               <FloorActivityBadge group="delivery:Ready" interactive></FloorActivityBadge>
               <span aria-hidden="true" className="inline-flex items-center gap-1.5">
                 <SlidingNumber value={readyCount} /> ready
@@ -104,7 +104,7 @@ export function FloorStaffHeader({
                         ? "outline"
                         : "default")(requestCount > 0 ? "warning" : "neutral")}
             >
-              <IconBellRinging aria-hidden="true" className="size-4" />
+              <Icon name="notifications_active" aria-hidden="true" className="size-4" />
               <FloorActivityBadge group="requests:open" interactive></FloorActivityBadge>
               <span aria-hidden="true" className="inline-flex items-center gap-1.5">
                 <SlidingNumber value={requestCount} /> {requestCount === 1 ? "request" : "requests"}

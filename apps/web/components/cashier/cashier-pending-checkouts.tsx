@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 
-import { IconAlertCircle } from "@tabler/icons-react";
 import {
   Alert as NativeM3Alert,
   AlertDescription as NativeM3AlertDescription,
@@ -20,6 +19,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/m3e/dialog";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import { restaurantPreview } from "@/lib/restaurant-preview";
 import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
@@ -190,7 +190,7 @@ export function CashierPendingCheckouts() {
           </DialogHeader>
           {selectedPaid ? (
             <NativeM3Alert variant={"tertiary"} role={"status"}>
-              {<IconAlertCircle className="size-4" />}
+              {<Icon name="error" className="size-4" />}
               <NativeM3AlertDescription>
                 Payment was confirmed while this review was open. Resume the paid checkout and send
                 its order instead.

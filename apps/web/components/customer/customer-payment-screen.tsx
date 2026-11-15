@@ -5,18 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import {
-  IconArrowRight,
-  IconCheck,
-  IconChevronRight,
-  IconClockHour3,
-  IconCreditCard,
-  IconLock,
-  IconReceipt,
-  IconRefresh,
-  IconShieldCheck,
-  IconWifiOff,
-} from "@tabler/icons-react";
-import {
   Accordion,
   AccordionContent,
   AccordionItem,
@@ -33,6 +21,7 @@ import {
   Card as NativeM3Card,
   CardContent as NativeM3CardContent,
 } from "@workspace/ui/components/m3e/card";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
 import { RadioGroup } from "@workspace/ui/components/m3e/radio-group";
 
@@ -404,7 +393,7 @@ export function CustomerPaymentScreen({
                 ))}
             </RadioGroup>
             <NativeM3Alert variant={"default"} role={"status"}>
-              {<IconShieldCheck className="size-5" />}
+              {<Icon name="verified_user" className="size-5" />}
               <NativeM3AlertTitle>
                 {checkout.method === "later"
                   ? "Enjoy now, settle later"
@@ -548,12 +537,12 @@ export function CustomerPaymentScreen({
                         : "Use an address such as name@bank"}
                     </span>
                   </span>
-                  <IconChevronRight aria-hidden="true" className="size-4" />
+                  <Icon name="chevron_right" aria-hidden="true" className="size-4" />
                 </Button>
               </>
             )}
             <NativeM3Alert variant={"default"} role={"status"}>
-              {<IconLock className="size-5" />}
+              {<Icon name="lock" className="size-5" />}
               <NativeM3AlertTitle>{"Your PIN stays private"}</NativeM3AlertTitle>
               <NativeM3AlertDescription>
                 We never ask for your UPI PIN. Your order is sent only after confirmed payment.
@@ -569,7 +558,7 @@ export function CustomerPaymentScreen({
           <>
             <div className="py-3 text-center">
               <span className="mx-auto grid size-20 place-items-center rounded-full bg-secondary-container text-primary">
-                <IconReceipt aria-hidden="true" className="size-8" />
+                <Icon name="receipt_long" aria-hidden="true" className="size-8" />
               </span>
               <h1 id="payment-heading" className={"text-headline-small"}>
                 {step === "token" ? "Show this at the counter" : "Waiting for the cashier"}
@@ -598,7 +587,7 @@ export function CustomerPaymentScreen({
               </NativeM3CardContent>
             </NativeM3Card>
             <NativeM3Alert variant={"tertiary"} role={"status"}>
-              {<IconLock className="size-5" />}
+              {<Icon name="lock" className="size-5" />}
               <NativeM3AlertTitle>{"Staff confirms payment"}</NativeM3AlertTitle>
               <NativeM3AlertDescription>
                 Tapping “I’m at the counter” doesn’t mark this order as paid. Please wait for the
@@ -618,7 +607,7 @@ export function CustomerPaymentScreen({
           <>
             <div className="py-3 text-center">
               <span className="mx-auto grid size-20 place-items-center rounded-full bg-secondary-container text-on-secondary-container">
-                <IconCheck aria-hidden="true" className="size-9" />
+                <Icon name="check" aria-hidden="true" className="size-9" />
               </span>
               <h1 id="payment-heading" className={"text-headline-small"}>
                 Payment confirmed
@@ -644,7 +633,7 @@ export function CustomerPaymentScreen({
               </NativeM3CardContent>
             </NativeM3Card>
             <NativeM3Alert variant={"default"} role={"status"}>
-              {<IconShieldCheck className="size-5" />}
+              {<Icon name="verified_user" className="size-5" />}
               <NativeM3AlertTitle>{"Next: staff acceptance"}</NativeM3AlertTitle>
               <NativeM3AlertDescription>
                 Payment confirms the money. Your team still confirms the order and table before
@@ -670,7 +659,7 @@ export function CustomerPaymentScreen({
             )}
             <CheckoutSummary checkout={checkout} />
             <NativeM3Alert variant={"tertiary"} role={"status"}>
-              {<IconCreditCard className="size-5" />}
+              {<Icon name="credit_card" className="size-5" />}
               <NativeM3AlertTitle>
                 {counterCancellation ? "No payment recorded" : "Check your UPI app first"}
               </NativeM3AlertTitle>
@@ -685,7 +674,7 @@ export function CustomerPaymentScreen({
           <>
             <div className="py-3 text-center">
               <span className="mx-auto grid size-20 place-items-center rounded-full bg-secondary-container text-primary">
-                <IconClockHour3 aria-hidden="true" className="size-8" />
+                <Icon name="schedule" aria-hidden="true" className="size-8" />
               </span>
               <h1 id="payment-heading" className={"text-headline-small"}>
                 {step === "processing"
@@ -712,7 +701,7 @@ export function CustomerPaymentScreen({
               </NativeM3CardContent>
             </NativeM3Card>
             <NativeM3Alert variant={"tertiary"} role={"status"}>
-              {<IconShieldCheck className="size-5" />}
+              {<Icon name="verified_user" className="size-5" />}
               <NativeM3AlertTitle>{"Please don’t pay twice"}</NativeM3AlertTitle>
               <NativeM3AlertDescription>
                 Wait for a confirmed result before making another payment. This screen checks
@@ -723,7 +712,7 @@ export function CustomerPaymentScreen({
         )}
         {!isOnline ? (
           <NativeM3Alert variant={"destructive"} role={"status"}>
-            {<IconWifiOff className="size-5" />}
+            {<Icon name="wifi_off" className="size-5" />}
             <NativeM3AlertTitle>{"You’re offline"}</NativeM3AlertTitle>
             <NativeM3AlertDescription>
               Your details are saved. Reconnect to continue or check payment status.
@@ -770,7 +759,7 @@ export function CustomerPaymentScreen({
           ) : (
             <>
               {step === "pending" || step === "processing" || step === "waiting" ? (
-                <IconRefresh aria-hidden="true" className="size-5" />
+                <Icon name="refresh" aria-hidden="true" className="size-5" />
               ) : null}
               {actionLabel}
               {showAmount ? (
@@ -779,7 +768,7 @@ export function CustomerPaymentScreen({
                   <CheckoutMoney value={checkout.total} />
                 </>
               ) : null}
-              <IconArrowRight aria-hidden="true" className="size-5" />
+              <Icon name="arrow_forward" aria-hidden="true" className="size-5" />
             </>
           )}
         </Button>

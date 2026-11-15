@@ -1,6 +1,5 @@
 "use client";
 
-import { IconArrowRight } from "@tabler/icons-react";
 import { useActivity } from "@workspace/ui/behavior/activity";
 import {
   Alert as NativeM3Alert,
@@ -12,6 +11,7 @@ import {
   Card as NativeM3Card,
   CardContent as NativeM3CardContent,
 } from "@workspace/ui/components/m3e/card";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import { adminConfigurationStatus } from "@/lib/admin-configuration";
 import { useRestaurantPreview, useRestaurantPreviewReady } from "@/lib/use-restaurant-preview";
@@ -127,7 +127,11 @@ export function AdminSettingsOverview({ setup = false }: { setup?: boolean }) {
                               </p>
                             )}
                           </div>
-                          <IconArrowRight aria-hidden="true" className="size-5 shrink-0" />
+                          <Icon
+                            name="arrow_forward"
+                            aria-hidden="true"
+                            className="size-5 shrink-0"
+                          />
                         </Link>
                       </li>
                     );
@@ -157,7 +161,7 @@ export function AdminSettingsOverview({ setup = false }: { setup?: boolean }) {
                 className="inline-flex min-h-12 items-center gap-2 rounded-full border border-border px-5 text-label-large font-semibold outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {label}
-                <IconArrowRight aria-hidden="true" className="size-4" />
+                <Icon name="arrow_forward" aria-hidden="true" className="size-4" />
               </Link>
             ))}
           </div>

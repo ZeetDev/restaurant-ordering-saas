@@ -3,14 +3,9 @@
 import { type ReactNode, useEffect, useId, useState } from "react";
 import { usePathname } from "next/navigation";
 
-import {
-  IconLayoutSidebarLeftCollapse,
-  IconLayoutSidebarRightCollapse,
-  IconMenu2,
-  IconX,
-} from "@tabler/icons-react";
 import { useActivity } from "@workspace/ui/behavior/activity";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import { FloorStaffHeader } from "@/components/floor-staff/floor-staff-header";
 import {
@@ -100,9 +95,9 @@ function FloorStaffShellContent({ children }: { children: ReactNode }) {
                 >
                   <span className="relative">
                     {sidebarExpanded ? (
-                      <IconLayoutSidebarLeftCollapse aria-hidden="true" className="size-5" />
+                      <Icon name="left_panel_close" aria-hidden="true" className="size-5" />
                     ) : (
-                      <IconLayoutSidebarRightCollapse aria-hidden="true" className="size-5" />
+                      <Icon name="left_panel_open" aria-hidden="true" className="size-5" />
                     )}
                     {!sidebarExpanded && (
                       <span className="absolute -top-1 -right-1 flex">
@@ -117,7 +112,7 @@ function FloorStaffShellContent({ children }: { children: ReactNode }) {
                   }
                 >
                   <span className="relative">
-                    <IconMenu2 aria-hidden="true" className="size-5" />
+                    <Icon name="menu" aria-hidden="true" className="size-5" />
                     <span className="absolute -top-1 -right-1 flex">
                       <FloorActivityBadge compact></FloorActivityBadge>
                     </span>
@@ -136,7 +131,9 @@ function FloorStaffShellContent({ children }: { children: ReactNode }) {
         <RestaurantRoleAlerts role="floor" active={online} />
         {children}
       </StaffAppShell>
-      <NavigationDrawerPanel closeIcon={<IconX aria-hidden="true" className="size-5" />}>
+      <NavigationDrawerPanel
+        closeIcon={<Icon name="close" aria-hidden="true" className="size-5" />}
+      >
         <FloorStaffSidebar pathname={pathname} mobile onNavigate={() => setNavigationOpen(false)} />
       </NavigationDrawerPanel>
     </NavigationDrawer>

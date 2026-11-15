@@ -3,20 +3,13 @@
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 
-import {
-  IconLayoutSidebarLeftCollapse,
-  IconLayoutSidebarRightCollapse,
-  IconLock,
-  IconLogout,
-  IconMenu2,
-  IconX,
-} from "@tabler/icons-react";
 import { useActivity } from "@workspace/ui/behavior/activity";
 import {
   Alert as NativeM3Alert,
   AlertDescription as NativeM3AlertDescription,
 } from "@workspace/ui/components/m3e/alert";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import { StaffAppShell } from "@/components/layout/app-shell";
 import {
@@ -131,9 +124,9 @@ function KitchenShellContent({ children }: { children: ReactNode }) {
                     >
                       <span className="relative">
                         {sidebarExpanded ? (
-                          <IconLayoutSidebarLeftCollapse aria-hidden="true" className="size-5" />
+                          <Icon name="left_panel_close" aria-hidden="true" className="size-5" />
                         ) : (
-                          <IconLayoutSidebarRightCollapse aria-hidden="true" className="size-5" />
+                          <Icon name="left_panel_open" aria-hidden="true" className="size-5" />
                         )}
                         {!sidebarExpanded && (
                           <span className="absolute -top-1 -right-1 flex">
@@ -150,7 +143,7 @@ function KitchenShellContent({ children }: { children: ReactNode }) {
                       }
                     >
                       <span className="relative">
-                        <IconMenu2 aria-hidden="true" className="size-5" />
+                        <Icon name="menu" aria-hidden="true" className="size-5" />
                         <span className="absolute -top-1 -right-1 flex">
                           <KitchenActivityBadge compact group="all" />
                         </span>
@@ -194,7 +187,7 @@ function KitchenShellContent({ children }: { children: ReactNode }) {
               true
             }
             closeLabel="Close kitchen navigation"
-            closeIcon={<IconX aria-hidden="true" className="size-5" />}
+            closeIcon={<Icon name="close" aria-hidden="true" className="size-5" />}
           >
             <KitchenSidebar
               pathname={disconnected ? "/kitchen" : pathname}
@@ -211,17 +204,9 @@ function KitchenShellContent({ children }: { children: ReactNode }) {
           <main className="grid flex-1 place-items-center p-5">
             <div className="w-full max-w-sm space-y-5 text-center">
               {session === "locked" ? (
-                <IconLock
-                  aria-hidden="true"
-                  className="mx-auto size-10 text-primary"
-                  stroke={1.5}
-                />
+                <Icon name="lock" aria-hidden="true" className="mx-auto size-10 text-primary" />
               ) : (
-                <IconLogout
-                  aria-hidden="true"
-                  className="mx-auto size-10 text-primary"
-                  stroke={1.5}
-                />
+                <Icon name="logout" aria-hidden="true" className="mx-auto size-10 text-primary" />
               )}
               <h1
                 id="kitchen-session-title"

@@ -2,18 +2,6 @@
 
 import { useRef, useState } from "react";
 
-import {
-  IconArrowRight,
-  IconBell,
-  IconCheck,
-  IconClipboardList,
-  IconInfoCircle,
-  IconPlayerPause,
-  IconPlayerPlay,
-  IconReceipt,
-  IconTable,
-  IconToolsKitchen2,
-} from "@tabler/icons-react";
 import { ActivityRecord, useActivity, useActivityOpened } from "@workspace/ui/behavior/activity";
 import {
   Alert as NativeM3Alert,
@@ -34,6 +22,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/m3e/dialog";
+// @icons assignment notifications receipt_long restaurant table_restaurant
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import { adminReviewSteps } from "@/lib/admin-configuration";
 import { adminDashboardSummary, adminOrderingStatus } from "@/lib/admin-dashboard";
@@ -76,7 +66,7 @@ export function AdminDashboard() {
         state.tables.find((table) => table.visitId === bill.visit)?.bill === "requested"
           ? `/floor-staff/tables/${bill.table}`
           : `/cashier/bill-requests?bill=${encodeURIComponent(bill.id)}`,
-      icon: IconReceipt,
+      icon: "receipt_long",
       ids: [bill.id],
     })),
     ...summary.unpaid
@@ -89,7 +79,7 @@ export function AdminDashboard() {
         detail: "Open visit with an unpaid balance",
         action: "Review visit",
         href: `/floor-staff/tables/${bill.table}`,
-        icon: IconTable,
+        icon: "table_restaurant",
         ids: [],
       })),
     {
@@ -102,7 +92,7 @@ export function AdminDashboard() {
       ),
       action: "Open queue",
       href: "/kitchen",
-      icon: IconToolsKitchen2,
+      icon: "restaurant",
       ids: summary.waitingOrders.map((order) => `order:${order.id}`),
     },
     {
@@ -115,7 +105,7 @@ export function AdminDashboard() {
       ),
       action: "Open requests",
       href: "/floor-staff/service-requests",
-      icon: IconBell,
+      icon: "notifications",
       ids: summary.requests.map((request) => `request:${request.id}`),
     },
   ];
@@ -155,7 +145,7 @@ export function AdminDashboard() {
       <div className="flex flex-wrap items-center justify-between gap-3 text-body-medium text-muted-foreground">
         <p>Service snapshot · 18 October 2026</p>
         <Badge variant={"outline"}>
-          <IconInfoCircle aria-hidden="true" className="size-4" />
+          <Icon name="info" aria-hidden="true" className="size-4" />
           Shared design preview
         </Badge>
       </div>
@@ -165,34 +155,35 @@ export function AdminDashboard() {
             label: "Orders in this service",
             value: state.orders.length,
             note: "Includes completed and rejected orders",
-            icon: IconClipboardList,
+            icon: "assignment",
             money: false,
           },
           {
             label: "Sales recorded",
             value: summary.collected,
             note: "Confirmed payments in the sample day",
-            icon: IconReceipt,
+            icon: "receipt_long",
             money: true,
           },
           {
             label: "Active tables",
             value: summary.tables.length,
             note: `Across ${state.tables.length} preview tables`,
-            icon: IconTable,
+            icon: "table_restaurant",
             money: false,
           },
           {
             label: "Visits with a balance",
             value: summary.unpaid.length,
             note: "Unpaid balances, including bills in settlement",
-            icon: IconReceipt,
+            icon: "receipt_long",
             money: false,
           },
         ].map((metric) => (
           <NativeM3Card key={metric.label} variant={"outlined"}>
             <NativeM3CardContent>
-              <metric.icon
+              <Icon
+                name={metric.icon}
                 aria-hidden="true"
                 className="mt-1 size-5 shrink-0 text-muted-foreground"
               />
@@ -209,7 +200,7 @@ export function AdminDashboard() {
       </dl>
       {feedback && (
         <NativeM3Alert variant={"default"} role={"status"}>
-          {<IconCheck className="size-5" />}
+          {<Icon name="check" className="size-5" />}
           <NativeM3AlertDescription>{feedback}</NativeM3AlertDescription>
         </NativeM3Alert>
       )}
@@ -230,7 +221,8 @@ export function AdminDashboard() {
                       href={row.href}
                       className="group flex min-h-20 flex-wrap items-center gap-x-4 gap-y-2 rounded-md px-2 py-4 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring sm:flex-nowrap"
                     >
-                      <row.icon
+                      <Icon
+                        name={row.icon}
                         aria-hidden="true"
                         className="size-5 shrink-0 text-muted-foreground"
                       />
@@ -243,7 +235,7 @@ export function AdminDashboard() {
                       </div>
                       <span className="ml-9 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary sm:ml-0">
                         {row.action}
-                        <IconArrowRight aria-hidden="true" className="size-4" />
+                        <Icon name="arrow_forward" aria-hidden="true" className="size-4" />
                       </span>
                     </Link>
                   </ActivityRecord>
@@ -282,9 +274,9 @@ export function AdminDashboard() {
                             : "default")(orderingStatus !== "Open" ? "warning" : "success")}
                 >
                   {orderingStatus !== "Open" ? (
-                    <IconPlayerPause aria-hidden="true" className="size-3.5" />
+                    <Icon name="pause" aria-hidden="true" className="size-3.5" />
                   ) : (
-                    <IconCheck aria-hidden="true" className="size-3.5" />
+                    <Icon name="check" aria-hidden="true" className="size-3.5" />
                   )}
                   {orderingStatus}
                 </Badge>
@@ -314,9 +306,9 @@ export function AdminDashboard() {
               variant={state.orderingPaused ? "default" : "outline"}
             >
               {state.orderingPaused ? (
-                <IconPlayerPlay aria-hidden="true" />
+                <Icon name="play_arrow" aria-hidden="true" />
               ) : (
-                <IconPlayerPause aria-hidden="true" />
+                <Icon name="pause" aria-hidden="true" />
               )}
               {state.orderingPaused ? "Resume food submissions" : "Pause food submissions"}
             </Button>
@@ -325,7 +317,7 @@ export function AdminDashboard() {
               render={<Link href="/kitchen/settings" />}
               variant={"ghost"}
             >
-              <IconBell aria-hidden="true" />
+              <Icon name="notifications" aria-hidden="true" />
               Order sound & device settings
             </Button>
           </NativeM3CardContent>
@@ -364,7 +356,7 @@ export function AdminDashboard() {
               variant={"link"}
             >
               View payment history
-              <IconArrowRight aria-hidden="true" />
+              <Icon name="arrow_forward" aria-hidden="true" />
             </Button>
           </NativeM3CardContent>
         </NativeM3Card>
@@ -386,7 +378,8 @@ export function AdminDashboard() {
                     href={entry.href}
                     className="flex min-h-16 flex-wrap items-center gap-3 rounded-md py-3 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <IconCheck
+                    <Icon
+                      name="check"
                       aria-hidden="true"
                       className={`size-5 shrink-0 ${entry.complete ? "text-on-secondary-container" : "text-muted-foreground"}`}
                     />
@@ -414,7 +407,7 @@ export function AdminDashboard() {
                     >
                       {entry.complete ? "Reviewed" : "To review"}
                     </Badge>
-                    <IconArrowRight aria-hidden="true" className="size-4 shrink-0" />
+                    <Icon name="arrow_forward" aria-hidden="true" className="size-4 shrink-0" />
                   </Link>
                 </li>
               ))}

@@ -1,6 +1,5 @@
 "use client";
 
-import { IconArrowLeft, IconArrowRight, IconSettings } from "@tabler/icons-react";
 import { ActivityRecord, useActivity, useActivityOpened } from "@workspace/ui/behavior/activity";
 import {
   Alert as NativeM3Alert,
@@ -12,6 +11,7 @@ import {
   Card as NativeM3Card,
   CardContent as NativeM3CardContent,
 } from "@workspace/ui/components/m3e/card";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import { adminDashboardSummary } from "@/lib/admin-dashboard";
 import { adminPaymentSummary, buildAdminPayments, filterAdminPayments } from "@/lib/admin-records";
@@ -75,7 +75,7 @@ export function AdminPayments({ initialReceiptId }: { initialReceiptId?: string 
       <div className="grid min-w-0 gap-6">
         <div>
           <Button nativeButton={false} render={<Link href="/admin/payments" />} variant={"outline"}>
-            <IconArrowLeft aria-hidden="true" />
+            <Icon name="arrow_back" aria-hidden="true" />
             Back to payments
           </Button>
         </div>
@@ -147,7 +147,7 @@ export function AdminPayments({ initialReceiptId }: { initialReceiptId?: string 
                   variant={"outline"}
                 >
                   Open Cashier receipt
-                  <IconArrowRight aria-hidden="true" />
+                  <Icon name="arrow_forward" aria-hidden="true" />
                 </Button>
                 {selected.resourceId && (
                   <Button
@@ -199,7 +199,7 @@ export function AdminPayments({ initialReceiptId }: { initialReceiptId?: string 
           render={<Link href="/admin/settings/payments" />}
           variant={"outline"}
         >
-          <IconSettings aria-hidden="true" />
+          <Icon name="settings" aria-hidden="true" />
           Payment & bill settings
           <AdminActivityBadge ids={["config:billing"]} />
         </Button>
@@ -339,7 +339,7 @@ export function AdminPayments({ initialReceiptId }: { initialReceiptId?: string 
                       variant={"outline"}
                     >
                       View payment
-                      <IconArrowRight aria-hidden="true" />
+                      <Icon name="arrow_forward" aria-hidden="true" />
                     </Button>
                   </div>
                 </ActivityRecord>

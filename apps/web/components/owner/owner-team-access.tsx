@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 
-import { IconKey, IconUsers } from "@tabler/icons-react";
 import { ActivityRecord, useActivity, useActivityOpened } from "@workspace/ui/behavior/activity";
 import { FormValidationSummary } from "@workspace/ui/behavior/form-validation-summary";
 import {
@@ -15,6 +14,7 @@ import {
   Card as NativeM3Card,
   CardContent as NativeM3CardContent,
 } from "@workspace/ui/components/m3e/card";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import { validateStaffDraft } from "@/lib/admin-access";
 import { authLinkPath, inspectAuthLink } from "@/lib/auth-preview";
@@ -78,7 +78,7 @@ export function OwnerTeamAccess({ state }: { state: OwnerSetupState }) {
           </p>
         </div>
         <Button onClick={() => setAdding(true)}>
-          <IconUsers aria-hidden="true" />
+          <Icon name="group" aria-hidden="true" />
           Add team member
         </Button>
       </div>
@@ -222,7 +222,7 @@ export function OwnerTeamAccess({ state }: { state: OwnerSetupState }) {
                             }}
                             variant={"outline"}
                           >
-                            <IconKey aria-hidden="true" />
+                            <Icon name="key" aria-hidden="true" />
                             {available ? "Replace setup link" : "Generate setup link"}
                           </Button>
                           {available && (

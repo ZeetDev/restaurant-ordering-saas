@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 
-import { IconArrowDown, IconArrowUp, IconPlus } from "@tabler/icons-react";
 import {
   Alert as NativeM3Alert,
   AlertDescription as NativeM3AlertDescription,
@@ -13,6 +12,7 @@ import {
   Card as NativeM3Card,
   CardContent as NativeM3CardContent,
 } from "@workspace/ui/components/m3e/card";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
 
 import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
@@ -99,7 +99,7 @@ export function AdminCategories() {
                 }
                 variant={"outline"}
               >
-                <IconPlus aria-hidden="true" />
+                <Icon name="add" aria-hidden="true" />
                 Add category
               </Button>
             </div>
@@ -226,7 +226,7 @@ export function AdminCategories() {
                         variant={"outline"}
                         size={"icon"}
                       >
-                        <IconArrowUp aria-hidden="true" />
+                        <Icon name="arrow_upward" aria-hidden="true" />
                       </Button>
                       <Button
                         type="button"
@@ -240,7 +240,7 @@ export function AdminCategories() {
                         variant={"outline"}
                         size={"icon"}
                       >
-                        <IconArrowDown aria-hidden="true" />
+                        <Icon name="arrow_downward" aria-hidden="true" />
                       </Button>
                       <Button
                         type="button"

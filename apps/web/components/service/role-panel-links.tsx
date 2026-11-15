@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-import { IconArrowUpRight } from "@tabler/icons-react";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import { canSwitchRolePanels } from "@/lib/service-workspace";
 import { useRestaurantPreview, useRestaurantPreviewReady } from "@/lib/use-restaurant-preview";
@@ -41,7 +41,7 @@ export function RolePanelLinks({
           className="flex min-h-11 items-center justify-between gap-3 rounded-full p-3 text-label-large text-sidebar-foreground outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring"
         >
           {panel.label}
-          <IconArrowUpRight aria-hidden="true" className="size-4 shrink-0" />
+          <Icon name="north_east" aria-hidden="true" className="size-4 shrink-0" />
         </Link>
       ))}
     </nav>

@@ -3,8 +3,8 @@
 import { useId, useRef, useState } from "react";
 import Link from "next/link";
 
-import { IconCheck, IconCopy, IconExternalLink } from "@tabler/icons-react";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
 
 export function AuthLinkTools({ path, label = "Setup link" }: { path: string; label?: string }) {
@@ -60,13 +60,17 @@ export function AuthLinkTools({ path, label = "Setup link" }: { path: string; la
             "Copying"
           ) : (
             <>
-              {copied ? <IconCheck aria-hidden="true" /> : <IconCopy aria-hidden="true" />}
+              {copied ? (
+                <Icon name="check" aria-hidden="true" />
+              ) : (
+                <Icon name="content_copy" aria-hidden="true" />
+              )}
               {copied ? "Link copied" : "Copy link"}
             </>
           )}
         </Button>
         <Button nativeButton={false} render={<Link href={path} />} variant={"secondary"}>
-          <IconExternalLink aria-hidden="true" />
+          <Icon name="open_in_new" aria-hidden="true" />
           Open staff preview
         </Button>
       </div>

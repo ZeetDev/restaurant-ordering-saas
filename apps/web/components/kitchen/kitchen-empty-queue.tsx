@@ -1,12 +1,5 @@
 "use client";
 
-import {
-  IconArrowLeft,
-  IconCheck,
-  IconInfoCircle,
-  IconListCheck,
-  IconLock,
-} from "@tabler/icons-react";
 import { SlidingNumber } from "@workspace/ui/behavior/sliding-number";
 import {
   Alert as NativeM3Alert,
@@ -14,6 +7,7 @@ import {
 } from "@workspace/ui/components/m3e/alert";
 import { Badge } from "@workspace/ui/components/m3e/badge";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
 
@@ -69,7 +63,7 @@ export function KitchenEmptyQueue() {
             aria-hidden="true"
             className="grid size-24 place-items-center rounded-full bg-primary-container text-foreground"
           >
-            <IconCheck className="size-10" stroke={1.5} />
+            <Icon name="check" className="size-10" />
           </span>
           <h2 id="kitchen-empty-title" className="text-headline-small font-bold">
             Kitchen is all clear
@@ -86,7 +80,7 @@ export function KitchenEmptyQueue() {
             nativeButton={false}
             variant={"outline"}
           >
-            <IconListCheck aria-hidden="true" className="size-4" />
+            <Icon name="checklist" aria-hidden="true" className="size-4" />
             Open menu availability
           </Button>
         </section>
@@ -121,7 +115,7 @@ export function KitchenEmptyQueue() {
                 Try the station lock without ending your preview.
               </p>
               <Button onClick={() => preview.setSession("locked")} variant={"outline"}>
-                <IconLock aria-hidden="true" className="size-4" />
+                <Icon name="lock" aria-hidden="true" className="size-4" />
                 Lock station
               </Button>
             </div>
@@ -129,7 +123,7 @@ export function KitchenEmptyQueue() {
         </section>
       </div>
       <NativeM3Alert variant={"default"} role={"status"}>
-        {<IconInfoCircle className="size-4" />}
+        {<Icon name="info" className="size-4" />}
         <NativeM3AlertDescription>
           This is a separate empty-state fixture. Your working queue and menu edits are preserved;
           no tickets have been removed or marked served.
@@ -137,7 +131,7 @@ export function KitchenEmptyQueue() {
       </NativeM3Alert>
       <div>
         <Button render={<Link href="/kitchen" />} nativeButton={false} variant={"outline"}>
-          <IconArrowLeft aria-hidden="true" className="size-4" />
+          <Icon name="arrow_back" aria-hidden="true" className="size-4" />
           Return to working queue
         </Button>
       </div>

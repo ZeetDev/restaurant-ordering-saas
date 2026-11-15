@@ -4,15 +4,6 @@ import { type FormEvent, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 
-import {
-  IconArrowLeft,
-  IconCheck,
-  IconDeviceFloppy,
-  IconEye,
-  IconInfoCircle,
-  IconPhoto,
-  IconRefresh,
-} from "@tabler/icons-react";
 import { useActivityOpened } from "@workspace/ui/behavior/activity";
 import { TextareaField } from "@workspace/ui/behavior/textarea-field";
 import {
@@ -35,6 +26,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/m3e/dialog";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
 import { Item as NativeM3Item } from "@workspace/ui/components/m3e/item";
 import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
@@ -217,7 +209,7 @@ export function AdminMenuEditor({
             This item is not in the current preview catalog. Your other menu items are safe.
           </p>
           <Button nativeButton={false} render={<Link href="/admin/menu" />}>
-            <IconArrowLeft aria-hidden="true" />
+            <Icon name="arrow_back" aria-hidden="true" />
             Back to menu
           </Button>
         </NativeM3CardContent>
@@ -228,7 +220,7 @@ export function AdminMenuEditor({
     <form ref={formRef} noValidate onSubmit={submit} className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Button type="button" onClick={leave} variant={"ghost"}>
-          <IconArrowLeft aria-hidden="true" />
+          <Icon name="arrow_back" aria-hidden="true" />
           Back to menu
         </Button>
         <Badge
@@ -247,7 +239,7 @@ export function AdminMenuEditor({
         </Badge>
       </div>
       <NativeM3Alert variant={"info"} role={"status"}>
-        {<IconInfoCircle className="size-5" />}
+        {<Icon name="info" className="size-5" />}
         <NativeM3AlertTitle>{"Create one clear customer-facing item"}</NativeM3AlertTitle>
         <NativeM3AlertDescription>
           <p>
@@ -258,13 +250,13 @@ export function AdminMenuEditor({
       </NativeM3Alert>
       {message && (
         <NativeM3Alert variant={"destructive"} role={"alert"}>
-          {<IconInfoCircle className="size-5" />}
+          {<Icon name="info" className="size-5" />}
           <NativeM3AlertDescription>{message}</NativeM3AlertDescription>
         </NativeM3Alert>
       )}
       {conflict && (
         <NativeM3Alert variant={"tertiary"} role={"status"}>
-          {<IconInfoCircle className="size-5" />}
+          {<Icon name="info" className="size-5" />}
           <NativeM3AlertTitle>{"This item changed in another screen"}</NativeM3AlertTitle>
           <NativeM3AlertDescription>
             <p>
@@ -272,7 +264,7 @@ export function AdminMenuEditor({
               changes.
             </p>
             <Button type="button" onClick={() => setDiscardAction("reload")} variant={"outline"}>
-              <IconRefresh aria-hidden="true" />
+              <Icon name="refresh" aria-hidden="true" />
               Load latest item
             </Button>
           </NativeM3AlertDescription>
@@ -420,7 +412,7 @@ export function AdminMenuEditor({
                   id="admin-customer-preview"
                   className="mb-4 flex items-center gap-2 text-label-large font-semibold"
                 >
-                  <IconEye aria-hidden="true" className="size-5" />
+                  <Icon name="visibility" aria-hidden="true" className="size-5" />
                   Customer preview
                 </h3>
                 <div className="flex flex-wrap items-start gap-4">
@@ -521,7 +513,7 @@ export function AdminMenuEditor({
               )}
               <div className="flex flex-wrap gap-2">
                 <Button type="button" onClick={() => setPhotoOpen(true)} variant={"outline"}>
-                  <IconPhoto aria-hidden="true" />
+                  <Icon name="image" aria-hidden="true" />
                   {image ? "Change photo" : "Choose photo"}
                 </Button>
                 {image && (
@@ -586,7 +578,7 @@ export function AdminMenuEditor({
             </NativeM3CardContent>
           </NativeM3Card>
           <NativeM3Alert variant={"default"} role={"status"}>
-            {<IconDeviceFloppy className="size-5" />}
+            {<Icon name="save" className="size-5" />}
             <NativeM3AlertTitle>
               {savedDraft || !item ? "Draft item" : "Published preview item"}
             </NativeM3AlertTitle>
@@ -625,11 +617,11 @@ export function AdminMenuEditor({
             onClick={() => save(false)}
             variant={"outline"}
           >
-            <IconDeviceFloppy aria-hidden="true" />
+            <Icon name="save" aria-hidden="true" />
             Save as draft
           </Button>
           <Button type="submit" disabled={conflict || (!dirty && !!item && !savedDraft)}>
-            <IconCheck aria-hidden="true" />
+            <Icon name="check" aria-hidden="true" />
             {item ? "Save & publish" : "Publish item"}
           </Button>
         </div>
