@@ -15,7 +15,7 @@ export default function M3ePage() {
         <header className="max-w-3xl">
           <h1 className="text-headline-large">Material 3 Expressive</h1>
           <p className="mt-4 text-body-large text-on-surface-variant">
-            The app&apos;s shared UI system: Material colors, Roboto Flex, expressive shape
+            The app&apos;s shared UI system: Material colors, Maple Mono, expressive shape
             transitions, and components built on Base UI. Controls below are design previews.
           </p>
         </header>

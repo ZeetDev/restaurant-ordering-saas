@@ -8,6 +8,78 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
+## UI direction (all surfaces)
+
+Before planning, designing, reviewing, or changing any UI, read `PRODUCT.md` and
+`DESIGN.md` in full. Re-read `DESIGN.md` at the start of every new UI task, including
+in a new chat. Customer ordering tasks must also read `CUSTOMER_ORDERING_UI.md`.
+
+The user-selected visual direction is **Google Material 3 Expressive**, inspired by
+Pixel phones, Pixel Watch, and current Google app interfaces. Apply it consistently
+to the public landing page, authentication, customer food ordering, and every owner,
+admin, manager, kitchen, floor staff, and cashier panel. Use purposeful tonal color,
+expressive type hierarchy, rounded native shapes, clear grouping, prominent primary
+actions, and responsive Material interaction feedback. A screen assembled from
+default components still needs deliberate composition and hierarchy.
+
+`DESIGN.md` owns the visual direction and official reference links. Older surface
+briefs, screenshots, or generated design metadata must not restore a conflicting
+visual system. Preserve their product content and workflows. Match the expression
+to the task: richer imagery and composition on marketing, food-first customer
+ordering, and calm, quickly scannable operational panels.
+
+Keep native M3E control defaults and direct imports from
+`@workspace/ui/components/m3e/*`. Express the direction through native variants,
+semantic tokens, and page composition; do not add another control library, custom
+sizing wrappers, or route-specific control restyling. Pixel Watch is a reference
+for glanceability and feedback, not a request for a watch app or round web layouts.
+
+## Generated images: individual PNG stickers
+
+Whenever creating an image asset, including in a new chat, follow the sticker
+image contract in `DESIGN.md` unless the user explicitly requests another style.
+Generate one standalone sticker per PNG: one coherent subject, playful flat
+illustration, a thick white border following its silhouette, and a genuinely
+transparent background. Match the user's illustrated sticker reference, not its
+multi-sticker sheet layout. Do not deliver a collage, collection, JPG, or an image
+with a baked-in rectangular background. Preserve the full white edge and enough
+transparent padding. Interface icons still use native Material Symbols.
+
+## M3E component selection before building
+
+For every UI implementation task, including in a new chat, inspect the available
+components in `packages/ui/src/components/m3e/` before choosing the screen's
+controls. Think through the user's task, content, hierarchy, device sizes, and
+interaction states, then select the Material 3 Expressive components that best
+fit the design. Read the relevant source APIs and compare suitable candidates;
+use `/design-system/m3e` to inspect their rendered options when needed.
+
+Choose modern supported variants and composition deliberately. Consider native
+search, chips, tabs, button groups, navigation, sheets, dialogs, and other relevant
+components instead of reaching automatically for the same few controls. Make
+routine component choices independently using design judgment. Use only options
+the installed source actually supports, preserve native defaults, and import
+directly from `@workspace/ui/components/m3e/*`. Follow the selection workflow in
+`DESIGN.md`; do not invent substitute primitives or add a second UI library.
+
+## Haptics (all interactive UI)
+
+Production-ready haptic feedback is a standing requirement for this app. At the
+start of every UI implementation task, including in a new chat, read the haptics
+contract in `DESIGN.md` and identify the appropriate interactions before building.
+Implement subtle, consistent haptics as part of the feature, not a later polish
+TODO. Apply this across customer ordering, authentication, landing-page actions,
+and all role panels where tactile feedback helps the task.
+
+Reuse one shared behavior adapter under `@workspace/ui/behavior/*`, preserve native
+M3E controls, provide a persisted Haptics on/off preference, and keep unsupported
+devices working silently. Verify current Android and iPhone Safari support before
+adopting a package; `@haptics/react` is the current candidate, not a guarantee of
+Safari support. Never compromise accessibility, navigation, forms, or payment
+behavior to force vibration. Keep visible and accessible feedback, distinguish a
+tap from confirmed success, and test on real supported phones before claiming
+production readiness. Follow the complete contract in `DESIGN.md`.
+
 ## Customer ordering UI
 
 Before planning, designing, reviewing, or changing any customer ordering screen, read

@@ -46,7 +46,7 @@ m3e-canvas (lnkiai) - MIT License
 Material Symbols (Google) - Apache License 2.0, via Iconify
   The bundled icon glyphs (packages/m3e/src/components/icon-data*.ts).
 
-Roboto Flex and JetBrains Mono - SIL Open Font License 1.1, via Fontsource
+Maple Mono - SIL Open Font License 1.1, via Fontsource (https://font.subf.dev)
 
 Material Design is a trademark of Google LLC. This project is not affiliated
 with or endorsed by Google or shadcn/ui.

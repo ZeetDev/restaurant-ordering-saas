@@ -14,12 +14,12 @@ Help food businesses run a complete table visit from menu discovery through orde
 
 ## Brand Personality
 
-Warm, calm, and practical. Food remains the visual focus. Copy is reassuring and direct, while staff surfaces favor speed, clarity, and operational confidence.
+Warm, confident, approachable, and practical. Google Material 3 Expressive, inspired by Pixel and Google apps, is the visual commitment across the landing page, food ordering, and role panels; `DESIGN.md` defines its application. Food remains the visual focus. Copy is reassuring and direct, while staff surfaces favor speed, clarity, and operational confidence. Expressive color, shape, typography, and feedback should make the next action clearer.
 
 ## Anti-references
 
 - Generic analytics-heavy SaaS dashboards that bury live restaurant work under charts.
-- Loud delivery-app styling with excessive promotions, saturated color, or competing calls to action.
+- Loud delivery-app styling with excessive promotions, indiscriminate saturated color, or competing calls to action. Purposeful Material accents and tonal surfaces are welcome.
 - Dense enterprise software that depends on tiny labels or color alone to communicate state.
 - Decorative motion, glass effects, and novelty controls that slow down service.
 
@@ -33,4 +33,4 @@ Warm, calm, and practical. Food remains the visual focus. Copy is reassuring and
 
 ## Accessibility & Inclusion
 
-Target WCAG 2.2 AA. Maintain at least 44 by 44 pixel touch targets, visible keyboard focus, reduced-motion support, semantic labels, and readable contrast. Body text defaults to 14 pixels or larger; captions are at least 12 pixels. Critical meaning never depends on color alone.
+Target WCAG 2.2 AA. Use native M3E size variants appropriate to touch use and verify target size and spacing; the native M3E reset supersedes the former blanket 44 by 44 pixel control-size rule. Do not recreate a sizing wrapper to meet it. Preserve visible keyboard focus, reduced-motion support, semantic labels, and readable contrast. Body text defaults to 14 pixels or larger; captions are at least 12 pixels. Critical meaning never depends on color alone.

@@ -22,19 +22,24 @@ empty, loading, and offline states. It does not define staff or administration l
 When existing code conflicts with this contract, preserve working product behavior but
 bring the touched UI toward this contract. Do not silently create a second visual system.
 
-The user-authorized application theme is shadcn M3E. Its shared tokens, components,
-Roboto Flex typography, color roles, shapes, and motion replace the former visual theme.
-The user subsequently required native M3E defaults without custom control sizing, padding,
-typography, radius, or spacing wrappers. This supersedes the former product-specific
-control dimensions. The customer sequence, semantics, ordering, and preview-safety
-contracts below continue to apply.
+The user-authorized visual direction is Google Material 3 Expressive, inspired by
+Pixel phones, Pixel Watch, and Google apps, implemented with the installed shadcn M3E
+system. Follow the standing UI brief and official references in `DESIGN.md`. Its
+shared tokens, components, Maple Mono typography, color roles, shapes, and motion
+replace the former visual theme. Keep native M3E defaults without custom control
+sizing, padding, typography, radius, or spacing wrappers. This supersedes the former
+product-specific control dimensions. The customer sequence, semantics, ordering,
+and preview-safety contracts below continue to apply.
 
 ## Product posture
 
 Approach every customer ordering task as a mobile product designer, not as a desktop SaaS
 designer. The guest may be standing near a table, holding a phone with one hand, scanning
-quickly, and ordering without an account. The interface must feel warm, calm, food-first,
-and immediately understandable.
+quickly, and ordering without an account. The interface must feel warm, confident,
+food-first, and immediately understandable. Material expression comes from tonal
+grouping, purposeful type contrast, rounded native actions, and responsive feedback.
+Use the supplied references' sense of clarity and personality while keeping menu
+decisions and checkout calm. A plain stack of default cards is not a finished design.
 
 Prioritize, in order:
 
@@ -87,8 +92,8 @@ full-screen content merely because a large viewport is available.
 
 ## Typography
 
-- Use Roboto Flex Variable as the interface family and JetBrains Mono Variable where a
-  monospaced role is appropriate. Use the shared font stacks; do not add feature fonts.
+- Use Maple Mono (with italic) as the single type family for interface, headings,
+  body, and mono roles. Use the shared font stacks; do not add feature fonts.
 - Use the native M3E type roles in `DESIGN.md` and `m3e.css` directly. The old
   Text/Description wrappers and display/title/body/caption aliases are removed.
 - Prefer title or heading sizes for mobile page hierarchy. Reserve display size for rare,
@@ -110,6 +115,11 @@ full-screen content merely because a large viewport is available.
   same role system.
 - Food photography and menu information are the visual focus. Brand color supports the
   task and must not compete with every item image or action.
+- Give the current primary action a decisive filled treatment and keep supporting
+  actions quieter through native variants. Use stronger expressive shapes or type
+  for a featured dish or meaningful confirmation; preserve consistent image crops
+  and readable lists for routine browsing. Use the shared `Shape` component when an
+  expressive crop is useful instead of inventing local masks or control styles.
 - Use each surface's matching on-color, including the baseline's white on-primary where
   defined. Do not replace semantic pairs with hardcoded foreground or background colors.
 - Never communicate availability, selection, validation, or order status by color alone.
@@ -121,6 +131,10 @@ full-screen content merely because a large viewport is available.
 
 ## Customer interaction rules
 
+- Include the production haptics contract in `DESIGN.md` when implementing customer
+  interactions. Plan it before building, reuse the shared behavior adapter, honor
+  the persisted on/off preference, and keep unsupported browsers fully functional.
+  A tap response must never imply an order or payment has already succeeded.
 - Make the whole intended row or card action target tappable when this does not conflict
   with nested controls.
 - Keep quantity controls, modifier choices, remove actions, cart access, and primary calls

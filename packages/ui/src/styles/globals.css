@@ -1,8 +1,15 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/roboto-flex";
-@import "@fontsource-variable/jetbrains-mono";
+/* Maple Mono everywhere — latin subset, only UI weights + italic. */
+@import "@fontsource/maple-mono/latin-400.css";
+@import "@fontsource/maple-mono/latin-400-italic.css";
+@import "@fontsource/maple-mono/latin-500.css";
+@import "@fontsource/maple-mono/latin-500-italic.css";
+@import "@fontsource/maple-mono/latin-600.css";
+@import "@fontsource/maple-mono/latin-600-italic.css";
+@import "@fontsource/maple-mono/latin-700.css";
+@import "@fontsource/maple-mono/latin-700-italic.css";
 @import "../lib/m3e/m3e.css";
 
 @custom-variant dark (&:is(.dark *));
@@ -15,6 +22,36 @@
   }
   body {
     @apply bg-surface text-on-surface font-sans;
+    letter-spacing: -0.02em;
+  }
+  :where(
+    p,
+    span,
+    a,
+    button,
+    label,
+    li,
+    td,
+    th,
+    strong,
+    em,
+    small,
+    code,
+    pre,
+    input,
+    textarea,
+    select,
+    option
+  ) {
+    letter-spacing: -0.02em;
+  }
+  :where(h1, h2, h3, h4, h5, h6) {
+    letter-spacing: -0.04em;
+    word-spacing: -0.2em;
+  }
+  :where(h1, h2, h3, h4, h5, h6) :where(span, a, p) {
+    letter-spacing: -0.04em;
+    word-spacing: -0.2em;
   }
 }
 

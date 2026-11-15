@@ -2,6 +2,7 @@
 
 import { useId, useRef, useSyncExternalStore } from "react";
 
+import { useHaptics } from "@workspace/ui/behavior/haptics";
 import { Button } from "@workspace/ui/components/m3e/button";
 import { ButtonGroup } from "@workspace/ui/components/m3e/button-group";
 import { Card, CardContent } from "@workspace/ui/components/m3e/card";
@@ -9,6 +10,7 @@ import { Field, FieldLabel } from "@workspace/ui/components/m3e/field";
 import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
 import { useM3Theme } from "@workspace/ui/components/m3e/m3-theme-provider";
+import { Switch } from "@workspace/ui/components/m3e/switch";
 import { useImageTheme } from "@workspace/ui/components/m3e/use-image-theme";
 import { useTheme } from "next-themes";
 
@@ -24,6 +26,7 @@ const hydrated = () => true;
 const server = () => false;
 
 export function ThemeCustomizer() {
+  const haptics = useHaptics();
   const mounted = useSyncExternalStore(subscribe, hydrated, server);
   const { theme: mode, setTheme: setMode } = useTheme();
   const { theme, setSeedColor, resetTheme } = useM3Theme();
@@ -66,6 +69,43 @@ export function ThemeCustomizer() {
             </Button>
           ))}
         </ButtonGroup>
+      </section>
+
+      <section aria-labelledby={`${id}-haptics`} className="space-y-4">
+        <div className="space-y-2">
+          <h2 id={`${id}-haptics`} className="text-title-large">
+            Haptics
+          </h2>
+          <p
+            id={`${id}-haptics-help`}
+            className="max-w-prose text-body-medium text-on-surface-variant"
+          >
+            Subtle tap feedback on supported phones. On by default, with your preference saved
+            across the app.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-6">
+          <label
+            className="flex cursor-pointer items-center gap-3 text-body-medium"
+            htmlFor={`${id}-haptics-toggle`}
+          >
+            Haptic feedback
+            <Switch
+              id={`${id}-haptics-toggle`}
+              checked={haptics.enabled}
+              onCheckedChange={haptics.setEnabled}
+              aria-describedby={`${id}-haptics-help`}
+              icons
+            />
+          </label>
+          <Button
+            variant="outlined"
+            disabled={!haptics.enabled}
+            onClick={() => haptics.feedback("tap")}
+          >
+            Try tap feedback
+          </Button>
+        </div>
       </section>
 
       <section aria-labelledby={`${id}-color`} className="space-y-4">
