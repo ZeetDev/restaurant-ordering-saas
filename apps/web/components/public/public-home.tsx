@@ -44,12 +44,12 @@ const panelShapes: Record<string, ShapeName> = {
   cashier: "soft-burst",
 };
 
-const panelShapeTone: Record<string, string> = {
-  customer: "bg-primary-container",
-  admin: "bg-secondary-container",
-  kitchen: "bg-tertiary-container",
-  floor: "bg-primary-fixed",
-  cashier: "bg-secondary-fixed",
+const panelShapeClass: Record<string, string> = {
+  customer: "size-full bg-primary-container group-data-active/feature-tab:bg-primary",
+  admin: "size-full bg-secondary-container group-data-active/feature-tab:bg-primary",
+  kitchen: "size-full bg-tertiary-container group-data-active/feature-tab:bg-primary",
+  floor: "size-full bg-primary-fixed group-data-active/feature-tab:bg-primary",
+  cashier: "size-full bg-tertiary-fixed group-data-active/feature-tab:bg-primary",
 };
 
 const panelFeatureSpan = {
@@ -257,17 +257,20 @@ export function PublicHome() {
                     value={panel.id}
                     className="group/feature-tab size-auto flex-none flex-col gap-3 overflow-visible bg-transparent p-1 text-label-large text-on-surface group-data-horizontal/tabs:my-0 group-data-horizontal/tabs:h-auto group-data-horizontal/tabs:flex-none data-active:bg-transparent"
                   >
-                    <span className="relative grid size-28 place-items-center sm:size-36">
+                    <span className="relative grid size-32 place-items-center sm:size-40">
                       <Shape
                         name={panelShapes[panel.id] ?? "flower"}
-                        className={`size-full ${panelShapeTone[panel.id] ?? "bg-primary-container"} group-data-active/feature-tab:bg-primary`}
+                        className={
+                          panelShapeClass[panel.id] ??
+                          "size-full bg-primary-container group-data-active/feature-tab:bg-primary"
+                        }
                       />
                       <Image
                         src={panel.image}
                         alt=""
-                        width={220}
-                        height={220}
-                        className="pointer-events-none absolute size-[86%] object-contain"
+                        width={240}
+                        height={240}
+                        className="pointer-events-none absolute size-[92%] object-contain"
                       />
                     </span>
                     {panel.label}
