@@ -13,25 +13,52 @@ import {
 } from "@workspace/ui/components/m3e/accordion";
 import { Badge } from "@workspace/ui/components/m3e/badge";
 import { Button } from "@workspace/ui/components/m3e/button";
-import { Card, CardContent, CardHeader } from "@workspace/ui/components/m3e/card";
+import { Card, CardHeader } from "@workspace/ui/components/m3e/card";
 import { Icon } from "@workspace/ui/components/m3e/icon";
+import { Shape, type ShapeName } from "@workspace/ui/components/m3e/shape";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/m3e/tabs";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@workspace/ui/components/m3e/tooltip";
 import { useTheme } from "next-themes";
 
 import { previewMode } from "@/lib/deployment-mode";
 
 import { TextLoop } from "@/components/motion-primitives/text-loop";
 
-import {
-  publicCapabilities,
-  publicFaqs,
-  publicSetupSteps,
-  serviceExample,
-} from "@/data/static/public-site";
+import { publicFaqs, publicPanels, publicSetupSteps } from "@/data/static/public-site";
 
 import { ProductBrand } from "./product-brand";
 import { ServiceExample } from "./service-example";
 
 const heroLoopWords = ["rest.", "kitchen.", "floor.", "bill.", "tables."] as const;
+
+const panelShapes: Record<string, ShapeName> = {
+  customer: "flower",
+  admin: "gem",
+  kitchen: "bun",
+  floor: "8-leaf-clover",
+  cashier: "soft-burst",
+};
+
+const panelShapeTone: Record<string, string> = {
+  customer: "bg-primary-container",
+  admin: "bg-secondary-container",
+  kitchen: "bg-tertiary-container",
+  floor: "bg-primary-fixed",
+  cashier: "bg-secondary-fixed",
+};
+
+const panelFeatureSpan = {
+  4: "lg:col-span-4",
+  5: "lg:col-span-5",
+  6: "lg:col-span-6",
+  7: "lg:col-span-7",
+  12: "lg:col-span-12",
+} as const;
 
 function subscribeReducedMotion(onChange: () => void) {
   const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -78,12 +105,21 @@ export function PublicHome() {
               >
                 Features
               </Link>
-              <Link
-                href="#pricing"
-                className="inline-flex min-h-10 items-center rounded-full px-3 text-label-large text-on-surface-variant underline-offset-4 focus-ring outline-none hover:text-primary"
-              >
-                Pricing
-              </Link>
+              <TooltipProvider delay={200}>
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <Link
+                        href="#pricing"
+                        className="inline-flex min-h-10 items-center rounded-full px-3 text-label-large text-on-surface-variant underline-offset-4 focus-ring outline-none hover:text-primary"
+                      />
+                    }
+                  >
+                    Pricing
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom">One month free trial</TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
               <Link
                 href="#questions"
                 className="inline-flex min-h-10 items-center rounded-full px-3 text-label-large text-on-surface-variant underline-offset-4 focus-ring outline-none hover:text-primary"
@@ -188,91 +224,94 @@ export function PublicHome() {
         <section
           id="features"
           aria-labelledby="features-title"
-          className="mx-auto max-w-7xl scroll-mt-8 px-5 py-12 sm:px-8 lg:px-12 lg:py-20"
+          className="scroll-mt-8 bg-surface-container-low"
         >
-          <div className="mx-auto mb-9 max-w-2xl text-center">
-            <h2 id="features-title" className="text-headline-large-emphasized text-balance">
-              Everything behind a good service.
+          <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8 lg:py-20">
+          <div className="mx-auto max-w-2xl text-center">
+            <Badge variant="secondary" className="gap-1.5 pr-3 pl-2">
+              <Icon name="grid_view" size={16} aria-hidden="true" />
+              Features
+            </Badge>
+            <h2 id="features-title" className="mt-4 text-headline-large-emphasized text-balance">
+              A screen for every part of service.
             </h2>
             <p className="mt-4 text-body-large text-on-surface-variant">
-              From your first menu upload to a closer look at the day’s orders. The details have a
-              place, too.
+              Guests order from the customer screen. Admin, kitchen, floor staff and cashier each
+              work from their own panel. Open one to see what’s on it.
             </p>
           </div>
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-12">
-            {publicCapabilities.map((capability, index) => (
-              <Card
-                key={capability.id}
-                variant={index === 0 || index === 3 ? "filled" : "outlined"}
-                size="lg"
-                className={
-                  index === 0 || index === 3
-                    ? "lg:col-span-7"
-                    : index === 1 || index === 2
-                      ? "lg:col-span-5"
-                      : "lg:col-span-6"
-                }
+          <Tabs
+            defaultValue={publicPanels[0].id}
+            className="mt-8"
+            onValueChange={() => haptics.feedback("selection")}
+          >
+            <div className="-mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0">
+              <TabsList
+                aria-label="Product screens"
+                variant="primary"
+                className="h-auto w-max min-w-full justify-center gap-2 border-0 bg-transparent p-0 group-data-horizontal/tabs:h-auto group-data-horizontal/tabs:border-b-0 **:data-[slot=tabs-indicator]:hidden sm:w-full sm:gap-6"
               >
-                <CardHeader>
-                  <h3 className="text-title-large text-balance">{capability.title}</h3>
-                  <p className="mt-2 text-body-medium text-on-surface-variant">
-                    {capability.description}
-                  </p>
-                </CardHeader>
-                <CardContent>
-                  {capability.id === "menu" && (
-                    <div className="mb-5 grid max-w-sm grid-cols-3 gap-2">
-                      {serviceExample.menuPhotos.map((photo) => (
-                        <div
-                          key={photo.src}
-                          className="relative aspect-square overflow-hidden rounded-md bg-surface"
-                        >
-                          <Image
-                            src={photo.src}
-                            alt={photo.name}
-                            fill
-                            sizes="(max-width: 767px) 25vw, 120px"
-                            className="object-contain"
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                  {capability.id === "billing" && (
-                    <div className="mb-5 flex items-end justify-between gap-3 border-b border-outline-variant pb-4">
-                      <span className="text-body-medium">
-                        {serviceExample.table} · Item subtotal
-                      </span>
-                      <span className="text-headline-small tabular-nums">
-                        ₹{serviceExample.subtotal}
-                      </span>
-                    </div>
-                  )}
-                  <ul className="space-y-3 text-body-medium">
-                    {capability.features.map((feature) => (
-                      <li key={feature} className="flex gap-2">
-                        <Icon
-                          name="check"
-                          size={18}
-                          className="shrink-0 text-primary"
-                          aria-hidden="true"
-                        />
-                        <span>{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </CardContent>
-              </Card>
+                {publicPanels.map((panel) => (
+                  <TabsTrigger
+                    key={panel.id}
+                    value={panel.id}
+                    className="group/feature-tab size-auto flex-none flex-col gap-3 overflow-visible bg-transparent p-1 text-label-large text-on-surface group-data-horizontal/tabs:my-0 group-data-horizontal/tabs:h-auto group-data-horizontal/tabs:flex-none data-active:bg-transparent"
+                  >
+                    <span className="relative grid size-28 place-items-center sm:size-36">
+                      <Shape
+                        name={panelShapes[panel.id] ?? "flower"}
+                        className={`size-full ${panelShapeTone[panel.id] ?? "bg-primary-container"} group-data-active/feature-tab:bg-primary`}
+                      />
+                      <Image
+                        src={panel.image}
+                        alt=""
+                        width={220}
+                        height={220}
+                        className="pointer-events-none absolute size-[86%] object-contain"
+                      />
+                    </span>
+                    {panel.label}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </div>
+            {publicPanels.map((panel) => (
+              <TabsContent key={panel.id} value={panel.id}>
+                <p className="mt-6 max-w-2xl text-body-large text-on-surface-variant">
+                  {panel.summary}
+                </p>
+                <ul className="mt-6 grid gap-4 lg:grid-cols-12">
+                  {panel.features.map((feature) => (
+                    <li key={feature.title} className={panelFeatureSpan[feature.span]}>
+                      <Card
+                        variant={feature.span === 7 ? "filled" : "outlined"}
+                        size={feature.span === 7 ? "lg" : "default"}
+                        className="h-full"
+                      >
+                        <CardHeader>
+                          <h3
+                            className={
+                              feature.span === 7 ? "text-headline-small" : "text-title-medium"
+                            }
+                          >
+                            {feature.title}
+                          </h3>
+                          <p className="text-body-medium text-on-surface-variant">
+                            {feature.description}
+                          </p>
+                        </CardHeader>
+                      </Card>
+                    </li>
+                  ))}
+                </ul>
+              </TabsContent>
             ))}
+          </Tabs>
           </div>
         </section>
 
-        <section
-          id="setup"
-          aria-labelledby="setup-title"
-          className="mx-auto max-w-6xl scroll-mt-8 px-5 pb-12 sm:px-8 lg:pb-20"
-        >
-          <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+        <section id="setup" aria-labelledby="setup-title" className="scroll-mt-8 bg-surface">
+          <div className="mx-auto grid max-w-6xl gap-8 px-5 py-12 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16 lg:py-20">
             <div>
               <h2 id="setup-title" className="text-headline-large-emphasized text-balance">
                 Start with what’s on your menu.
@@ -334,10 +373,8 @@ export function PublicHome() {
           </div>
         </section>
 
-        <section
-          aria-labelledby="start-title"
-          className="mx-auto max-w-5xl px-5 py-14 text-center sm:px-8 lg:py-20"
-        >
+        <section aria-labelledby="start-title" className="bg-surface">
+          <div className="mx-auto max-w-5xl px-5 py-14 text-center sm:px-8 lg:py-20">
           <h2
             id="start-title"
             className="text-display-small-emphasized text-balance sm:text-display-medium-emphasized"
@@ -360,6 +397,7 @@ export function PublicHome() {
             >
               Set up your business
             </Button>
+          </div>
           </div>
         </section>
       </main>

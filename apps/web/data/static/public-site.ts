@@ -4,68 +4,187 @@ export const publicProduct = {
     "QR menus, orders, kitchen, table service and billing. One workspace for your food business.",
 } as const;
 
-export const publicCapabilities = [
+/** Product screens. Guests use Customer. Owner and manager both use Admin. */
+export const publicPanels = [
   {
-    id: "menu",
-    title: "A menu that feels like yours.",
-    description: "Your food, clearly presented. Easy to browse and easy to keep up to date.",
+    id: "customer",
+    label: "Customer",
+    image: "/images/landing/features/customer.png",
+    summary:
+      "The guest screen. They scan the table QR and order in the browser, with no app and no account.",
     features: [
-      "Photos, categories & dietary labels",
-      "Prices, variants & paid add-ons",
-      "CSV import & sold-out controls",
+      {
+        title: "Menu",
+        description: "Photos, prices, categories and dietary labels, opened from the table QR.",
+        span: 7,
+      },
+      {
+        title: "Dish choices",
+        description: "Options, paid add-ons, a note and the item total before it’s added.",
+        span: 5,
+      },
+      {
+        title: "Cart",
+        description: "Quantities, choices and the total, then send the order.",
+        span: 6,
+      },
+      {
+        title: "Orders",
+        description: "The orders sent from that table, kept together for the visit.",
+        span: 6,
+      },
+      {
+        title: "Service request",
+        description: "A request to the floor, kept separate from the food order.",
+        span: 6,
+      },
+      {
+        title: "Bill",
+        description: "Accepted orders as one table bill, then payment with the methods you enable.",
+        span: 6,
+      },
     ],
   },
   {
-    id: "tables",
-    title: "Every table, connected.",
-    description: "Give each visit its own place in the flow.",
+    id: "admin",
+    label: "Admin",
+    image: "/images/landing/features/admin.png",
+    summary: "Owners and managers set up the menu, the floor and the team from this panel.",
     features: [
-      "Table numbers, capacities & printable QR codes",
-      "Guest service requests & bill requests",
-      "Visit notes, ordering pauses & bill-settlement locks",
-      "Order tracking, connection recovery & saved carts",
+      {
+        title: "Menu",
+        description: "Dishes, photos, categories, prices, variants and sold-out controls.",
+        span: 7,
+      },
+      {
+        title: "Tables & QR",
+        description: "Table numbers, capacities and a QR code for each table.",
+        span: 5,
+      },
+      {
+        title: "Staff & access",
+        description: "Accounts, invitations and which panel each person can open.",
+        span: 4,
+      },
+      {
+        title: "Orders",
+        description: "Find an order and the table visit it belongs to.",
+        span: 4,
+      },
+      {
+        title: "Payments",
+        description: "Recorded payments and the day’s totals.",
+        span: 4,
+      },
+      {
+        title: "Restaurant setup",
+        description: "Business profile, ordering rules and the go-live checklist.",
+        span: 6,
+      },
+      {
+        title: "Settings",
+        description: "Payment preferences, notifications and devices.",
+        span: 6,
+      },
     ],
   },
   {
-    id: "team",
-    title: "The right tools for each role.",
-    description:
-      "Owner, manager, kitchen, floor staff and cashier each have a clear responsibility.",
+    id: "kitchen",
+    label: "Kitchen",
+    image: "/images/landing/features/kitchen.png",
+    summary: "Cooks work from tickets and keep the menu available during service.",
     features: [
-      "Individual staff accounts, invitations & access controls",
-      "Kitchen acceptance, preparation & serving handoffs",
-      "Staff-assisted orders & searchable floor history",
+      {
+        title: "Order queue",
+        description: "Tickets as they come in, in the order the kitchen should cook them.",
+        span: 7,
+      },
+      {
+        title: "Ticket actions",
+        description: "Accept a ticket, mark it preparing, ready, or rejected.",
+        span: 5,
+      },
+      {
+        title: "Order detail",
+        description: "Quantities, guest notes and the next step on that ticket.",
+        span: 6,
+      },
+      {
+        title: "Menu availability",
+        description: "Mark a dish sold out while service is still running.",
+        span: 6,
+      },
     ],
   },
   {
-    id: "billing",
-    title: "A clear bill. A proper handoff.",
-    description: "Keep ordering, payment and visit closure connected.",
+    id: "floor",
+    label: "Floor staff",
+    image: "/images/landing/features/floor.png",
+    summary: "Floor staff keep tables moving, from a ready dish to a guest request.",
     features: [
-      "Pay after the meal & counter payment workflows",
-      "Cash, counter UPI & other enabled payment methods",
-      "Taxes, charges, rounding & refund-status context",
-      "Counter tokens, receipts & payment-status recovery",
+      {
+        title: "Tables and visits",
+        description: "Active visits, table status and notes for the floor.",
+        span: 7,
+      },
+      {
+        title: "Ready to serve",
+        description: "Pick up a ready dish and mark it served at the right table.",
+        span: 5,
+      },
+      {
+        title: "Service requests",
+        description: "Guest requests, from the moment they come in until they are done.",
+        span: 4,
+      },
+      {
+        title: "Manual order",
+        description: "Place an order for guests seated at an active table.",
+        span: 4,
+      },
+      {
+        title: "Bill handoff",
+        description: "Send the table’s bill to the cashier when the meal is finished.",
+        span: 4,
+      },
+      {
+        title: "History",
+        description: "Look up past orders and how they were served.",
+        span: 12,
+      },
     ],
   },
   {
-    id: "oversight",
-    title: "Know how the day is going.",
-    description: "Find the details behind service, without losing the bigger picture.",
+    id: "cashier",
+    label: "Cashier",
+    image: "/images/landing/features/cashier.png",
+    summary: "The counter settles each bill and closes the visit.",
     features: [
-      "Order & payment records",
-      "Reports, search, filters & CSV exports",
-      "New-activity markers & notification preferences",
-    ],
-  },
-  {
-    id: "setup",
-    title: "Your business. Your settings.",
-    description: "Start small and build your workspace at your own pace.",
-    features: [
-      "Business branding, outlet, country & currency",
-      "Saved setup progress & readiness checklists",
-      "Checkout preferences, themes & optional haptics",
+      {
+        title: "Bill requests",
+        description: "Bills the floor or a guest has asked to settle.",
+        span: 7,
+      },
+      {
+        title: "Take payment",
+        description: "Confirm a payment with the methods you enable, then close the visit.",
+        span: 5,
+      },
+      {
+        title: "Counter tokens",
+        description: "Check pay-at-counter orders before they reach the kitchen.",
+        span: 4,
+      },
+      {
+        title: "Unpaid visits",
+        description: "Open balances that still need a payment.",
+        span: 4,
+      },
+      {
+        title: "Payment history",
+        description: "Receipts and settlements from this counter.",
+        span: 4,
+      },
     ],
   },
 ] as const;
@@ -160,20 +279,3 @@ export const publicFlowSteps = [
       "Cashier takes payment with the methods you enable, confirms it, then closes the visit. The table is ready for the next guests without leftover open orders.",
   },
 ] as const;
-
-export const serviceExample = {
-  restaurant: "Spice Garden",
-  table: "Table 7",
-  visit: "Dining room · 2 guests",
-  items: [
-    { name: "Paneer tikka", quantity: 2, price: 220 },
-    { name: "Fresh lime soda", quantity: 1, price: 80 },
-  ],
-  subtotal: 520,
-  menuPhoto: "/images/menu/paneer-tikka.png",
-  menuPhotos: [
-    { src: "/images/menu/paneer-tikka.png", name: "Paneer tikka" },
-    { src: "/images/menu/butter-chicken.png", name: "Butter chicken" },
-    { src: "/images/menu/fresh-lime-soda.png", name: "Fresh lime soda" },
-  ],
-} as const;
