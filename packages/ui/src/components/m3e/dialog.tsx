@@ -51,7 +51,10 @@ function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) 
   return (
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
-      className={cn("fixed inset-0 isolate z-50 bg-scrim/32 motion-scrim", className)}
+      className={cn(
+        "fixed inset-0 isolate z-50 bg-surface/40 motion-scrim backdrop-blur-sm",
+        className,
+      )}
       {...props}
     />
   );
@@ -80,7 +83,7 @@ function DialogContent({
           "group/dialog fixed z-50 flex motion-dialog flex-col overflow-y-auto text-body-medium text-on-surface-variant outline-none",
           fullscreen
             ? "inset-0 bg-surface-container-high"
-            : "top-1/2 left-1/2 max-h-[calc(100%-3rem)] w-full max-w-[min(calc(100%-3rem),560px,28rem)] min-w-70 -translate-1/2 gap-4 rounded-2xl bg-surface-container-high p-6 shadow-elevation-3",
+            : "top-1/2 left-1/2 max-h-[calc(100%-3rem)] w-full max-w-[min(calc(100%-3rem),560px,28rem)] min-w-70 -translate-1/2 gap-4 rounded-2xl bg-surface-container-high p-(--dialog-padding) shadow-elevation-3 [--dialog-padding:--spacing(6)]",
           className,
         )}
         {...props}
@@ -89,7 +92,13 @@ function DialogContent({
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
-            render={<Button variant="ghost" className="absolute top-3 right-3" size="icon" />}
+            render={
+              <Button
+                variant="ghost"
+                className="absolute top-(--dialog-padding) right-(--dialog-padding)"
+                size="icon"
+              />
+            }
           >
             <CloseIcon />
             <span className="sr-only">Close</span>

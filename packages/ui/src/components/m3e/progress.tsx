@@ -146,7 +146,7 @@ function ProgressTrack({
               className="relative h-full shrink-0 overflow-hidden rounded-full transition-[width] motion-effects-default"
               style={{ width: `${fraction * 100}%` }}
             >
-              {wavy && fraction < 1 ? (
+              {wavy ? (
                 <svg
                   width={fraction * width + WAVELENGTH * 3}
                   height={height}

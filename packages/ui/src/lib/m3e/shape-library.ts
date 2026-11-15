@@ -292,7 +292,7 @@ function buildClipPaths(): Record<ShapeName, string> {
   for (let i = 1; i < sets.length; i++) {
     let set = itemAt(sets, i);
     const sign = Math.sign(signedArea(set));
-    if (sign !== 0 && sign !== refSign) set = set.toReversed();
+    if (sign !== 0 && sign !== refSign) set = [...set].reverse();
     sets[i] = bestShift(ref, set);
   }
   // one set per name in SHAPE_NAMES; fromEntries can't prove that totality

@@ -11,6 +11,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@workspace/ui/components/m3e/accordion";
+import { Badge } from "@workspace/ui/components/m3e/badge";
 import { Button } from "@workspace/ui/components/m3e/button";
 import { Card, CardContent, CardHeader } from "@workspace/ui/components/m3e/card";
 import { Icon } from "@workspace/ui/components/m3e/icon";
@@ -23,7 +24,6 @@ import { TextLoop } from "@/components/motion-primitives/text-loop";
 import {
   publicCapabilities,
   publicFaqs,
-  publicServiceSteps,
   publicSetupSteps,
   serviceExample,
 } from "@/data/static/public-site";
@@ -73,12 +73,6 @@ export function PublicHome() {
           >
             <div className="flex flex-wrap items-center justify-center md:justify-end">
               <Link
-                href="#the-story"
-                className="inline-flex min-h-10 items-center rounded-full px-3 text-label-large text-on-surface-variant underline-offset-4 focus-ring outline-none hover:text-primary"
-              >
-                How it works
-              </Link>
-              <Link
                 href="#features"
                 className="inline-flex min-h-10 items-center rounded-full px-3 text-label-large text-on-surface-variant underline-offset-4 focus-ring outline-none hover:text-primary"
               >
@@ -114,6 +108,12 @@ export function PublicHome() {
           className="flex min-h-0 flex-1 flex-col items-center justify-center gap-8 px-0 py-4 sm:gap-10 sm:py-6"
         >
           <div className="w-full max-w-3xl px-5 text-center sm:px-8">
+            <div className="mb-4 flex justify-center">
+              <Badge variant="secondary" className="gap-1.5 pr-3 pl-2">
+                <Icon name="qr_code_2" size={16} aria-hidden="true" />
+                QR ordering for food businesses
+              </Badge>
+            </div>
             <h1
               id="hero-title"
               className="text-display-small-emphasized text-balance sm:text-display-large-emphasized"
@@ -148,7 +148,7 @@ export function PublicHome() {
               </span>
             </h1>
             <p className="mx-auto mt-5 max-w-xl text-body-large text-on-surface-variant">
-              From QR menus to kitchen orders and the final bill. One workspace for your café,
+              QR table ordering, kitchen tickets, and billing — one workspace for your café,
               restaurant or food stall.
             </p>
             <div className="mx-auto mt-7 grid w-full max-w-md grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5">
@@ -175,7 +175,7 @@ export function PublicHome() {
                   aria-hidden="true"
                   className="transition-transform motion-spatial-fast motion-safe:group-hover/button:scale-110 motion-safe:group-focus-visible/button:scale-110 motion-safe:group-active/button:scale-95"
                 />
-                See setup
+                Watch setup
               </Button>
             </div>
           </div>
@@ -185,68 +185,6 @@ export function PublicHome() {
       </div>
 
       <main id="main-content" tabIndex={-1}>
-        <section
-          id="the-story"
-          aria-labelledby="story-title"
-          className="scroll-mt-8 bg-surface-container-low"
-        >
-          <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 lg:px-12 lg:py-16">
-            <div className="mx-auto max-w-2xl text-center">
-              <h2 id="story-title" className="text-headline-large-emphasized text-balance">
-                A smoother day, from the first order.
-              </h2>
-              <p className="mt-4 text-body-large text-on-surface-variant">
-                Less chasing between the table, kitchen and counter. A clear next step for everyone.
-              </p>
-            </div>
-            <ol className="mt-9 grid gap-9 md:grid-cols-3 md:gap-10">
-              {publicServiceSteps.map((step, index) => (
-                <li
-                  key={step.title}
-                  className="grid grid-cols-[5rem_minmax(0,1fr)] items-start gap-x-4 md:block"
-                >
-                  <div className="relative aspect-square w-full md:mx-auto md:mb-5 md:max-w-52">
-                    <Image
-                      src={step.image}
-                      alt=""
-                      fill
-                      sizes="(max-width: 767px) 80px, 208px"
-                      className="object-contain"
-                    />
-                  </div>
-                  <div>
-                    <div className="flex items-start gap-3">
-                      <span
-                        className="grid size-7 shrink-0 place-items-center rounded-full bg-secondary-container text-label-large text-on-secondary-container"
-                        aria-hidden="true"
-                      >
-                        {index + 1}
-                      </span>
-                      <h3 className="text-title-large text-balance">{step.title}</h3>
-                    </div>
-                    <p className="mt-3 text-body-large text-on-surface-variant">
-                      {step.description}
-                    </p>
-                    <ul className="mt-4 space-y-2 text-body-medium text-on-surface-variant">
-                      {step.details.map((detail) => (
-                        <li key={detail} className="flex gap-2">
-                          <Icon
-                            name="check"
-                            size={18}
-                            className="shrink-0 text-primary"
-                            aria-hidden="true"
-                          />
-                          <span>{detail}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
         <section
           id="features"
           aria-labelledby="features-title"
