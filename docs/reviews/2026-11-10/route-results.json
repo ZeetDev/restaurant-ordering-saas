@@ -1,0 +1,2026 @@
+[
+  {
+    "route": "/",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/",
+    "ms": 83,
+    "h1": ["Restaurant workspace"],
+    "error": false
+  },
+  {
+    "route": "/admin",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin",
+    "ms": 8,
+    "h1": ["Admin dashboard"],
+    "error": false
+  },
+  {
+    "route": "/admin/menu",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/menu",
+    "ms": 97,
+    "h1": ["Menu management"],
+    "error": false
+  },
+  {
+    "route": "/admin/menu/achari-paneer-tikka",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/menu/achari-paneer-tikka",
+    "ms": 45,
+    "h1": ["Edit menu item"],
+    "error": false
+  },
+  {
+    "route": "/admin/menu/butter-chicken",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/menu/butter-chicken",
+    "ms": 119,
+    "h1": ["Edit menu item"],
+    "error": false
+  },
+  {
+    "route": "/admin/menu/butter-chicken-sharing-bowl",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/menu/butter-chicken-sharing-bowl",
+    "ms": 38,
+    "h1": ["Edit menu item"],
+    "error": false
+  },
+  {
+    "route": "/admin/menu/categories",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/menu/categories",
+    "ms": 95,
+    "h1": ["Category setup"],
+    "error": false
+  },
+  {
+    "route": "/admin/menu/chicken-tikka-masala",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/menu/chicken-tikka-masala",
+    "ms": 38,
+    "h1": ["Edit menu item"],
+    "error": false
+  },
+  {
+    "route": "/admin/menu/dal-makhani",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/menu/dal-makhani",
+    "ms": 46,
+    "h1": ["Edit menu item"],
+    "error": false
+  },
+  {
+    "route": "/admin/menu/dal-makhani-sharing-bowl",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/menu/dal-makhani-sharing-bowl",
+    "ms": 38,
+    "h1": ["Edit menu item"],
+    "error": false
+  },
+  {
+    "route": "/admin/menu/dhaba-style-dal",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/menu/dhaba-style-dal",
+    "ms": 38,
+    "h1": ["Edit menu item"],
+    "error": false
+  },
+  {
+    "route": "/admin/menu/fresh-lime-soda",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/menu/fresh-lime-soda",
+    "ms": 31,
+    "h1": ["Edit menu item"],
+    "error": false
+  },
+  {
+    "route": "/admin/menu/gulab-jamun",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/menu/gulab-jamun",
+    "ms": 49,
+    "h1": ["Edit menu item"],
+    "error": false
+  },
+  {
+    "route": "/admin/menu/gulab-jamun-sharing-bowl",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/menu/gulab-jamun-sharing-bowl",
+    "ms": 31,
+    "h1": ["Edit menu item"],
+    "error": false
+  },
+  {
+    "route": "/admin/menu/hyderabadi-vegetable-biryani",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/menu/hyderabadi-vegetable-biryani",
+    "ms": 35,
+    "h1": ["Edit menu item"],
+    "error": false
+  },
+  {
+    "route": "/admin/menu/import",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/menu/import",
+    "ms": 90,
+    "h1": ["Menu import / upload"],
+    "error": false
+  },
+  {
+    "route": "/admin/menu/jaljeera-soda",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/menu/jaljeera-soda",
+    "ms": 31,
+    "h1": ["Edit menu item"],
+    "error": false
+  },
+  {
+    "route": "/admin/menu/masala-nimbu-soda",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/menu/masala-nimbu-soda",
+    "ms": 46,
+    "h1": ["Edit menu item"],
+    "error": false
+  },
+  {
+    "route": "/admin/menu/new",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/menu/new",
+    "ms": 68,
+    "h1": ["Create menu item"],
+    "error": false
+  },
+  {
+    "route": "/admin/menu/options",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/menu/options",
+    "ms": 77,
+    "h1": ["Options &amp; add-ons"],
+    "error": false
+  },
+  {
+    "route": "/admin/menu/paneer-tikka",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/menu/paneer-tikka",
+    "ms": 119,
+    "h1": ["Edit menu item"],
+    "error": false
+  },
+  {
+    "route": "/admin/menu/paneer-tikka-sharing-platter",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/menu/paneer-tikka-sharing-platter",
+    "ms": 48,
+    "h1": ["Edit menu item"],
+    "error": false
+  },
+  {
+    "route": "/admin/menu/rose-gulab-jamun",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/menu/rose-gulab-jamun",
+    "ms": 32,
+    "h1": ["Edit menu item"],
+    "error": false
+  },
+  {
+    "route": "/admin/menu/vegetable-biryani",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/menu/vegetable-biryani",
+    "ms": 46,
+    "h1": ["Edit menu item"],
+    "error": false
+  },
+  {
+    "route": "/admin/menu/vegetable-biryani-sharing-pot",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/menu/vegetable-biryani-sharing-pot",
+    "ms": 35,
+    "h1": ["Edit menu item"],
+    "error": false
+  },
+  {
+    "route": "/admin/orders",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/orders",
+    "ms": 66,
+    "h1": ["Orders &amp; history"],
+    "error": false
+  },
+  {
+    "route": "/admin/payments",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/payments",
+    "ms": 30,
+    "h1": ["Payments &amp; daily totals"],
+    "error": false
+  },
+  {
+    "route": "/admin/reports",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/payments",
+    "ms": 69,
+    "h1": ["Payments &amp; daily totals"],
+    "error": false
+  },
+  {
+    "route": "/admin/settings",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/settings",
+    "ms": 38,
+    "h1": ["Settings overview"],
+    "error": false
+  },
+  {
+    "route": "/admin/settings/notifications",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/settings/notifications",
+    "ms": 40,
+    "h1": ["Notifications &amp; devices"],
+    "error": false
+  },
+  {
+    "route": "/admin/settings/payments",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/settings/payments",
+    "ms": 41,
+    "h1": ["Payment &amp; bill settings"],
+    "error": false
+  },
+  {
+    "route": "/admin/setup",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/setup",
+    "ms": 64,
+    "h1": ["Restaurant setup"],
+    "error": false
+  },
+  {
+    "route": "/admin/setup/checklist",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/setup/checklist",
+    "ms": 41,
+    "h1": ["Go-live checklist"],
+    "error": false
+  },
+  {
+    "route": "/admin/setup/ordering",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/setup/ordering",
+    "ms": 39,
+    "h1": ["Ordering &amp; visit rules"],
+    "error": false
+  },
+  {
+    "route": "/admin/setup/profile",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/setup/profile",
+    "ms": 64,
+    "h1": ["Restaurant profile"],
+    "error": false
+  },
+  {
+    "route": "/admin/staff",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/staff",
+    "ms": 78,
+    "h1": ["Staff &amp; access"],
+    "error": false
+  },
+  {
+    "route": "/admin/staff/aarav-owner",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/staff/aarav-owner",
+    "ms": 33,
+    "h1": ["Edit staff member"],
+    "error": false
+  },
+  {
+    "route": "/admin/staff/amit-manager",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/staff/amit-manager",
+    "ms": 33,
+    "h1": ["Edit staff member"],
+    "error": false
+  },
+  {
+    "route": "/admin/staff/dev-floor",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/staff/dev-floor",
+    "ms": 44,
+    "h1": ["Edit staff member"],
+    "error": false
+  },
+  {
+    "route": "/admin/staff/kiran-kitchen",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/staff/kiran-kitchen",
+    "ms": 33,
+    "h1": ["Edit staff member"],
+    "error": false
+  },
+  {
+    "route": "/admin/staff/new",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/staff/new",
+    "ms": 77,
+    "h1": ["Add staff member"],
+    "error": false
+  },
+  {
+    "route": "/admin/staff/nikhil-cashier",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/staff/nikhil-cashier",
+    "ms": 20,
+    "h1": ["Edit staff member"],
+    "error": false
+  },
+  {
+    "route": "/admin/staff/riya-floor",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/staff/riya-floor",
+    "ms": 34,
+    "h1": ["Edit staff member"],
+    "error": false
+  },
+  {
+    "route": "/admin/tables",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/tables",
+    "ms": 170,
+    "h1": ["Tables &amp; QR"],
+    "error": false
+  },
+  {
+    "route": "/admin/tables/1",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/tables/1",
+    "ms": 44,
+    "h1": ["Table setup &amp; QR print"],
+    "error": false
+  },
+  {
+    "route": "/admin/tables/10",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/tables/10",
+    "ms": 37,
+    "h1": ["Table setup &amp; QR print"],
+    "error": false
+  },
+  {
+    "route": "/admin/tables/11",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/tables/11",
+    "ms": 38,
+    "h1": ["Table setup &amp; QR print"],
+    "error": false
+  },
+  {
+    "route": "/admin/tables/12",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/tables/12",
+    "ms": 37,
+    "h1": ["Table setup &amp; QR print"],
+    "error": false
+  },
+  {
+    "route": "/admin/tables/13",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/tables/13",
+    "ms": 38,
+    "h1": ["Table setup &amp; QR print"],
+    "error": false
+  },
+  {
+    "route": "/admin/tables/14",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/tables/14",
+    "ms": 99,
+    "h1": ["Table setup &amp; QR print"],
+    "error": false
+  },
+  {
+    "route": "/admin/tables/2",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/tables/2",
+    "ms": 43,
+    "h1": ["Table setup &amp; QR print"],
+    "error": false
+  },
+  {
+    "route": "/admin/tables/3",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/tables/3",
+    "ms": 44,
+    "h1": ["Table setup &amp; QR print"],
+    "error": false
+  },
+  {
+    "route": "/admin/tables/4",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/tables/4",
+    "ms": 33,
+    "h1": ["Table setup &amp; QR print"],
+    "error": false
+  },
+  {
+    "route": "/admin/tables/5",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/tables/5",
+    "ms": 33,
+    "h1": ["Table setup &amp; QR print"],
+    "error": false
+  },
+  {
+    "route": "/admin/tables/6",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/tables/6",
+    "ms": 33,
+    "h1": ["Table setup &amp; QR print"],
+    "error": false
+  },
+  {
+    "route": "/admin/tables/7",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/tables/7",
+    "ms": 33,
+    "h1": ["Table setup &amp; QR print"],
+    "error": false
+  },
+  {
+    "route": "/admin/tables/8",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/tables/8",
+    "ms": 37,
+    "h1": ["Table setup &amp; QR print"],
+    "error": false
+  },
+  {
+    "route": "/admin/tables/9",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/tables/9",
+    "ms": 37,
+    "h1": ["Table setup &amp; QR print"],
+    "error": false
+  },
+  {
+    "route": "/admin/tables/new",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/tables/new",
+    "ms": 169,
+    "h1": ["Add table"],
+    "error": false
+  },
+  {
+    "route": "/admin/tables/print",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/tables/print",
+    "ms": 98,
+    "h1": ["Table QR print preview"],
+    "error": false
+  },
+  {
+    "route": "/admin/tables/print?tables=",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/admin/tables/print?tables=",
+    "ms": 7,
+    "h1": ["Table QR print preview"],
+    "error": false
+  },
+  {
+    "route": "/cashier",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/cashier",
+    "ms": 34,
+    "h1": ["Cashier Dashboard"],
+    "error": false
+  },
+  {
+    "route": "/cashier/bill-requests",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/cashier/bill-requests",
+    "ms": 99,
+    "h1": ["Bill Requests"],
+    "error": false
+  },
+  {
+    "route": "/cashier/bill-requests?bill=bill%3AV-00124",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/cashier/bill-requests?bill=bill%3AV-00124",
+    "ms": 20,
+    "h1": ["Bill Requests"],
+    "error": false
+  },
+  {
+    "route": "/cashier/bill-requests?bill=bill%3AV-00128",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/cashier/bill-requests?bill=bill%3AV-00128",
+    "ms": 19,
+    "h1": ["Bill Requests"],
+    "error": false
+  },
+  {
+    "route": "/cashier/counter-tokens",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/cashier/counter-tokens",
+    "ms": 119,
+    "h1": ["Counter Tokens"],
+    "error": false
+  },
+  {
+    "route": "/cashier/counter-tokens?token=A104",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/cashier/counter-tokens?token=A104",
+    "ms": 17,
+    "h1": ["Counter Tokens"],
+    "error": false
+  },
+  {
+    "route": "/cashier/counter-tokens?token=A106",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/cashier/counter-tokens?token=A106",
+    "ms": 14,
+    "h1": ["Counter Tokens"],
+    "error": false
+  },
+  {
+    "route": "/cashier/counter-tokens?token=A107",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/cashier/counter-tokens?token=A107",
+    "ms": 13,
+    "h1": ["Counter Tokens"],
+    "error": false
+  },
+  {
+    "route": "/cashier/counter-tokens?token=A108",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/cashier/counter-tokens?token=A108",
+    "ms": 15,
+    "h1": ["Counter Tokens"],
+    "error": false
+  },
+  {
+    "route": "/cashier/counter-tokens?token=A109",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/cashier/counter-tokens?token=A109",
+    "ms": 15,
+    "h1": ["Counter Tokens"],
+    "error": false
+  },
+  {
+    "route": "/cashier/payment-history",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/cashier/payment-history",
+    "ms": 72,
+    "h1": ["Payment History"],
+    "error": false
+  },
+  {
+    "route": "/cashier/payment-history?receipt=RC-3016",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/cashier/payment-history?receipt=RC-3016",
+    "ms": 10,
+    "h1": ["Payment History"],
+    "error": false
+  },
+  {
+    "route": "/cashier/payment-history?receipt=RC-3017",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/cashier/payment-history?receipt=RC-3017",
+    "ms": 9,
+    "h1": ["Payment History"],
+    "error": false
+  },
+  {
+    "route": "/cashier/payment-history?receipt=RC-3018",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/cashier/payment-history?receipt=RC-3018",
+    "ms": 10,
+    "h1": ["Payment History"],
+    "error": false
+  },
+  {
+    "route": "/cashier/payment-history?receipt=RC-3019",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/cashier/payment-history?receipt=RC-3019",
+    "ms": 13,
+    "h1": ["Payment History"],
+    "error": false
+  },
+  {
+    "route": "/cashier/payment-history?receipt=RC-3020",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/cashier/payment-history?receipt=RC-3020",
+    "ms": 9,
+    "h1": ["Payment History"],
+    "error": false
+  },
+  {
+    "route": "/cashier/payment-history?receipt=RC-3021",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/cashier/payment-history?receipt=RC-3021",
+    "ms": 12,
+    "h1": ["Payment History"],
+    "error": false
+  },
+  {
+    "route": "/cashier/settings",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/cashier/settings",
+    "ms": 125,
+    "h1": ["Cashier Settings"],
+    "error": false
+  },
+  {
+    "route": "/cashier/unpaid-visits",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/cashier/unpaid-visits",
+    "ms": 52,
+    "h1": ["Unpaid Visits"],
+    "error": false
+  },
+  {
+    "route": "/cashier/unpaid-visits?visit=bill%3AV-00121",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/cashier/unpaid-visits?visit=bill%3AV-00121",
+    "ms": 12,
+    "h1": ["Unpaid Visits"],
+    "error": false
+  },
+  {
+    "route": "/cashier/unpaid-visits?visit=bill%3AV-00122",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/cashier/unpaid-visits?visit=bill%3AV-00122",
+    "ms": 28,
+    "h1": ["Unpaid Visits"],
+    "error": false
+  },
+  {
+    "route": "/cashier/unpaid-visits?visit=bill%3AV-00123",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/cashier/unpaid-visits?visit=bill%3AV-00123",
+    "ms": 11,
+    "h1": ["Unpaid Visits"],
+    "error": false
+  },
+  {
+    "route": "/cashier/unpaid-visits?visit=bill%3AV-00124",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/cashier/unpaid-visits?visit=bill%3AV-00124",
+    "ms": 14,
+    "h1": ["Unpaid Visits"],
+    "error": false
+  },
+  {
+    "route": "/cashier/unpaid-visits?visit=bill%3AV-00125",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/cashier/unpaid-visits?visit=bill%3AV-00125",
+    "ms": 12,
+    "h1": ["Unpaid Visits"],
+    "error": false
+  },
+  {
+    "route": "/cashier/unpaid-visits?visit=bill%3AV-00127",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/cashier/unpaid-visits?visit=bill%3AV-00127",
+    "ms": 12,
+    "h1": ["Unpaid Visits"],
+    "error": false
+  },
+  {
+    "route": "/cashier/unpaid-visits?visit=bill%3AV-00128",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/cashier/unpaid-visits?visit=bill%3AV-00128",
+    "ms": 11,
+    "h1": ["Unpaid Visits"],
+    "error": false
+  },
+  {
+    "route": "/cashier/unpaid-visits?visit=bill%3AV-00130",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/cashier/unpaid-visits?visit=bill%3AV-00130",
+    "ms": 19,
+    "h1": ["Unpaid Visits"],
+    "error": false
+  },
+  {
+    "route": "/cashier/unpaid-visits?visit=bill%3AV-00132",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/cashier/unpaid-visits?visit=bill%3AV-00132",
+    "ms": 15,
+    "h1": ["Unpaid Visits"],
+    "error": false
+  },
+  {
+    "route": "/cashier/unpaid-visits?visit=bill%3AV-DEMO-11",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/cashier/unpaid-visits?visit=bill%3AV-DEMO-11",
+    "ms": 11,
+    "h1": ["Unpaid Visits"],
+    "error": false
+  },
+  {
+    "route": "/cashier/unpaid-visits?visit=bill%3AV-DEMO-13",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/cashier/unpaid-visits?visit=bill%3AV-DEMO-13",
+    "ms": 12,
+    "h1": ["Unpaid Visits"],
+    "error": false
+  },
+  {
+    "route": "/cashier/unpaid-visits?visit=bill%3AV-DEMO-14",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/cashier/unpaid-visits?visit=bill%3AV-DEMO-14",
+    "ms": 13,
+    "h1": ["Unpaid Visits"],
+    "error": false
+  },
+  {
+    "route": "/design-system",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/design-system",
+    "ms": 10,
+    "h1": ["Shared design system"],
+    "error": false
+  },
+  {
+    "route": "/design-system/accordion",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/design-system/accordion",
+    "ms": 109,
+    "h1": ["Accordion"],
+    "error": false
+  },
+  {
+    "route": "/design-system/badges",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/design-system/badges",
+    "ms": 53,
+    "h1": ["Badges"],
+    "error": false
+  },
+  {
+    "route": "/design-system/buttons",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/design-system/buttons",
+    "ms": 61,
+    "h1": ["Button system"],
+    "error": false
+  },
+  {
+    "route": "/design-system/checkout",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/design-system/checkout",
+    "ms": 49,
+    "h1": ["Customer checkout preview"],
+    "error": false
+  },
+  {
+    "route": "/design-system/colors",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/design-system/colors",
+    "ms": 56,
+    "h1": ["Color system"],
+    "error": false
+  },
+  {
+    "route": "/design-system/foundations",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/design-system/foundations",
+    "ms": 62,
+    "h1": ["Shared foundations"],
+    "error": false
+  },
+  {
+    "route": "/design-system/quantity-control",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/design-system/quantity-control",
+    "ms": 153,
+    "h1": ["Quantity control"],
+    "error": false
+  },
+  {
+    "route": "/design-system/tabs",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/design-system/tabs",
+    "ms": 153,
+    "h1": ["Tab system"],
+    "error": false
+  },
+  {
+    "route": "/design-system/typography",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/design-system/typography",
+    "ms": 148,
+    "h1": ["One type system for every service moment"],
+    "error": false
+  },
+  {
+    "route": "/floor-staff",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/floor-staff",
+    "ms": 46,
+    "h1": ["Floor Service"],
+    "error": false
+  },
+  {
+    "route": "/floor-staff/bill-handoff",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/floor-staff/bill-handoff",
+    "ms": 89,
+    "h1": ["Bill Handoff"],
+    "error": false
+  },
+  {
+    "route": "/floor-staff/design-states",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/floor-staff/design-states",
+    "ms": 57,
+    "h1": ["Design States"],
+    "error": false
+  },
+  {
+    "route": "/floor-staff/design-states?table=1",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/floor-staff/design-states?table=1",
+    "ms": 15,
+    "h1": ["Design States"],
+    "error": false
+  },
+  {
+    "route": "/floor-staff/design-states?table=10",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/floor-staff/design-states?table=10",
+    "ms": 17,
+    "h1": ["Design States"],
+    "error": false
+  },
+  {
+    "route": "/floor-staff/design-states?table=11",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/floor-staff/design-states?table=11",
+    "ms": 13,
+    "h1": ["Design States"],
+    "error": false
+  },
+  {
+    "route": "/floor-staff/design-states?table=12",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/floor-staff/design-states?table=12",
+    "ms": 11,
+    "h1": ["Design States"],
+    "error": false
+  },
+  {
+    "route": "/floor-staff/design-states?table=13",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/floor-staff/design-states?table=13",
+    "ms": 13,
+    "h1": ["Design States"],
+    "error": false
+  },
+  {
+    "route": "/floor-staff/design-states?table=14",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/floor-staff/design-states?table=14",
+    "ms": 15,
+    "h1": ["Design States"],
+    "error": false
+  },
+  {
+    "route": "/floor-staff/design-states?table=2",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/floor-staff/design-states?table=2",
+    "ms": 13,
+    "h1": ["Design States"],
+    "error": false
+  },
+  {
+    "route": "/floor-staff/design-states?table=3",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/floor-staff/design-states?table=3",
+    "ms": 11,
+    "h1": ["Design States"],
+    "error": false
+  },
+  {
+    "route": "/floor-staff/design-states?table=4",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/floor-staff/design-states?table=4",
+    "ms": 15,
+    "h1": ["Design States"],
+    "error": false
+  },
+  {
+    "route": "/floor-staff/design-states?table=5",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/floor-staff/design-states?table=5",
+    "ms": 13,
+    "h1": ["Design States"],
+    "error": false
+  },
+  {
+    "route": "/floor-staff/design-states?table=6",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/floor-staff/design-states?table=6",
+    "ms": 13,
+    "h1": ["Design States"],
+    "error": false
+  },
+  {
+    "route": "/floor-staff/design-states?table=7",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/floor-staff/design-states?table=7",
+    "ms": 13,
+    "h1": ["Design States"],
+    "error": false
+  },
+  {
+    "route": "/floor-staff/design-states?table=8",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/floor-staff/design-states?table=8",
+    "ms": 17,
+    "h1": ["Design States"],
+    "error": false
+  },
+  {
+    "route": "/floor-staff/design-states?table=9",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/floor-staff/design-states?table=9",
+    "ms": 12,
+    "h1": ["Design States"],
+    "error": false
+  },
+  {
+    "route": "/floor-staff/history",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/floor-staff/history",
+    "ms": 126,
+    "h1": ["History"],
+    "error": false
+  },
+  {
+    "route": "/floor-staff/manual-order",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/floor-staff/manual-order",
+    "ms": 133,
+    "h1": ["Manual Order"],
+    "error": false
+  },
+  {
+    "route": "/floor-staff/ready-to-serve",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/floor-staff/ready-to-serve",
+    "ms": 144,
+    "h1": ["Ready to Serve"],
+    "error": false
+  },
+  {
+    "route": "/floor-staff/service-requests",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/floor-staff/service-requests",
+    "ms": 133,
+    "h1": ["Service Requests"],
+    "error": false
+  },
+  {
+    "route": "/floor-staff/tables/1",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/floor-staff/tables/1",
+    "ms": 67,
+    "h1": ["Table Visit Detail"],
+    "error": false
+  },
+  {
+    "route": "/floor-staff/tables/10",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/floor-staff/tables/10",
+    "ms": 76,
+    "h1": ["Table Visit Detail"],
+    "error": false
+  },
+  {
+    "route": "/floor-staff/tables/11",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/floor-staff/tables/11",
+    "ms": 76,
+    "h1": ["Table Visit Detail"],
+    "error": false
+  },
+  {
+    "route": "/floor-staff/tables/12",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/floor-staff/tables/12",
+    "ms": 80,
+    "h1": ["Table Visit Detail"],
+    "error": false
+  },
+  {
+    "route": "/floor-staff/tables/13",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/floor-staff/tables/13",
+    "ms": 76,
+    "h1": ["Table Visit Detail"],
+    "error": false
+  },
+  {
+    "route": "/floor-staff/tables/14",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/floor-staff/tables/14",
+    "ms": 74,
+    "h1": ["Table Visit Detail"],
+    "error": false
+  },
+  {
+    "route": "/floor-staff/tables/2",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/floor-staff/tables/2",
+    "ms": 75,
+    "h1": ["Table Visit Detail"],
+    "error": false
+  },
+  {
+    "route": "/floor-staff/tables/3",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/floor-staff/tables/3",
+    "ms": 106,
+    "h1": ["Table Visit Detail"],
+    "error": false
+  },
+  {
+    "route": "/floor-staff/tables/4",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/floor-staff/tables/4",
+    "ms": 106,
+    "h1": ["Table Visit Detail"],
+    "error": false
+  },
+  {
+    "route": "/floor-staff/tables/5",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/floor-staff/tables/5",
+    "ms": 99,
+    "h1": ["Table Visit Detail"],
+    "error": false
+  },
+  {
+    "route": "/floor-staff/tables/6",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/floor-staff/tables/6",
+    "ms": 98,
+    "h1": ["Table Visit Detail"],
+    "error": false
+  },
+  {
+    "route": "/floor-staff/tables/7",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/floor-staff/tables/7",
+    "ms": 49,
+    "h1": ["Table Visit Detail"],
+    "error": false
+  },
+  {
+    "route": "/floor-staff/tables/8",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/floor-staff/tables/8",
+    "ms": 42,
+    "h1": ["Table Visit Detail"],
+    "error": false
+  },
+  {
+    "route": "/floor-staff/tables/9",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/floor-staff/tables/9",
+    "ms": 73,
+    "h1": ["Table Visit Detail"],
+    "error": false
+  },
+  {
+    "route": "/fonts/dm-sans-latin.woff2",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/fonts/dm-sans-latin.woff2",
+    "ms": 3,
+    "h1": [],
+    "error": false
+  },
+  {
+    "route": "/fonts/geist-mono-latin.woff2",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/fonts/geist-mono-latin.woff2",
+    "ms": 2,
+    "h1": [],
+    "error": false
+  },
+  {
+    "route": "/kitchen",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/kitchen",
+    "ms": 30,
+    "h1": ["Kitchen Queue"],
+    "error": false
+  },
+  {
+    "route": "/kitchen/availability",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/kitchen/availability",
+    "ms": 34,
+    "h1": ["Menu Availability"],
+    "error": false
+  },
+  {
+    "route": "/kitchen/connection-lost",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/kitchen/connection-lost",
+    "ms": 25,
+    "h1": ["Kitchen Queue"],
+    "error": false
+  },
+  {
+    "route": "/kitchen/design-states",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/kitchen/design-states",
+    "ms": 25,
+    "h1": ["Kitchen preview screens"],
+    "error": false
+  },
+  {
+    "route": "/kitchen/design-states/error",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/kitchen/design-states/error",
+    "ms": 26,
+    "h1": ["Kitchen preview screens"],
+    "error": false
+  },
+  {
+    "route": "/kitchen/design-states/loading",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/kitchen/design-states/loading",
+    "ms": 22,
+    "h1": ["Kitchen preview screens"],
+    "error": false
+  },
+  {
+    "route": "/kitchen/empty",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/kitchen/empty",
+    "ms": 75,
+    "h1": ["Kitchen Queue"],
+    "error": false
+  },
+  {
+    "route": "/kitchen/orders/R-166",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/kitchen/orders/R-166",
+    "ms": 52,
+    "h1": ["Kitchen Order Detail"],
+    "error": false
+  },
+  {
+    "route": "/kitchen/orders/R-170",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/kitchen/orders/R-170",
+    "ms": 24,
+    "h1": ["Kitchen Order Detail"],
+    "error": false
+  },
+  {
+    "route": "/kitchen/orders/R-174",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/kitchen/orders/R-174",
+    "ms": 53,
+    "h1": ["Kitchen Order Detail"],
+    "error": false
+  },
+  {
+    "route": "/kitchen/orders/R-176",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/kitchen/orders/R-176",
+    "ms": 52,
+    "h1": ["Kitchen Order Detail"],
+    "error": false
+  },
+  {
+    "route": "/kitchen/orders/R-179",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/kitchen/orders/R-179",
+    "ms": 75,
+    "h1": ["Kitchen Order Detail"],
+    "error": false
+  },
+  {
+    "route": "/kitchen/orders/R-181",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/kitchen/orders/R-181",
+    "ms": 75,
+    "h1": ["Kitchen Order Detail"],
+    "error": false
+  },
+  {
+    "route": "/kitchen/orders/R-185",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/kitchen/orders/R-185",
+    "ms": 72,
+    "h1": ["Kitchen Order Detail"],
+    "error": false
+  },
+  {
+    "route": "/kitchen/orders/R-188",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/kitchen/orders/R-188",
+    "ms": 75,
+    "h1": ["Kitchen Order Detail"],
+    "error": false
+  },
+  {
+    "route": "/kitchen/orders/R-189",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/kitchen/orders/R-189",
+    "ms": 52,
+    "h1": ["Kitchen Order Detail"],
+    "error": false
+  },
+  {
+    "route": "/kitchen/orders/R-191",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/kitchen/orders/R-191",
+    "ms": 76,
+    "h1": ["Kitchen Order Detail"],
+    "error": false
+  },
+  {
+    "route": "/kitchen/orders/R-192",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/kitchen/orders/R-192",
+    "ms": 52,
+    "h1": ["Kitchen Order Detail"],
+    "error": false
+  },
+  {
+    "route": "/kitchen/orders/R-200",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/kitchen/orders/R-200",
+    "ms": 52,
+    "h1": ["Kitchen Order Detail"],
+    "error": false
+  },
+  {
+    "route": "/kitchen/orders/R-201",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/kitchen/orders/R-201",
+    "ms": 55,
+    "h1": ["Kitchen Order Detail"],
+    "error": false
+  },
+  {
+    "route": "/kitchen/orders/R-202",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/kitchen/orders/R-202",
+    "ms": 55,
+    "h1": ["Kitchen Order Detail"],
+    "error": false
+  },
+  {
+    "route": "/kitchen/orders/R-203",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/kitchen/orders/R-203",
+    "ms": 55,
+    "h1": ["Kitchen Order Detail"],
+    "error": false
+  },
+  {
+    "route": "/kitchen/orders/R-204",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/kitchen/orders/R-204",
+    "ms": 55,
+    "h1": ["Kitchen Order Detail"],
+    "error": false
+  },
+  {
+    "route": "/kitchen/orders/R-205",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/kitchen/orders/R-205",
+    "ms": 55,
+    "h1": ["Kitchen Order Detail"],
+    "error": false
+  },
+  {
+    "route": "/kitchen/orders/R-206",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/kitchen/orders/R-206",
+    "ms": 54,
+    "h1": ["Kitchen Order Detail"],
+    "error": false
+  },
+  {
+    "route": "/kitchen/orders/R-207",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/kitchen/orders/R-207",
+    "ms": 45,
+    "h1": ["Kitchen Order Detail"],
+    "error": false
+  },
+  {
+    "route": "/kitchen/orders/R-208",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/kitchen/orders/R-208",
+    "ms": 45,
+    "h1": ["Kitchen Order Detail"],
+    "error": false
+  },
+  {
+    "route": "/kitchen/orders/R-209",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/kitchen/orders/R-209",
+    "ms": 45,
+    "h1": ["Kitchen Order Detail"],
+    "error": false
+  },
+  {
+    "route": "/kitchen/orders/R-210",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/kitchen/orders/R-210",
+    "ms": 45,
+    "h1": ["Kitchen Order Detail"],
+    "error": false
+  },
+  {
+    "route": "/kitchen/orders/R-211",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/kitchen/orders/R-211",
+    "ms": 45,
+    "h1": ["Kitchen Order Detail"],
+    "error": false
+  },
+  {
+    "route": "/kitchen/orders/R-212",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/kitchen/orders/R-212",
+    "ms": 45,
+    "h1": ["Kitchen Order Detail"],
+    "error": false
+  },
+  {
+    "route": "/kitchen/orders/R-213",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/kitchen/orders/R-213",
+    "ms": 35,
+    "h1": ["Kitchen Order Detail"],
+    "error": false
+  },
+  {
+    "route": "/kitchen/orders/R-214",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/kitchen/orders/R-214",
+    "ms": 34,
+    "h1": ["Kitchen Order Detail"],
+    "error": false
+  },
+  {
+    "route": "/kitchen/orders/R-215",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/kitchen/orders/R-215",
+    "ms": 34,
+    "h1": ["Kitchen Order Detail"],
+    "error": false
+  },
+  {
+    "route": "/kitchen/orders/R-216",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/kitchen/orders/R-216",
+    "ms": 34,
+    "h1": ["Kitchen Order Detail"],
+    "error": false
+  },
+  {
+    "route": "/kitchen/settings",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/kitchen/settings",
+    "ms": 35,
+    "h1": ["Kitchen Settings"],
+    "error": false
+  },
+  {
+    "route": "/qr-preview/spice-garden/1",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/qr-preview/spice-garden/1",
+    "ms": 110,
+    "h1": ["Checking preview code…"],
+    "error": false
+  },
+  {
+    "route": "/qr-preview/spice-garden/10",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/qr-preview/spice-garden/10",
+    "ms": 52,
+    "h1": ["Checking preview code…"],
+    "error": false
+  },
+  {
+    "route": "/qr-preview/spice-garden/11",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/qr-preview/spice-garden/11",
+    "ms": 51,
+    "h1": ["Checking preview code…"],
+    "error": false
+  },
+  {
+    "route": "/qr-preview/spice-garden/12",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/qr-preview/spice-garden/12",
+    "ms": 50,
+    "h1": ["Checking preview code…"],
+    "error": false
+  },
+  {
+    "route": "/qr-preview/spice-garden/13",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/qr-preview/spice-garden/13",
+    "ms": 197,
+    "h1": ["Checking preview code…"],
+    "error": false
+  },
+  {
+    "route": "/qr-preview/spice-garden/14",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/qr-preview/spice-garden/14",
+    "ms": 197,
+    "h1": ["Checking preview code…"],
+    "error": false
+  },
+  {
+    "route": "/qr-preview/spice-garden/2",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/qr-preview/spice-garden/2",
+    "ms": 107,
+    "h1": ["Checking preview code…"],
+    "error": false
+  },
+  {
+    "route": "/qr-preview/spice-garden/3",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/qr-preview/spice-garden/3",
+    "ms": 31,
+    "h1": ["Checking preview code…"],
+    "error": false
+  },
+  {
+    "route": "/qr-preview/spice-garden/4",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/qr-preview/spice-garden/4",
+    "ms": 33,
+    "h1": ["Checking preview code…"],
+    "error": false
+  },
+  {
+    "route": "/qr-preview/spice-garden/5",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/qr-preview/spice-garden/5",
+    "ms": 35,
+    "h1": ["Checking preview code…"],
+    "error": false
+  },
+  {
+    "route": "/qr-preview/spice-garden/6",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/qr-preview/spice-garden/6",
+    "ms": 32,
+    "h1": ["Checking preview code…"],
+    "error": false
+  },
+  {
+    "route": "/qr-preview/spice-garden/7",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/qr-preview/spice-garden/7",
+    "ms": 52,
+    "h1": ["Checking preview code…"],
+    "error": false
+  },
+  {
+    "route": "/qr-preview/spice-garden/8",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/qr-preview/spice-garden/8",
+    "ms": 52,
+    "h1": ["Checking preview code…"],
+    "error": false
+  },
+  {
+    "route": "/qr-preview/spice-garden/9",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/qr-preview/spice-garden/9",
+    "ms": 52,
+    "h1": ["Checking preview code…"],
+    "error": false
+  },
+  {
+    "route": "/r/design-preview",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/design-preview",
+    "ms": 11,
+    "h1": ["Good food, at your table."],
+    "error": false
+  },
+  {
+    "route": "/r/design-preview/cart",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/design-preview/cart",
+    "ms": 7,
+    "h1": [],
+    "error": false
+  },
+  {
+    "route": "/r/design-preview/items/paneer-tikka",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/design-preview/items/paneer-tikka",
+    "ms": 9,
+    "h1": ["Charred paneer tikka"],
+    "error": false
+  },
+  {
+    "route": "/r/design-preview/request-service",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/design-preview/request-service",
+    "ms": 13,
+    "h1": ["Make yourself comfortable."],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden",
+    "ms": 118,
+    "h1": ["Good food, at your table."],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/bill",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/bill",
+    "ms": 196,
+    "h1": [],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/cart",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/cart",
+    "ms": 212,
+    "h1": [],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/cart?from=home",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/cart?from=home",
+    "ms": 8,
+    "h1": [],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/cart?from=service",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/cart?from=service",
+    "ms": 8,
+    "h1": [],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/error-preview",
+    "status": 404,
+    "finalUrl": "http://localhost:3100/r/spice-garden/error-preview",
+    "ms": 213,
+    "h1": [],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/home",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden",
+    "ms": 260,
+    "h1": ["Good food, at your table."],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/items/achari-paneer-tikka",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/items/achari-paneer-tikka",
+    "ms": 52,
+    "h1": ["Achari paneer tikka"],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/items/achari-paneer-tikka?from=menu",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/items/achari-paneer-tikka?from=menu",
+    "ms": 9,
+    "h1": ["Achari paneer tikka"],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/items/butter-chicken",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/items/butter-chicken",
+    "ms": 68,
+    "h1": ["Old Delhi butter chicken"],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/items/butter-chicken-sharing-bowl",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/items/butter-chicken-sharing-bowl",
+    "ms": 47,
+    "h1": ["Butter chicken sharing bowl"],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/items/chicken-tikka-masala",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/items/chicken-tikka-masala",
+    "ms": 51,
+    "h1": ["Chicken tikka masala"],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/items/dal-makhani",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/items/dal-makhani",
+    "ms": 67,
+    "h1": ["Overnight dal makhani"],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/items/dal-makhani-sharing-bowl",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/items/dal-makhani-sharing-bowl",
+    "ms": 47,
+    "h1": ["Dal makhani sharing bowl"],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/items/dhaba-style-dal",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/items/dhaba-style-dal",
+    "ms": 47,
+    "h1": ["Dhaba-style black dal"],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/items/fresh-lime-soda",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/items/fresh-lime-soda",
+    "ms": 47,
+    "h1": ["Fresh lime soda"],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/items/gulab-jamun",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/items/gulab-jamun",
+    "ms": 52,
+    "h1": ["Saffron gulab jamun"],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/items/gulab-jamun-sharing-bowl",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/items/gulab-jamun-sharing-bowl",
+    "ms": 50,
+    "h1": ["Gulab jamun sharing bowl"],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/items/hyderabadi-vegetable-biryani",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/items/hyderabadi-vegetable-biryani",
+    "ms": 47,
+    "h1": ["Hyderabadi vegetable biryani"],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/items/jaljeera-soda",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/items/jaljeera-soda",
+    "ms": 47,
+    "h1": ["Mint jaljeera soda"],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/items/masala-nimbu-soda",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/items/masala-nimbu-soda",
+    "ms": 56,
+    "h1": ["Masala nimbu soda"],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/items/paneer-tikka",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/items/paneer-tikka",
+    "ms": 68,
+    "h1": ["Charred paneer tikka"],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/items/paneer-tikka-sharing-platter",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/items/paneer-tikka-sharing-platter",
+    "ms": 50,
+    "h1": ["Paneer tikka sharing platter"],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/items/paneer-tikka-sharing-platter?from=menu",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/items/paneer-tikka-sharing-platter?from=menu",
+    "ms": 8,
+    "h1": ["Paneer tikka sharing platter"],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/items/paneer-tikka?from=menu",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/items/paneer-tikka?from=menu",
+    "ms": 13,
+    "h1": ["Charred paneer tikka"],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/items/rose-gulab-jamun",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/items/rose-gulab-jamun",
+    "ms": 47,
+    "h1": ["Rose gulab jamun"],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/items/vegetable-biryani",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/items/vegetable-biryani",
+    "ms": 57,
+    "h1": ["Garden vegetable biryani"],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/items/vegetable-biryani-sharing-pot",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/items/vegetable-biryani-sharing-pot",
+    "ms": 47,
+    "h1": ["Vegetable biryani sharing pot"],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/orders",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/orders",
+    "ms": 43,
+    "h1": [],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/orders/R-166",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/orders/R-166",
+    "ms": 38,
+    "h1": [],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/orders/R-170",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/orders/R-170",
+    "ms": 37,
+    "h1": [],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/orders/R-174",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/orders/R-174",
+    "ms": 38,
+    "h1": [],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/orders/R-176",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/orders/R-176",
+    "ms": 38,
+    "h1": [],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/orders/R-179",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/orders/R-179",
+    "ms": 50,
+    "h1": [],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/orders/R-181",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/orders/R-181",
+    "ms": 49,
+    "h1": [],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/orders/R-185",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/orders/R-185",
+    "ms": 49,
+    "h1": [],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/orders/R-188",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/orders/R-188",
+    "ms": 50,
+    "h1": [],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/orders/R-189",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/orders/R-189",
+    "ms": 37,
+    "h1": [],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/orders/R-191",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/orders/R-191",
+    "ms": 49,
+    "h1": [],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/orders/R-192",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/orders/R-192",
+    "ms": 36,
+    "h1": [],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/orders/R-200",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/orders/R-200",
+    "ms": 38,
+    "h1": [],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/orders/R-201",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/orders/R-201",
+    "ms": 35,
+    "h1": [],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/orders/R-202",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/orders/R-202",
+    "ms": 36,
+    "h1": [],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/orders/R-203",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/orders/R-203",
+    "ms": 35,
+    "h1": [],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/orders/R-204",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/orders/R-204",
+    "ms": 35,
+    "h1": [],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/orders/R-205",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/orders/R-205",
+    "ms": 35,
+    "h1": [],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/orders/R-206",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/orders/R-206",
+    "ms": 35,
+    "h1": [],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/orders/R-207",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/orders/R-207",
+    "ms": 35,
+    "h1": [],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/orders/R-208",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/orders/R-208",
+    "ms": 34,
+    "h1": [],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/orders/R-209",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/orders/R-209",
+    "ms": 34,
+    "h1": [],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/orders/R-210",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/orders/R-210",
+    "ms": 35,
+    "h1": [],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/orders/R-211",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/orders/R-211",
+    "ms": 35,
+    "h1": [],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/orders/R-212",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/orders/R-212",
+    "ms": 43,
+    "h1": [],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/orders/R-213",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/orders/R-213",
+    "ms": 43,
+    "h1": [],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/orders/R-214",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/orders/R-214",
+    "ms": 44,
+    "h1": [],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/orders/R-215",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/orders/R-215",
+    "ms": 44,
+    "h1": [],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/orders/R-216",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/orders/R-216",
+    "ms": 43,
+    "h1": [],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/payment",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/payment",
+    "ms": 118,
+    "h1": [],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/place-order",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/place-order",
+    "ms": 117,
+    "h1": [],
+    "error": false
+  },
+  {
+    "route": "/r/spice-garden/request-service",
+    "status": 200,
+    "finalUrl": "http://localhost:3100/r/spice-garden/request-service",
+    "ms": 118,
+    "h1": ["Make yourself comfortable."],
+    "error": false
+  }
+]

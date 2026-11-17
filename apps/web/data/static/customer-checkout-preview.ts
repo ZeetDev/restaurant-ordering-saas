@@ -1,11 +1,23 @@
-/** Design review scenarios; available only on the development preview page. */
+/** Isolated design-gallery routes; never bind these links to the shared table visit. */
+export const customerCheckoutPreviewSlug = "checkout-preview";
+export const customerCheckoutPreviewBase = `/r/${customerCheckoutPreviewSlug}`;
+export const customerCheckoutOrderingScreens = [
+  { label: "Menu", href: customerCheckoutPreviewBase },
+  { label: "Dish details", href: `${customerCheckoutPreviewBase}/items/paneer-tikka` },
+  { label: "Your cart", href: `${customerCheckoutPreviewBase}/cart` },
+  { label: "Request service", href: `${customerCheckoutPreviewBase}/request-service` },
+] as const;
+
+/** Design review scenarios; available while the design-preview flag is enabled. */
 export const customerCheckoutScenarios = [
   { id: "options", label: "Payment choices", group: "Choose payment" },
+  { id: "restricted", label: "Payment · Pay at end only", group: "Choose payment" },
   { id: "summary", label: "UPI order review", group: "Choose payment" },
   { id: "upi", label: "Choose UPI app", group: "Choose payment" },
   { id: "more", label: "More UPI methods", group: "Choose payment" },
   { id: "upi-id", label: "Enter UPI ID", group: "Choose payment" },
   { id: "pending", label: "Payment pending", group: "Payment states" },
+  { id: "processing", label: "Payment processing", group: "Payment states" },
   { id: "paid", label: "UPI payment confirmed", group: "Payment states" },
   { id: "failed", label: "Payment failed", group: "Payment states" },
   { id: "canceled", label: "Payment canceled", group: "Payment states" },

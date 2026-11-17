@@ -1,0 +1,38 @@
+$ node --test apps/web/lib/cashier-dashboard.test.mjs apps/web/lib/cashier-bills.test.mjs apps/web/lib/cashier-counter-tokens.test.mjs apps/web/lib/cashier-history.test.mjs packages/ui/src/lib/idle-timeout.test.mjs
+✔ payment requires both checks and sufficient counted cash (1.0911ms)
+✔ cashier confirmations retain paise and rounded change matches the recorded amount (0.7401ms)
+✔ cash inputs reject extra precision and malformed money without silently rounding (0.1648ms)
+✔ recorded payment cannot be duplicated and closing is a separate protected step (0.1651ms)
+✔ Other payment notes are optional and supplied references are trimmed (0.9939ms)
+✔ uncertain outcomes prevent retries; failed recording creates no payment (0.1648ms)
+✔ stale amounts are rejected and previous payments reduce the balance (0.1319ms)
+✔ quantity edits reprice from the unit price and removed items leave the bill (1.4303ms)
+✔ unavailable items and unverified payment block order creation (0.3154ms)
+✔ paid token creates one order and blocks duplicate submissions (0.6415ms)
+✔ Other token payment notes are optional while receipt verification remains required (0.3787ms)
+✔ a remembered payment method starts a fresh unverified token draft (0.198ms)
+✔ new token drafts retain guest preparation notes (0.1984ms)
+✔ catalog token charges and payment reprice together after quantity edits (0.6634ms)
+✔ recorded and uncertain counter amounts retain the reviewed currency precision (0.5215ms)
+✔ uncertain outcomes block retry and failures create neither payment nor order (0.2842ms)
+✔ dashboard, navigation, and payment mix reconcile to the same fixtures (1.3891ms)
+✔ waiting queues are oldest first and preview resources have unique identities (0.3178ms)
+✔ dashboard queues sort the live projection by bill wait or visit age without mutation (0.3088ms)
+✔ each record has one stable revision and the matching navigation activity group (0.2555ms)
+✔ history and dashboard share today's completed receipts; refund dates and failed attempts stay separate (2.0857ms)
+✔ pending payments are excluded; resolving or closing keeps one receipt without charging twice (0.3718ms)
+✔ counter order receipt uses its final edited payment amount and excludes uncertain results (0.2208ms)
+✔ CSV includes the filtered dataset and safely escapes commas, quotes and formula prefixes (0.3635ms)
+✔ a retried uncertain payment is new activity while rerenders keep the same revision (0.3175ms)
+✔ settlement and history exports share preparation notes and honor the saved preference (0.213ms)
+✔ idle timeout renews on user activity and expires only once (2.0298ms)
+✔ returning from a suspended tab checks the deadline without renewing it (0.5093ms)
+✔ cleanup cancels locking and removes activity listeners (0.2401ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 409.6157

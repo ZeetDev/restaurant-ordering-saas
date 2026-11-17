@@ -1,0 +1,24 @@
+✔ sample menu totals match the catalog and filtering composes search/category/status (1.4749ms)
+✔ availability changes are immutable and leave existing kitchen tickets untouched (1.1574ms)
+✔ bulk changes affect exactly their category and no-ops do not create activity (0.4311ms)
+✔ menu activity uses resource IDs and new revisions only for changed availability (1.5538ms)
+✔ offline retries never invent a connection or modify tickets, menu, or ordering (1.5285ms)
+✔ edited work and preferences survive connection loss, lock, and explicit recovery (0.5763ms)
+✔ pausing future food submissions does not block existing kitchen preparation (0.4122ms)
+✔ locked and ended preview sessions cannot change data; returning preserves the dataset (0.3728ms)
+✔ attention settings change grouping and filters without creating unread revisions (0.7899ms)
+✔ queue and menu resets remain independent and do not reset station preferences (0.4715ms)
+✔ queue resets preserve revision history so repeated actions remain unseen (1.5569ms)
+✔ menu resets preserve item revisions and unique bulk change IDs (1.3233ms)
+✔ kitchen lifecycle requires acceptance and preparation and stops at ready (1.1713ms)
+✔ rejection needs a reason, retains its context, and leaves active counts (0.6436ms)
+✔ queue views sort accurately, include accepted preparation, and preserve fixtures (0.6237ms)
+✔ time and sorting do not renew activity; a transition creates only its next revision (0.4158ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 340.4564

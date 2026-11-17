@@ -19,7 +19,30 @@ This requirement applies to Codex, Cursor, Claude, and any other coding agent wo
 this repository. `CLAUDE.md` imports this file, and Cursor and Codex load `AGENTS.md`
 directly.
 
-## Customer ordering feedback and visit states
+## Customer ordering design phase
+
+The customer flow is currently a static, clickable design prototype. The temporary
+`customerDesignPreview` flag in `apps/web/data/static/customer-design-preview.ts`
+bypasses live connection, payment, checkout-validation, and visit restrictions.
+Keep sample data under `apps/web/data/static/` and all feedback screens accessible
+through `/design-system/checkout`; do not hide unfinished designs behind live guards.
+Keep navigation, quantities, notes, selections, and preview transitions functional.
+No preview action sends a real order, service request, bill request, or payment.
+
+When real development starts, disable this flag and replace the preview adapters
+and seeded sessions with restaurant/table/visit-scoped server data. Restore every
+condition below and every screen in Penpot's `05 · Customer Ordering`, including
+unavailable items, cart review, payment processing/pending/failed/canceled/success,
+counter confirmation/completion, rejection/refunds, offline recovery, billing,
+ordering paused, visit ended, table reset, and visit complete. Restore server price
+and availability validation, restaurant-enabled payment methods, staff acceptance,
+payment-provider/cashier confirmation, authoritative bill totals and paid balances,
+idempotency, live updates, and visit privacy. Never carry preview URL overrides,
+button-driven success, seeded orders, or simulated outcomes into real operations.
+Keep the route error boundary for unexpected errors; fix render errors rather than
+silencing them. Verify all real-state conditions before enabling customer ordering.
+
+## Customer ordering feedback and visit states (real development)
 
 The customer ordering flow already includes dedicated feedback and visit-state screens.
 When the flow is connected to real data, preserve these screens and their conditions;
@@ -58,6 +81,103 @@ When making these states dynamic:
   mapper unless a deliberate replacement is made across the whole flow.
 - The scenarios in `apps/web/data/static/customer-visit.ts` are development-only visual
   fixtures. They must not become production truth.
+
+## Floor staff & service UI
+
+Penpot's `02 · Floor Staff & Service` has been reviewed as the content and workflow
+reference for this flow. Its six desktop wireframes cover:
+
+- F1 · Floor Dashboard
+- F2 · Table Visit Detail
+- F3 · Ready to Serve
+- F4 · Service Requests
+- F5 · Manual Order
+- F6 · Floor History
+
+Treat these designs as product knowledge, not production-ready layouts or a pixel-copy
+contract. During implementation, preserve the intended content and workflow while
+creating production-ready UI using `PRODUCT.md`, `DESIGN.md`, and `@workspace/ui`.
+Resolve wireframe overlaps, small text and controls, inconsistent sample counts and
+statuses, and missing interaction states rather than reproducing them.
+
+Every screen must work well on both desktop and mobile. Design mobile layouts deliberately:
+collapse desktop navigation, stack dense records and panels, keep primary actions easy
+to reach, and preserve readable text and touch targets of at least 44 by 44 pixels.
+Verify the complete flow at both desktop and mobile widths.
+
+Preserve the role boundaries and workflow:
+
+- Floor staff manage tables and visits, guest service requests, staff-assisted orders,
+  visit notes, and bill handoff to cashier.
+- Kitchen owns preparation. Floor staff see kitchen status and handle
+  `Ready → Picked up → Served`; provide the actions and feedback for each transition.
+- Service requests remain separate from food orders and kitchen tickets, with a simple
+  open/new-to-completed flow. Do not add an assignment maze or an In Progress status.
+- Manual orders join an active table visit. Free tables without a visit and visits locked
+  for bill settlement cannot receive food orders. Preserve sold-out handling, quantities,
+  item editing/removal, notes, review, and submission feedback. The reference workflow
+  sends staff-created orders to Kitchen as Accepted.
+- Bill handoff needs clear confirmation and feedback, with ordering locked when handoff
+  starts. Cashier owns payment settlement and visit closure; floor staff never record
+  payment or mark a visit Paid.
+- Floor History is read-only and supports order/table lookup and service handoff context.
+
+Design the missing detail views, confirmations, loading, empty, validation, action-error,
+and connection-recovery states as part of implementation. Keep counts and status labels
+consistent across the shell and screens. Use static fixtures for design previews; when
+connecting real operations, use server-authorized state and commands for transitions,
+locks, and success, with duplicate-action protection and recovery that preserves work.
+
+## Unseen activity badges (all pages and roles)
+
+Use the shared red activity badge convention whenever new or changed information needs a
+user's attention. Apply it consistently as pages and roles are implemented. A red badge
+means **unseen information**, independently of workflow status or outstanding work.
+Checking an item clears its badge, not its Ready/Open/Completed status or workload count.
+
+- Reuse `ActivityProvider`, `ActivityBadge`, `ActivityRecord`, `useActivity`, and
+  `useActivityAcknowledgement` and `useActivityOpened` from `@workspace/ui/components/activity`, with event types and
+  persistence from `@workspace/ui/lib/activity-store`. Do not create page-local unread
+  flags or separate badge storage systems.
+- Supply stable event/resource IDs and meaningful revisions. New orders, requests,
+  status/content updates, completion results, and bill handoffs can create unseen
+  activity. Prefer authoritative event IDs or server revision numbers in real
+  operations. Elapsed time, sorting, filtering, polling, and ordinary rerenders must
+  never create a new revision. Deduplicate reconnects and repeated events.
+- Aggregate unseen items into the relevant desktop/mobile navigation, tabs, dashboard
+  summaries, and table/group markers. Mark the corresponding record too. Existing
+  operational counts remain separate; never use outstanding totals as unread counts.
+- Acknowledge only on an explicit click/tap (including keyboard activation) of the
+  badge/item, or when the user opens its page, details, tab, or loaded batch. Never clear
+  badges on hover, focus alone, scrolling, viewport visibility, elapsed time, or merely
+  receiving an update while the page is open. `useActivityOpened` acknowledges only the
+  current snapshot for an explicit opening key; later arrivals stay unread until another
+  click or opening. Keep hidden tabs, filtered records, unloaded batches, and drag
+  overlays unread. Actions can acknowledge their previous revision with
+  `useActivity().acknowledge`; new resulting revisions need a click or explicit opening.
+- Keep acknowledgements across navigation, refreshes, and browser tabs. Every provider
+  scope must identify environment (preview/live), restaurant, authenticated user, role,
+  and any required floor/visit boundary. Never share one live user's read state with
+  another user, restaurant, or role. The floor preview uses an explicitly separate demo
+  scope. Blocked/full storage must not break the workflow; session-only reads may be
+  used as a fallback. Cross-device reads require server persistence when live data is
+  implemented; localStorage is only browser persistence, never operational truth.
+- Use a red dot plus the visible `New` label on ordinary markers and readable
+  screen-reader text. A compact dot is permitted on constrained icon controls with an
+  accessible label. Never convey unread state by color alone. Numeric unseen badges
+  use `SlidingNumber` with a static screen-reader value. Standalone dismissible badges
+  use `ActivityBadge.onAcknowledge` (or `FloorActivityBadge interactive`) with a keyboard
+  accessible 44-pixel target. Inside existing links/buttons, keep the badge a span and
+  let the parent open/acknowledge the item; never nest buttons. Avoid blinking/pulsing alerts.
+- Keep preview events derived from fixtures under `apps/web/data/static/` and preview
+  actions. Do not invent live arrivals, simulate server success, send real operations,
+  or mistake seeing an activity for accepting/completing an order, request, or payment.
+
+The floor staff adapter is `apps/web/lib/floor-staff-activity.ts`; its group/record
+markers are in `apps/web/components/floor-staff/floor-staff-activity.tsx`. Use this
+pattern when wiring other roles to their own authorized data and audience scope.
+Run `pnpm test:activity` on Node 22.18+ to check persistence, audience isolation,
+view acknowledgement, and the floor event adapter.
 
 ## Static UI data and shared implementation
 

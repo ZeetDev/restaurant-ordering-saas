@@ -45,6 +45,9 @@ export const customerOrderStages = [
     label: "Staff acceptance",
     description: "Your team confirms the order and table.",
   },
+  { id: "accepted", label: "Accepted", description: "Kitchen has accepted your order." },
   { id: "preparing", label: "In the kitchen", description: "Your food is freshly prepared." },
+  { id: "ready", label: "Ready for pickup", description: "Your food is ready for the table team." },
+  { id: "picked-up", label: "On the way", description: "Floor staff are bringing your food." },
   { id: "served", label: "At your table", description: "Enjoy your meal." },
 ] as const;

@@ -1,3 +1,5 @@
+import { pageMetadata } from "@/lib/page-metadata";
+
 import { DesignSystemNav } from "@/components/design-system-nav";
 import { ThemeCustomizer } from "@/components/theme/theme-customizer";
 
@@ -52,6 +54,8 @@ const colorGroups = [
     ],
   },
 ] as const;
+
+export const metadata = pageMetadata("Colors", "Design system");
 
 export default function ColorsPage() {
   return (

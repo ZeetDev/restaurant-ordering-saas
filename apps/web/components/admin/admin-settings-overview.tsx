@@ -1,0 +1,134 @@
+"use client";
+
+import Link from "next/link";
+
+import { IconArrowRight } from "@tabler/icons-react";
+import { useActivity } from "@workspace/ui/components/activity";
+import { Badge } from "@workspace/ui/components/badge";
+import { Notice } from "@workspace/ui/components/notice";
+import { Surface } from "@workspace/ui/components/surface";
+
+import { adminConfigurationStatus } from "@/lib/admin-configuration";
+import { useRestaurantPreview, useRestaurantPreviewReady } from "@/lib/use-restaurant-preview";
+
+import { adminConfigurationLinks } from "@/data/static/admin-configuration";
+
+import { AdminActivityBadge } from "./admin-activity";
+import { useAdminEdits } from "./admin-preview-provider";
+import { AdminRecordsLoading } from "./admin-record-controls";
+import { AdminPanelHeading } from "./admin-ui";
+
+export function AdminSettingsOverview({ setup = false }: { setup?: boolean }) {
+  const state = useRestaurantPreview();
+  const ready = useRestaurantPreviewReady();
+  const { acknowledge } = useActivity();
+  const { setupEdits, billingEdit, tableEdits, staffEdits, optionEdits, edits, importSession } =
+    useAdminEdits();
+  if (!ready) return <AdminRecordsLoading />;
+  return (
+    <div className="grid min-w-0 gap-6">
+      <Notice tone="info" title={setup ? "Restaurant setup workspace" : "Settings overview"}>
+        Manage shared preview settings, menu, tables and team from one place. Live service requires
+        deployed authentication, restaurant data and verified payments.
+      </Notice>
+      <div className="grid min-w-0 items-start gap-6 xl:grid-cols-2">
+        {["Restaurant setup", "Menu & billing", "Team & devices"].map((group) => (
+          <Surface key={group} variant="flat" className="min-w-0">
+            <AdminPanelHeading title={group} />
+            <ul className="divide-y divide-border">
+              {adminConfigurationLinks
+                .filter((link) => link.group === group)
+                .map((link) => {
+                  const kind = link.kind;
+                  const isDraft =
+                    kind === "profile" ||
+                    kind === "categories" ||
+                    kind === "rules" ||
+                    kind === "notifications";
+                  const readiness = adminConfigurationStatus(state, kind);
+                  const unsaved = isDraft
+                    ? !!setupEdits[kind] ||
+                      (kind === "categories" &&
+                        (Object.keys(optionEdits).length > 0 ||
+                          Object.keys(edits).length > 0 ||
+                          !!(importSession && !importSession.completed)))
+                    : kind === "billing"
+                      ? !!billingEdit
+                      : kind === "tables"
+                        ? Object.keys(tableEdits).length > 0
+                        : kind === "staff"
+                          ? Object.keys(staffEdits).length > 0
+                          : false;
+                  const ids =
+                    kind === "checklist"
+                      ? ["config:preview-review"]
+                      : isDraft || kind === "billing"
+                        ? [`config:${kind}`]
+                        : [];
+                  return (
+                    <li key={kind}>
+                      <Link
+                        href={link.href}
+                        onClick={() => acknowledge(ids)}
+                        className="flex min-h-20 flex-wrap items-center gap-3 rounded-inset py-4 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        <div className="min-w-0 flex-1 basis-48">
+                          <h3 className="text-heading font-bold">{link.title}</h3>
+                          <p className="mt-2 text-body text-muted-foreground">{link.description}</p>
+                          <div className="mt-3 flex flex-wrap gap-2">
+                            <Badge variant={unsaved || !readiness.ready ? "warning" : "success"}>
+                              {unsaved ? "Unsaved changes" : readiness.label}
+                            </Badge>
+                            <AdminActivityBadge
+                              ids={ids.length ? ids : undefined}
+                              group={
+                                kind === "staff"
+                                  ? "staff"
+                                  : kind === "tables"
+                                    ? "tables"
+                                    : undefined
+                              }
+                            />
+                          </div>
+                          {!readiness.ready && (
+                            <p className="mt-2 text-caption text-muted-foreground">
+                              {readiness.description}
+                            </p>
+                          )}
+                        </div>
+                        <IconArrowRight aria-hidden="true" className="size-5 shrink-0" />
+                      </Link>
+                    </li>
+                  );
+                })}
+            </ul>
+          </Surface>
+        ))}
+      </div>
+      <Surface variant="flat">
+        <AdminPanelHeading
+          title="Operational records"
+          description="Read shared order history and Cashier payment outcomes."
+        />
+        <div className="flex flex-wrap gap-3">
+          {(
+            [
+              ["Orders & history", "/admin/orders"],
+              ["Payments", "/admin/payments"],
+              ["Admin dashboard", "/admin"],
+            ] as const
+          ).map(([label, href]) => (
+            <Link
+              key={href}
+              href={href}
+              className="inline-flex min-h-12 items-center gap-2 rounded-control border border-border px-5 text-label font-semibold outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {label}
+              <IconArrowRight aria-hidden="true" className="size-4" />
+            </Link>
+          ))}
+        </div>
+      </Surface>
+    </div>
+  );
+}

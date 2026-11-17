@@ -1,3 +1,8 @@
+import { pageMetadata } from "@/lib/page-metadata";
+
+import { AdminSettingsOverview } from "@/components/admin/admin-settings-overview";
+export const metadata = pageMetadata("Settings", "Admin");
+
 export default function AdminSettingsPage() {
-  return <h1>Admin Settings</h1>;
+  return <AdminSettingsOverview />;
 }

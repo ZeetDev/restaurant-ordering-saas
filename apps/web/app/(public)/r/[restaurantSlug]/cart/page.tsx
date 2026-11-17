@@ -1,6 +1,10 @@
+import { pageMetadata } from "@/lib/page-metadata";
+
 import { CustomerCartScreen } from "@/components/customer/customer-cart-screen";
 
 import { customerMenu } from "@/data/static/customer-menu";
+
+export const metadata = pageMetadata("Your cart", "Customer ordering");
 
 export default async function CustomerCartPage({
   params,

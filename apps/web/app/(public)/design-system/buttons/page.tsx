@@ -1,6 +1,16 @@
+import {
+  IconArrowRight,
+  IconCheck,
+  IconDots,
+  IconDownload,
+  IconPlus,
+  IconRefresh,
+  IconTrash,
+} from "@tabler/icons-react";
 import { Button } from "@workspace/ui/components/button";
-import { ArrowRight, Check, Download, MoreHorizontal, Plus, RefreshCw, Trash2 } from "lucide-react";
 import type { ReactNode } from "react";
+
+import { pageMetadata } from "@/lib/page-metadata";
 
 import { DesignSystemNav } from "@/components/design-system-nav";
 
@@ -22,6 +32,8 @@ function Specimen({ label, children }: { label: string; children: ReactNode }) {
     </li>
   );
 }
+
+export const metadata = pageMetadata("Buttons", "Design system");
 
 export default function ButtonsPage() {
   return (
@@ -172,19 +184,19 @@ export default function ButtonsPage() {
             <div className="space-y-8">
               <div className="flex flex-wrap items-center gap-3">
                 <Button variant="ink">
-                  <Plus data-icon="inline-start" />
+                  <IconPlus data-icon="inline-start" />
                   Add item
                 </Button>
                 <Button>
                   Continue
-                  <ArrowRight data-icon="inline-end" />
+                  <IconArrowRight data-icon="inline-end" />
                 </Button>
                 <Button variant="outline">
-                  <Download data-icon="inline-start" />
+                  <IconDownload data-icon="inline-start" />
                   Export report
                 </Button>
                 <Button variant="destructive">
-                  <Trash2 data-icon="inline-start" />
+                  <IconTrash data-icon="inline-start" />
                   Remove item
                 </Button>
               </div>
@@ -192,31 +204,31 @@ export default function ButtonsPage() {
               <div className="flex flex-wrap items-end gap-5 border-t border-border pt-7">
                 <div className="grid justify-items-center gap-2">
                   <Button size="icon-xs" variant="outline" aria-label="Add item">
-                    <Plus />
+                    <IconPlus />
                   </Button>
                   <span className="text-xs text-muted-foreground">40 px</span>
                 </div>
                 <div className="grid justify-items-center gap-2">
                   <Button size="icon-sm" variant="secondary" aria-label="Download order">
-                    <Download />
+                    <IconDownload />
                   </Button>
                   <span className="text-xs text-muted-foreground">44 px</span>
                 </div>
                 <div className="grid justify-items-center gap-2">
                   <Button size="icon" variant="ink" aria-label="More options">
-                    <MoreHorizontal />
+                    <IconDots />
                   </Button>
                   <span className="text-xs text-muted-foreground">48 px</span>
                 </div>
                 <div className="grid justify-items-center gap-2">
                   <Button size="icon-lg" variant="outline" aria-label="Refresh orders">
-                    <RefreshCw />
+                    <IconRefresh />
                   </Button>
                   <span className="text-xs text-muted-foreground">52 px</span>
                 </div>
                 <div className="grid justify-items-center gap-2">
                   <Button size="icon-xl" aria-label="Confirm order">
-                    <Check />
+                    <IconCheck />
                   </Button>
                   <span className="text-xs text-muted-foreground">56 px</span>
                 </div>
@@ -228,7 +240,7 @@ export default function ButtonsPage() {
                     isLoading
                     loadingText="Refreshing orders"
                   >
-                    <RefreshCw />
+                    <IconRefresh />
                   </Button>
                   <span className="text-xs text-muted-foreground">Loading</span>
                 </div>
@@ -256,7 +268,7 @@ export default function ButtonsPage() {
               <Button variant="outline">Save draft</Button>
               <Button>
                 Publish menu
-                <ArrowRight data-icon="inline-end" />
+                <IconArrowRight data-icon="inline-end" />
               </Button>
             </div>
           </div>

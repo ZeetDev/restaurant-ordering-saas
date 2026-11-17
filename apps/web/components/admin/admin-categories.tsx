@@ -1,0 +1,261 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+
+import { IconArrowDown, IconArrowUp, IconPlus } from "@tabler/icons-react";
+import { Badge } from "@workspace/ui/components/badge";
+import { Button } from "@workspace/ui/components/button";
+import { Input } from "@workspace/ui/components/input";
+import { Notice } from "@workspace/ui/components/notice";
+import { Surface } from "@workspace/ui/components/surface";
+
+import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
+
+import { AdminConfigurationEditor } from "./admin-configuration-editor";
+import { AdminConfirm } from "./admin-confirm";
+import { AdminMenuNav } from "./admin-menu-nav";
+import { AdminPanelHeading, AdminRule, AdminValue } from "./admin-ui";
+
+export function AdminCategories() {
+  const state = useRestaurantPreview();
+  const [remove, setRemove] = useState<string | null>(null);
+  return (
+    <div className="grid min-w-0 gap-6">
+      <AdminMenuNav active="categories" />
+      <AdminConfigurationEditor
+        kind="categories"
+        title="Category setup"
+        description="Save category names, descriptions, visibility and order to the shared customer menu preview. Move items before deleting a populated category."
+        preview={(value) => (
+          <Surface variant="flat">
+            <AdminPanelHeading
+              title="Category layout preview"
+              description="Visible categories in their saved display order."
+            />
+            <ol className="divide-y divide-border">
+              {value
+                .filter((row) => row.visible)
+                .map((row) => (
+                  <li key={row.id} className="py-4">
+                    <p className="text-heading font-bold wrap-anywhere">
+                      {row.name || "Unnamed category"}
+                    </p>
+                    {row.description && (
+                      <p className="mt-2 text-body wrap-anywhere text-muted-foreground">
+                        {row.description}
+                      </p>
+                    )}
+                    <p className="mt-2 text-caption text-muted-foreground">
+                      <AdminValue
+                        value={state.menu.items.filter((item) => item.category === row.id).length}
+                      />{" "}
+                      currently assigned items
+                    </p>
+                  </li>
+                ))}
+            </ol>
+            {!value.some((row) => row.visible) && (
+              <Notice tone="warning">
+                Keep at least one category visible before saving the layout.
+              </Notice>
+            )}
+            <Button
+              variant="outline"
+              className="mt-5"
+              nativeButton={false}
+              render={<Link href="/admin/menu" />}
+            >
+              Open published menu items
+            </Button>
+          </Surface>
+        )}
+      >
+        {(value, onChange, errors) => (
+          <>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-body">
+                <AdminValue value={value.length} /> proposed categories
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={value.length >= 30}
+                onClick={() =>
+                  onChange([
+                    ...value,
+                    {
+                      id: `category-${crypto.randomUUID()}`,
+                      name: `New category ${value.length + 1}`,
+                      description: "",
+                      visible: true,
+                    },
+                  ])
+                }
+              >
+                <IconPlus aria-hidden="true" />
+                Add category
+              </Button>
+            </div>
+            {errors.categories && (
+              <p id="setup-categories-error" className="text-body text-restaurant-error-ink">
+                {errors.categories}
+              </p>
+            )}
+            <ol
+              id="setup-categories"
+              tabIndex={-1}
+              aria-invalid={!!errors.categories || undefined}
+              aria-describedby={errors.categories ? "setup-categories-error" : undefined}
+              className="grid min-w-0 gap-6 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {value.map((row, index) => {
+                const count = state.menu.items.filter((item) => item.category === row.id).length;
+                return (
+                  <li key={row.id} className="grid min-w-0 gap-4 border-b border-border pb-5">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <h3 className="text-heading font-bold wrap-anywhere">
+                        {row.name || "Unnamed category"}
+                      </h3>
+                      <Badge variant={row.visible ? "info" : "neutral"}>
+                        {row.visible ? "Visible in draft" : "Hidden in draft"}
+                      </Badge>
+                    </div>
+                    <label className="grid gap-2 text-label font-semibold">
+                      Category name
+                      <Input
+                        id={`setup-category-${row.id}-name`}
+                        aria-invalid={!!errors[`category-${row.id}-name`] || undefined}
+                        aria-describedby={
+                          errors[`category-${row.id}-name`]
+                            ? `category-${row.id}-name-error`
+                            : undefined
+                        }
+                        value={row.name}
+                        maxLength={60}
+                        onChange={(event) =>
+                          onChange(
+                            value.map((entry) =>
+                              entry.id === row.id ? { ...entry, name: event.target.value } : entry,
+                            ),
+                          )
+                        }
+                      />
+                      {errors[`category-${row.id}-name`] && (
+                        <span
+                          id={`category-${row.id}-name-error`}
+                          className="text-caption text-restaurant-error-ink"
+                        >
+                          {errors[`category-${row.id}-name`]}
+                        </span>
+                      )}
+                    </label>
+                    <label className="grid gap-2 text-label font-semibold">
+                      Description · optional
+                      <Input
+                        id={`setup-category-${row.id}-description`}
+                        aria-invalid={!!errors[`category-${row.id}-description`] || undefined}
+                        aria-describedby={
+                          errors[`category-${row.id}-description`]
+                            ? `category-${row.id}-description-error`
+                            : undefined
+                        }
+                        value={row.description}
+                        maxLength={140}
+                        onChange={(event) =>
+                          onChange(
+                            value.map((entry) =>
+                              entry.id === row.id
+                                ? { ...entry, description: event.target.value }
+                                : entry,
+                            ),
+                          )
+                        }
+                      />
+                      {errors[`category-${row.id}-description`] && (
+                        <span
+                          id={`category-${row.id}-description-error`}
+                          className="text-caption text-restaurant-error-ink"
+                        >
+                          {errors[`category-${row.id}-description`]}
+                        </span>
+                      )}
+                    </label>
+                    <AdminRule
+                      label="Show on customer menu"
+                      description="Saving updates category visibility across the shared menu preview."
+                      checked={row.visible}
+                      onChange={(visible) =>
+                        onChange(
+                          value.map((entry) =>
+                            entry.id === row.id ? { ...entry, visible } : entry,
+                          ),
+                        )
+                      }
+                    />
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon-sm"
+                        aria-label={`Move ${row.name || "category"} up`}
+                        disabled={index === 0}
+                        onClick={() => {
+                          const next = [...value];
+                          [next[index - 1], next[index]] = [next[index]!, next[index - 1]!];
+                          onChange(next);
+                        }}
+                      >
+                        <IconArrowUp aria-hidden="true" />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon-sm"
+                        aria-label={`Move ${row.name || "category"} down`}
+                        disabled={index === value.length - 1}
+                        onClick={() => {
+                          const next = [...value];
+                          [next[index + 1], next[index]] = [next[index]!, next[index + 1]!];
+                          onChange(next);
+                        }}
+                      >
+                        <IconArrowDown aria-hidden="true" />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        disabled={count > 0 || value.length <= 1}
+                        onClick={() => setRemove(row.id)}
+                      >
+                        Remove category
+                      </Button>
+                      <span className="text-caption text-muted-foreground">
+                        <AdminValue value={count} /> published items
+                        {count > 0 ? " · hide instead of removing" : ""}
+                      </span>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+            <AdminConfirm
+              open={remove !== null}
+              onOpenChange={(open) => {
+                if (!open) setRemove(null);
+              }}
+              title="Remove this category?"
+              description="Remove this empty category from the shared menu preview when you save the form. Categories containing items cannot be removed."
+              action="Remove category"
+              destructive
+              onConfirm={() => {
+                onChange(value.filter((row) => row.id !== remove));
+                setRemove(null);
+              }}
+            />
+          </>
+        )}
+      </AdminConfigurationEditor>
+    </div>
+  );
+}

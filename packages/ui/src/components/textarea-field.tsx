@@ -1,10 +1,10 @@
 "use client";
 
-import { useId, type ReactNode } from "react";
-import { cn } from "cn";
+import { type ReactNode, useId } from "react";
 
 import { SlidingNumber } from "@workspace/ui/components/sliding-number";
 import { Textarea, type TextareaProps } from "@workspace/ui/components/textarea";
+import { cn } from "cn";
 
 type TextareaFieldProps = Omit<TextareaProps, "value" | "defaultValue"> & {
   value: string;
@@ -60,7 +60,7 @@ function TextareaField({
         maxLength={maxLength}
         aria-describedby={descriptionIds || undefined}
         className={cn(
-          "rounded-inset text-base leading-6 shadow-none placeholder:text-muted-foreground focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none",
+          "text-base/6 shadow-none placeholder:text-muted-foreground focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none",
           className,
         )}
       />

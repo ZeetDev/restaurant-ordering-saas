@@ -1,5 +1,9 @@
 import Link from "next/link";
 
+import { pageMetadata } from "@/lib/page-metadata";
+
+export const metadata = pageMetadata("Design system");
+
 export default function DesignSystemPage() {
   return (
     <main className="grid min-h-dvh place-items-center px-5 py-16">

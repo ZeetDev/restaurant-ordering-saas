@@ -3,6 +3,18 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 
+import {
+  IconArrowRight,
+  IconBell,
+  IconCheck,
+  IconChefHat,
+  IconChevronRight,
+  IconClockHour3,
+  IconReceipt,
+  IconRefresh,
+  IconShieldCheck,
+} from "@tabler/icons-react";
+import { useActivityOpened } from "@workspace/ui/components/activity";
 import { CustomerAppShell } from "@workspace/ui/components/app-shell";
 import { BottomActionBar } from "@workspace/ui/components/bottom-action-bar";
 import { Button } from "@workspace/ui/components/button";
@@ -10,25 +22,22 @@ import { Notice } from "@workspace/ui/components/notice";
 import { StatusBadge } from "@workspace/ui/components/status-badge";
 import { Surface } from "@workspace/ui/components/surface";
 import { Description, Text } from "@workspace/ui/components/typography";
-import {
-  ArrowRight,
-  Bell,
-  Check,
-  ChefHat,
-  ChevronRight,
-  Clock3,
-  ReceiptText,
-  RefreshCw,
-  ShieldCheck,
-} from "lucide-react";
 
 import { useCustomerCheckout } from "@/lib/customer-cart";
-import type { CustomerOrder } from "@/lib/customer-checkout";
+import { type CustomerOrder, customerOrderPaymentLabel } from "@/lib/customer-checkout";
 import { customerCheckoutAdapter } from "@/lib/customer-checkout-adapter";
+import { previewReference } from "@/lib/preview-reference";
+
+import { FullPreviewReference, PreviewReference } from "@/components/preview-reference";
 
 import { customerCartPricing } from "@/data/static/customer-cart";
+import {
+  customerDesignFeedback,
+  customerDesignPreview,
+} from "@/data/static/customer-design-preview";
 import { customerOrderStages } from "@/data/static/customer-payment";
 
+import { CustomerActivityBadge } from "./customer-activity";
 import { CustomerBackBar } from "./customer-back-bar";
 import { CustomerBottomBar } from "./customer-bottom-bar";
 import {
@@ -40,10 +49,14 @@ import {
   CheckoutSummary,
   MissingCheckout,
 } from "./customer-checkout-parts";
+import { CustomerStateScreen } from "./customer-state-screen";
 
 const statusLabels = {
   "awaiting-staff": "Awaiting staff",
+  accepted: "Accepted",
   preparing: "Preparing",
+  ready: "Ready for pickup",
+  "picked-up": "On the way to your table",
   served: "Served",
   rejected: "Not accepted",
 } as const;
@@ -53,21 +66,17 @@ function OrderPaymentBadge({ order }: { order: CustomerOrder }) {
     <StatusBadge
       tone={order.refundStatus ? "warning" : order.paymentStatus === "paid" ? "success" : "neutral"}
     >
-      {order.refundStatus === "refunded"
-        ? "Refunded"
-        : order.refundStatus === "pending"
-          ? "Refund pending"
-          : order.paymentStatus === "paid"
-            ? order.method === "counter"
-              ? "Paid at counter"
-              : "Paid · UPI"
-            : "Pay after meal"}
+      {customerOrderPaymentLabel(order)}
     </StatusBadge>
   );
 }
 
 export function CustomerOrdersScreen({ restaurantSlug }: { restaurantSlug: string }) {
   const { ready, orders, checkout } = useCustomerCheckout(restaurantSlug);
+  useActivityOpened(
+    ready ? orders.map((order) => `order:${order.orderId}`) : [],
+    `customer-orders:${restaurantSlug}:${ready ? "loaded" : "loading"}`,
+  );
   const base = `/r/${restaurantSlug}`;
   const unfinished =
     checkout &&
@@ -94,18 +103,18 @@ export function CustomerOrdersScreen({ restaurantSlug }: { restaurantSlug: strin
               Your orders
             </Text>
             <Description className="mt-2">
-              Orders placed from this browser tab, with payment and preparation status.
+              Orders for this table visit, with payment and preparation status.
             </Description>
             {unfinished ? (
               <Surface variant="flat" className="mt-6">
                 <div className="flex items-center gap-3">
                   <span className="grid size-11 place-items-center rounded-full bg-secondary text-primary">
-                    <ReceiptText aria-hidden="true" className="size-5" />
+                    <IconReceipt aria-hidden="true" className="size-5" />
                   </span>
                   <div className="min-w-0">
                     <Text variant="label">
                       {checkout.counterToken
-                        ? `Counter token ${checkout.counterToken}`
+                        ? `Counter token ${previewReference(checkout.counterToken)}`
                         : checkout.paymentStatus === "paid"
                           ? "Payment confirmed, order not sent"
                           : "Payment awaiting confirmation"}
@@ -123,7 +132,7 @@ export function CustomerOrdersScreen({ restaurantSlug }: { restaurantSlug: strin
                   render={<Link href={`${base}/payment`} />}
                 >
                   Resume checkout
-                  <ArrowRight aria-hidden="true" className="size-4" />
+                  <IconArrowRight aria-hidden="true" className="size-4" />
                 </Button>
               </Surface>
             ) : null}
@@ -137,7 +146,7 @@ export function CustomerOrdersScreen({ restaurantSlug }: { restaurantSlug: strin
                     >
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <Text as="h2" variant="heading" numeric>
-                          #{order.orderId}
+                          #<PreviewReference id={order.orderId} />
                         </Text>
                         <StatusBadge
                           tone={
@@ -150,6 +159,7 @@ export function CustomerOrdersScreen({ restaurantSlug }: { restaurantSlug: strin
                         >
                           {statusLabels[order.status]}
                         </StatusBadge>
+                        <CustomerActivityBadge id={`order:${order.orderId}`} />
                       </div>
                       <Description size="caption" className="mt-2">
                         {order.tableLabel} ·{" "}
@@ -165,7 +175,7 @@ export function CustomerOrdersScreen({ restaurantSlug }: { restaurantSlug: strin
                         <OrderPaymentBadge order={order} />
                         <span className="inline-flex items-center gap-3 text-label font-bold">
                           <CheckoutMoney value={order.total} />
-                          <ChevronRight aria-hidden="true" className="size-4" />
+                          <IconChevronRight aria-hidden="true" className="size-4" />
                         </span>
                       </div>
                     </Link>
@@ -175,7 +185,7 @@ export function CustomerOrdersScreen({ restaurantSlug }: { restaurantSlug: strin
             ) : (
               <div className="py-12 text-center">
                 <span className="mx-auto grid size-16 place-items-center rounded-full bg-secondary text-primary">
-                  <ChefHat aria-hidden="true" className="size-7" />
+                  <IconChefHat aria-hidden="true" className="size-7" />
                 </span>
                 <Text as="h2" variant="heading" align="center" className="mt-5">
                   Your next meal starts here
@@ -212,8 +222,9 @@ export function CustomerOrdersScreen({ restaurantSlug }: { restaurantSlug: strin
                   render={<Link href={`${base}/bill`} />}
                   variant="outline"
                 >
-                  <ReceiptText aria-hidden="true" className="size-4" />
+                  <IconReceipt aria-hidden="true" className="size-4" />
                   View table bill
+                  <CustomerActivityBadge group="bill" />
                 </Button>
               </Surface>
             ) : null}
@@ -240,6 +251,10 @@ export function CustomerOrderScreen({
   const checkLock = useRef(false);
   const base = `/r/${restaurantSlug}`;
   const order = orders.find((candidate) => candidate.orderId === orderId);
+  useActivityOpened(
+    ready && order ? [`order:${order.orderId}`] : [],
+    `customer-order:${orderId}:${ready ? "loaded" : "loading"}`,
+  );
   async function checkOrder() {
     if (!order || checkLock.current) return;
     checkLock.current = true;
@@ -291,6 +306,57 @@ export function CustomerOrderScreen({
       </CheckoutFrame>
     );
 
+  // Reuse the standalone completion design at the end of the counter walkthrough.
+  // The stored order/payment state is required; a URL alone cannot establish success.
+  if (
+    customerDesignPreview &&
+    confirmed &&
+    order.method === "counter" &&
+    order.paymentStatus === "paid" &&
+    order.status !== "rejected"
+  ) {
+    const screen = customerDesignFeedback.find((feedback) => feedback.id === "counter-complete")!;
+    return (
+      <CustomerStateScreen
+        title={screen.title}
+        description={screen.description}
+        statusLabel={screen.label}
+        tone="success"
+        icon={<IconCheck className="size-8" />}
+        actions={
+          <>
+            <Button nativeButton={false} role="link" render={<Link href={base} />}>
+              {screen.action}
+            </Button>
+            <Button
+              nativeButton={false}
+              role="link"
+              variant="outline"
+              render={<Link href={`${base}/orders/${order.orderId}`} />}
+            >
+              View order status
+            </Button>
+          </>
+        }
+      >
+        <CheckoutContext checkout={order} />
+        <FullPreviewReference id={order.orderId} />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Text variant="heading" numeric>
+            #<PreviewReference id={order.orderId} />
+          </Text>
+          <OrderPaymentBadge order={order} />
+        </div>
+        <Text variant="heading" numeric className="mt-4">
+          <CheckoutMoney value={order.total} />
+        </Text>
+        <Description size="caption" className="mt-3">
+          Design preview · No real payment or order was created.
+        </Description>
+      </CustomerStateScreen>
+    );
+  }
+
   const rejected = order.status === "rejected";
   const stage = customerOrderStages.findIndex((candidate) => candidate.id === order.status);
   const heading =
@@ -306,9 +372,15 @@ export function CustomerOrderScreen({
               : "Your order has been sent"
             : order.status === "awaiting-staff"
               ? "Your team will confirm shortly"
-              : order.status === "preparing"
-                ? "Freshly preparing your food"
-                : "Served at your table";
+              : order.status === "accepted"
+                ? "Your order is accepted"
+                : order.status === "ready"
+                  ? "Ready for your table team"
+                  : order.status === "picked-up"
+                    ? "On the way to your table"
+                    : order.status === "preparing"
+                      ? "Freshly preparing your food"
+                      : "Served at your table";
   const description =
     order.refundStatus === "refunded"
       ? "The payment has been returned to the original account. No kitchen order is active."
@@ -318,9 +390,15 @@ export function CustomerOrderScreen({
           ? "Nothing will be prepared from this order."
           : order.status === "awaiting-staff"
             ? "Staff will confirm your order and table before the kitchen starts cooking."
-            : order.status === "preparing"
-              ? `Your order is with the kitchen. Usually ready in ${customerCartPricing.estimatedPrepTime} after acceptance.`
-              : "Your food has arrived. Let the team know if you need anything else.";
+            : order.status === "accepted"
+              ? "Kitchen has accepted your order. Preparation will begin shortly."
+              : order.status === "ready"
+                ? "Your food is prepared and waiting for floor staff to pick it up."
+                : order.status === "picked-up"
+                  ? "Floor staff have picked up your food and are bringing it to your table."
+                  : order.status === "preparing"
+                    ? `Your order is with the kitchen. Usually ready in ${customerCartPricing.estimatedPrepTime} after acceptance.`
+                    : "Your food has arrived. Let the team know if you need anything else.";
 
   return (
     <CheckoutFrame
@@ -330,14 +408,15 @@ export function CustomerOrderScreen({
     >
       <section className="px-5 pt-4 pb-6 sm:px-6" aria-labelledby="order-heading">
         <CheckoutContext checkout={order} />
+        <FullPreviewReference id={order.orderId} />
         <div className="py-3 text-center">
           <span
             className={`mx-auto grid size-20 place-items-center rounded-full ${rejected ? "bg-restaurant-error-soft text-restaurant-error-ink" : "bg-secondary text-primary"}`}
           >
             {confirmed ? (
-              <Check aria-hidden="true" className="size-9" />
+              <IconCheck aria-hidden="true" className="size-9" />
             ) : (
-              <ChefHat aria-hidden="true" className="size-8" />
+              <IconChefHat aria-hidden="true" className="size-8" />
             )}
           </span>
           <Text as="h1" id="order-heading" variant="title" align="center" balance className="mt-6">
@@ -350,13 +429,14 @@ export function CustomerOrderScreen({
         <Surface variant="flat" className="mt-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Text variant="heading" numeric>
-              #{order.orderId}
+              #<PreviewReference id={order.orderId} />
             </Text>
             <StatusBadge
               tone={rejected ? "error" : order.status === "served" ? "success" : "brand"}
             >
               {statusLabels[order.status]}
             </StatusBadge>
+            <CustomerActivityBadge id={`order:${order.orderId}`} interactive />
           </div>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
             <OrderPaymentBadge order={order} />
@@ -377,7 +457,7 @@ export function CustomerOrderScreen({
                 aria-current={index === stage ? "step" : undefined}
                 className="relative flex gap-4 pb-7 last:pb-0"
               >
-                {index < 2 ? (
+                {index < customerOrderStages.length - 1 ? (
                   <span
                     aria-hidden="true"
                     className="absolute top-10 bottom-0 left-5 w-px bg-border"
@@ -388,9 +468,9 @@ export function CustomerOrderScreen({
                   className={`relative grid size-10 shrink-0 place-items-center rounded-full ${index <= stage ? "bg-secondary text-primary" : "bg-muted text-muted-foreground"}`}
                 >
                   {index < stage || order.status === "served" ? (
-                    <Check className="size-4" />
+                    <IconCheck className="size-4" />
                   ) : index === stage ? (
-                    <Clock3 className="size-4" />
+                    <IconClockHour3 className="size-4" />
                   ) : (
                     <span className="text-caption font-semibold">{index + 1}</span>
                   )}
@@ -419,11 +499,11 @@ export function CustomerOrderScreen({
               ? "Refund completed"
               : order.refundStatus === "pending"
                 ? "Your refund is processing"
-                : order.method === "later"
+                : order.method === "later" && order.paymentStatus !== "paid"
                   ? "Settle once after your meal"
                   : "No second payment needed"
           }
-          icon={<ShieldCheck className="size-5" />}
+          icon={<IconShieldCheck className="size-5" />}
           tone={order.refundStatus === "pending" ? "warning" : "neutral"}
         >
           {order.refundStatus === "refunded"
@@ -432,7 +512,7 @@ export function CustomerOrderScreen({
               ? "Your payment is being returned to the original account. Timing depends on your bank or payment provider."
               : rejected && order.method === "later"
                 ? "This order won’t be added to your table bill."
-                : order.method === "later"
+                : order.method === "later" && order.paymentStatus !== "paid"
                   ? "Only accepted orders join your table bill. Ask staff for the bill when you’re ready to leave."
                   : "This order is already paid. You can keep ordering from the menu."}
         </Notice>
@@ -447,7 +527,7 @@ export function CustomerOrderScreen({
             role="link"
             render={<Link href={`${base}/request-service`} />}
           >
-            <Bell aria-hidden="true" className="size-4" />
+            <IconBell aria-hidden="true" className="size-4" />
             Request service
           </Button>
         </div>
@@ -470,7 +550,7 @@ export function CustomerOrderScreen({
             render={<Link href={`${base}/orders/${order.orderId}`} />}
           >
             View order status
-            <ArrowRight aria-hidden="true" className="size-5" />
+            <IconArrowRight aria-hidden="true" className="size-5" />
           </Button>
         ) : (
           <Button
@@ -481,7 +561,7 @@ export function CustomerOrderScreen({
             isLoading={checking}
             loadingText="Checking status"
           >
-            <RefreshCw aria-hidden="true" className="size-5" />
+            <IconRefresh aria-hidden="true" className="size-5" />
             {order.refundStatus ? "Check refund status" : "Check order status"}
           </Button>
         )}

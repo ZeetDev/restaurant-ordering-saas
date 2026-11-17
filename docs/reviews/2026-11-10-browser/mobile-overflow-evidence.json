@@ -1,0 +1,169 @@
+{
+  "viewport": 390,
+  "documentWidth": 788,
+  "category": [
+    {
+      "tag": "DIV",
+      "cls": "admin-workspace-module__di5RTW__categoryList",
+      "width": 308,
+      "scroll": 767,
+      "left": 41,
+      "right": 349,
+      "display": "flex",
+      "overflowX": "auto",
+      "minWidth": "0px"
+    },
+    {
+      "tag": "DIV",
+      "cls": "text-card-foreground rounded-card border border-border bg-card p-5 sm:p-6 min-w-0",
+      "width": 350,
+      "scroll": 348,
+      "left": 20,
+      "right": 370,
+      "display": "block",
+      "overflowX": "visible",
+      "minWidth": "0px"
+    },
+    {
+      "tag": "DIV",
+      "cls": "admin-workspace-module__di5RTW__menuLayout",
+      "width": 350,
+      "scroll": 350,
+      "left": 20,
+      "right": 370,
+      "display": "grid",
+      "overflowX": "visible",
+      "minWidth": "0px"
+    },
+    {
+      "tag": "DIV",
+      "cls": "grid min-w-0 grid-cols-1 gap-6",
+      "width": 350,
+      "scroll": 350,
+      "left": 20,
+      "right": 370,
+      "display": "grid",
+      "overflowX": "visible",
+      "minWidth": "0px"
+    },
+    {
+      "tag": "DIV",
+      "cls": "mx-auto w-full max-w-400 p-5 outline-none sm:p-6 lg:p-8",
+      "width": 390,
+      "scroll": 390,
+      "left": 0,
+      "right": 390,
+      "display": "block",
+      "overflowX": "visible",
+      "minWidth": "0px"
+    },
+    {
+      "tag": "MAIN",
+      "cls": "flex-1",
+      "width": 390,
+      "scroll": 390,
+      "left": 0,
+      "right": 390,
+      "display": "block",
+      "overflowX": "visible",
+      "minWidth": "auto"
+    },
+    {
+      "tag": "DIV",
+      "cls": "flex min-h-dvh min-w-0 flex-1 flex-col",
+      "width": 390,
+      "scroll": 390,
+      "left": 0,
+      "right": 390,
+      "display": "flex",
+      "overflowX": "visible",
+      "minWidth": "0px"
+    }
+  ],
+  "tabs": [
+    {
+      "tag": "DIV",
+      "cls": "t-tabs group/tabs-list inline-flex min-w-0 shrink-0 items-center gap-1 p-1 text-muted-foreground group-data-[orientation=vertical]/tabs:flex-col group-data-[orientation=vertical]/tabs:items-stretch [--control-height:var(--height-md)] [--control-padding:1.25rem] [--control-gap:0.5rem] [--control-font-size:var(--font-size-md)] [--control-font-weight:var(--font-weight-md)] [--control-active-font-weight:var(--font-weight-md)] w-fit rounded-full bg-muted group-data-[orientation=vertical]/tabs:rounded-card max-w-full overflow-x-auto",
+      "width": 350,
+      "scroll": 447,
+      "left": 20,
+      "right": 370,
+      "display": "flex",
+      "overflowX": "auto",
+      "minWidth": "0px"
+    },
+    {
+      "tag": "DIV",
+      "cls": "group/tabs flex min-w-0 gap-6 data-[orientation=horizontal]:flex-col data-[orientation=vertical]:flex-row max-w-full",
+      "width": 350,
+      "scroll": 350,
+      "left": 20,
+      "right": 370,
+      "display": "flex",
+      "overflowX": "visible",
+      "minWidth": "0px"
+    },
+    {
+      "tag": "DIV",
+      "cls": "flex flex-wrap items-center justify-between gap-3",
+      "width": 350,
+      "scroll": 350,
+      "left": 20,
+      "right": 370,
+      "display": "flex",
+      "overflowX": "visible",
+      "minWidth": "auto"
+    },
+    {
+      "tag": "DIV",
+      "cls": "grid min-w-0 grid-cols-1 gap-6",
+      "width": 350,
+      "scroll": 350,
+      "left": 20,
+      "right": 370,
+      "display": "grid",
+      "overflowX": "visible",
+      "minWidth": "0px"
+    },
+    {
+      "tag": "DIV",
+      "cls": "mx-auto w-full max-w-400 p-5 outline-none sm:p-6 lg:p-8",
+      "width": 390,
+      "scroll": 390,
+      "left": 0,
+      "right": 390,
+      "display": "block",
+      "overflowX": "visible",
+      "minWidth": "0px"
+    },
+    {
+      "tag": "MAIN",
+      "cls": "flex-1",
+      "width": 390,
+      "scroll": 390,
+      "left": 0,
+      "right": 390,
+      "display": "block",
+      "overflowX": "visible",
+      "minWidth": "auto"
+    },
+    {
+      "tag": "DIV",
+      "cls": "flex min-h-dvh min-w-0 flex-1 flex-col",
+      "width": 390,
+      "scroll": 390,
+      "left": 0,
+      "right": 390,
+      "display": "flex",
+      "overflowX": "visible",
+      "minWidth": "0px"
+    }
+  ],
+  "verification": {
+    "withRelativeCategoryButtons": 390,
+    "afterRemovingTransientStyle": 788,
+    "originalSweep": 853,
+    "viewport": 390,
+    "note": "Temporary browser-only CSS isolated the cause; no application source was changed."
+  }
+}

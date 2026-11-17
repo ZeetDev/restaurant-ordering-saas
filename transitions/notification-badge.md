@@ -1,4 +1,4 @@
-# Notification badge
+#  Notification badge
 
 ## When to use
 

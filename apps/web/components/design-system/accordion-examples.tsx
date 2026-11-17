@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { IconClipboardList, IconCreditCard, IconLeaf } from "@tabler/icons-react";
 import {
   Accordion,
   AccordionContent,
@@ -11,7 +12,6 @@ import {
 } from "@workspace/ui/components/accordion";
 import { Button } from "@workspace/ui/components/button";
 import { SlidingNumber } from "@workspace/ui/components/sliding-number";
-import { ClipboardList, CreditCard, Leaf } from "lucide-react";
 
 import {
   accordionExamples,
@@ -19,7 +19,7 @@ import {
   accordionVariants,
 } from "@/data/static/design-system-accordion";
 
-const icons = { ordering: ClipboardList, payment: CreditCard, allergies: Leaf };
+const icons = { ordering: IconClipboardList, payment: IconCreditCard, allergies: IconLeaf };
 
 function ExampleAccordion({
   icons: showIcons = false,

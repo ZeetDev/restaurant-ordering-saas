@@ -1,0 +1,263 @@
+.visitHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--card);
+}
+.headerFooter {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  border-top: 1px solid var(--border);
+  padding-top: 1rem;
+}
+.visitNotice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+}
+.progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.progress li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-control);
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.progress svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex-shrink: 0;
+}
+.progress li[data-complete="true"] {
+  color: var(--foreground);
+}
+.progress li[aria-current="step"] {
+  background: var(--muted);
+  color: var(--foreground);
+}
+.workspace {
+  display: grid;
+  align-items: start;
+  gap: 1.5rem;
+}
+.billPanel,
+.paymentPanel {
+  min-width: 0;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--card);
+}
+.foodRow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 0;
+}
+.balance {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  border-radius: var(--radius-inset);
+  background: var(--muted);
+  color: var(--foreground);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.balance dd {
+  font-size: 1.5rem;
+  line-height: 1.875rem;
+}
+.paymentAmount {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.25rem;
+  padding: 1.25rem;
+  border-radius: var(--radius-inset);
+  background: var(--muted);
+}
+.methodTile {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 3.75rem;
+  cursor: pointer;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.875rem;
+  padding: 0.625rem 0.75rem;
+  background: var(--card);
+}
+.paymentPanel {
+  container-type: inline-size;
+}
+.methodRadio {
+  order: 1;
+  margin-left: auto;
+}
+.methodTile:hover {
+  background: var(--muted);
+}
+.methodTile[data-selected="true"] {
+  border-color: var(--primary);
+  background: color-mix(in oklch, var(--primary) 10%, var(--card));
+}
+.methodTile:has(:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.closePanel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--card);
+}
+.closePanel > div {
+  flex: 1 1 24rem;
+}
+@media (min-width: 640px) {
+  .billPanel,
+  .paymentPanel {
+    padding: 1.5rem;
+  }
+  .foodRow {
+    gap: 1rem;
+  }
+}
+@media (min-width: 1280px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+}
+
+@container (max-width: 25rem) {
+  .methodTile {
+    min-height: 6rem;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.375rem;
+    padding: 1rem 0.375rem 0.625rem;
+  }
+  .methodRadio {
+    position: absolute;
+    top: 0.625rem;
+    right: 0.625rem;
+  }
+}
+
+/* Receipt and tender remain distinct, with one shared alignment rhythm. */
+.receiptColumns {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  padding-block: 0.75rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.receiptTotals {
+  display: grid;
+  gap: 0.875rem;
+  padding-top: 1.25rem;
+  border-top: 1px dashed var(--border);
+  font-size: 0.875rem;
+}
+.balance {
+  margin-top: 0.375rem;
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+}
+.balance dd {
+  font-size: 1.875rem;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+.paymentAmount {
+  padding: 1.25rem;
+  background: color-mix(in oklch, var(--primary) 8%, var(--card));
+}
+.paymentForm {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 1.25rem;
+}
+.paymentForm input {
+  min-height: 3rem;
+  background: var(--background);
+}
+.verification {
+  padding-block: 1.25rem 0;
+  border-top: 1px solid var(--border);
+}
+.verification > p {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.closePanel {
+  background: transparent;
+}
+@media (min-width: 640px) {
+  .billPanel,
+  .paymentPanel {
+    padding: 1.75rem;
+  }
+}
+@media (max-width: 639px) {
+  .headerFooter {
+    gap: 1rem;
+  }
+  .progress {
+    width: 100%;
+    justify-content: space-between;
+    gap: 0.25rem;
+  }
+  .progress li {
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.625rem 0.375rem;
+    text-align: center;
+  }
+  .balance dd {
+    font-size: 1.5rem;
+  }
+}

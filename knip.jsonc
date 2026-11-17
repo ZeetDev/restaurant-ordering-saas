@@ -2,10 +2,15 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "treatConfigHintsAsErrors": true,
   "treatTagHintsAsErrors": true,
+  "ignore": [".agents/**", ".impeccable/**", "apps/web/.impeccable/**"],
+  "ignoreExportsUsedInFile": true,
   "rules": {
     "cycles": "error",
   },
   "workspaces": {
+    ".": {
+      "entry": ["docs/reviews/2026-11-10/sync-reproductions.mjs"],
+    },
     "apps/web": {
       // Installed for upcoming product features; new unused dependencies still fail the check.
       "ignoreDependencies": [
@@ -16,21 +21,13 @@
         "@supabase/supabase-js",
         "@tanstack/react-query",
         "date-fns",
-        "lucide-react",
         "react-hook-form",
         "sonner",
-        "zod",
-        "zustand",
       ],
     },
     "packages/ui": {
       // Shared UI dependencies reserved for components that have not been added yet.
-      "ignoreDependencies": [
-        "@hugeicons/core-free-icons",
-        "@hugeicons/react",
-        "next-themes",
-        "zod",
-      ],
+      "ignoreDependencies": ["next-themes", "zod"],
     },
     "packages/typescript-config": {
       // Resolved by each consuming Next.js application, not by this config-only package.

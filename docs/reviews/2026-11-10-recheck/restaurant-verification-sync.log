@@ -1,0 +1,50 @@
+$ node --import ./apps/web/lib/test-support/register-web-aliases.mjs --test apps/web/lib/restaurant-preview.test.mjs apps/web/lib/restaurant-kitchen.test.mjs apps/web/lib/restaurant-sync.test.mjs
+✔ guest acceptance, kitchen preparation, delivery, and bill inclusion share one order (11.428ms)
+✔ floor manual orders and cashier-confirmed tokens enter kitchen Accepted exactly once (3.9436ms)
+✔ one catalog drives availability and reset revisions preserve unread changes (5.3186ms)
+✔ pause blocks new submissions while preserving kitchen work, service, and started payments (2.0547ms)
+✔ shared replay restores kitchen changes and excludes closed-visit tickets and stale delivery (17.0497ms)
+✔ one canonical table visit and total is used by floor and cashier (2.8131ms)
+✔ Floor handoff names unresolved counter work and links to the responsible Cashier token (4.1074ms)
+✔ Floor handoff directs unfinished checkout and empty visits to Cashier without locking them (0.8878ms)
+✔ customer order, service request, floor handoff, cashier settlement and closure share one visit (13.9277ms)
+✔ staff and guest orders use identical prices, service fee and tax (1.6265ms)
+✔ cashier owns counter-order creation, edits reprice, retries cannot duplicate it (3.1391ms)
+✔ prepayments reduce the bill balance and a fully paid visit closes without a second payment (2.1115ms)
+✔ unpaid closure and stale amounts are rejected, and old visits cannot submit requests (2.9343ms)
+✔ two role stores synchronize without losing independent actions; refresh replays once (4.2509ms)
+✔ blocked storage retains a usable in-memory preview (0.5456ms)
+✔ actual guest adapters wait for floor/cashier and reset into an isolated new visit (3.428ms)
+✔ the standalone checkout gallery does not mutate the shared restaurant (0.2154ms)
+✔ unfinished online checkout blocks final billing until its paid order is submitted (0.558ms)
+✔ bill activity revisions reflect content changes, not elapsed time or rerenders (0.8823ms)
+✔ uncertain counter retry clears its prior result and refresh retains one final receipt (1.8684ms)
+✔ counter orders preserve guest and item notes after cashier edits and refresh (2.1832ms)
+✔ bill and online receipt notes keep order and visit boundaries (0.8439ms)
+✔ canceling an unpaid unavailable token unblocks the bill without a payment or order (1.1492ms)
+✔ pending and paid tokens cannot be canceled, including a stale cancellation (0.8334ms)
+✔ token cancellation survives refresh and reaches the guest without reusing the token (1.9553ms)
+✔ a stale second cashier cannot replace a paid or pending token's draft or payment (4.2859ms)
+✔ locked pending tokens still support confirmation or a verified reset before retry (0.9497ms)
+✔ customer payment labels agree with rejected-order charges and retain completed refunds (5.9889ms)
+✔ customer prepayments keep their own method when a later bill uses another method (7.3066ms)
+✔ paid closure rejects newly arrived service work in stale tabs and records one searchable history event (12.6055ms)
+✔ gallery ordering links and feedback destinations stay isolated during actual guest actions (3.6525ms)
+✔ Cashier can close an unused visit without payment and replay cannot close its replacement (1.8462ms)
+✔ unused visit closure protects outstanding orders, service work, checkout, tokens and payments (0.9356ms)
+✔ bill reopening preserves the visit and creates new activity for each explicit request cycle (3.1355ms)
+✔ only an unchanged unpaid settlement can reopen; orders and notes survive (0.751ms)
+✔ a stale cashier cannot replace a pending bill payment and replay retains its identity (2.5133ms)
+✔ a verified unpaid reset unlocks a pending bill; stale reset cannot erase a newer payment (1.7255ms)
+✔ an unfinished guest checkout survives a lost tab with the original lines, notes and payment (2.0632ms)
+✔ cashier can explicitly resolve old checkouts without saved details but cannot clear paid checkouts (0.6832ms)
+✔ customer service badges renew on Complete, Undo and Complete without renewing on ordinary reads (0.665ms)
+✔ a waiting counter token revalidates kitchen availability before its first payment (1.355ms)
+ℹ tests 41
+ℹ suites 0
+ℹ pass 41
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 550.3253

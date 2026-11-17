@@ -31,10 +31,6 @@ function HomeBanner({
       data-tone={banner.tone}
     >
       <div className="relative z-10 flex min-w-0 flex-col items-start @min-[18rem]:pr-2">
-        <span className={styles.discountBadge}>
-          <strong>{banner.discountPercent}%</strong>
-          off
-        </span>
         <Text
           as="h2"
           variant="title"

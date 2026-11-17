@@ -1,0 +1,118 @@
+[
+  {
+    "route": "/r/spice-garden",
+    "textZoom": {
+      "width": 390,
+      "scroll": 390,
+      "root": "32px"
+    },
+    "focus": {
+      "tag": "A",
+      "label": "Open Spice Garden menu",
+      "outline": "oklab(0.5015 -0.0286789 0.0372467 / 0.5) none 1px",
+      "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(252, 250, 248) 0px 0px 0px 2px, lab(42.6853 -9.39734 14.6454) 0px 0px 0px 4px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+    },
+    "drawer": null,
+    "reducedMotion": true
+  },
+  {
+    "route": "/r/spice-garden/cart",
+    "textZoom": {
+      "width": 390,
+      "scroll": 390,
+      "root": "32px"
+    },
+    "focus": {
+      "tag": "BUTTON",
+      "label": "Go to Home",
+      "outline": "oklab(0.5015 -0.0286789 0.0372467 / 0.5) none 1px",
+      "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(252, 250, 248) 0px 0px 0px 2px, lab(42.6853 -9.39734 14.6454) 0px 0px 0px 4px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+    },
+    "drawer": null,
+    "reducedMotion": true
+  },
+  {
+    "route": "/admin",
+    "textZoom": {
+      "width": 390,
+      "scroll": 687,
+      "root": "32px"
+    },
+    "focus": {
+      "tag": "A",
+      "label": "Skip to content",
+      "outline": "oklab(0.147 0.00260944 0.00303356 / 0.5) auto 1px",
+      "boxShadow": "none"
+    },
+    "drawer": {
+      "keyboardOpened": true,
+      "label": "base-ui-_r_1_",
+      "escapeClosed": true,
+      "returnedFocus": "Open admin navigation"
+    },
+    "reducedMotion": true
+  },
+  {
+    "route": "/floor-staff",
+    "textZoom": {
+      "width": 390,
+      "scroll": 419,
+      "root": "32px"
+    },
+    "focus": {
+      "tag": "BUTTON",
+      "label": "Open floor navigation, new activity",
+      "outline": "oklab(0.147 0.00260944 0.00303356 / 0.5) none 1px",
+      "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(252, 250, 248) 0px 0px 0px 2px, lab(2.86037 0.455312 0.568903) 0px 0px 0px 4px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+    },
+    "drawer": {
+      "keyboardOpened": true,
+      "dialogTitle": "base-ui-_r_1_",
+      "escapeClosed": true,
+      "returnedFocus": "Open floor navigation, new activity"
+    },
+    "reducedMotion": true
+  },
+  {
+    "route": "/kitchen",
+    "textZoom": {
+      "width": 390,
+      "scroll": 390,
+      "root": "32px"
+    },
+    "focus": {
+      "tag": "A",
+      "label": "Skip to content",
+      "outline": "oklab(0.147 0.00260944 0.00303356 / 0.5) auto 1px",
+      "boxShadow": "none"
+    },
+    "drawer": {
+      "keyboardOpened": true,
+      "dialogTitle": "base-ui-_r_1_",
+      "escapeClosed": true,
+      "returnedFocus": "Open kitchen navigation, new activity"
+    },
+    "reducedMotion": true
+  },
+  {
+    "route": "/cashier",
+    "textZoom": {
+      "width": 390,
+      "scroll": 458,
+      "root": "32px"
+    },
+    "focus": {
+      "tag": "A",
+      "label": "Skip to content",
+      "outline": "oklab(0.147 0.00260944 0.00303356 / 0.5) auto 1px",
+      "boxShadow": "none"
+    },
+    "drawer": {
+      "keyboardOpened": true,
+      "dialogTitle": "base-ui-_r_7_",
+      "escapeClosed": true,
+      "returnedFocus": "Open cashier navigation, new activity"
+    },
+    "reducedMotion": true
+  }
+]

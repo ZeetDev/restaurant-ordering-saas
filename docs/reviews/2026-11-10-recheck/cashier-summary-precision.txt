@@ -1,0 +1,194 @@
+Skip to content
+Spice Garden
+Cashier & payments
+
+Counter 1
+
+Main Outlet · Design preview
+
+Cashier Dashboard
+New
+unseen cashier updates
+Bill Requests
+New
+unseen cashier updates
+1
+1 bills waiting
+Counter Tokens
+New
+unseen cashier updates
+6
+6 tokens waiting
+Unpaid Visits
+New
+unseen cashier updates
+Payment History
+New
+unseen cashier updates
+Cashier Settings
+AS
+Amit Sharma
+Cashier · Counter 1
+
+Sample shift · Started 9:00 AM
+
+Cashier Dashboard
+
+Settle bills, review counter tokens, and keep payments moving.
+
+New
+unseen cashier updates
+1
+bill requests
+1 sample bill requests
+New
+unseen cashier updates
+6
+tokens
+6 sample counter tokens
+11
+:
+18
+ 
+pm
+11:18 pm
+Station alerts · Sound off in Admin settings
+Enable browser alerts
+Alert settings
+
+Design preview · Sample activity
+
+Snapshot at 12:24 PM · Wait times are fixed
+
+Bill requests
+New
+unseen cashier updates
+Visits awaiting closure
+1
+1
+Counter tokens
+New
+unseen cashier updates
+Payment not confirmed
+6
+6
+Open unpaid
+New
+unseen cashier updates
+Not yet with cashier
+11
+11
+Collected today
+11 sample payments
+₹17,136.50
+₹17,136.50
+Tables & bills
+
+Settle requested bills or review open table visits.
+
+All tables
+12
+12
+Bill requests
+1
+1
+New
+unseen cashier updates
+Open visits
+11
+11
+New
+unseen cashier updates
+Search table or visit
+
+1
+1
+ bills shown · Oldest first
+
+Table 4
+New
+unseen cashier updates
+
+V-00124
+
+Bill requested
+Accepted orders
+3
+3
+Requested
+7 min
+Items
+3
+
+Balance due
+
+₹1,480.00
+₹1,480.00
+
+Review bill
+
+New food ordering is locked on these visits during settlement.
+
+Counter tokens
+New
+unseen cashier updates
+
+Waiting for payment verification. Oldest first.
+
+Table 12
+A106
+Manchow soup
+×
+1
+1
+French fries
+×
+1
+1
+Cold drink
+×
+1
+1
+
+Waiting 7 min
+
+₹340.00
+₹340.00
+
+Review token
+
+Tokens are not kitchen orders until payment is confirmed.
+
+Show all tokens
+5
+5
+Today’s payment mix
+
+Completed sample payments only.
+
+₹17,136.5
+₹17,137
+Total collected
+UPI
+₹10,320
+₹10,320
+60%
+60% of collected payments
+Cash
+₹5,556.5
+₹5,557
+32%
+32% of collected payments
+Other
+₹1,260
+₹1,260
+7%
+7% of collected payments
+11
+11
+completed sample payments
+Payment status stays separate from kitchen status. Verify receipt before recording any payment.
+
+© 2026 Spice Garden · Counter 1
+
+Design preview · No live payments

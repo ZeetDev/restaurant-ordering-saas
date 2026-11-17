@@ -1,0 +1,191 @@
+[
+  {
+    "route": "/admin",
+    "width": 390,
+    "scroll": 687,
+    "offenders": [
+      {
+        "tag": "P",
+        "text": "Service snapshot · 18 October 2026",
+        "class": "",
+        "width": 461,
+        "right": 501
+      },
+      {
+        "tag": "DL",
+        "text": "Orders in this service2828Includes completed and rejected ordersSales recorded₹16,970.00₹16,970.00Confirmed payments in the sample dayActive tables1212Across 14",
+        "class": "grid gap-4 sm:grid-cols-2 2xl:grid-cols-4",
+        "width": 647,
+        "right": 687
+      },
+      {
+        "tag": "P",
+        "text": "Includes completed and rejected orders",
+        "class": "mt-2 text-caption text-muted-foreground",
+        "width": 446,
+        "right": 599
+      },
+      {
+        "tag": "P",
+        "text": "Confirmed payments in the sample day",
+        "class": "mt-2 text-caption text-muted-foreground",
+        "width": 439,
+        "right": 592
+      },
+      {
+        "tag": "P",
+        "text": "Across 14 preview tables",
+        "class": "mt-2 text-caption text-muted-foreground",
+        "width": 272,
+        "right": 425
+      },
+      {
+        "tag": "P",
+        "text": "Unpaid balances, including bills in settlement",
+        "class": "mt-2 text-caption text-muted-foreground",
+        "width": 493,
+        "right": 646
+      },
+      {
+        "tag": "H2",
+        "text": "Live operations",
+        "class": "text-heading font-bold",
+        "width": 565,
+        "right": 646
+      },
+      {
+        "tag": "P",
+        "text": "What needs attention in the shared service preview.",
+        "class": "mt-1.5 max-w-prose text-body text-muted-foreground",
+        "width": 565,
+        "right": 646
+      },
+      {
+        "tag": "A",
+        "text": "Table 4With Cashier · ₹1,480.00₹1,480.00Review in Cashier",
+        "class": "group flex min-h-20 flex-wrap items-center gap-x-4 gap-y-2 rounded-inset px-2 py-4 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring sm:flex-nowrap",
+        "width": 565,
+        "right": 646
+      },
+      {
+        "tag": "A",
+        "text": "Table 8Awaiting Floor handoff · ₹1,100.00₹1,100.00Review Floor handoff",
+        "class": "group flex min-h-20 flex-wrap items-center gap-x-4 gap-y-2 rounded-inset px-2 py-4 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring sm:flex-nowrap",
+        "width": 565,
+        "right": 646
+      },
+      {
+        "tag": "A",
+        "text": "Table 7Open visit with an unpaid balanceReview visit",
+        "class": "group flex min-h-20 flex-wrap items-center gap-x-4 gap-y-2 rounded-inset px-2 py-4 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring sm:flex-nowrap",
+        "width": 565,
+        "right": 646
+      },
+      {
+        "tag": "A",
+        "text": "Kitchen orders00 awaiting Kitchen acceptanceOpen queue",
+        "class": "group flex min-h-20 flex-wrap items-center gap-x-4 gap-y-2 rounded-inset px-2 py-4 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring sm:flex-nowrap",
+        "width": 565,
+        "right": 646
+      },
+      {
+        "tag": "A",
+        "text": "Service requests33 open guest requestsOpen requests",
+        "class": "group flex min-h-20 flex-wrap items-center gap-x-4 gap-y-2 rounded-inset px-2 py-4 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring sm:flex-nowrap",
+        "width": 565,
+        "right": 646
+      },
+      {
+        "tag": "H2",
+        "text": "Quick controls",
+        "class": "text-heading font-bold",
+        "width": 524,
+        "right": 605
+      },
+      {
+        "tag": "P",
+        "text": "Manage ordering for this sample service.",
+        "class": "mt-1.5 max-w-prose text-body text-muted-foreground",
+        "width": 524,
+        "right": 605
+      },
+      {
+        "tag": "P",
+        "text": "Customer ordering",
+        "class": "text-label font-semibold",
+        "width": 489,
+        "right": 570
+      },
+      {
+        "tag": "P",
+        "text": "Affects Customer and staff-assisted orders.",
+        "class": "mt-1 text-caption text-muted-foreground",
+        "width": 489,
+        "right": 570
+      },
+      {
+        "tag": "DL",
+        "text": "Kitchen stationPreview deviceMenu syncShared in this browser",
+        "class": "divide-y divide-border text-body",
+        "width": 565,
+        "right": 646
+      }
+    ]
+  },
+  {
+    "route": "/floor-staff",
+    "width": 390,
+    "scroll": 419,
+    "offenders": [
+      {
+        "tag": "BUTTON",
+        "text": "Needs action88",
+        "class": "t-tab relative inline-flex min-h-(--control-height) min-w-(--control-height) shrink-0 items-center justify-center gap-(--control-gap) rounded-full border border-transparent px-(--control-padding) py-2 whitespace-nowrap text-muted-foreground transition-[color,background-color,box-shadow,transform] duration-200 ease-out outline-none group-data-[orientation=vertical]/tabs:justify-start hover:not-data-active:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:translate-y-px disabled:pointer-events-none disabled:text-muted-foreground disabled:opacity-70 aria-disabled:pointer-events-none aria-disabled:opacity-70 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-active:bg-transparent data-active:text-primary-foreground group-data-[variant=line]/tabs-list:data-active:bg-transparent group-data-[variant=line]/tabs-list:data-active:text-foreground",
+        "width": 282,
+        "right": 566
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Free22",
+        "class": "t-tab relative inline-flex min-h-(--control-height) min-w-(--control-height) shrink-0 items-center justify-center gap-(--control-gap) rounded-full border border-transparent px-(--control-padding) py-2 whitespace-nowrap text-muted-foreground transition-[color,background-color,box-shadow,transform] duration-200 ease-out outline-none group-data-[orientation=vertical]/tabs:justify-start hover:not-data-active:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:translate-y-px disabled:pointer-events-none disabled:text-muted-foreground disabled:opacity-70 aria-disabled:pointer-events-none aria-disabled:opacity-70 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-active:bg-transparent data-active:text-primary-foreground group-data-[variant=line]/tabs-list:data-active:bg-transparent group-data-[variant=line]/tabs-list:data-active:text-foreground",
+        "width": 171,
+        "right": 745
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Bills11",
+        "class": "t-tab relative inline-flex min-h-(--control-height) min-w-(--control-height) shrink-0 items-center justify-center gap-(--control-gap) rounded-full border border-transparent px-(--control-padding) py-2 whitespace-nowrap text-muted-foreground transition-[color,background-color,box-shadow,transform] duration-200 ease-out outline-none group-data-[orientation=vertical]/tabs:justify-start hover:not-data-active:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:translate-y-px disabled:pointer-events-none disabled:text-muted-foreground disabled:opacity-70 aria-disabled:pointer-events-none aria-disabled:opacity-70 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-active:bg-transparent data-active:text-primary-foreground group-data-[variant=line]/tabs-list:data-active:bg-transparent group-data-[variant=line]/tabs-list:data-active:text-foreground",
+        "width": 166,
+        "right": 919
+      }
+    ]
+  },
+  {
+    "route": "/cashier",
+    "width": 390,
+    "scroll": 458,
+    "offenders": [
+      {
+        "tag": "A",
+        "text": "Newunseen cashier updates1 bill requests1 sample bill requests",
+        "class": "group/badge inline-flex w-fit shrink-0 items-center justify-center rounded-full font-(--font-weight-xs) whitespace-nowrap outline-none select-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 aria-invalid:ring-destructive/30 [&>svg]:pointer-events-none [&>svg]:size-3.5 [&>svg]:shrink-0 bg-sky-100 text-sky-700 focus-visible:ring-sky-500 dark:bg-sky-950 dark:text-sky-300 h-6 min-h-(--height-sm) gap-2 px-4 text-sm",
+        "width": 418,
+        "right": 458
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Bill requests11 Newunseen cashier updates",
+        "class": "t-tab relative inline-flex min-h-(--control-height) min-w-(--control-height) shrink-0 items-center justify-center gap-(--control-gap) rounded-full border border-transparent px-(--control-padding) py-2 whitespace-nowrap text-muted-foreground transition-[color,background-color,box-shadow,transform] duration-200 ease-out outline-none group-data-[orientation=vertical]/tabs:justify-start hover:not-data-active:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:translate-y-px disabled:pointer-events-none disabled:text-muted-foreground disabled:opacity-70 aria-disabled:pointer-events-none aria-disabled:opacity-70 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-active:bg-transparent data-active:text-primary-foreground group-data-[variant=line]/tabs-list:data-active:bg-transparent group-data-[variant=line]/tabs-list:data-active:text-foreground",
+        "width": 396,
+        "right": 747
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Open visits1111 Newunseen cashier updates",
+        "class": "t-tab relative inline-flex min-h-(--control-height) min-w-(--control-height) shrink-0 items-center justify-center gap-(--control-gap) rounded-full border border-transparent px-(--control-padding) py-2 whitespace-nowrap text-muted-foreground transition-[color,background-color,box-shadow,transform] duration-200 ease-out outline-none group-data-[orientation=vertical]/tabs:justify-start hover:not-data-active:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:translate-y-px disabled:pointer-events-none disabled:text-muted-foreground disabled:opacity-70 aria-disabled:pointer-events-none aria-disabled:opacity-70 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-active:bg-transparent data-active:text-primary-foreground group-data-[variant=line]/tabs-list:data-active:bg-transparent group-data-[variant=line]/tabs-list:data-active:text-foreground",
+        "width": 392,
+        "right": 1146
+      }
+    ]
+  }
+]

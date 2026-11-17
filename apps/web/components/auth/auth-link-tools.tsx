@@ -1,0 +1,76 @@
+"use client";
+
+import { useId, useRef, useState } from "react";
+import Link from "next/link";
+
+import { IconCheck, IconCopy, IconExternalLink } from "@tabler/icons-react";
+import { Button } from "@workspace/ui/components/button";
+import { Input } from "@workspace/ui/components/input";
+
+export function AuthLinkTools({ path, label = "Setup link" }: { path: string; label?: string }) {
+  const [copied, setCopied] = useState(false);
+  const [fallback, setFallback] = useState("");
+  const [busy, setBusy] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const id = useId();
+  const inputId = `${id}-link`;
+  const helpId = `${id}-help`;
+  return (
+    <div className="grid min-w-0 gap-3">
+      <label className="text-label font-semibold" htmlFor={inputId}>
+        {label}
+      </label>
+      <Input
+        ref={input}
+        id={inputId}
+        readOnly
+        value={fallback || path}
+        aria-describedby={helpId}
+        onClick={(event) => event.currentTarget.select()}
+      />
+      <p id={helpId} className="text-caption text-muted-foreground">
+        Demo link for this browser only. It grants no live access.
+      </p>
+      <div className="flex flex-wrap gap-3">
+        <Button
+          type="button"
+          variant="outline"
+          isLoading={busy}
+          loadingText="Copying"
+          onClick={async () => {
+            const url = new URL(path, window.location.origin).href;
+            setBusy(true);
+            try {
+              await navigator.clipboard.writeText(url);
+              setCopied(true);
+              setFallback("");
+            } catch {
+              setFallback(url);
+              setCopied(false);
+              requestAnimationFrame(() => {
+                input.current?.focus();
+                input.current?.select();
+              });
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          {copied ? <IconCheck aria-hidden="true" /> : <IconCopy aria-hidden="true" />}
+          {copied ? "Link copied" : "Copy link"}
+        </Button>
+        <Button variant="secondary" nativeButton={false} render={<Link href={path} />}>
+          <IconExternalLink aria-hidden="true" />
+          Open staff preview
+        </Button>
+      </div>
+      <p role="status" className="text-caption text-muted-foreground">
+        {fallback
+          ? "Clipboard unavailable. The full link is selected above; copy it manually."
+          : copied
+            ? "Demo link copied to clipboard."
+            : "No email or SMS is sent."}
+      </p>
+    </div>
+  );
+}

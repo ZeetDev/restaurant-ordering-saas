@@ -1,0 +1,74 @@
+{
+  "tool": "built-in image_gen",
+  "created": "2026-10-16",
+  "transparent_background": true,
+  "assets": [
+    {
+      "file": "apps/web/public/images/floor-delivery/masala-dosa.png",
+      "source": "C:\\Users\\ZEET\\.codex\\generated_images\\01a140af-88b9-72f2-9e62-a5f1b2ea06da\\exec-19bffbdc-7fc4-4edb-8220-9da6f67ca331.png",
+      "prompt": "Create one square transparent PNG cutout asset for a restaurant staff order ticket: a crisp golden South Indian masala dosa, rolled pancake on a small white plate with tiny chutney bowls. Photorealistic appetizing studio food photography, three-quarter overhead view, centered complete silhouette, generously clear transparent padding, isolated on actual alpha transparency. Designed to remain recognizable at 40px. No text, logos, background, utensils or scenery. Save the image file for use in the local website project."
+    },
+    {
+      "file": "apps/web/public/images/floor-delivery/club-sandwich.png",
+      "source": "C:\\Users\\ZEET\\.codex\\generated_images\\01a140af-88b9-72f2-9e62-a5f1b2ea06da\\exec-cf632c7e-b080-41d5-a4f6-e8556a8d44e2.png",
+      "prompt": "Use case: product-mockup. Create one square transparent PNG restaurant-menu thumbnail: two triangular stacked toasted club sandwich halves with lettuce tomato and cheese on a small white plate. Photorealistic appetizing studio food photography, three-quarter overhead view, centered complete silhouette filling 80% of canvas, actual alpha transparency, clean edges, designed to be recognizable at 40 pixels. No text, logos, scenery or extra props. Save image for local website use."
+    },
+    {
+      "file": "apps/web/public/images/floor-delivery/cold-coffee.png",
+      "source": "C:\\Users\\ZEET\\.codex\\generated_images\\01a140af-88b9-72f2-9e62-a5f1b2ea06da\\exec-f825174a-6c03-4daa-b1f9-89df23771ec7.png",
+      "prompt": "Use case: product-mockup. Create one square transparent PNG restaurant-menu thumbnail: one tall clear glass of creamy iced cold coffee with a little foam and a plain straw. Photorealistic appetizing studio food photography, three-quarter overhead view, centered complete silhouette filling 80% of canvas, actual alpha transparency, clean edges, designed to be recognizable at 40 pixels. No text, logos, scenery or extra props. Save image for local website use."
+    },
+    {
+      "file": "apps/web/public/images/floor-delivery/veg-frankie.png",
+      "source": "C:\\Users\\ZEET\\.codex\\generated_images\\01a140af-88b9-72f2-9e62-a5f1b2ea06da\\exec-c3370131-4d2b-4558-8faf-3b2e4c7f9c2c.png",
+      "prompt": "Use case: product-mockup. Create one square transparent PNG restaurant-menu thumbnail: one Indian vegetable frankie wrap cut diagonally into two halves showing colorful vegetables, on a small white plate. Photorealistic appetizing studio food photography, three-quarter overhead view, centered complete silhouette filling 80% of canvas, actual alpha transparency, clean edges, designed to be recognizable at 40 pixels. No text, logos, scenery or extra props. Save image for local website use."
+    },
+    {
+      "file": "apps/web/public/images/floor-delivery/paneer-pizza.png",
+      "source": "C:\\Users\\ZEET\\.codex\\generated_images\\01a140af-88b9-72f2-9e62-a5f1b2ea06da\\exec-b19f0ab1-5d8a-4044-9ce3-ca587fa5f922.png",
+      "prompt": "Use case: product-mockup. Create one square transparent PNG restaurant-menu thumbnail: one small round paneer pizza with golden melted cheese and visible paneer cubes, on a small white plate. Photorealistic appetizing studio food photography, three-quarter overhead view, centered complete silhouette filling 80% of canvas, actual alpha transparency, clean edges, designed to be recognizable at 40 pixels. No text, logos, scenery or extra props. Save image for local website use."
+    },
+    {
+      "file": "apps/web/public/images/floor-delivery/veg-pizza.png",
+      "source": "C:\\Users\\ZEET\\.codex\\generated_images\\01a140af-88b9-72f2-9e62-a5f1b2ea06da\\exec-3ef53c1b-8226-4ab7-acfa-bbc9df363c19.png",
+      "prompt": "Use case: product-mockup. Create one square transparent PNG restaurant-menu thumbnail: one small round vegetarian pizza topped with bell peppers tomato sweetcorn olives and melted cheese on a small white plate. Photorealistic appetizing studio food photography, three-quarter overhead view, centered complete silhouette filling 80% of canvas, actual alpha transparency, clean edges, designed to be recognizable at 40 pixels. No text, logos, scenery or extra props. Save image for local website use."
+    },
+    {
+      "file": "apps/web/public/images/floor-delivery/manchow-soup.png",
+      "source": "C:\\Users\\ZEET\\.codex\\generated_images\\01a140af-88b9-72f2-9e62-a5f1b2ea06da\\exec-56559772-3933-4d87-b068-d27322747838.png",
+      "prompt": "Use case: product-mockup. Create one square transparent PNG restaurant-menu thumbnail: one white bowl of dark brown Indo-Chinese vegetable manchow soup topped with a small nest of crispy noodles. Photorealistic appetizing studio food photography, three-quarter overhead view, centered complete silhouette filling 80% of canvas, actual alpha transparency, clean edges, designed to be recognizable at 40 pixels. No text, logos, scenery or extra props. Save image for local website use."
+    },
+    {
+      "file": "apps/web/public/images/floor-delivery/veg-noodles.png",
+      "source": "C:\\Users\\ZEET\\.codex\\generated_images\\01a140af-88b9-72f2-9e62-a5f1b2ea06da\\exec-7019e46d-6166-4792-a11a-88781ccfa3b8.png",
+      "prompt": "Use case: product-mockup. Create one square transparent PNG restaurant-menu thumbnail: one white bowl of stir fried Indo-Chinese vegetable noodles with cabbage carrot spring onion and bell pepper. Photorealistic appetizing studio food photography, three-quarter overhead view, centered complete silhouette filling 80% of canvas, actual alpha transparency, clean edges, designed to be recognizable at 40 pixels. No text, logos, scenery or extra props. Save image for local website use."
+    },
+    {
+      "file": "apps/web/public/images/floor-delivery/filter-coffee.png",
+      "source": "C:\\Users\\ZEET\\.codex\\generated_images\\01a140af-88b9-72f2-9e62-a5f1b2ea06da\\exec-b19aa07b-71dc-4c6b-8881-8c2dd32e6931.png",
+      "prompt": "Use case: product-mockup. Create one square transparent PNG restaurant-menu thumbnail: one traditional South Indian stainless steel filter coffee tumbler and shallow davara saucer, frothy brown coffee. Photorealistic appetizing studio food photography, three-quarter overhead view, centered complete silhouette filling 80% of canvas, actual alpha transparency, clean edges, designed to be recognizable at 40 pixels. No text, logos, scenery or extra props. Save image for local website use."
+    },
+    {
+      "file": "apps/web/public/images/floor-delivery/lassi.png",
+      "source": "C:\\Users\\ZEET\\.codex\\generated_images\\01a140af-88b9-72f2-9e62-a5f1b2ea06da\\exec-7c33e6b8-a753-4871-9c59-debfbdbe5483.png",
+      "prompt": "Use case: product-mockup. Create one square transparent PNG restaurant-menu thumbnail: one clear tall glass of creamy white yogurt lassi with a tiny pistachio garnish. Photorealistic appetizing studio food photography, three-quarter overhead view, centered complete silhouette filling 80% of canvas, actual alpha transparency, clean edges, designed to be recognizable at 40 pixels. No text, logos, scenery or extra props. Save image for local website use."
+    },
+    {
+      "file": "apps/web/public/images/floor-delivery/garlic-bread.png",
+      "source": "C:\\Users\\ZEET\\.codex\\generated_images\\01a140af-88b9-72f2-9e62-a5f1b2ea06da\\exec-53c9fdeb-cd1f-4e1f-8689-659ccb20b7ea.png",
+      "prompt": "Use case: product-mockup. Create one square transparent PNG restaurant-menu thumbnail: three golden toasted garlic bread slices with herb butter on a small white plate. Photorealistic appetizing studio food photography, three-quarter overhead view, centered complete silhouette filling 80% of canvas, actual alpha transparency, clean edges, designed to be recognizable at 40 pixels. No text, logos, scenery or extra props. Save image for local website use."
+    },
+    {
+      "file": "apps/web/public/images/floor-delivery/tomato-soup.png",
+      "source": "C:\\Users\\ZEET\\.codex\\generated_images\\01a140af-88b9-72f2-9e62-a5f1b2ea06da\\exec-2ee0a871-b988-492c-8427-356bf22f2eeb.png",
+      "prompt": "Use case: product-mockup. Create one square transparent PNG restaurant-menu thumbnail: one small white bowl of rich red tomato soup with a small cream swirl. Photorealistic appetizing studio food photography, three-quarter overhead view, centered complete silhouette filling 80% of canvas, actual alpha transparency, clean edges, designed to be recognizable at 40 pixels. No text, logos, scenery or extra props. Save image for local website use."
+    }
+  ],
+  "additional_assets": [
+    {
+      "file": "apps/web/public/images/floor-delivery/lime-soda.png",
+      "source": "C:\\Users\\ZEET\\.codex\\generated_images\\01a140af-88b9-72f2-9e62-a5f1b2ea06da\\exec-d81e5b44-a676-4896-b0a9-60a37a01ca02.png",
+      "prompt": "Use case: product-mockup. Create one square transparent PNG restaurant-menu thumbnail: one clear tall glass of fresh lime soda, pale translucent fizzy drink with ice cubes, one fresh lime slice on the rim. Photorealistic appetizing studio drink photography, three-quarter overhead view, centered complete silhouette filling 80% of canvas, actual alpha transparency, clean edges, designed to be recognizable at 36 pixels. No text, logos, scenery, table, background or extra props. Match a collection of isolated realistic food cutouts. Save image for local website use."
+    }
+  ]
+}

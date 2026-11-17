@@ -1,0 +1,97 @@
+$ next build
+▲ Next.js 16.3.6 (Turbopack)
+✓ Running next.config.ts took 29ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 3.6s
+  Running TypeScript ...
+  Finished TypeScript in 10.0s ...
+  Collecting page data using 15 workers ...
+  Generating static pages using 15 workers (0/57) ...
+  Generating static pages using 15 workers (14/57) 
+  Generating static pages using 15 workers (28/57) 
+  Generating static pages using 15 workers (42/57) 
+✓ Generating static pages using 15 workers (57/57) in 790ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /admin
+├ ƒ /admin/[section]
+├ ○ /admin/menu
+├ ƒ /admin/menu/[itemId]
+├ ○ /admin/menu/categories
+├ ○ /admin/menu/import
+├ ƒ /admin/menu/new
+├ ƒ /admin/menu/options
+├ ƒ /admin/orders
+├ ƒ /admin/payments
+├ ○ /admin/reports
+├ ○ /admin/settings
+├ ○ /admin/settings/notifications
+├ ○ /admin/settings/payments
+├ ○ /admin/setup
+├ ○ /admin/setup/checklist
+├ ○ /admin/setup/ordering
+├ ○ /admin/setup/profile
+├ ○ /admin/staff
+├ ƒ /admin/staff/[staffId]
+├ ○ /admin/staff/new
+├ ○ /admin/tables
+├ ƒ /admin/tables/[table]
+├ ○ /admin/tables/new
+├ ƒ /admin/tables/print
+├ ○ /cashier
+├ ƒ /cashier/[section]
+├ ƒ /cashier/bill-requests
+├ ƒ /cashier/counter-tokens
+├ ƒ /cashier/payment-history
+├ ○ /cashier/settings
+├ ƒ /cashier/unpaid-visits
+├ ○ /design-system
+├ ○ /design-system/accordion
+├ ○ /design-system/badges
+├ ○ /design-system/buttons
+├ ○ /design-system/checkout
+├ ○ /design-system/colors
+├ ○ /design-system/foundations
+├ ○ /design-system/quantity-control
+├ ○ /design-system/tabs
+├ ○ /design-system/typography
+├ ○ /floor-staff
+├ ƒ /floor-staff/[section]
+├ ○ /floor-staff/bill-handoff
+├ ƒ /floor-staff/design-states
+├ ○ /floor-staff/history
+├ ○ /floor-staff/manual-order
+├ ○ /floor-staff/ready-to-serve
+├ ○ /floor-staff/service-requests
+├ ƒ /floor-staff/tables/[table]
+├ ○ /kitchen
+├ ○ /kitchen/availability
+├ ○ /kitchen/connection-lost
+├ ○ /kitchen/design-states
+├ ○ /kitchen/design-states/error
+├ ○ /kitchen/design-states/loading
+├ ○ /kitchen/empty
+├ ƒ /kitchen/orders/[orderId]
+├ ○ /kitchen/settings
+├ ƒ /qr-preview/[restaurantSlug]/[table]
+├ ƒ /r/[restaurantSlug]
+├ ƒ /r/[restaurantSlug]/bill
+├ ƒ /r/[restaurantSlug]/cart
+├ ƒ /r/[restaurantSlug]/error-preview
+├ ƒ /r/[restaurantSlug]/home
+├ ƒ /r/[restaurantSlug]/items/[itemId]
+├ ƒ /r/[restaurantSlug]/orders
+├ ƒ /r/[restaurantSlug]/orders/[orderId]
+├ ƒ /r/[restaurantSlug]/payment
+├ ƒ /r/[restaurantSlug]/place-order
+├ ƒ /r/[restaurantSlug]/request-service
+└ ○ /sign-in
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

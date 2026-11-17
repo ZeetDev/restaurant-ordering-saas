@@ -12,6 +12,13 @@
     "format:check": "prettier --check .",
     "knip": "knip",
     "typecheck": "turbo typecheck",
+    "test:activity": "node --test apps/web/lib/floor-staff-activity.test.mjs packages/ui/src/lib/activity-store.test.mjs packages/ui/src/lib/activity-view.test.mjs",
+    "test:admin": "node --import ./apps/web/lib/test-support/register-web-aliases.mjs --test apps/web/lib/admin-menu.test.mjs apps/web/lib/admin-setup.test.mjs apps/web/lib/admin-access.test.mjs apps/web/lib/admin-records.test.mjs apps/web/lib/admin-configuration.test.mjs apps/web/lib/admin-integration.test.mjs apps/web/lib/admin-behavior.test.mjs",
+    "test:auth": "node --import ./apps/web/lib/test-support/register-web-aliases.mjs --test apps/web/lib/auth-preview.test.mjs apps/web/lib/auth-components.test.mjs packages/ui/src/lib/form-validation.test.mjs",
+    "test:owner-flow": "node --import ./apps/web/lib/test-support/register-web-aliases.mjs --test apps/web/lib/owner-onboarding.test.mjs",
+    "test:floor-orders": "node --test apps/web/lib/floor-manual-order.test.mjs",
+    "test:restaurant-preview": "node --import ./apps/web/lib/test-support/register-web-aliases.mjs --test apps/web/lib/restaurant-preview.test.mjs apps/web/lib/restaurant-kitchen.test.mjs apps/web/lib/restaurant-sync.test.mjs apps/web/lib/preview-reference.test.mjs apps/web/lib/route-recovery.test.mjs",
+    "test:cashier": "node --test apps/web/lib/cashier-dashboard.test.mjs apps/web/lib/cashier-bills.test.mjs apps/web/lib/cashier-counter-tokens.test.mjs apps/web/lib/cashier-history.test.mjs packages/ui/src/lib/idle-timeout.test.mjs packages/ui/src/lib/currency.test.mjs",
     "tree": "folder-tree",
     "tree:save": "folder-tree --output TREE.md"
   },
@@ -23,7 +30,7 @@
     "turbo": "^2.11.5",
     "typescript": "^5"
   },
-  "packageManager": "pnpm@11.25.0",
+  "packageManager": "pnpm@12.18.0",
   "engines": {
     "node": ">=20.9.0"
   }

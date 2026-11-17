@@ -1,0 +1,425 @@
+.surface {
+  container-type: inline-size;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+.surface > div:empty {
+  display: none;
+}
+.toolbar {
+  display: grid;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 1.25rem;
+}
+.search {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+}
+.tabCount {
+  font-variant-numeric: tabular-nums;
+}
+.queueContext {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+}
+.queue {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--card);
+}
+.columnLabels {
+  display: none;
+}
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.25rem 1rem;
+  padding: 1.25rem;
+}
+.row[data-expanded="true"] {
+  background: var(--muted);
+}
+.visit {
+  display: flex;
+  grid-column: 1 / -1;
+  min-width: 0;
+  align-items: center;
+  gap: 1rem;
+}
+.tableLink {
+  display: inline-flex;
+  min-height: 2.75rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 0.25rem;
+  font-size: 1rem;
+  font-weight: 700;
+  text-underline-offset: 0.25rem;
+}
+.tableLink:hover,
+.recoveryLink:hover {
+  text-decoration: underline;
+}
+.tableLink:focus-visible,
+.recoveryLink:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+}
+.serviceStatus {
+  display: flex;
+  grid-column: 1 / -1;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+.amount {
+  display: flex;
+  grid-column: 1;
+  flex-direction: column;
+  gap: 0.25rem;
+  align-items: flex-start;
+}
+.amountLabel {
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+}
+.reviewButton {
+  grid-column: 2;
+  width: 100%;
+}
+.review {
+  border-top: 1px solid var(--border);
+}
+.reviewHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 1.25rem 0;
+}
+.reviewBody {
+  display: grid;
+  gap: 1.5rem;
+  padding: 1.25rem;
+}
+.orders {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-inset, 14px);
+  padding: 1.25rem;
+  background: color-mix(in oklch, var(--muted) 38%, var(--card));
+}
+.visitNote {
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--border);
+  padding-top: 1rem;
+}
+.confirmation {
+  display: flex;
+  min-width: 0;
+  align-self: start;
+  flex-direction: column;
+  gap: 1.25rem;
+  border-top: 1px dashed var(--border);
+  padding-top: 1.5rem;
+}
+.total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 1.25rem;
+}
+.guestConfirmation {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: flex-start;
+  gap: 0.75rem;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+}
+.guestConfirmation input {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex-shrink: 0;
+  margin-top: 0.1875rem;
+  accent-color: var(--primary);
+}
+.guestConfirmation input:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+}
+.guestConfirmation:has(input:disabled) {
+  cursor: default;
+  opacity: 0.6;
+}
+.recoveryLink {
+  display: flex;
+  min-height: 2.75rem;
+  width: fit-content;
+  align-items: center;
+  gap: 0.375rem;
+  font-weight: 600;
+  text-underline-offset: 0.25rem;
+}
+.receipt {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  border-bottom: 1px solid var(--border);
+  padding: 1.25rem;
+  background: color-mix(in oklch, var(--restaurant-color-success-soft) 45%, var(--card));
+}
+.receipt > button {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+.receipt:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -3px;
+}
+.receiptIcon,
+.emptyIcon {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--muted);
+  color: var(--restaurant-color-success-ink);
+}
+.empty {
+  display: flex;
+  min-height: 20rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2.5rem 1.25rem;
+  text-align: center;
+}
+.emptyIcon {
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-bottom: 1rem;
+  color: var(--muted-foreground);
+}
+
+@container (min-width: 44rem) {
+  .toolbar {
+    grid-template-columns: minmax(0, 1fr) minmax(15rem, 20rem);
+  }
+  .reviewBody {
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 0.85fr);
+    gap: 2.5rem;
+  }
+  .confirmation {
+    border-top: 0;
+    border-left: 1px solid var(--border);
+    padding: 0 0 0 1.5rem;
+  }
+  .receipt {
+    display: flex;
+  }
+}
+
+@container (min-width: 58rem) {
+  .columnLabels,
+  .row {
+    grid-template-columns: minmax(13rem, 1fr) 13rem 8rem 10rem;
+    gap: 1.5rem;
+  }
+  .columnLabels {
+    display: grid;
+    border-bottom: 1px solid var(--border);
+    background: var(--muted);
+    padding: 0.875rem 1.5rem;
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+  }
+  .columnLabels > :nth-child(3) {
+    text-align: right;
+  }
+  .row {
+    min-height: 10rem;
+    padding: 1.25rem 1.5rem;
+  }
+  .visit,
+  .reviewButton {
+    grid-column: auto;
+  }
+  .serviceStatus {
+    display: block;
+    grid-column: auto;
+  }
+  .amount {
+    grid-column: auto;
+    align-items: flex-end;
+  }
+  .amountLabel {
+    display: none;
+  }
+  .reviewHeader {
+    padding: 1.5rem 1.5rem 0;
+  }
+  .reviewBody,
+  .receipt {
+    padding: 1.5rem;
+  }
+}
+
+/* Expanded bill content; the queue above retains its original layout. */
+.review {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  background: color-mix(in oklch, var(--muted) 12%, var(--card));
+}
+.reviewHeader {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  padding: 0 0 0.25rem;
+}
+.reviewHeaderActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+.ordersHeading,
+.orderHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.ordersHeading {
+  margin-bottom: 1rem;
+}
+.orderList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.order + .order {
+  margin: 1rem -1.25rem 0;
+  border-top: 1px solid var(--border);
+  padding: 1rem 1.25rem 0;
+}
+.order {
+  padding: 0;
+}
+.orderHeader {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.reviewItems {
+  margin-top: 0.625rem;
+}
+.reviewItems > li > span:last-child {
+  min-width: 3rem;
+  justify-content: center;
+}
+.order:first-child {
+  padding-top: 0;
+}
+.order:last-child {
+  padding-bottom: 0;
+}
+.visitNote {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin: 1rem -1.25rem -0.5rem;
+  border-top: 1px solid var(--border);
+  padding: 0.75rem 1.25rem 0;
+}
+.confirmation {
+  gap: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-inset, 14px);
+  padding: 1.25rem;
+  background: color-mix(in oklch, var(--muted) 65%, var(--card));
+}
+.total {
+  gap: 0.75rem;
+  padding-bottom: 1.25rem;
+}
+.totalAmount {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+}
+.lockExplanation {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+}
+.guestConfirmation {
+  gap: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-inset, 14px);
+  padding: 1rem;
+  background: var(--card);
+}
+.guestConfirmation[data-checked="true"] {
+  border-color: var(--primary);
+  background: color-mix(in oklch, var(--muted) 75%, var(--card));
+}
+.guestConfirmation input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.125rem;
+}
+.reviewActions {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.5rem;
+}
+.reviewActions > button {
+  width: 100%;
+}
+.review .recoveryLink {
+  font-size: 0.875rem;
+}
+@container (min-width: 44rem) {
+  .review {
+    grid-template-columns: minmax(0, 1.25fr) minmax(19rem, 0.65fr);
+    gap: 0.75rem 1rem;
+    padding: 1.5rem;
+  }
+  .reviewHeader {
+    grid-column: 1 / -1;
+  }
+}

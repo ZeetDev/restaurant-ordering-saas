@@ -1,0 +1,160 @@
+.menuLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: 1.5rem;
+  align-items: start;
+}
+.categoryList {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding: 0.25rem;
+}
+.categoryButton {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: var(--height-md);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+  outline: none;
+}
+.categoryButton[aria-pressed="true"] {
+  color: var(--secondary-foreground);
+  background: var(--secondary);
+  border-color: var(--primary);
+  font-weight: 600;
+}
+.categoryButton:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.menuTable {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.875rem;
+}
+.menuTable th {
+  padding: 0 0.75rem 1rem;
+  font-weight: 600;
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+.menuTable td {
+  padding: 1rem 0.75rem;
+  border-top: 1px solid var(--border);
+  vertical-align: middle;
+}
+.menuTable th:first-child,
+.menuTable td:first-child {
+  padding-left: 0;
+}
+.menuTable th:last-child,
+.menuTable td:last-child {
+  padding-right: 0;
+}
+.mobileLabel {
+  display: none;
+}
+.editorLayout {
+  display: grid;
+  align-items: start;
+  gap: 1.5rem;
+}
+.editorAside {
+  display: grid;
+  gap: 1.5rem;
+}
+.saveBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  padding: 1rem;
+}
+@media (hover: hover) and (pointer: fine) {
+  .categoryButton:hover {
+    color: var(--foreground);
+    background: var(--muted);
+  }
+  .categoryButton[aria-pressed="true"]:hover {
+    color: var(--secondary-foreground);
+    background: var(--secondary);
+  }
+}
+@media (min-width: 1280px) {
+  .menuLayout {
+    grid-template-columns: 12rem minmax(0, 1fr);
+  }
+  .categoryList {
+    display: grid;
+    overflow: visible;
+  }
+  .categoryButton {
+    width: 100%;
+  }
+  .editorLayout {
+    grid-template-columns: minmax(0, 1.65fr) minmax(18rem, 1fr);
+  }
+}
+@media (max-width: 1439px) {
+  .menuTable,
+  .menuTable tbody {
+    display: block;
+  }
+  .menuTable thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .menuTable tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1rem;
+    padding: 1.25rem 0;
+    border-top: 1px solid var(--border);
+  }
+  .menuTable td {
+    border: 0;
+    padding: 0;
+  }
+  .menuTable td:first-child {
+    grid-column: 1 / -1;
+  }
+  .menuTable td:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+  .menuTable td:last-child {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .mobileLabel {
+    display: inline;
+    font-size: 0.75rem;
+    color: var(--muted-foreground);
+  }
+}
+@media (max-width: 479px) {
+  .saveBar > div,
+  .saveBar > div > button {
+    width: 100%;
+  }
+  .saveBar > div:last-child {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+}

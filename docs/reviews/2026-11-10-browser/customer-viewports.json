@@ -1,0 +1,434 @@
+[
+  {
+    "route": "/r/spice-garden",
+    "width": 360,
+    "height": 800,
+    "scrollWidth": 360,
+    "shellWidth": 360,
+    "shellLeft": 0,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden",
+    "width": 820,
+    "height": 1180,
+    "scrollWidth": 820,
+    "shellWidth": 820,
+    "shellLeft": 0,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden",
+    "width": 430,
+    "height": 932,
+    "scrollWidth": 430,
+    "shellWidth": 430,
+    "shellLeft": 0,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden",
+    "width": 390,
+    "height": 844,
+    "scrollWidth": 390,
+    "shellWidth": 390,
+    "shellLeft": 0,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden",
+    "width": 1440,
+    "height": 900,
+    "scrollWidth": 1440,
+    "shellWidth": 820,
+    "shellLeft": 310,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden",
+    "width": 768,
+    "height": 1024,
+    "scrollWidth": 768,
+    "shellWidth": 768,
+    "shellLeft": 0,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden/items/paneer-tikka",
+    "width": 360,
+    "height": 800,
+    "scrollWidth": 360,
+    "shellWidth": 360,
+    "shellLeft": 0,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden/items/paneer-tikka",
+    "width": 820,
+    "height": 1180,
+    "scrollWidth": 820,
+    "shellWidth": 820,
+    "shellLeft": 0,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden/items/paneer-tikka",
+    "width": 390,
+    "height": 844,
+    "scrollWidth": 390,
+    "shellWidth": 390,
+    "shellLeft": 0,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden/items/paneer-tikka",
+    "width": 1440,
+    "height": 900,
+    "scrollWidth": 1440,
+    "shellWidth": 820,
+    "shellLeft": 310,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden/items/paneer-tikka",
+    "width": 768,
+    "height": 1024,
+    "scrollWidth": 768,
+    "shellWidth": 768,
+    "shellLeft": 0,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden/items/paneer-tikka",
+    "width": 430,
+    "height": 932,
+    "scrollWidth": 430,
+    "shellWidth": 430,
+    "shellLeft": 0,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden/cart",
+    "width": 360,
+    "height": 800,
+    "scrollWidth": 360,
+    "shellWidth": 360,
+    "shellLeft": 0,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden/cart",
+    "width": 820,
+    "height": 1180,
+    "scrollWidth": 820,
+    "shellWidth": 820,
+    "shellLeft": 0,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden/cart",
+    "width": 768,
+    "height": 1024,
+    "scrollWidth": 768,
+    "shellWidth": 768,
+    "shellLeft": 0,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden/cart",
+    "width": 1440,
+    "height": 900,
+    "scrollWidth": 1440,
+    "shellWidth": 820,
+    "shellLeft": 310,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden/cart",
+    "width": 430,
+    "height": 932,
+    "scrollWidth": 430,
+    "shellWidth": 430,
+    "shellLeft": 0,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden/cart",
+    "width": 390,
+    "height": 844,
+    "scrollWidth": 390,
+    "shellWidth": 390,
+    "shellLeft": 0,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden/payment",
+    "width": 820,
+    "height": 1180,
+    "scrollWidth": 820,
+    "shellWidth": 820,
+    "shellLeft": 0,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden/payment",
+    "width": 360,
+    "height": 800,
+    "scrollWidth": 360,
+    "shellWidth": 360,
+    "shellLeft": 0,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden/payment",
+    "width": 390,
+    "height": 844,
+    "scrollWidth": 390,
+    "shellWidth": 390,
+    "shellLeft": 0,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden/payment",
+    "width": 1440,
+    "height": 900,
+    "scrollWidth": 1440,
+    "shellWidth": 820,
+    "shellLeft": 310,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden/payment",
+    "width": 430,
+    "height": 932,
+    "scrollWidth": 430,
+    "shellWidth": 430,
+    "shellLeft": 0,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden/payment",
+    "width": 768,
+    "height": 1024,
+    "scrollWidth": 768,
+    "shellWidth": 768,
+    "shellLeft": 0,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden/place-order",
+    "width": 820,
+    "height": 1180,
+    "scrollWidth": 820,
+    "shellWidth": 820,
+    "shellLeft": 0,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden/place-order",
+    "width": 360,
+    "height": 800,
+    "scrollWidth": 360,
+    "shellWidth": 360,
+    "shellLeft": 0,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden/place-order",
+    "width": 430,
+    "height": 932,
+    "scrollWidth": 430,
+    "shellWidth": 430,
+    "shellLeft": 0,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden/place-order",
+    "width": 390,
+    "height": 844,
+    "scrollWidth": 390,
+    "shellWidth": 390,
+    "shellLeft": 0,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden/place-order",
+    "width": 1440,
+    "height": 900,
+    "scrollWidth": 1440,
+    "shellWidth": 820,
+    "shellLeft": 310,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden/place-order",
+    "width": 768,
+    "height": 1024,
+    "scrollWidth": 768,
+    "shellWidth": 768,
+    "shellLeft": 0,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden/orders",
+    "width": 360,
+    "height": 800,
+    "scrollWidth": 360,
+    "shellWidth": 360,
+    "shellLeft": 0,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden/orders",
+    "width": 820,
+    "height": 1180,
+    "scrollWidth": 820,
+    "shellWidth": 820,
+    "shellLeft": 0,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden/orders",
+    "width": 390,
+    "height": 844,
+    "scrollWidth": 390,
+    "shellWidth": 390,
+    "shellLeft": 0,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden/orders",
+    "width": 430,
+    "height": 932,
+    "scrollWidth": 430,
+    "shellWidth": 430,
+    "shellLeft": 0,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden/orders",
+    "width": 768,
+    "height": 1024,
+    "scrollWidth": 768,
+    "shellWidth": 768,
+    "shellLeft": 0,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden/orders",
+    "width": 1440,
+    "height": 900,
+    "scrollWidth": 1440,
+    "shellWidth": 820,
+    "shellLeft": 310,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden/request-service",
+    "width": 360,
+    "height": 800,
+    "scrollWidth": 360,
+    "shellWidth": 360,
+    "shellLeft": 0,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden/request-service",
+    "width": 820,
+    "height": 1180,
+    "scrollWidth": 820,
+    "shellWidth": 820,
+    "shellLeft": 0,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden/request-service",
+    "width": 1440,
+    "height": 900,
+    "scrollWidth": 1440,
+    "shellWidth": 820,
+    "shellLeft": 310,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden/request-service",
+    "width": 390,
+    "height": 844,
+    "scrollWidth": 390,
+    "shellWidth": 390,
+    "shellLeft": 0,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden/request-service",
+    "width": 430,
+    "height": 932,
+    "scrollWidth": 430,
+    "shellWidth": 430,
+    "shellLeft": 0,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden/request-service",
+    "width": 768,
+    "height": 1024,
+    "scrollWidth": 768,
+    "shellWidth": 768,
+    "shellLeft": 0,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden/bill",
+    "width": 820,
+    "height": 1180,
+    "scrollWidth": 820,
+    "shellWidth": 820,
+    "shellLeft": 0,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden/bill",
+    "width": 360,
+    "height": 800,
+    "scrollWidth": 360,
+    "shellWidth": 360,
+    "shellLeft": 0,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden/bill",
+    "width": 1440,
+    "height": 900,
+    "scrollWidth": 1440,
+    "shellWidth": 820,
+    "shellLeft": 310,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden/bill",
+    "width": 430,
+    "height": 932,
+    "scrollWidth": 430,
+    "shellWidth": 430,
+    "shellLeft": 0,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden/bill",
+    "width": 390,
+    "height": 844,
+    "scrollWidth": 390,
+    "shellWidth": 390,
+    "shellLeft": 0,
+    "errors": false
+  },
+  {
+    "route": "/r/spice-garden/bill",
+    "width": 768,
+    "height": 1024,
+    "scrollWidth": 768,
+    "shellWidth": 768,
+    "shellLeft": 0,
+    "errors": false
+  }
+]

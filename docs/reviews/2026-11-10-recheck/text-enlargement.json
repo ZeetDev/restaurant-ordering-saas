@@ -1,0 +1,32 @@
+[
+  {
+    "url": "/admin/menu",
+    "width": 390,
+    "scroll": 390
+  },
+  {
+    "url": "/cashier",
+    "width": 390,
+    "scroll": 390
+  },
+  {
+    "url": "/floor-staff",
+    "width": 390,
+    "scroll": 390
+  },
+  {
+    "url": "/kitchen",
+    "width": 390,
+    "scroll": 390
+  },
+  {
+    "url": "/r/spice-garden/cart",
+    "width": 390,
+    "scroll": 390
+  },
+  {
+    "url": "/r/spice-garden/request-service",
+    "width": 390,
+    "scroll": 390
+  }
+]

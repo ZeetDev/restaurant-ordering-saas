@@ -35,7 +35,7 @@ Avoid interface text below 12 pixels. Use tabular numerals for totals, times, to
 
 ## Spacing and Shape
 
-Use an 8 pixel spacing rhythm with 20 pixel mobile page gutters. Controls are at least 44 pixels tall. Default app buttons are 48 pixels tall; checkout and primary submit actions may be 56 pixels. Use fully rounded pill radii for buttons, fields, category controls, quantity controls, and navigation selections across the app. The shared control radius is 9999 pixels. Keep 20 pixel card radii and 14 pixel radii for photography and non-interactive inset surfaces.
+Use an 8 pixel spacing rhythm with 20 pixel mobile page gutters. Controls are at least 44 pixels tall. Default app buttons are 48 pixels tall; checkout and primary submit actions may be 56 pixels. Use fully rounded pill radii for buttons, single-line fields, category controls, quantity controls, and navigation selections across the app. Multiline textareas use square corners (0 radius), including labeled textarea fields. The shared control radius is 9999 pixels. Keep 20 pixel card radii and 14 pixel radii for photography and non-interactive inset surfaces.
 
 ## Components
 

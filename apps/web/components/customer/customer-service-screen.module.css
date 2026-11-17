@@ -1,0 +1,22 @@
+.shell {
+  container-name: service-shell;
+  container-type: inline-size;
+}
+
+/* Let enlarged text use the whole viewport instead of trapping the form
+   between a tall sticky header and fixed navigation. */
+@container service-shell (max-width: 17rem) {
+  .shell > header {
+    position: static;
+  }
+
+  .shell > main {
+    padding-bottom: 0;
+  }
+
+  .shell > nav {
+    position: static;
+    padding-top: 1rem;
+    pointer-events: auto;
+  }
+}

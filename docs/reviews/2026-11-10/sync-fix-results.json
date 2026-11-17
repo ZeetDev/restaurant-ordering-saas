@@ -1,0 +1,43 @@
+[
+  {
+    "id": "payment-projection",
+    "fixed": true,
+    "billBalance": 366,
+    "includedOrders": ["AUDIT-ACCEPT"],
+    "excludedOrder": "AUDIT-REJECT",
+    "customer": {
+      "status": "rejected",
+      "paymentStatus": "idle"
+    },
+    "admin": {
+      "payment": "Not charged"
+    },
+    "result": "The rejected order remains uncharged in both Customer and Admin after settlement."
+  },
+  {
+    "id": "service-on-close",
+    "fixed": true,
+    "visitClosed": false,
+    "requestStillOpen": true,
+    "requestVisibleInFloorQueue": true,
+    "historyForRequest": 0,
+    "result": "Closure is blocked while service work remains open; payment and the visible request are preserved."
+  },
+  {
+    "id": "closure-history",
+    "fixed": true,
+    "historyLengthBefore": 18,
+    "historyLengthAfter": 19,
+    "closureEvents": 1,
+    "result": "Closure succeeds after service completion and creates exactly one Floor History entry, including on retry."
+  },
+  {
+    "id": "gallery-isolation",
+    "fixed": true,
+    "destinationsChecked": 12,
+    "checkoutPreviewConnected": false,
+    "beforeRequests": 3,
+    "afterRequests": 3,
+    "result": "All gallery ordering/feedback destinations are isolated; requests leave the shared restaurant unchanged."
+  }
+]

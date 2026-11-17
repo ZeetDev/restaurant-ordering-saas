@@ -4,38 +4,31 @@ import { type ReactNode, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
+import {
+  IconCheck,
+  IconFlask,
+  IconMapPin,
+  IconPhotoOff,
+  IconShoppingBag,
+} from "@tabler/icons-react";
 import { CustomerAppShell } from "@workspace/ui/components/app-shell";
 import { Button } from "@workspace/ui/components/button";
 import { Notice } from "@workspace/ui/components/notice";
 import { Skeleton } from "@workspace/ui/components/skeleton";
-import { SlidingNumber } from "@workspace/ui/components/sliding-number";
 import { Surface } from "@workspace/ui/components/surface";
 import { Description, Text } from "@workspace/ui/components/typography";
-import { Check, FlaskConical, ImageOff, MapPin, ShoppingBag } from "lucide-react";
+import { formatMoney } from "@workspace/ui/lib/currency";
 
 import type { Checkout, CheckoutLine } from "@/lib/customer-checkout";
 import { checkoutPreview } from "@/lib/customer-checkout-adapter";
-
-import { customerCartPricing } from "@/data/static/customer-cart";
+import { orderTaxLabel } from "@/lib/order-pricing";
 
 import { CustomerBackBar } from "./customer-back-bar";
 import styles from "./customer-checkout.module.css";
-
-const currency = new Intl.NumberFormat(customerCartPricing.locale, {
-  style: "currency",
-  currency: customerCartPricing.currency,
-  maximumFractionDigits: 0,
-});
+import { CustomerMoney } from "./customer-money";
 
 export function CheckoutMoney({ value }: { value: number }) {
-  return (
-    <span className="inline-flex items-center tabular-nums">
-      <span className="sr-only">{currency.format(value)}</span>
-      <span aria-hidden="true" className="inline-flex items-center">
-        ₹<SlidingNumber value={value} locale="en-IN" useGrouping />
-      </span>
-    </span>
-  );
+  return <CustomerMoney value={value} />;
 }
 
 export function CheckoutFrame({
@@ -63,7 +56,7 @@ export function CheckoutFrame({
       >
         {checkoutPreview ? (
           <p className="px-5 pt-2 text-caption text-muted-foreground sm:px-6">
-            Preview only · No real payments or orders
+            Design preview · No real payments or orders
           </p>
         ) : null}
         {children}
@@ -96,7 +89,7 @@ export function MissingCheckout({
   return (
     <section className="mx-auto grid max-w-lg justify-items-center px-5 py-16 text-center sm:px-6">
       <span className="grid size-20 place-items-center rounded-full bg-secondary text-primary">
-        <ShoppingBag aria-hidden="true" className="size-8" />
+        <IconShoppingBag aria-hidden="true" className="size-8" />
       </span>
       <Text as="h1" variant="title" align="center" className="mt-6">
         {title}
@@ -119,7 +112,7 @@ export function MissingCheckout({
 export function CheckoutContext({ checkout }: { checkout: Checkout }) {
   return (
     <p className="mb-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-caption text-muted-foreground">
-      <MapPin aria-hidden="true" className="size-3.5 text-primary" />
+      <IconMapPin aria-hidden="true" className="size-3.5 text-primary" />
       <span className="font-semibold text-foreground">{checkout.tableLabel}</span>
       <span aria-hidden="true">·</span>
       <span>{checkout.restaurantName}</span>
@@ -130,7 +123,7 @@ export function CheckoutContext({ checkout }: { checkout: Checkout }) {
 export function CheckoutPreviewNotice() {
   return checkoutPreview ? (
     <Notice
-      icon={<FlaskConical className="size-4" />}
+      icon={<IconFlask className="size-4" />}
       title="Checkout preview"
       className="mt-6"
       tone="neutral"
@@ -149,6 +142,7 @@ export function CheckoutChoice({
   description,
   leading,
   badge,
+  disabled = false,
 }: {
   name: string;
   value: string;
@@ -158,12 +152,14 @@ export function CheckoutChoice({
   description: string;
   leading?: ReactNode;
   badge?: ReactNode;
+  disabled?: boolean;
 }) {
   return (
     <label className={styles.choice} data-selected={checked}>
       <input
         className={styles.radio}
         type="radio"
+        disabled={disabled}
         name={name}
         value={value}
         checked={checked}
@@ -182,7 +178,7 @@ export function CheckoutChoice({
         <span className="mt-1 block text-body text-muted-foreground">{description}</span>
       </span>
       <span aria-hidden="true" className={styles.radioMark}>
-        {checked ? <Check className="size-3.5" /> : null}
+        {checked ? <IconCheck className="size-3.5" /> : null}
       </span>
     </label>
   );
@@ -192,30 +188,37 @@ function CheckoutDish({ line }: { line: CheckoutLine }) {
   const [failed, setFailed] = useState(false);
   return (
     <li className="flex items-start gap-3 py-4 first:pt-0 last:pb-0">
-      <div className="relative size-14 shrink-0 overflow-hidden rounded-inset bg-muted">
-        {failed ? (
-          <span className="grid size-full place-items-center text-muted-foreground">
-            <ImageOff className="size-4" aria-hidden="true" />
-            <span className="sr-only">Image unavailable</span>
-          </span>
-        ) : (
-          <Image
-            fill
-            alt={line.imageAlt}
-            src={line.image}
-            sizes="56px"
-            className="object-contain p-1"
-            onError={() => setFailed(true)}
-          />
-        )}
-      </div>
+      {line.image && (
+        <div className="relative size-14 shrink-0 overflow-hidden rounded-inset bg-muted">
+          {failed ? (
+            <span className="grid size-full place-items-center text-muted-foreground">
+              <IconPhotoOff className="size-4" aria-hidden="true" />
+              <span className="sr-only">Image unavailable</span>
+            </span>
+          ) : (
+            <Image
+              fill
+              alt={line.imageAlt}
+              src={line.image}
+              sizes="56px"
+              className="object-contain p-1"
+              onError={() => setFailed(true)}
+            />
+          )}
+        </div>
+      )}
       <div className="min-w-0 flex-1">
         <Text variant="label" className="wrap-anywhere">
           {line.name}
         </Text>
         <Description size="caption" className="mt-1">
-          {line.quantity} × {currency.format(line.price)}
+          {line.quantity} × {formatMoney(line.price)}
         </Description>
+        {line.selectedOptions?.length ? (
+          <p className="mt-2 text-caption text-muted-foreground">
+            {line.selectedOptions.map((option) => `${option.group}: ${option.name}`).join(" · ")}
+          </p>
+        ) : null}
         {line.instructions ? (
           <Description size="caption" className="mt-1">
             {line.instructions}
@@ -262,8 +265,9 @@ export function CheckoutSummary({
       <dl className="mt-5 space-y-3 border-t border-border pt-5">
         {[
           ["Item subtotal", checkout.subtotal],
-          ["Dine-in service fee", checkout.serviceFee],
-          [customerCartPricing.taxLabel, checkout.taxes],
+          [checkout.billingSettings?.chargeLabel ?? "Dine-in service fee", checkout.serviceFee],
+          ...(checkout.roundOff ? [["Round off", checkout.roundOff]] : []),
+          [orderTaxLabel(checkout.billingSettings), checkout.taxes],
         ].map(([label, value]) => (
           <div key={label} className="flex justify-between gap-4">
             <Text as="dt" variant="body" tone="muted">

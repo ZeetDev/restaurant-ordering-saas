@@ -1,5 +1,9 @@
+import { pageMetadata } from "@/lib/page-metadata";
+
 import { DesignSystemNav } from "@/components/design-system-nav";
 import { DesignSystemQuantityExamples } from "@/components/design-system-quantity-examples";
+
+export const metadata = pageMetadata("Quantity controls", "Design system");
 
 export default function QuantityControlPage() {
   return (

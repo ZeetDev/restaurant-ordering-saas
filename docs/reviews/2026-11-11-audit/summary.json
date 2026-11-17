@@ -1,0 +1,36 @@
+{
+  "date": "2026-11-11",
+  "browser": "151.0.7922.34",
+  "node": "24.11.1",
+  "loginExcluded": true,
+  "implementedRouteTemplates": 70,
+  "uncoveredTemplates": [],
+  "distinctURLs": 324,
+  "navigations": 648,
+  "statuses": {
+    "200": 646,
+    "404": 2
+  },
+  "unexpectedFailures": [],
+  "automatedTests": {
+    "passed": 220,
+    "failed": 0,
+    "skipped": 0
+  },
+  "customerViewportChecks": 54,
+  "screenshotsCaptured": 32,
+  "findings": [
+    {
+      "severity": "P2",
+      "title": "Floor order views omit saved size and add-ons"
+    },
+    {
+      "severity": "P2",
+      "title": "Admin and Cashier overflow during 200% root-font enlargement"
+    },
+    {
+      "severity": "P2",
+      "title": "Visit completion has no reference or orders action despite its copy"
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+import Link from "next/link";
+
+import { IconArrowLeft, IconArrowRight } from "@tabler/icons-react";
+import { Badge } from "@workspace/ui/components/badge";
+import { Button } from "@workspace/ui/components/button";
+
+import { pageMetadata } from "@/lib/page-metadata";
+
+import { previewNavigation } from "@/data/static/preview-navigation";
+
+export const metadata = pageMetadata("Sample restaurant");
+
+export default function DemoPage() {
+  return (
+    <main className="mx-auto min-h-dvh max-w-4xl px-5 py-8 sm:px-6">
+      <Button variant="ghost" nativeButton={false} render={<Link href="/" />}>
+        <IconArrowLeft aria-hidden="true" />
+        Back to home
+      </Button>
+      <div className="mt-8">
+        <Badge variant="neutral">Sample restaurant</Badge>
+      </div>
+      <h1 className="mt-5 text-display font-bold">Explore a restaurant in service</h1>
+      <p className="mt-3 max-w-prose text-sm/6 text-muted-foreground">
+        Try each role in Spice Garden’s sample workspace. The demo uses its own records and stays
+        separate from your restaurant setup.
+      </p>
+      <ul className="mt-8 divide-y divide-border border-y border-border">
+        {previewNavigation.map((page) => (
+          <li key={page.href}>
+            <Link
+              href={page.href === "/sign-in" ? "/sign-in?preview=demo" : page.href}
+              className="flex min-h-20 items-center justify-between gap-5 rounded-inset px-3 py-5 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <div>
+                <h2 className="text-heading font-bold">{page.title}</h2>
+                <p className="mt-1 text-body text-muted-foreground">{page.description}</p>
+              </div>
+              <IconArrowRight aria-hidden="true" className="size-5 shrink-0 text-primary" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-6 text-caption text-muted-foreground">
+        Demo actions update sample data only. No real orders, payments, messages or service requests
+        are sent.
+      </p>
+      <div className="mt-4 flex flex-wrap gap-3">
+        <Button variant="outline" nativeButton={false} render={<Link href="/design-system" />}>
+          Design system
+        </Button>
+        <Button variant="outline" nativeButton={false} render={<Link href="/design-system/auth" />}>
+          Authentication screens
+        </Button>
+      </div>
+    </main>
+  );
+}

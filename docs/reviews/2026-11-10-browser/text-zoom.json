@@ -1,0 +1,38 @@
+[
+  {
+    "route": "/admin/menu",
+    "width": 390,
+    "scrollWidth": 788,
+    "h1": ["Menu management"]
+  },
+  {
+    "route": "/floor-staff",
+    "width": 390,
+    "scrollWidth": 390,
+    "h1": ["Floor Service"]
+  },
+  {
+    "route": "/kitchen",
+    "width": 390,
+    "scrollWidth": 414,
+    "h1": ["Kitchen Queue"]
+  },
+  {
+    "route": "/cashier",
+    "width": 390,
+    "scrollWidth": 390,
+    "h1": ["Cashier Dashboard"]
+  },
+  {
+    "route": "/r/spice-garden",
+    "width": 390,
+    "scrollWidth": 390,
+    "h1": ["Good food, at your table."]
+  },
+  {
+    "route": "/r/spice-garden/cart",
+    "width": 390,
+    "scrollWidth": 390,
+    "h1": ["Your cart"]
+  }
+]

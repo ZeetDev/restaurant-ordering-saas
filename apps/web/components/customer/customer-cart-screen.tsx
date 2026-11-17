@@ -5,6 +5,18 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+import {
+  IconArrowRight,
+  IconCheck,
+  IconChefHat,
+  IconClockHour3,
+  IconPhotoOff,
+  IconRefresh,
+  IconShoppingBag,
+  IconToolsKitchen2,
+  IconTrash,
+  IconWifiOff,
+} from "@tabler/icons-react";
 import { CustomerAppShell } from "@workspace/ui/components/app-shell";
 import { Badge } from "@workspace/ui/components/badge";
 import { BottomActionBar } from "@workspace/ui/components/bottom-action-bar";
@@ -15,27 +27,19 @@ import { SlidingNumber } from "@workspace/ui/components/sliding-number";
 import { Surface } from "@workspace/ui/components/surface";
 import { Textarea } from "@workspace/ui/components/textarea";
 import { Description, Text } from "@workspace/ui/components/typography";
-import {
-  ArrowRight,
-  Check,
-  ChefHat,
-  Clock3,
-  ImageOff,
-  RefreshCw,
-  ShoppingBag,
-  Trash2,
-  Utensils,
-  WifiOff,
-} from "lucide-react";
 
-import { useCustomerCart, useCustomerCheckout } from "@/lib/customer-cart";
+import { useCustomerCart, useCustomerCheckout, useCustomerMenu } from "@/lib/customer-cart";
+import { getCustomerCartSummary } from "@/lib/customer-cart-summary";
 import { createCheckout } from "@/lib/customer-checkout";
+import { orderTaxLabel } from "@/lib/order-pricing";
 
 import { customerCartPricing } from "@/data/static/customer-cart";
+import { customerDesignPreview } from "@/data/static/customer-design-preview";
 import type { CustomerMenuData, MenuItem } from "@/data/static/customer-menu";
 
 import { CustomerBackBar } from "./customer-back-bar";
 import { CheckoutLoading } from "./customer-checkout-parts";
+import { CustomerMoney as Money } from "./customer-money";
 
 type CustomerCartScreenProps = {
   backDestinationLabel: string;
@@ -50,24 +54,6 @@ type CartLine = {
   quantity: number;
   total: number;
 };
-
-const currency = new Intl.NumberFormat(customerCartPricing.locale, {
-  style: "currency",
-  currency: customerCartPricing.currency,
-  maximumFractionDigits: 0,
-});
-
-function Money({ value, className = "" }: { value: number; className?: string }) {
-  return (
-    <span className={`inline-flex items-center tabular-nums ${className}`}>
-      <span className="sr-only">{currency.format(value)}</span>
-      <span aria-hidden="true" className="inline-flex items-center">
-        ₹
-        <SlidingNumber locale={customerCartPricing.locale} useGrouping value={value} />
-      </span>
-    </span>
-  );
-}
 
 function CartItemRow({
   line,
@@ -84,40 +70,51 @@ function CartItemRow({
   const { item, quantity, total } = line;
 
   return (
-    <li className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-3 py-5 first:pt-0 last:pb-0 min-[430px]:grid-cols-[6.5rem_minmax(0,1fr)] min-[430px]:gap-4">
-      <Link
-        aria-label={`View ${item.name}`}
-        className="relative aspect-square overflow-hidden rounded-inset bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-        href={`/r/${restaurantSlug}/items/${item.id}?from=cart`}
-      >
-        {!imageFailed ? (
-          <Image
-            fill
-            alt={item.imageAlt}
-            className="object-contain p-2"
-            sizes="104px"
-            src={item.image}
-            onError={() => setImageFailed(true)}
-          />
-        ) : (
-          <span className="grid size-full place-items-center text-muted-foreground">
-            <ImageOff aria-hidden="true" className="size-5" />
-            <span className="sr-only">Image unavailable</span>
-          </span>
-        )}
-      </Link>
+    <li
+      className={`grid gap-3 py-5 first:pt-0 last:pb-0 min-[430px]:gap-4 ${item.image ? "grid-cols-[5.5rem_minmax(0,1fr)] min-[430px]:grid-cols-[6.5rem_minmax(0,1fr)]" : "grid-cols-1"}`}
+    >
+      {item.image && (
+        <Link
+          aria-label={`View ${item.name}`}
+          className="relative aspect-square overflow-hidden rounded-inset bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          href={`/r/${restaurantSlug}/items/${encodeURIComponent(item.id)}?from=cart`}
+        >
+          {!imageFailed ? (
+            <Image
+              fill
+              alt={item.imageAlt}
+              className="object-contain p-2"
+              sizes="104px"
+              src={item.image}
+              onError={() => setImageFailed(true)}
+            />
+          ) : (
+            <span className="grid size-full place-items-center text-muted-foreground">
+              <IconPhotoOff aria-hidden="true" className="size-5" />
+              <span className="sr-only">Image unavailable</span>
+            </span>
+          )}
+        </Link>
+      )}
 
       <div className="flex min-w-0 flex-col">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <Link
               className="rounded-sm outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-              href={`/r/${restaurantSlug}/items/${item.id}?from=cart`}
+              href={`/r/${restaurantSlug}/items/${encodeURIComponent(item.id)}?from=cart`}
             >
               <Text as="h3" variant="label" weight="bold" className="wrap-anywhere">
                 {item.name}
               </Text>
             </Link>
+            {item.selectedOptions?.length ? (
+              <p className="mt-2 text-caption text-muted-foreground">
+                {item.selectedOptions
+                  .map((option) => `${option.group}: ${option.name}`)
+                  .join(" · ")}
+              </p>
+            ) : null}
             {line.instructions ? (
               <Description size="caption" className="mt-2">
                 Special instructions: {line.instructions}
@@ -138,7 +135,7 @@ function CartItemRow({
           </Badge>
           {!item.available ? (
             <Badge size="sm" variant="warning">
-              Unavailable
+              {item.configurationInvalid ? "Choose options" : "Unavailable"}
             </Badge>
           ) : null}
         </div>
@@ -153,19 +150,19 @@ function CartItemRow({
               onValueChange={onChangeQuantity}
             />
           ) : (
-            <Button onClick={onRemove} size="xs" type="button" variant="outline">
+            <Button onClick={onRemove} size="sm" type="button" variant="outline">
               Remove item
             </Button>
           )}
           <Button
             aria-label={`Remove ${item.name} from cart`}
-            className="h-auto min-h-10 px-2.5 text-restaurant-error-ink hover:bg-restaurant-error-soft"
+            className="h-auto min-h-11 px-2.5 text-restaurant-error-ink hover:bg-restaurant-error-soft"
             onClick={onRemove}
-            size="xs"
+            size="sm"
             type="button"
             variant="ghost"
           >
-            <Trash2 aria-hidden="true" />
+            <IconTrash aria-hidden="true" />
             Remove
           </Button>
         </div>
@@ -179,7 +176,7 @@ function EmptyCart({ restaurantSlug }: { restaurantSlug: string }) {
     <section className="grid min-h-[calc(100dvh-5rem-env(safe-area-inset-top))] place-items-center px-5 py-12 text-center sm:px-6">
       <div className="grid max-w-sm justify-items-center">
         <span className="grid size-20 place-items-center rounded-full bg-secondary text-primary">
-          <ShoppingBag aria-hidden="true" className="size-8" strokeWidth={1.75} />
+          <IconShoppingBag aria-hidden="true" className="size-8" stroke={1.75} />
         </span>
         <Text as="h1" variant="title" className="mt-6">
           Your cart is waiting
@@ -195,7 +192,7 @@ function EmptyCart({ restaurantSlug }: { restaurantSlug: string }) {
           size="lg"
         >
           Explore the menu
-          <ArrowRight aria-hidden="true" />
+          <IconArrowRight aria-hidden="true" />
         </Button>
       </div>
     </section>
@@ -205,9 +202,10 @@ function EmptyCart({ restaurantSlug }: { restaurantSlug: string }) {
 export function CustomerCartScreen({
   backDestinationLabel,
   backHref,
-  data,
+  data: initialData,
   restaurantSlug,
 }: CustomerCartScreenProps) {
+  const data = useCustomerMenu(initialData, restaurantSlug);
   const router = useRouter();
   const { ready, checkout, saveCheckout } = useCustomerCheckout(restaurantSlug);
   const { cart, setCart, itemInstructions, checkoutDetails, setCheckoutDetails } =
@@ -220,7 +218,7 @@ export function CustomerCartScreen({
   const [isSubmitting, startNavigation] = useTransition();
 
   useEffect(() => {
-    const updateConnection = () => setIsOnline(window.navigator.onLine);
+    const updateConnection = () => setIsOnline(customerDesignPreview || window.navigator.onLine);
     updateConnection();
     window.addEventListener("online", updateConnection);
     window.addEventListener("offline", updateConnection);
@@ -240,7 +238,8 @@ export function CustomerCartScreen({
                 item,
                 quantity,
                 total: item.price * quantity,
-                instructions: itemInstructions[item.id],
+                instructions:
+                  item.allowInstructions === false ? undefined : itemInstructions[item.id],
               },
             ]
           : [];
@@ -248,14 +247,7 @@ export function CustomerCartScreen({
     [cart, data.items, itemInstructions],
   );
 
-  const summary = useMemo(() => {
-    const availableLines = lines.filter((line) => line.item.available);
-    const itemCount = availableLines.reduce((total, line) => total + line.quantity, 0);
-    const subtotal = availableLines.reduce((total, line) => total + line.total, 0);
-    const serviceFee = subtotal > 0 ? customerCartPricing.serviceFee : 0;
-    const taxes = Math.round(subtotal * customerCartPricing.taxRate);
-    return { itemCount, subtotal, serviceFee, taxes, total: subtotal + serviceFee + taxes };
-  }, [lines]);
+  const summary = getCustomerCartSummary(data.items, cart, data.billing);
 
   function updateQuantity(item: MenuItem, quantity: number) {
     setCart((current) => {
@@ -347,7 +339,7 @@ export function CustomerCartScreen({
                 variant="flat"
               >
                 <span className="grid size-9 shrink-0 place-items-center rounded-full bg-secondary text-primary">
-                  <Trash2 aria-hidden="true" className="size-4.5" />
+                  <IconTrash aria-hidden="true" className="size-4.5" />
                 </span>
                 <div className="min-w-0">
                   <Text as="h2" id="clear-cart-title" variant="label" weight="bold">
@@ -376,12 +368,23 @@ export function CustomerCartScreen({
             {!isOnline ? (
               <Notice
                 className="mt-5"
-                icon={<WifiOff className="size-5" />}
+                icon={<IconWifiOff className="size-5" />}
                 role="status"
                 title="You are offline"
                 tone="error"
               >
                 Your cart is safe. Reconnect before placing the order.
+              </Notice>
+            ) : null}
+
+            {summary.hasUnavailableItems ? (
+              <Notice
+                className="mt-5"
+                tone="warning"
+                title="Some dishes are unavailable"
+                role="alert"
+              >
+                Remove the unavailable dishes below to continue to payment.
               </Notice>
             ) : null}
 
@@ -409,7 +412,7 @@ export function CustomerCartScreen({
                       variant="link"
                       className="px-0 text-restaurant-error-ink hover:text-restaurant-error-ink"
                     >
-                      <Trash2 aria-hidden="true" />
+                      <IconTrash aria-hidden="true" />
                       Clear cart
                     </Button>
                   </div>
@@ -447,7 +450,7 @@ export function CustomerCartScreen({
                     Special instructions
                   </label>
                   <Textarea
-                    className="mt-2 rounded-inset"
+                    className="mt-2"
                     id="order-notes"
                     maxLength={customerCartPricing.instructionLimit}
                     onChange={(event) => setCheckoutDetails({ instructions: event.target.value })}
@@ -473,14 +476,14 @@ export function CustomerCartScreen({
                 <Surface padding="default" variant="flat">
                   <div className="flex items-center gap-3">
                     <span className="grid size-10 place-items-center rounded-full bg-secondary text-primary">
-                      <ChefHat aria-hidden="true" className="size-5" />
+                      <IconChefHat aria-hidden="true" className="size-5" />
                     </span>
                     <div>
                       <Text as="h2" variant="heading">
                         Order summary
                       </Text>
                       <Description size="caption" className="mt-0.5 flex items-center gap-1.5">
-                        <Clock3 aria-hidden="true" className="size-3.5" />
+                        <IconClockHour3 aria-hidden="true" className="size-3.5" />
                         Ready in about {customerCartPricing.estimatedPrepTime}
                       </Description>
                     </div>
@@ -497,7 +500,7 @@ export function CustomerCartScreen({
                     </div>
                     <div className="flex items-center justify-between gap-4">
                       <Text as="dt" variant="body" tone="muted">
-                        Dine-in service fee
+                        {data.billing?.chargeLabel ?? "Dine-in service fee"}
                       </Text>
                       <Text as="dd" variant="body" numeric>
                         <Money value={summary.serviceFee} />
@@ -505,12 +508,20 @@ export function CustomerCartScreen({
                     </div>
                     <div className="flex items-center justify-between gap-4">
                       <Text as="dt" variant="body" tone="muted">
-                        {customerCartPricing.taxLabel}
+                        {orderTaxLabel(data.billing)}
                       </Text>
                       <Text as="dd" variant="body" numeric>
                         <Money value={summary.taxes} />
                       </Text>
                     </div>
+                    {!!summary.roundOff && (
+                      <div className="flex items-center justify-between gap-4">
+                        <dt className="text-body text-muted-foreground">Round off</dt>
+                        <dd>
+                          <Money value={summary.roundOff} />
+                        </dd>
+                      </div>
+                    )}
                     <div className="mt-1 flex items-center justify-between gap-4 border-t border-border pt-4">
                       <Text as="dt" variant="heading">
                         Total
@@ -533,7 +544,7 @@ export function CustomerCartScreen({
                     type="button"
                   >
                     <span className="grid size-9 shrink-0 place-items-center rounded-full bg-secondary text-primary">
-                      <Utensils aria-hidden="true" className="size-4.5" />
+                      <IconToolsKitchen2 aria-hidden="true" className="size-4.5" />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-label font-semibold">Request cutlery</span>
@@ -549,12 +560,12 @@ export function CustomerCartScreen({
                           : "border-input bg-background text-transparent"
                       }`}
                     >
-                      <Check className="size-3.5" />
+                      <IconCheck className="size-3.5" />
                     </span>
                   </button>
 
                   <p className="mt-5 flex items-start gap-2 rounded-inset bg-secondary p-3 text-caption text-secondary-foreground">
-                    <RefreshCw aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
+                    <IconRefresh aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
                     Review your payment options next. Nothing has been sent to the kitchen yet.
                   </p>
                 </Surface>
@@ -575,7 +586,7 @@ export function CustomerCartScreen({
               type="button"
             >
               Place order
-              <ArrowRight aria-hidden="true" />
+              <IconArrowRight aria-hidden="true" />
             </Button>
           </BottomActionBar>
         ) : null}

@@ -2,12 +2,12 @@
 
 import { type ReactNode, useEffect, useRef } from "react";
 
+import { IconMapPin } from "@tabler/icons-react";
 import { CustomerAppShell } from "@workspace/ui/components/app-shell";
 import { Surface } from "@workspace/ui/components/surface";
 import { Description } from "@workspace/ui/components/typography";
-import { MapPin } from "lucide-react";
 
-import { customerMenu } from "@/data/static/customer-menu";
+import { useCustomerIdentity } from "./customer-activity";
 
 type StateTone = "brand" | "success" | "warning" | "error" | "info" | "neutral";
 
@@ -38,6 +38,7 @@ export function CustomerStateScreen({
   tone?: StateTone;
 }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const restaurant = useCustomerIdentity();
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -52,12 +53,10 @@ export function CustomerStateScreen({
           className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-5 py-[max(3rem,env(safe-area-inset-top))] sm:px-6 sm:py-16"
         >
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-caption text-muted-foreground">
-            <MapPin aria-hidden="true" className="size-3.5 text-primary" />
-            <span className="font-semibold text-foreground">
-              {customerMenu.restaurant.tableLabel}
-            </span>
+            <IconMapPin aria-hidden="true" className="size-3.5 text-primary" />
+            <span className="font-semibold text-foreground">{restaurant.tableLabel}</span>
             <span aria-hidden="true">·</span>
-            <span>{customerMenu.restaurant.name}</span>
+            <span>{restaurant.name}</span>
           </p>
 
           <div className="flex flex-1 flex-col justify-center py-10">
@@ -89,9 +88,7 @@ export function CustomerStateScreen({
             ) : null}
 
             {actions ? (
-              <div className="mt-7 grid gap-3 sm:grid-cols-2 sm:*:only:col-span-2">
-                {actions}
-              </div>
+              <div className="mt-7 grid gap-3 sm:grid-cols-2 sm:*:only:col-span-2">{actions}</div>
             ) : null}
           </div>
         </section>

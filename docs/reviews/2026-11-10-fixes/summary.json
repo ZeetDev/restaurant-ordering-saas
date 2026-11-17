@@ -1,0 +1,32 @@
+{
+  "defectsFixed": 9,
+  "tests": {
+    "total": 212,
+    "passed": 212,
+    "failed": 0,
+    "skipped": 0
+  },
+  "gates": {
+    "productionBuild": "pass",
+    "typecheck": "pass",
+    "lint": "pass",
+    "knip": "pass",
+    "uiDetector": "no findings"
+  },
+  "browser": {
+    "distinctUrls": 314,
+    "navigations": 628,
+    "successful": 626,
+    "expected404": 2,
+    "pageErrors": 0,
+    "untitledSuccessful": 0,
+    "overflow": 0,
+    "brokenImages": 0,
+    "gallery": 41,
+    "customerGeometry": 48
+  },
+  "scope": {
+    "login": "excluded",
+    "operations": "browser-local preview only"
+  }
+}

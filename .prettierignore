@@ -8,3 +8,7 @@
 .pnpm-store/
 pnpm-lock.yaml
 TREE.md
+.agents/
+.impeccable/
+apps/web/.impeccable/
+transitions/

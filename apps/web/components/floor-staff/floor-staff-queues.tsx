@@ -1,0 +1,400 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+
+import {
+  IconArrowRight,
+  IconArrowUpRight,
+  IconChecks,
+  IconChevronDown,
+  IconChevronUp,
+  IconClockHour3,
+  IconCoins,
+  IconLock,
+  IconReceipt,
+  IconSearch,
+  IconSortDescending,
+  IconUsers,
+  IconX,
+} from "@tabler/icons-react";
+import { ActivityRecord, useActivity, useActivityOpened } from "@workspace/ui/components/activity";
+import { Badge } from "@workspace/ui/components/badge";
+import { Button } from "@workspace/ui/components/button";
+import { Input } from "@workspace/ui/components/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
+
+import { billableOrderTotal } from "@/lib/order-pricing";
+
+import { floorBillHandoffImage } from "@/data/static/floor-staff";
+import type { FloorTable } from "@/data/static/floor-staff-dashboard";
+
+import { FloorActivityBadge } from "./floor-staff-activity";
+import styles from "./floor-staff-bill-queue.module.css";
+import { FloorStaffBillReview } from "./floor-staff-bill-review";
+import { useFloorStaffPreview } from "./floor-staff-preview-provider";
+import { FloorCount, FloorMoney, FloorPreviewNotice } from "./floor-staff-service-shared";
+
+export function FloorStaffBillQueue() {
+  const { acknowledge } = useActivity();
+  const { tables, orders, billCount } = useFloorStaffPreview();
+  const [status, setStatus] = useState("requested");
+  const [search, setSearch] = useState("");
+  const [expanded, setExpanded] = useState<number | null>(null);
+  const [receiptTable, setReceiptTable] = useState<number | null>(null);
+  const receiptRef = useRef<HTMLDivElement>(null);
+  const lastTrigger = useRef<HTMLButtonElement | null>(null);
+  const query = search
+    .trim()
+    .toLowerCase()
+    .replace(/^table\s*/, "");
+  const matches = (table: FloorTable) =>
+    !query || String(table.number).includes(query) || table.visitId?.toLowerCase().includes(query);
+  const visible = tables
+    .filter((table) => table.visitId && table.bill === status && matches(table))
+    .sort((a, b) =>
+      status === "requested"
+        ? (b.billRequestedMinutes ?? 0) - (a.billRequestedMinutes ?? 0)
+        : (b.billHandedOffAt ?? 0) - (a.billHandedOffAt ?? 0),
+    );
+  const receipt = tables.find(
+    (table) => table.number === receiptTable && table.bill === "settling" && matches(table),
+  );
+  const cashierCount = tables.filter((table) => table.bill === "settling").length;
+
+  useActivityOpened(
+    visible.map((table) => `bill:${table.number}`),
+    status,
+  );
+
+  useEffect(() => {
+    if (expanded !== null) return;
+    if (lastTrigger.current?.isConnected) lastTrigger.current.focus({ preventScroll: true });
+    else receiptRef.current?.focus({ preventScroll: true });
+  }, [expanded, receiptTable]);
+
+  function changeStatus(value: string) {
+    lastTrigger.current = null;
+    setExpanded(null);
+    setReceiptTable(null);
+    setStatus(value);
+  }
+
+  return (
+    <div className="p-5 sm:p-6 lg:p-8">
+      <div className={styles.surface}>
+        <FloorPreviewNotice showFeedback={false} />
+        <Tabs value={status} onValueChange={changeStatus} className="gap-5">
+          <div className={styles.toolbar}>
+            <TabsList variant="tonal" aria-label="Bill handoff status" className="self-start">
+              <TabsTrigger
+                value="requested"
+                onClick={() => {
+                  if (status === "requested")
+                    acknowledge(visible.map((table) => `bill:${table.number}`));
+                }}
+              >
+                <IconReceipt aria-hidden="true" />
+                Waiting{" "}
+                <span className={styles.tabCount}>
+                  <FloorCount value={billCount} />
+                </span>
+                <FloorActivityBadge group="bills:requested" />
+              </TabsTrigger>
+              <TabsTrigger
+                value="settling"
+                onClick={() => {
+                  if (status === "settling")
+                    acknowledge(visible.map((table) => `bill:${table.number}`));
+                }}
+              >
+                <IconCoins aria-hidden="true" />
+                With cashier{" "}
+                <span className={styles.tabCount}>
+                  <FloorCount value={cashierCount} />
+                </span>
+                <FloorActivityBadge group="bills:settling" />
+              </TabsTrigger>
+            </TabsList>
+            <div className={styles.search}>
+              <label htmlFor="bill-queue-search" className="sr-only">
+                Search table or visit
+              </label>
+              <IconSearch
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground"
+              />
+              <Input
+                id="bill-queue-search"
+                type="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Search table or visit"
+                className="pr-12 pl-11 [&::-webkit-search-cancel-button]:appearance-none"
+              />
+              {search && (
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="Clear bill search"
+                  className="absolute top-1/2 right-1 -translate-y-1/2"
+                  onClick={() => setSearch("")}
+                >
+                  <IconX aria-hidden="true" />
+                </Button>
+              )}
+            </div>
+          </div>
+          <div className={styles.queueContext}>
+            <p className="flex items-center gap-2">
+              <IconSortDescending aria-hidden="true" className="size-4" />
+              {status === "requested" ? "Oldest bill requests first" : "Most recent handoffs first"}
+            </p>
+            <p role="status" aria-atomic="true">
+              <FloorCount value={visible.length} /> {visible.length === 1 ? "bill" : "bills"}
+              {search ? " found" : status === "requested" ? " waiting" : " with cashier"}
+            </p>
+          </div>
+          {(["requested", "settling"] as const).map((tab) => (
+            <TabsContent key={tab} value={tab}>
+              <section
+                className={styles.queue}
+                aria-label={
+                  tab === "requested" ? "Bills waiting for handoff" : "Bills with cashier"
+                }
+              >
+                {tab === "requested" && receipt && (
+                  <div ref={receiptRef} tabIndex={-1} className={styles.receipt}>
+                    <span className={styles.receiptIcon}>
+                      <IconChecks aria-hidden="true" className="size-5" />
+                    </span>
+                    <div className="min-w-0 flex-1" role="status">
+                      <p className="text-sm font-semibold">
+                        Table {receipt.number} bill sent to cashier
+                      </p>
+                      <p className="mt-1 text-sm/6 text-muted-foreground">
+                        New ordering is locked. Cashier will handle payment and close the visit.
+                      </p>
+                    </div>
+                    <Button variant="outline" size="sm" onClick={() => changeStatus("settling")}>
+                      View with cashier <IconArrowRight aria-hidden="true" />
+                    </Button>
+                  </div>
+                )}
+                {visible.length ? (
+                  <>
+                    <div className={styles.columnLabels} aria-hidden="true">
+                      <span>Table & visit</span>
+                      <span>Service status</span>
+                      <span>Visit total</span>
+                      <span />
+                    </div>
+                    <ul className="divide-y divide-border">
+                      {visible.map((table) => {
+                        const tableOrders = orders.filter((order) => order.table === table.number);
+                        const total = billableOrderTotal(tableOrders);
+                        const unserved = tableOrders.filter(
+                          (order) => !["Served", "Rejected"].includes(order.status),
+                        ).length;
+                        const isExpanded = expanded === table.number;
+                        const locked = table.bill === "settling";
+                        return (
+                          <li key={table.number}>
+                            <ActivityRecord ids={[`bill:${table.number}`]}>
+                              <article aria-label={`Table ${table.number} bill`}>
+                                <div className={styles.row} data-expanded={isExpanded}>
+                                  <div className={styles.visit}>
+                                    <Image
+                                      src={floorBillHandoffImage}
+                                      alt=""
+                                      width={48}
+                                      height={48}
+                                      sizes="48px"
+                                      draggable={false}
+                                      className="size-12 shrink-0 object-contain"
+                                    />
+                                    <div className="min-w-0">
+                                      <h2>
+                                        <Link
+                                          href={`/floor-staff/tables/${table.number}`}
+                                          className={styles.tableLink}
+                                        >
+                                          Table {table.number}
+                                          <IconArrowUpRight
+                                            aria-hidden="true"
+                                            className="size-4 text-muted-foreground"
+                                          />
+                                          <FloorActivityBadge id={`bill:${table.number}`} />
+                                        </Link>
+                                      </h2>
+                                      <p className="text-xs wrap-anywhere text-muted-foreground">
+                                        {table.visitId}
+                                      </p>
+                                      <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                                        <span className="inline-flex items-center gap-1">
+                                          <IconUsers aria-hidden="true" className="size-3.5" />
+                                          <FloorCount value={table.guests} />{" "}
+                                          {table.guests === 1 ? "guest" : "guests"}
+                                        </span>
+                                        <span>
+                                          <FloorCount value={tableOrders.length} />{" "}
+                                          {tableOrders.length === 1 ? "order" : "orders"}
+                                        </span>
+                                      </p>
+                                    </div>
+                                  </div>
+                                  <div className={styles.serviceStatus}>
+                                    <Badge
+                                      variant={
+                                        locked
+                                          ? "info"
+                                          : unserved || !tableOrders.length
+                                            ? "warning"
+                                            : "success"
+                                      }
+                                      size="lg"
+                                    >
+                                      {locked ? (
+                                        <IconLock aria-hidden="true" />
+                                      ) : unserved || !tableOrders.length ? (
+                                        <IconClockHour3 aria-hidden="true" />
+                                      ) : (
+                                        <IconChecks aria-hidden="true" />
+                                      )}
+                                      {locked
+                                        ? "Ordering locked"
+                                        : unserved
+                                          ? "Orders outstanding"
+                                          : !tableOrders.length
+                                            ? "No orders yet"
+                                            : "All orders served"}
+                                    </Badge>
+                                    <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
+                                      <IconClockHour3
+                                        aria-hidden="true"
+                                        className="size-3.5 shrink-0"
+                                      />
+                                      {locked ? (
+                                        table.billHandedOffAt ? (
+                                          <>
+                                            Sent{" "}
+                                            <time
+                                              dateTime={new Date(
+                                                table.billHandedOffAt,
+                                              ).toISOString()}
+                                            >
+                                              {new Date(table.billHandedOffAt).toLocaleTimeString(
+                                                "en-IN",
+                                                { hour: "numeric", minute: "2-digit" },
+                                              )}
+                                            </time>
+                                          </>
+                                        ) : (
+                                          "With cashier"
+                                        )
+                                      ) : table.billRequestedMinutes === undefined ? (
+                                        "Bill requested"
+                                      ) : (
+                                        <>
+                                          Requested{" "}
+                                          <FloorCount value={table.billRequestedMinutes} /> min ago
+                                        </>
+                                      )}
+                                    </p>
+                                  </div>
+                                  <div className={styles.amount}>
+                                    <span className={styles.amountLabel}>Visit total</span>
+                                    <span className="text-lg font-bold tabular-nums">
+                                      <FloorMoney value={total} />
+                                    </span>
+                                  </div>
+                                  <Button
+                                    variant="outline"
+                                    className={styles.reviewButton}
+                                    aria-expanded={isExpanded}
+                                    aria-controls={`bill-review-${table.number}`}
+                                    aria-label={`${isExpanded ? "Close" : "Review"} bill for Table ${table.number}`}
+                                    onClick={(event) => {
+                                      lastTrigger.current = event.currentTarget;
+                                      setExpanded(isExpanded ? null : table.number);
+                                    }}
+                                  >
+                                    {isExpanded
+                                      ? "Close review"
+                                      : locked
+                                        ? "View bill"
+                                        : "Review bill"}
+                                    {isExpanded ? (
+                                      <IconChevronUp aria-hidden="true" />
+                                    ) : (
+                                      <IconChevronDown aria-hidden="true" />
+                                    )}
+                                  </Button>
+                                </div>
+                                {isExpanded && (
+                                  <FloorStaffBillReview
+                                    key={table.visitId}
+                                    table={table}
+                                    orders={tableOrders}
+                                    onClose={() => setExpanded(null)}
+                                    onHandedOff={() => {
+                                      lastTrigger.current = null;
+                                      setExpanded(null);
+                                      setReceiptTable(table.number);
+                                    }}
+                                  />
+                                )}
+                              </article>
+                            </ActivityRecord>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </>
+                ) : !receipt || tab !== "requested" ? (
+                  <div className={styles.empty}>
+                    <span className={styles.emptyIcon}>
+                      {search ? (
+                        <IconSearch aria-hidden="true" className="size-6" />
+                      ) : tab === "requested" ? (
+                        <IconChecks aria-hidden="true" className="size-6" />
+                      ) : (
+                        <IconReceipt aria-hidden="true" className="size-6" />
+                      )}
+                    </span>
+                    <h2 className="text-heading font-bold">
+                      {search
+                        ? "No matching bills"
+                        : tab === "requested"
+                          ? "No bills waiting"
+                          : "No bills with cashier"}
+                    </h2>
+                    <p className="mt-2 max-w-sm text-sm/6 text-muted-foreground">
+                      {search
+                        ? "Try a table number or visit ID."
+                        : tab === "requested"
+                          ? "Guest bill requests will appear here, ready for your review."
+                          : "Bills you hand off will appear here while cashier handles payment."}
+                    </p>
+                    {search && (
+                      <Button variant="outline" className="mt-5" onClick={() => setSearch("")}>
+                        Clear search
+                      </Button>
+                    )}
+                  </div>
+                ) : null}
+              </section>
+            </TabsContent>
+          ))}
+        </Tabs>
+        <p className="flex items-start gap-2 text-xs/5 text-muted-foreground">
+          <IconLock aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+          <span className="min-w-0">
+            Handoff locks new food orders. Cashier handles payment and visit closure; guest service
+            can continue.
+          </span>
+        </p>
+      </div>
+    </div>
+  );
+}

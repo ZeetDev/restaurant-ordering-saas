@@ -1,0 +1,37 @@
+$ pnpm format:check && pnpm lint && pnpm knip && pnpm typecheck
+$ prettier --check .
+Checking formatting...
+All matched files use Prettier code style!
+$ turbo lint
+
+   • turbo 2.11.5
+   • Packages in scope: @workspace/eslint-config, @workspace/folder-tree, @workspace/typescript-config, @workspace/ui, web
+   • Running lint in 5 packages
+   • Remote caching disabled
+
+@workspace/ui:lint: cache hit, replaying logs 134f3c7ef74fcd7c
+@workspace/ui:lint: $ eslint . --max-warnings 0
+web:lint: cache hit, replaying logs 644c0ba8fbd52ab5
+web:lint: $ eslint . --max-warnings 0
+
+ Tasks:    2 successful, 2 total
+Cached:    2 cached, 2 total
+  Time:    43ms >>> FULL TURBO
+
+$ knip
+$ turbo typecheck
+
+   • turbo 2.11.5
+   • Packages in scope: @workspace/eslint-config, @workspace/folder-tree, @workspace/typescript-config, @workspace/ui, web
+   • Running typecheck in 5 packages
+   • Remote caching disabled
+
+@workspace/ui:typecheck: cache hit, replaying logs 7e056bef682a5c24
+@workspace/ui:typecheck: $ tsc --noEmit
+web:typecheck: cache hit, replaying logs 312e656b264d034e
+web:typecheck: $ tsc --noEmit
+
+ Tasks:    2 successful, 2 total
+Cached:    2 cached, 2 total
+  Time:    38ms >>> FULL TURBO
+

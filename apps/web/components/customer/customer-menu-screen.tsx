@@ -4,6 +4,15 @@ import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
+import {
+  IconLayoutGrid,
+  IconList,
+  IconPhotoOff,
+  IconPlus,
+  IconSearch,
+  IconX,
+  IconZoomCancel,
+} from "@tabler/icons-react";
 import { CustomerAppShell } from "@workspace/ui/components/app-shell";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
@@ -12,10 +21,11 @@ import { QuantityControl } from "@workspace/ui/components/quantity-control";
 import { SlidingNumber } from "@workspace/ui/components/sliding-number";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 import { Description, Text } from "@workspace/ui/components/typography";
-import { ImageOff, LayoutGrid, List, Plus, Search, SearchX, X } from "lucide-react";
 
-import { useCustomerCart } from "@/lib/customer-cart";
+import { useCustomerCart, useCustomerMenu } from "@/lib/customer-cart";
+import { adjustCustomerCartQuantity } from "@/lib/customer-cart-summary";
 
+import { customerCartPricing } from "@/data/static/customer-cart";
 import type { CustomerMenuData, MenuItem } from "@/data/static/customer-menu";
 
 import { CustomerBottomBar } from "./customer-bottom-bar";
@@ -74,7 +84,7 @@ function MenuItemCard({
   const [imageFailed, setImageFailed] = useState(false);
   const itemHref = `/r/${restaurantSlug}/items/${item.id}?from=menu`;
 
-  const photo = (
+  const photo = item.image ? (
     <div
       data-slot="customer-menu-photo"
       className={
@@ -96,31 +106,36 @@ function MenuItemCard({
       ) : (
         <div className="grid size-full place-items-center text-center text-muted-foreground">
           <span className="grid justify-items-center gap-1 text-caption font-semibold">
-            <ImageOff aria-hidden="true" className="size-5" />
+            <IconPhotoOff aria-hidden="true" className="size-5" />
             Image unavailable
           </span>
         </div>
       )}
     </div>
-  );
+  ) : null;
 
   const quantityControl = !item.available ? (
-    <Button disabled size="xs" type="button" variant="outline">
+    <Button disabled size="sm" type="button" variant="outline">
       Sold out
+    </Button>
+  ) : item.optionGroups?.length ? (
+    <Button size="sm" variant="outline" nativeButton={false} render={<Link href={itemHref} />}>
+      Choose options
     </Button>
   ) : quantity === 0 ? (
     <Button
       aria-label={`Add ${item.name}`}
       onClick={onAdd}
-      size="icon-xs"
+      size="icon-sm"
       type="button"
       title={`Add ${item.name}`}
     >
-      <Plus aria-hidden="true" />
+      <IconPlus aria-hidden="true" />
     </Button>
   ) : (
     <QuantityControl
       label={item.name}
+      max={customerCartPricing.maximumItemQuantity}
       size="xs"
       value={quantity}
       onValueChange={(nextQuantity) => {
@@ -158,6 +173,11 @@ function MenuItemCard({
             >
               {item.dietaryLabel}
             </Badge>
+            {item.customerLabel && (
+              <Badge size="sm" variant="neutral">
+                {item.customerLabel}
+              </Badge>
+            )}
           </div>
           <div
             className={`mt-auto flex gap-2 pt-3 ${
@@ -209,6 +229,11 @@ function MenuItemCard({
           <Badge size="sm" variant={spiceBadgeVariants[item.spiceLabel]}>
             {item.spiceLabel}
           </Badge>
+          {item.customerLabel && (
+            <Badge size="sm" variant="neutral">
+              {item.customerLabel}
+            </Badge>
+          )}
         </div>
         <div
           data-slot="customer-menu-actions"
@@ -229,7 +254,7 @@ function EmptyResults({ onClear }: { onClear: () => void }) {
     <div className="col-span-full grid min-h-72 place-items-center rounded-card border border-dashed border-border bg-card px-6 py-12 text-center">
       <div className="grid justify-items-center">
         <span className="grid size-14 place-items-center rounded-full bg-secondary text-secondary-foreground">
-          <SearchX aria-hidden="true" className="size-6" />
+          <IconZoomCancel aria-hidden="true" className="size-6" />
         </span>
         <Text as="h3" variant="heading" className="mt-5">
           No dishes found
@@ -245,7 +270,8 @@ function EmptyResults({ onClear }: { onClear: () => void }) {
   );
 }
 
-export function CustomerMenuScreen({ data, restaurantSlug }: CustomerMenuScreenProps) {
+export function CustomerMenuScreen({ data: initialData, restaurantSlug }: CustomerMenuScreenProps) {
+  const data = useCustomerMenu(initialData, restaurantSlug);
   useEffect(() => {
     function focusSearch() {
       if (window.location.hash === "#menu-search") {
@@ -256,7 +282,10 @@ export function CustomerMenuScreen({ data, restaurantSlug }: CustomerMenuScreenP
     window.addEventListener("hashchange", focusSearch);
     return () => window.removeEventListener("hashchange", focusSearch);
   }, []);
-  const [activeCategory, setActiveCategory] = useState(data.categories[0]?.id ?? "popular");
+  const [selectedCategory, setActiveCategory] = useState(data.categories[0]?.id ?? "popular");
+  const activeCategory = data.categories.some((category) => category.id === selectedCategory)
+    ? selectedCategory
+    : (data.categories[0]?.id ?? "");
   const [query, setQuery] = useState("");
   const [view, setView] = useState<MenuView>("grid");
   const { cart, setCart } = useCustomerCart(restaurantSlug);
@@ -274,7 +303,7 @@ export function CustomerMenuScreen({ data, restaurantSlug }: CustomerMenuScreenP
           .join(" ")
           .toLocaleLowerCase();
         const matchesQuery = !normalizedQuery || searchableText.includes(normalizedQuery);
-        return matchesCategory && matchesQuery;
+        return item.visible !== false && matchesCategory && matchesQuery;
       }),
     [activeCategory, data.items, normalizedQuery],
   );
@@ -296,14 +325,8 @@ export function CustomerMenuScreen({ data, restaurantSlug }: CustomerMenuScreenP
 
   function updateItem(item: MenuItem, delta: 1 | -1) {
     setCart((current) => {
-      const nextQuantity = Math.max(0, (current[item.id] ?? 0) + delta);
-      const next = { ...current };
-
-      if (nextQuantity === 0) {
-        delete next[item.id];
-      } else {
-        next[item.id] = nextQuantity;
-      }
+      const next = adjustCustomerCartQuantity(current, item.id, delta);
+      const nextQuantity = next[item.id] ?? 0;
 
       setAnnouncement(
         nextQuantity === 0
@@ -346,11 +369,18 @@ export function CustomerMenuScreen({ data, restaurantSlug }: CustomerMenuScreenP
               <Description className="mt-1">{data.restaurant.descriptor}</Description>
             </div>
 
+            <div className="mt-5">
+              {data.restaurant.welcome && (
+                <p className="mb-4 text-body text-muted-foreground">{data.restaurant.welcome}</p>
+              )}
+              <CustomerHomeCarousel />
+            </div>
+
             <label className="sr-only" htmlFor="menu-search">
               Search the menu
             </label>
             <div className="relative mt-4">
-              <Search
+              <IconSearch
                 aria-hidden="true"
                 className="pointer-events-none absolute top-1/2 left-4 z-10 size-5 -translate-y-1/2 text-muted-foreground"
               />
@@ -372,13 +402,9 @@ export function CustomerMenuScreen({ data, restaurantSlug }: CustomerMenuScreenP
                   type="button"
                   variant="ghost"
                 >
-                  <X aria-hidden="true" />
+                  <IconX aria-hidden="true" />
                 </Button>
               ) : null}
-            </div>
-
-            <div className="mt-5">
-              <CustomerHomeCarousel />
             </div>
           </div>
 
@@ -454,7 +480,7 @@ export function CustomerMenuScreen({ data, restaurantSlug }: CustomerMenuScreenP
                       type="button"
                       variant="ghost"
                     >
-                      <LayoutGrid aria-hidden="true" />
+                      <IconLayoutGrid aria-hidden="true" />
                     </Button>
                     <Button
                       aria-label="List view"
@@ -470,7 +496,7 @@ export function CustomerMenuScreen({ data, restaurantSlug }: CustomerMenuScreenP
                       type="button"
                       variant="ghost"
                     >
-                      <List aria-hidden="true" />
+                      <IconList aria-hidden="true" />
                     </Button>
                   </div>
                 </div>

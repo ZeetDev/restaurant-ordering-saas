@@ -1,22 +1,36 @@
 "use client";
 
-import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
+import { customerDesignCart, customerDesignPreview } from "@/data/static/customer-design-preview";
+import type { CustomerMenuData } from "@/data/static/customer-menu";
+
 import type { Checkout, CheckoutDetails, CustomerOrder } from "./customer-checkout";
+import { customerPreviewTableNumber } from "./customer-table-preview";
 import {
   type CustomerVisit,
   type CustomerVisitStatus,
   defaultCustomerVisit,
 } from "./customer-visit";
+import { resolveMenuItem } from "./menu-options";
+import { previewCustomerMenu } from "./restaurant-kitchen";
+import { connectRestaurantPreview, restaurantPreview } from "./restaurant-preview";
+import {
+  customerVisitOrders,
+  previewCustomerRequest,
+  previewPendingCheckout,
+} from "./restaurant-preview-model";
+import { useRestaurantPreview } from "./use-restaurant-preview";
 
 type Cart = Record<string, number>;
 const emptyCart: Cart = {};
 const emptyOrders: CustomerOrder[] = [];
 const defaultDetails: CheckoutDetails = { instructions: "", needsCutlery: false };
 type CustomerCartState = {
+  bindings: Record<string, { visitId: string; epoch: number }>;
   carts: Record<string, Cart>;
   itemInstructions: Record<string, Record<string, string>>;
   checkoutDetails: Record<string, CheckoutDetails>;
@@ -24,7 +38,7 @@ type CustomerCartState = {
   orders: Record<string, CustomerOrder[]>;
   visits: Record<string, CustomerVisit>;
   setCheckoutDetails: (slug: string, update: Partial<CheckoutDetails>) => void;
-  saveCheckout: (checkout: Checkout) => void;
+  saveCheckout: (checkout: Checkout, key?: string) => void;
   updateCheckout: (slug: string, update: Partial<Checkout>) => void;
   completeCheckout: (slug: string, order: CustomerOrder) => void;
   updateOrder: (slug: string, order: CustomerOrder) => void;
@@ -37,6 +51,7 @@ const useCustomerCartStore = create<CustomerCartState>()(
   persist(
     (set) => ({
       carts: {},
+      bindings: {},
       itemInstructions: {},
       checkoutDetails: {},
       checkouts: {},
@@ -65,9 +80,9 @@ const useCustomerCartStore = create<CustomerCartState>()(
             [slug]: { ...defaultDetails, ...state.checkoutDetails[slug], ...update },
           },
         })),
-      saveCheckout: (checkout) =>
+      saveCheckout: (checkout, key = checkout.restaurantSlug) =>
         set((state) => ({
-          checkouts: { ...state.checkouts, [checkout.restaurantSlug]: checkout },
+          checkouts: { ...state.checkouts, [key]: checkout },
         })),
       updateCheckout: (slug, update) =>
         set((state) => {
@@ -124,7 +139,9 @@ const useCustomerCartStore = create<CustomerCartState>()(
         }),
     }),
     {
-      name: "customer-ordering-session",
+      name: customerDesignPreview
+        ? "customer-ordering-design-session"
+        : "customer-ordering-session",
       storage: createJSONStorage(() => ({
         getItem: (name) => {
           try {
@@ -149,10 +166,112 @@ const useCustomerCartStore = create<CustomerCartState>()(
         },
       })),
       skipHydration: true,
-      version: 1,
+      version: 2,
     },
   ),
 );
+
+/** Temporary sample session for direct links during design review. */
+export function initializeCustomerDesignPreview(slug: string) {
+  if (!customerDesignPreview || slug === "checkout-preview") return;
+  connectRestaurantPreview();
+  const state = useCustomerCartStore.getState();
+  const shared = restaurantPreview.getSnapshot();
+  if (state.bindings[slug]?.epoch === shared.epoch && state.bindings[slug]?.visitId) return;
+  const visitId =
+    shared.tables.find((table) => table.number === customerPreviewTableNumber(slug))?.visitId ?? "";
+  const key = `${slug}:${shared.epoch}:${visitId}`;
+  useCustomerCartStore.setState({
+    bindings: { ...state.bindings, [slug]: { visitId, epoch: shared.epoch } },
+    carts: {
+      ...state.carts,
+      [key]: slug.startsWith("table-preview-") ? {} : { ...customerDesignCart },
+    },
+  });
+}
+
+export function isConnectedCustomerPreview(slug: string) {
+  return customerDesignPreview && slug !== "checkout-preview";
+}
+
+export function customerPreviewContext(slug: string) {
+  connectRestaurantPreview();
+  const shared = restaurantPreview.getSnapshot();
+  const binding = useCustomerCartStore.getState().bindings[slug];
+  const tableNumber = customerPreviewTableNumber(slug);
+  const visitId =
+    binding?.epoch === shared.epoch && binding.visitId
+      ? binding.visitId
+      : (shared.tables.find((table) => table.number === tableNumber)?.visitId ?? "");
+  return {
+    visitId,
+    tableNumber,
+    epoch: shared.epoch,
+    key: isConnectedCustomerPreview(slug) ? `${slug}:${shared.epoch}:${visitId}` : slug,
+  };
+}
+
+export function finishCustomerPreview(slug: string) {
+  const shared = restaurantPreview.getSnapshot();
+  const context = customerPreviewContext(slug);
+  if (!shared.closedVisits[context.visitId])
+    throw new Error("Cashier must close this visit before starting another.");
+  let visitId = shared.tables.find((table) => table.number === context.tableNumber)?.visitId;
+  if (!visitId && !slug.startsWith("table-preview-")) {
+    visitId = `PREVIEW-${context.tableNumber}-${crypto.randomUUID()}`;
+    restaurantPreview.dispatch({
+      type: "startVisit",
+      table: context.tableNumber,
+      guests: 1,
+      visitId,
+    });
+  }
+  useCustomerCartStore.setState((state) => ({
+    bindings: { ...state.bindings, [slug]: { visitId: visitId ?? "", epoch: shared.epoch } },
+    carts: { ...state.carts, [`${slug}:${shared.epoch}:${visitId ?? ""}`]: {} },
+    visits: {
+      ...state.visits,
+      [`${slug}:${shared.epoch}:${visitId ?? ""}`]: { ...defaultCustomerVisit },
+    },
+  }));
+}
+
+function useCustomerScope(slug: string) {
+  const shared = useRestaurantPreview();
+  const ready = useCustomerSessionReady();
+  const binding = useCustomerCartStore((state) => state.bindings[slug]);
+  const tableNumber = customerPreviewTableNumber(slug);
+  const activeVisitId = shared.tables.find((table) => table.number === tableNumber)?.visitId;
+  const visitId =
+    binding?.epoch === shared.epoch && binding.visitId ? binding.visitId : (activeVisitId ?? "");
+  const connected = isConnectedCustomerPreview(slug);
+  useEffect(() => {
+    if (
+      ready &&
+      connected &&
+      activeVisitId &&
+      (!binding?.visitId || binding.epoch !== shared.epoch)
+    )
+      initializeCustomerDesignPreview(slug);
+  }, [ready, connected, activeVisitId, binding?.visitId, binding?.epoch, shared.epoch, slug]);
+  return {
+    ready,
+    shared,
+    connected,
+    visitId,
+    tableNumber,
+    key: connected ? `${slug}:${shared.epoch}:${visitId}` : slug,
+  };
+}
+
+export function useCustomerSessionKey(slug: string) {
+  return useCustomerScope(slug).key;
+}
+
+export function clearCustomerDesignCart(slug: string) {
+  if (!customerDesignPreview) return;
+  useCustomerCartStore.getState().setCart(customerPreviewContext(slug).key, () => ({}));
+}
 
 function subscribeHydration(onChange: () => void) {
   return useCustomerCartStore.persist.onFinishHydration(onChange);
@@ -174,14 +293,15 @@ export function useCustomerSessionReady() {
 
 /** Keep a restaurant's cart available while guests navigate between screens. */
 export function useCustomerCart(restaurantSlug: string) {
-  const cart = useCustomerCartStore((state) => state.carts[restaurantSlug] ?? emptyCart);
+  const { key } = useCustomerScope(restaurantSlug);
+  const cart = useCustomerCartStore((state) => state.carts[key] ?? emptyCart);
   const updateCart = useCustomerCartStore((state) => state.setCart);
   const itemInstructions = useCustomerCartStore(
-    (state) => state.itemInstructions[restaurantSlug] ?? emptyInstructions,
+    (state) => state.itemInstructions[key] ?? emptyInstructions,
   );
   const updateInstructions = useCustomerCartStore((state) => state.setItemInstructions);
   const checkoutDetails = useCustomerCartStore(
-    (state) => state.checkoutDetails[restaurantSlug] ?? defaultDetails,
+    (state) => state.checkoutDetails[key] ?? defaultDetails,
   );
   const updateDetails = useCustomerCartStore((state) => state.setCheckoutDetails);
   useCustomerSessionReady();
@@ -189,38 +309,103 @@ export function useCustomerCart(restaurantSlug: string) {
     cart,
     itemInstructions,
     checkoutDetails,
-    setCheckoutDetails: (update: Partial<CheckoutDetails>) => updateDetails(restaurantSlug, update),
+    setCheckoutDetails: (update: Partial<CheckoutDetails>) => updateDetails(key, update),
     setItemInstructions: (itemId: string, instructions: string) =>
-      updateInstructions(restaurantSlug, itemId, instructions),
-    setCart: (update: (cart: Cart) => Cart) => updateCart(restaurantSlug, update),
+      updateInstructions(key, itemId, instructions),
+    setCart: (update: (cart: Cart) => Cart) => updateCart(key, update),
   };
 }
 
 const emptyInstructions: Record<string, string> = {};
 
+export function useCustomerMenu(data: CustomerMenuData, restaurantSlug: string) {
+  const shared = useRestaurantPreview();
+  const { key, visitId, tableNumber } = useCustomerScope(restaurantSlug);
+  const cart = useCustomerCartStore((state) => state.carts[key] ?? emptyCart);
+  return useMemo(() => {
+    const menu = isConnectedCustomerPreview(restaurantSlug)
+      ? previewCustomerMenu(shared, data)
+      : data;
+    return {
+      ...menu,
+      restaurant: {
+        ...menu.restaurant,
+        tableLabel: isConnectedCustomerPreview(restaurantSlug)
+          ? shared.tables.find((table) => table.number === tableNumber)?.name ||
+            `Table ${tableNumber}`
+          : menu.restaurant.tableLabel,
+      },
+      billing: menu.billing
+        ? {
+            ...menu.billing,
+            guestMethods: shared.visitPaymentMethods[visitId] ?? menu.billing.guestMethods,
+          }
+        : undefined,
+      items: [
+        ...menu.items.map((item) =>
+          cart[item.id] ? (resolveMenuItem(menu, item.id) ?? item) : item,
+        ),
+        ...Object.keys(cart)
+          .filter((id) => id.includes("~"))
+          .flatMap((id) => {
+            const item = resolveMenuItem(menu, id);
+            return item ? [{ ...item, visible: false }] : [];
+          }),
+      ],
+    };
+  }, [shared, data, restaurantSlug, cart, visitId, tableNumber]);
+}
+
 export function useCustomerCheckout(restaurantSlug: string) {
-  const ready = useCustomerSessionReady();
-  const checkout = useCustomerCartStore((state) => state.checkouts[restaurantSlug]);
-  const orders = useCustomerCartStore((state) => state.orders[restaurantSlug] ?? emptyOrders);
-  const saveCheckout = useCustomerCartStore((state) => state.saveCheckout);
+  const { shared, connected, visitId, tableNumber, key, ready } = useCustomerScope(restaurantSlug);
+  const savedCheckout = useCustomerCartStore((state) => state.checkouts[key]);
+  const pendingCheckout = connected ? previewPendingCheckout(shared, visitId) : undefined;
+  const localOrders = useCustomerCartStore((state) => state.orders[key] ?? emptyOrders);
+  const orders = useMemo(
+    () => (connected ? customerVisitOrders(shared, visitId, restaurantSlug) : localOrders),
+    [connected, shared, visitId, restaurantSlug, localOrders],
+  );
+  const completedOrder = savedCheckout?.counterToken
+    ? orders.find((order) => order.counterToken === savedCheckout.counterToken)
+    : savedCheckout
+      ? orders.find((order) => order.id === savedCheckout.id)
+      : undefined;
+  const counterCancellation =
+    connected && savedCheckout?.counterToken
+      ? shared.cashier.tokenCancellations[savedCheckout.counterToken]
+      : connected && savedCheckout && shared.canceledCheckouts[savedCheckout.id]
+        ? { reason: "Cashier verified that no payment was received and cleared this checkout." }
+        : undefined;
+  const checkout =
+    completedOrder ??
+    (counterCancellation && savedCheckout
+      ? { ...savedCheckout, paymentStatus: "canceled" as const }
+      : (pendingCheckout ?? savedCheckout));
+  const save = useCustomerCartStore((state) => state.saveCheckout);
+  const saveCheckout = (next: Checkout) =>
+    save(connected ? { ...next, visitId, tableNumber } : next, key);
   const updateCheckout = useCustomerCartStore((state) => state.updateCheckout);
   const completeCheckout = useCustomerCartStore((state) => state.completeCheckout);
   const updateOrder = useCustomerCartStore((state) => state.updateOrder);
   const update = useCallback(
-    (patch: Partial<Checkout>) => updateCheckout(restaurantSlug, patch),
-    [restaurantSlug, updateCheckout],
+    (patch: Partial<Checkout>) => updateCheckout(key, patch),
+    [key, updateCheckout],
   );
   const complete = useCallback(
-    (order: CustomerOrder) => completeCheckout(restaurantSlug, order),
-    [restaurantSlug, completeCheckout],
+    (order: CustomerOrder) => completeCheckout(key, order),
+    [key, completeCheckout],
   );
   const refreshOrder = useCallback(
-    (order: CustomerOrder) => updateOrder(restaurantSlug, order),
-    [restaurantSlug, updateOrder],
+    (order: CustomerOrder) => updateOrder(key, order),
+    [key, updateOrder],
   );
+  useEffect(() => {
+    if (connected && completedOrder) completeCheckout(key, completedOrder);
+  }, [connected, completedOrder, completeCheckout, key]);
   return {
     ready,
     checkout,
+    counterCancellation,
     orders,
     saveCheckout,
     updateCheckout: update,
@@ -230,21 +415,48 @@ export function useCustomerCheckout(restaurantSlug: string) {
 }
 
 export function useCustomerVisit(restaurantSlug: string) {
-  const ready = useCustomerSessionReady();
-  const visit = useCustomerCartStore(
-    (state) => state.visits[restaurantSlug] ?? defaultCustomerVisit,
-  );
+  const { shared, connected, visitId, key, ready } = useCustomerScope(restaurantSlug);
+  const localVisit = useCustomerCartStore((state) => state.visits[key] ?? defaultCustomerVisit);
+  const table = shared.tables.find((entry) => entry.visitId && entry.visitId === visitId);
+  const settlement = shared.cashier.settlements[`bill:${visitId}`];
+  const lastServiceRequest = previewCustomerRequest(shared, localVisit.lastServiceRequest);
+  const visit: CustomerVisit = connected
+    ? {
+        ...localVisit,
+        visitId,
+        lastServiceRequest,
+        billRevision: table?.billRevision ?? shared.closedVisits[visitId]?.billRevision ?? 0,
+        status: shared.closedVisits[visitId]
+          ? "complete"
+          : table
+            ? shared.orderingPaused || !shared.adminSetupDrafts.rules.value.customerOrdering
+              ? "ordering-paused"
+              : "active"
+            : "resetting",
+        billStatus:
+          settlement?.status === "paid" || settlement?.status === "closed"
+            ? "paid"
+            : table?.bill === "settling"
+              ? "settling"
+              : table?.bill === "requested"
+                ? "requested"
+                : "idle",
+      }
+    : localVisit;
   const updateVisit = useCustomerCartStore((state) => state.updateVisit);
   const update = useCallback(
-    (patch: Partial<CustomerVisit>) => updateVisit(restaurantSlug, patch),
-    [restaurantSlug, updateVisit],
+    (patch: Partial<CustomerVisit>) => updateVisit(key, patch),
+    [key, updateVisit],
   );
   return { ready, visit, updateVisit: update };
 }
 
 /** Isolated fixture data for the local design gallery, never the guest's cart. */
 export function restoreCheckoutPreview(checkout: Checkout, order?: CustomerOrder) {
-  if (process.env.NODE_ENV === "production" || checkout.restaurantSlug !== "checkout-preview")
+  if (
+    (!customerDesignPreview && process.env.NODE_ENV === "production") ||
+    checkout.restaurantSlug !== "checkout-preview"
+  )
     return;
   const slug = checkout.restaurantSlug;
   useCustomerCartStore.setState((state) => ({
@@ -270,7 +482,11 @@ export function restoreVisitPreview(
   restaurantSlug: string,
   update: Partial<CustomerVisit> & { status?: CustomerVisitStatus },
 ) {
-  if (process.env.NODE_ENV === "production" || restaurantSlug !== "checkout-preview") return;
+  if (
+    (!customerDesignPreview && process.env.NODE_ENV === "production") ||
+    restaurantSlug !== "checkout-preview"
+  )
+    return;
   useCustomerCartStore.setState((state) => ({
     visits: {
       ...state.visits,

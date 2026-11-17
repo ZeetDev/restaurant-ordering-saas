@@ -4,29 +4,49 @@ import type { ComponentProps, ReactNode } from "react";
 type StaffAppShellProps = ComponentProps<"div"> & {
   sidebar: ReactNode;
   header?: ReactNode;
+  footer?: ReactNode;
   children: ReactNode;
+  sidebarExpanded?: boolean;
+  sidebarId?: string;
 };
 
-function StaffAppShell({ children, className, header, sidebar, ...props }: StaffAppShellProps) {
+function StaffAppShell({
+  children,
+  className,
+  footer,
+  header,
+  sidebar,
+  sidebarExpanded = true,
+  sidebarId,
+  ...props
+}: StaffAppShellProps) {
   return (
     <div
       {...props}
       data-slot="staff-app-shell"
       className={cn(
-        "min-h-dvh bg-background text-foreground lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)]",
+        "min-h-dvh bg-background text-foreground [--staff-sidebar-width:15.5rem] lg:flex",
         className,
       )}
     >
-      <aside className="hidden min-h-dvh bg-sidebar text-sidebar-foreground lg:block">
-        <div className="sticky top-0 h-dvh overflow-y-auto">{sidebar}</div>
+      <aside
+        id={sidebarId}
+        data-expanded={sidebarExpanded}
+        aria-hidden={!sidebarExpanded || undefined}
+        inert={!sidebarExpanded}
+        className={
+          // eslint-disable-next-line better-tailwindcss/no-unknown-classes -- transitions-dev class is defined in sidebar-motion.css.
+          "t-resize hidden min-h-dvh shrink-0 overflow-clip border-r border-border bg-card text-sidebar-foreground lg:block lg:w-(--staff-sidebar-width) lg:data-[expanded=false]:w-0 lg:data-[expanded=false]:border-r-0"
+        }
+      >
+        <div className="sticky top-0 h-dvh w-(--staff-sidebar-width) overflow-y-auto">
+          {sidebar}
+        </div>
       </aside>
-      <div className="min-w-0">
-        {header ? (
-          <header className="sticky top-0 z-30 border-b border-border bg-card/96 backdrop-blur-sm">
-            {header}
-          </header>
-        ) : null}
-        <main>{children}</main>
+      <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
+        {header ? <div className="sticky top-0 z-30">{header}</div> : null}
+        <main className="flex-1">{children}</main>
+        {footer}
       </div>
     </div>
   );

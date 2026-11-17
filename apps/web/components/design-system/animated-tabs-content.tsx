@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState, type ComponentProps } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { type ComponentProps, useEffect, useState } from "react";
 
 import { TabsContent } from "@workspace/ui/components/tabs";
+import { motion, useReducedMotion } from "motion/react";
 
 type PanelTransition = {
   duration: number;
@@ -49,15 +49,19 @@ export function AnimatedTabsContent(props: ComponentProps<typeof TabsContent>) {
       .getPropertyValue("--ease-smooth-out")
       .match(/[\d.]+/g)
       ?.map(Number);
-    setSettings({
-      duration:
-        parseFloat(duration) / (duration.endsWith("ms") ? 1000 : 1) || fallbackTransition.duration,
-      distance: Number.isFinite(distance) ? distance : fallbackTransition.distance,
-      ease:
-        easing?.length === 4
-          ? [easing[0]!, easing[1]!, easing[2]!, easing[3]!]
-          : fallbackTransition.ease,
-    });
+    const frame = window.requestAnimationFrame(() =>
+      setSettings({
+        duration:
+          parseFloat(duration) / (duration.endsWith("ms") ? 1000 : 1) ||
+          fallbackTransition.duration,
+        distance: Number.isFinite(distance) ? distance : fallbackTransition.distance,
+        ease:
+          easing?.length === 4
+            ? [easing[0]!, easing[1]!, easing[2]!, easing[3]!]
+            : fallbackTransition.ease,
+      }),
+    );
+    return () => window.cancelAnimationFrame(frame);
   }, []);
 
   return (

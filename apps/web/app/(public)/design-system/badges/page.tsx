@@ -1,32 +1,44 @@
-import { Badge } from "@workspace/ui/components/badge";
-import { Surface } from "@workspace/ui/components/surface";
-import { Check, CircleAlert, Flame, Info, Leaf, Salad, Sparkles, Tag } from "lucide-react";
 import Link from "next/link";
 
-import { DesignSystemNav } from "@/components/design-system-nav";
+import {
+  IconAlertCircle,
+  IconCheck,
+  IconFlame,
+  IconInfoCircle,
+  IconLeaf,
+  IconSalad,
+  IconSparkles,
+  IconTag,
+} from "@tabler/icons-react";
+import { Badge } from "@workspace/ui/components/badge";
+import { Surface } from "@workspace/ui/components/surface";
+
+import { pageMetadata } from "@/lib/page-metadata";
+
 import { BadgeDisplayVariants } from "@/components/design-system/badge-display-variants";
+import { DesignSystemNav } from "@/components/design-system-nav";
 
 const interfaceBadges = [
-  { variant: "default", label: "Featured", icon: Sparkles },
-  { variant: "secondary", label: "New", icon: Tag },
-  { variant: "neutral", label: "Draft", icon: Info },
-  { variant: "outline", label: "Table 08", icon: Tag },
-  { variant: "ghost", label: "Optional", icon: Info },
-  { variant: "destructive", label: "Unavailable", icon: CircleAlert },
+  { variant: "default", label: "Featured", icon: IconSparkles },
+  { variant: "secondary", label: "New", icon: IconTag },
+  { variant: "neutral", label: "Draft", icon: IconInfoCircle },
+  { variant: "outline", label: "Table 08", icon: IconTag },
+  { variant: "ghost", label: "Optional", icon: IconInfoCircle },
+  { variant: "destructive", label: "Unavailable", icon: IconAlertCircle },
 ] as const;
 
 const semanticBadges = [
-  { variant: "success", label: "Order accepted", icon: Check },
-  { variant: "warning", label: "Preparing", icon: CircleAlert },
-  { variant: "info", label: "Kitchen update", icon: Info },
+  { variant: "success", label: "Order accepted", icon: IconCheck },
+  { variant: "warning", label: "Preparing", icon: IconAlertCircle },
+  { variant: "info", label: "Kitchen update", icon: IconInfoCircle },
 ] as const;
 
 const menuBadges = [
-  { variant: "vegetarian", label: "Vegetarian", icon: Leaf },
-  { variant: "nonVegetarian", label: "Non-vegetarian", icon: Salad },
-  { variant: "mild", label: "Mild", icon: Flame },
-  { variant: "medium", label: "Medium", icon: Flame },
-  { variant: "hot", label: "Hot", icon: Flame },
+  { variant: "vegetarian", label: "Vegetarian", icon: IconLeaf },
+  { variant: "nonVegetarian", label: "Non-vegetarian", icon: IconSalad },
+  { variant: "mild", label: "Mild", icon: IconFlame },
+  { variant: "medium", label: "Medium", icon: IconFlame },
+  { variant: "hot", label: "Hot", icon: IconFlame },
 ] as const;
 
 function BadgeGroup({
@@ -65,6 +77,8 @@ function SectionHeading({
     </div>
   );
 }
+
+export const metadata = pageMetadata("Badges", "Design system");
 
 export default function BadgesPage() {
   return (
@@ -145,13 +159,13 @@ export default function BadgesPage() {
           </SectionHeading>
           <Surface variant="flat" className="mt-8 flex flex-wrap items-center gap-4">
             <Badge size="sm" variant="success">
-              <Check aria-hidden="true" /> Ready
+              <IconCheck aria-hidden="true" /> Ready
             </Badge>
             <Badge variant="success">
-              <Check aria-hidden="true" /> Ready
+              <IconCheck aria-hidden="true" /> Ready
             </Badge>
             <Badge size="lg" variant="success">
-              <Check aria-hidden="true" /> Ready to serve
+              <IconCheck aria-hidden="true" /> Ready to serve
             </Badge>
           </Surface>
         </section>

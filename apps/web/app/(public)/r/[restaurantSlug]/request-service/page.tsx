@@ -1,6 +1,10 @@
+import { pageMetadata } from "@/lib/page-metadata";
+
 import { CustomerServiceScreen } from "@/components/customer/customer-service-screen";
 
-import { customerServiceOptions } from "@/data/static/customer-home";
+import { customerServiceOptions } from "@/data/static/customer-service";
+
+export const metadata = pageMetadata("Request service", "Customer ordering");
 
 export default async function CustomerServicePage({
   params,
@@ -11,7 +15,8 @@ export default async function CustomerServicePage({
 }) {
   const { restaurantSlug } = await params;
   const { request } = await searchParams;
+  const requestedService = Array.isArray(request) ? request[0] : request;
   const initialRequest =
-    customerServiceOptions.find((option) => option.id === request)?.id ?? "staff";
+    customerServiceOptions.find((option) => option.id === requestedService)?.id ?? "staff";
   return <CustomerServiceScreen restaurantSlug={restaurantSlug} initialRequest={initialRequest} />;
 }
