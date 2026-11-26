@@ -1,5 +1,28 @@
 # Live workspace database
 
+## Authentication emails
+
+The account UI uses email links, with no code-entry step. Copy
+`templates/confirmation.html` into Supabase Auth's **Confirm signup** email template
+and `templates/recovery.html` into **Reset password**. These templates use the
+existing `/auth/confirm` route to verify the token hash with Auth before creating a
+session or continuing. They contain no numeric verification code. Template source
+does not update a hosted project's settings automatically.
+
+Enable **Confirm email** in the hosted project's email provider settings and set
+its Site URL to the same HTTPS origin as `NEXT_PUBLIC_APP_URL`. Configure the app's
+`/auth/callback` redirect URLs and Google provider credentials before testing Google
+sign-in. Keep production and preview deployments separate; previews send no email
+and never start Google sign-in. Test delivery, expired/reused links, opening a link
+on another device, Google cancellation and provider errors in staging before launch.
+
+Template variables and server confirmation follow the official
+[Supabase email template guide](https://supabase.com/docs/guides/auth/auth-email-templates).
+The templates and hosted delivery have not been exercised against a real mailbox
+in this session.
+
+## Workspace data
+
 The first migration supports authenticated, durable restaurant onboarding only.
 It creates no sample restaurants, menu items, staff, visits, orders or payments.
 Google and email/password accounts use the same Supabase Auth user ID and RLS.

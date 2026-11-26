@@ -6,7 +6,7 @@ import { runInNewContext } from "node:vm";
 
 import ts from "typescript";
 
-import { businessCountries } from "../data/static/business-locales.ts";
+import { businessCountries, businessCurrencies } from "../data/static/business-locales.ts";
 
 const require = createRequire(import.meta.url);
 const actionNames = [
@@ -26,6 +26,8 @@ function renderForm(
     configured = true,
     sessionReady = true,
     signupStage = "account",
+    editingSubmission,
+    props = {},
   } = {},
 ) {
   const actions = Object.fromEntries(
@@ -49,7 +51,14 @@ function renderForm(
       if (specifier === "react/jsx-runtime") return require(specifier);
       if (specifier === "react")
         return {
-          useState: (initial) => [initial === "location" ? signupStage : initial, () => {}],
+          useState: (initial) => [
+            initial === "location"
+              ? signupStage
+              : initial === null && editingSubmission !== undefined
+                ? editingSubmission
+                : initial,
+            () => {},
+          ],
           useActionState(action, initial) {
             const dispatch = () => {};
             dispatches.set(action.marker, dispatch);
@@ -57,13 +66,14 @@ function renderForm(
           },
         };
       if (specifier === "@/lib/auth/actions") return actions;
-      if (specifier === "@/data/static/business-locales") return { businessCountries };
+      if (specifier === "@/data/static/business-locales")
+        return { businessCountries, businessCurrencies };
       if (specifier === "./auth-field")
         return {
           AuthField: "AuthField",
           AuthActionError: "AuthActionError",
           fieldDescription: (id, error, hint) =>
-            [hint && `${id}-help`, error && `${id}-error`].filter(Boolean).join(" ") || undefined,
+            error ? `${id}-error` : hint ? `${id}-help` : undefined,
         };
       if (specifier === "next/link") return { __esModule: true, default: "Link" };
       if (specifier === "next/image") return { __esModule: true, default: "Image" };
@@ -83,7 +93,7 @@ function renderForm(
       },
     };
   }
-  return { tree: expand(exports[name]({ configured, sessionReady })), dispatches };
+  return { tree: expand(exports[name]({ configured, sessionReady, ...props })), dispatches };
 }
 
 function elements(node, predicate) {
@@ -187,16 +197,112 @@ test("signup verification and reset success screens require a successful server 
       states: { [action]: { success: false, message: "Try again", submission: 1 } },
     }).tree;
     assert.ok(elements(failed, (node) => node.type === "form").length);
-    const succeeded = renderForm(component, {
+    const { tree: succeeded, dispatches } = renderForm(component, {
       states: {
         [action]: { success: true, message: "Provider accepted this step", submission: 1 },
       },
-    }).tree;
-    assert.equal(elements(succeeded, (node) => node.type === "form").length, 0);
+    });
+    assert.equal(
+      elements(
+        succeeded,
+        (node) => node.type === "form" && node.props.action === dispatches.get(action),
+      ).length,
+      0,
+    );
+    if (component === "LiveSignUpForm") {
+      assert.equal(
+        elements(
+          succeeded,
+          (node) =>
+            node.type === "form" &&
+            node.props.action === dispatches.get("resendVerificationAction"),
+        ).length,
+        1,
+      );
+    }
     assert.ok(
-      elements(succeeded, (node) => node.type === "Link" && node.props.href === "/sign-in").length,
+      elements(
+        succeeded,
+        (node) =>
+          node.type === "Link" &&
+          node.props.href === (component === "LiveSignUpForm" ? "/sign-in" : "/workspace"),
+      ).length,
     );
   }
+});
+
+test("email-link confirmation keeps the submitted address for resend and never asks for a code", () => {
+  const { tree, dispatches } = renderForm("LiveVerifyEmailForm", {
+    props: { initialEmail: "owner@example.com", linkRequested: true },
+    pending: ["resendVerificationAction"],
+  });
+  const forms = elements(tree, (node) => node.type === "form");
+  assert.equal(forms.length, 1);
+  assert.equal(forms[0].props.action, dispatches.get("resendVerificationAction"));
+  const email = elements(tree, (node) => node.type === "input" && node.props.name === "email")[0];
+  assert.equal(email.props.value, "owner@example.com");
+  assert.equal(email.props.type, "hidden");
+  assert.equal(elements(tree, (node) => node.props?.autoComplete === "one-time-code").length, 0);
+  assert.ok(
+    elements(tree, (node) => node.type === "Button" && node.props.type === "submit").every(
+      (node) => node.props.disabled,
+    ),
+  );
+});
+
+test("recovery success offers resend while failed recovery retains its editable form", () => {
+  const succeeded = renderForm("LiveForgotPasswordForm", {
+    states: { forgotPasswordAction: { success: true, submission: 1 } },
+  }).tree;
+  assert.equal(elements(succeeded, (node) => node.type === "Input").length, 0);
+  const sentEmail = elements(succeeded, (node) => node.type === "InputGroupInput")[0];
+  assert.equal(sentEmail.props.readOnly, true);
+  assert.notEqual(sentEmail.props.disabled, true);
+  const editEmail = elements(succeeded, (node) => node.type === "InputGroupButton")[0];
+  assert.equal(editEmail.props["aria-label"], "Change email address");
+  assert.equal(editEmail.props.disabled, false);
+  assert.equal(typeof editEmail.props.onClick, "function");
+  assert.equal(
+    elements(
+      succeeded,
+      (node) =>
+        node.type === "input" && node.props.name === "email" && node.props.type === "hidden",
+    ).length,
+    1,
+  );
+  const failed = renderForm("LiveForgotPasswordForm", {
+    states: { forgotPasswordAction: { message: "Try again", submission: 1 } },
+  }).tree;
+  assert.equal(
+    elements(failed, (node) => node.type === "Input" && node.props.name === "email").length,
+    1,
+  );
+});
+
+test("changing the recovery email never presents the previous request as a new success", () => {
+  const { tree } = renderForm("LiveForgotPasswordForm", {
+    states: { forgotPasswordAction: { success: true, submission: 1 } },
+    editingSubmission: 1,
+    pending: ["forgotPasswordAction"],
+  });
+  assert.equal(
+    elements(tree, (node) => node.type === "Input" && node.props.name === "email").length,
+    1,
+  );
+  assert.equal(
+    elements(tree, (node) => node.type === "input" && node.props.type === "hidden").length,
+    0,
+  );
+});
+
+test("email and Google sign-in preserve the same approved return destination", () => {
+  const { tree } = renderForm("LiveSignInForm", { props: { next: "/workspace/team" } });
+  const destinations = elements(
+    tree,
+    (node) => node.type === "input" && node.props.name === "next",
+  );
+  assert.equal(destinations.length, 2);
+  assert.ok(destinations.every((node) => node.props.value === "/workspace/team"));
 });
 
 test("first-time signup collects location before showing owner credentials", () => {

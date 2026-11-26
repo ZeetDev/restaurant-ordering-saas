@@ -3,170 +3,116 @@
 import { useEffect, useRef, useState } from "react";
 
 import { FormValidationSummary } from "@workspace/ui/behavior/form-validation-summary";
-import {
-  Alert as NativeM3Alert,
-  AlertDescription as NativeM3AlertDescription,
-  AlertTitle as NativeM3AlertTitle,
-} from "@workspace/ui/components/m3e/alert";
 import { Button } from "@workspace/ui/components/m3e/button";
 import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "@workspace/ui/components/m3e/input-group";
 
-import { staffContactKey } from "@/lib/admin-access";
-import { authEntryRoutes, authLinkPath, validateAuthContact } from "@/lib/auth-preview";
-import { ownerContactMatches } from "@/lib/owner-onboarding";
-import { ownerSetup } from "@/lib/owner-setup-store";
-import { restaurantPreview } from "@/lib/restaurant-preview";
-import { useOwnerSetup } from "@/lib/use-owner-setup";
-import { useRestaurantPreviewReady } from "@/lib/use-restaurant-preview";
-
-import { authDemoContact } from "@/data/static/auth";
+import { validateLiveCredentials } from "@/lib/auth/validation";
 
 import { AuthActionError, AuthField, fieldDescription } from "./auth-field";
-import { AuthLinkTools } from "./auth-link-tools";
+import { AuthInboxButton } from "./auth-inbox-button";
+import { AuthResendButton } from "./auth-resend-button";
 import { AuthBackLink, AuthHeading } from "./auth-shell";
 
-export function PasswordRecoveryForm({ demoMode = false }: { demoMode?: boolean }) {
-  const routes = authEntryRoutes(demoMode);
-  const ready = useRestaurantPreviewReady();
-  const owner = useOwnerSetup();
-  const [contact, setContact] = useState("");
+/** UI-only email-link steps. Backend integration must own sending and link validation. */
+export function PasswordRecoveryForm({
+  kind = "recovery",
+  initialEmail = "",
+  linkRequested = false,
+}: {
+  kind?: "recovery" | "verification";
+  initialEmail?: string;
+  linkRequested?: boolean;
+}) {
+  const verifying = kind === "verification";
+  const [contact, setContact] = useState(initialEmail);
   const [validation, setValidation] = useState<string>();
   const [submission, setSubmission] = useState(0);
   const [error, setError] = useState("");
-  const [sent, setSent] = useState(false);
-  const [path, setPath] = useState("");
-  const [retryAt, setRetryAt] = useState(0);
-  const [now, setNow] = useState(Date.now);
+  const [sent, setSent] = useState(linkRequested);
+  const [retryAt, setRetryAt] = useState(() => (linkRequested ? Date.now() + 60_000 : 0));
   const field = useRef<HTMLInputElement>(null);
   const confirmation = useRef<HTMLDivElement>(null);
   const busy = useRef(false);
   useEffect(() => {
     if (sent) confirmation.current?.focus();
   }, [sent]);
-  useEffect(() => {
-    if (!sent) return;
-    const timer = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(timer);
-  }, [sent]);
   function request() {
-    if (!ready || !owner.ready || busy.current) return;
-    const issue = validateAuthContact(contact);
+    if (busy.current || (sent && Date.now() < retryAt)) return;
+    const issue = validateLiveCredentials({ email: contact }, "recovery").email;
     setValidation(issue);
     setError("");
     if (issue) {
       setSubmission((previous) => previous + 1);
       return;
     }
-    busy.current = true;
-    try {
-      restaurantPreview.refresh();
-      const member = restaurantPreview
-        .getSnapshot()
-        .staff.find((entry) => staffContactKey(entry.contact) === staffContactKey(contact));
-      let nextPath = "";
-      ownerSetup.refresh();
-      const ownerState = ownerSetup.getSnapshot();
-      const ownMember = ownerState ? ownerContactMatches(ownerState, contact) : undefined;
-      if (
-        ownMember?.active &&
-        ownMember.accessReady !== false &&
-        ownerState?.emailStep === "preview-confirmed"
-      ) {
-        ownerSetup.dispatch({
-          type: "authLinkGenerate",
-          id: ownMember.id,
-          token: `demo-${crypto.randomUUID()}`,
-          kind: "reset",
-          expectedRevision: ownMember.revision,
-          at: Date.now(),
-        });
-        nextPath = `${authLinkPath(ownerSetup.getSnapshot()!.authLinks[ownMember.id]!)}&workspace=${ownerState.id}`;
-      } else if (demoMode && !ownMember && member?.active && member.accessReady !== false) {
-        restaurantPreview.dispatch({
-          type: "authLinkGenerate",
-          id: member.id,
-          token: `demo-${crypto.randomUUID()}`,
-          kind: "reset",
-          expectedRevision: member.revision,
-          at: Date.now(),
-        });
-        nextPath = authLinkPath(restaurantPreview.getSnapshot().authLinks[member.id]!);
-      }
-      setPath(nextPath);
-      setRetryAt(Date.now() + 60_000);
-      setNow(Date.now());
-      setSent(true);
-    } catch {
-      setError(
-        "We couldn’t prepare the reset request. Your details are preserved. Please try again.",
-      );
-    } finally {
-      busy.current = false;
-    }
+    // Screen transition only: no account lookup, token, email delivery or session.
+    setRetryAt(Date.now() + 60_000);
+    setSent(true);
   }
   if (sent)
     return (
       <>
-        <span className="mb-6 grid size-14 place-items-center rounded-full bg-secondary-container text-primary">
-          <Icon name="mail" aria-hidden="true" className="size-7" />
-        </span>
+        <AuthBackLink href="/sign-in" />
         <div ref={confirmation} tabIndex={-1} className="outline-none">
           <AuthHeading
-            title="Check your messages"
-            description="If an active account matches those details, you’ll receive a password reset link. Check your email, spam folder or messages."
+            title="Check your email"
+            description={
+              verifying
+                ? "Open the verification link in your email to continue."
+                : "If an account matches, you’ll receive a password reset link."
+            }
           />
         </div>
+        <AuthField id="recovery-sent-email" label="Email address">
+          <InputGroup>
+            <InputGroupInput
+              id="recovery-sent-email"
+              value={contact.trim()}
+              readOnly
+              title={contact.trim()}
+            />
+            <InputGroupAddon align="inline-end">
+              <InputGroupButton
+                size="icon-sm"
+                aria-label="Change email address"
+                title="Change email address"
+                onClick={() => {
+                  setSent(false);
+                  setValidation(undefined);
+                  setError("");
+                  requestAnimationFrame(() => field.current?.focus());
+                }}
+              >
+                <Icon name="edit" aria-hidden="true" />
+              </InputGroupButton>
+            </InputGroupAddon>
+          </InputGroup>
+        </AuthField>
         <AuthActionError message={error} />
-        <NativeM3Alert variant={"default"} role={"status"}>
-          <NativeM3AlertTitle>{"Design preview"}</NativeM3AlertTitle>
-          <NativeM3AlertDescription>
-            No email or SMS was sent.{" "}
-            {owner.state
-              ? "A matching account in your saved setup can open its sample reset link below."
-              : demoMode
-                ? `Use ${authDemoContact} to explore a sample reset link.`
-                : "Saved accounts can explore a sample reset link here."}{" "}
-            Reset links expire after 30 minutes.
-          </NativeM3AlertDescription>
-        </NativeM3Alert>
-        {path && (
-          <div className="mb-6 border-y border-border py-5">
-            <AuthLinkTools key={path} path={path} label="Sample reset message" />
-          </div>
-        )}
+
         <div className="grid gap-3">
-          <Button disabled={now < retryAt} onClick={request} variant={"outline"}>
-            Request another link
-          </Button>
-          <Button
-            onClick={() => {
-              setSent(false);
-              setPath("");
-              setValidation(undefined);
-              setError("");
-            }}
-            variant={"ghost"}
-          >
-            Use different details
-          </Button>
-        </div>
-        {now < retryAt && (
-          <p role="status" className="mt-3 text-body-small text-muted-foreground">
-            You can request another link after one minute.
-          </p>
-        )}
-        <div className="mt-4">
-          <AuthBackLink href={routes.signIn} />
+          <AuthInboxButton email={contact} />
+          <AuthResendButton retryAt={retryAt} onClick={request} />
         </div>
       </>
     );
   return (
     <>
-      <AuthBackLink href={routes.signIn} />
+      <AuthBackLink href="/sign-in" />
       <AuthHeading
-        title="Forgot your password?"
-        description="Enter the email or phone number on your restaurant account. We’ll help you get back to your workspace."
+        title={verifying ? "Verify your email" : "Forgot your password?"}
+        description={
+          verifying
+            ? "We’ll send a verification link to your email."
+            : "We’ll send you a link to reset your password."
+        }
       />
       <AuthActionError message={error} />
       <form
@@ -182,25 +128,21 @@ export function PasswordRecoveryForm({ demoMode = false }: { demoMode?: boolean 
           prefix="recovery"
           submission={submission}
         />
-        <AuthField
-          id="recovery-contact"
-          label="Email or phone"
-          error={validation}
-          hint="Use the same details your restaurant admin added to your account."
-        >
+        <AuthField id="recovery-contact" label="Email address" error={validation}>
           <Input
             ref={field}
             id="recovery-contact"
-            name="username"
-            autoComplete="username"
+            name="email"
+            type="email"
+            autoComplete="email"
             autoCapitalize="none"
             spellCheck={false}
             maxLength={120}
             required
-            placeholder="you@restaurant.com"
+            placeholder="alex@example.com"
             value={contact}
             aria-invalid={!!validation}
-            aria-describedby={fieldDescription("recovery-contact", validation, true)}
+            aria-describedby={fieldDescription("recovery-contact", validation)}
             onChange={(event) => {
               setContact(event.target.value);
               setValidation(undefined);
@@ -208,21 +150,10 @@ export function PasswordRecoveryForm({ demoMode = false }: { demoMode?: boolean 
             }}
           ></Input>
         </AuthField>
-        <Button type="submit" disabled={!ready}>
-          Send reset link
-          <Icon name="arrow_forward" aria-hidden="true" />
+        <Button size="md" type="submit">
+          {verifying ? "Send verification link" : "Send reset link"}
         </Button>
       </form>
-      <p className="mt-6 text-xs/5 text-muted-foreground">
-        Can’t access your email or phone? Ask your restaurant admin to review your account and
-        generate a new access link.
-      </p>
-      <p className="mt-5 text-xs/5 text-muted-foreground">
-        UI preview · No messages are sent.{" "}
-        {demoMode
-          ? `Try ${authDemoContact} to follow the sample reset flow.`
-          : "Use an account from your saved restaurant setup to follow the reset screens."}
-      </p>
     </>
   );
 }

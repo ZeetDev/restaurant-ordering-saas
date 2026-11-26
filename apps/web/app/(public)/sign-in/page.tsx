@@ -1,4 +1,5 @@
 import { authConfigurationStatus } from "@/lib/auth/config";
+import { safeAuthDestination } from "@/lib/auth/redirects";
 import { previewMode } from "@/lib/deployment-mode";
 import { publicPageMetadata } from "@/lib/page-metadata";
 
@@ -13,7 +14,11 @@ export const metadata = publicPageMetadata("Sign in");
 export default async function SignInPage({
   searchParams,
 }: {
-  searchParams: Promise<{ preview?: string | string[]; error?: string | string[] }>;
+  searchParams: Promise<{
+    preview?: string | string[];
+    error?: string | string[];
+    next?: string | string[];
+  }>;
 }) {
   const query = await searchParams;
   if (!previewMode) {
@@ -26,6 +31,7 @@ export default async function SignInPage({
     return (
       <AuthShell>
         <LiveSignInForm
+          next={safeAuthDestination(query.next)}
           configured={authConfigurationStatus().configured}
           message={typeof query.error === "string" ? messages[query.error] : undefined}
         />
@@ -34,10 +40,9 @@ export default async function SignInPage({
   }
   if (query.preview === "loading") return <AuthLoading />;
   if (query.preview === "error") return <AuthRouteError />;
-  const scenario = typeof query.preview === "string" ? query.preview : "";
   return (
     <AuthShell>
-      <SignInForm key={scenario} scenario={scenario} />
+      <SignInForm />
     </AuthShell>
   );
 }

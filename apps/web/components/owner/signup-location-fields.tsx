@@ -1,13 +1,41 @@
 "use client";
 
+import { useState } from "react";
+
+import { useHaptics } from "@workspace/ui/behavior/haptics";
+import { Button } from "@workspace/ui/components/m3e/button";
 import {
-  NativeSelect as NativeM3Select,
-  NativeSelectOption as NativeM3SelectOption,
-} from "@workspace/ui/components/m3e/native-select";
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@workspace/ui/components/m3e/combobox";
+import { Icon } from "@workspace/ui/components/m3e/icon";
+import { InputGroupAddon } from "@workspace/ui/components/m3e/input-group";
+import * as CountryFlags from "country-flag-icons/react/3x2";
 
 import { AuthField, fieldDescription } from "@/components/auth/auth-field";
 
 import { businessCountries, businessCurrencies } from "@/data/static/business-locales";
+import { countryCurrencies } from "@/data/static/country-currencies";
+
+const countryOptions = businessCountries.map((option) => option.value);
+const currencyOptions = businessCurrencies.map((option) => option.value);
+const countryLabels = Object.fromEntries(
+  businessCountries.map((option) => [option.value, option.label]),
+);
+const currencyLabels = Object.fromEntries(
+  businessCurrencies.map((option) => [option.value, option.label.replace(/^[A-Z]{3} · /, "")]),
+);
+
+type BusinessLocale = { country: string; currency: string };
+
+export function CountryFlag({ country }: { country: string }) {
+  const Flag = CountryFlags[country as keyof typeof CountryFlags];
+  return Flag ? <Flag aria-hidden="true" focusable="false" className="size-6 shrink-0" /> : null;
+}
 
 export function SignupLocationFields({
   country,
@@ -20,65 +48,144 @@ export function SignupLocationFields({
 }: {
   country: string;
   currency: string;
-  onChange: (field: "country" | "currency", value: string) => void;
+  onChange: (locale: BusinessLocale) => void;
   errors?: Record<string, string>;
   disabled?: boolean;
   currencyLocked?: boolean;
   prefix?: string;
 }) {
+  const [editingCurrency, setEditingCurrency] = useState(false);
+  const { feedback } = useHaptics();
   const countryId = `${prefix}-country`;
   const currencyId = `${prefix}-currency`;
+  const showCurrencyCombobox =
+    !currencyLocked && (editingCurrency || !!errors.currency || (!!country && !currency));
+  const currencyLabel = currencyLabels[currency];
   return (
     <>
       <AuthField id={countryId} label="Country or territory" error={errors.country}>
-        <NativeM3Select
-          id={countryId}
+        <Combobox
           name="country"
           autoComplete="country"
-          value={country}
-          onChange={(event) => onChange("country", event.target.value)}
+          items={countryOptions}
+          itemToStringLabel={(value) => countryLabels[value] ?? value}
+          value={country || null}
           required
           disabled={disabled}
-          aria-invalid={!!errors.country}
-          aria-describedby={fieldDescription(countryId, errors.country)}
+          onValueChange={(value) => {
+            if ((value ?? "") === country) return;
+            feedback("selection");
+            onChange({
+              country: value ?? "",
+              currency: currencyLocked ? currency : (countryCurrencies[value ?? ""] ?? ""),
+            });
+            setEditingCurrency(false);
+          }}
         >
-          <NativeM3SelectOption value="">Choose country</NativeM3SelectOption>
-          {businessCountries.map((option) => (
-            <NativeM3SelectOption key={option.value} value={option.value}>
-              {option.label}
-            </NativeM3SelectOption>
-          ))}
-        </NativeM3Select>
+          <ComboboxInput
+            id={countryId}
+            aria-invalid={!!errors.country}
+            aria-describedby={fieldDescription(countryId, errors.country)}
+            placeholder="e.g. India"
+            disabled={disabled}
+            showClear
+          >
+            {country && (
+              <InputGroupAddon align="inline-start">
+                <CountryFlag country={country} />
+              </InputGroupAddon>
+            )}
+          </ComboboxInput>
+
+          <ComboboxContent>
+            <ComboboxEmpty>No countries found.</ComboboxEmpty>
+            <ComboboxList>
+              {(value: string) => (
+                <ComboboxItem key={value} value={value}>
+                  <CountryFlag country={value} />
+                  {countryLabels[value]}
+                </ComboboxItem>
+              )}
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>
       </AuthField>
-      <AuthField
-        id={currencyId}
-        label="Menu currency"
-        error={errors.currency}
-        hint={
-          currencyLocked
-            ? "Currency is fixed while your menu has saved items. Remove them before choosing another currency."
-            : "Your menu prices will use this currency."
-        }
-      >
-        <NativeM3Select
+      {showCurrencyCombobox ? (
+        <AuthField
           id={currencyId}
-          name="currency"
-          value={currency}
-          onChange={(event) => onChange("currency", event.target.value)}
-          required
-          disabled={disabled || currencyLocked}
-          aria-invalid={!!errors.currency}
-          aria-describedby={fieldDescription(currencyId, errors.currency, true)}
+          label="Menu currency"
+          error={errors.currency}
+          hint="Your menu prices will use this currency."
         >
-          <NativeM3SelectOption value="">Choose currency</NativeM3SelectOption>
-          {businessCurrencies.map((option) => (
-            <NativeM3SelectOption key={option.value} value={option.value}>
-              {option.label}
-            </NativeM3SelectOption>
-          ))}
-        </NativeM3Select>
-        {currencyLocked && <input type="hidden" name="currency" value={currency} />}
-      </AuthField>
+          <Combobox
+            name="currency"
+            items={currencyOptions}
+            itemToStringLabel={(value) => currencyLabels[value] ?? value}
+            value={currency || null}
+            required
+            disabled={disabled}
+            onValueChange={(value) => {
+              if ((value ?? "") === currency) return;
+              feedback("selection");
+              onChange({ country, currency: value ?? "" });
+            }}
+          >
+            <ComboboxInput
+              id={currencyId}
+              aria-invalid={!!errors.currency}
+              aria-describedby={fieldDescription(currencyId, errors.currency, true)}
+              placeholder="e.g. Indian Rupee"
+              disabled={disabled}
+              showClear
+            />
+
+            <ComboboxContent>
+              <ComboboxEmpty>No currencies found.</ComboboxEmpty>
+              <ComboboxList>
+                {(value: string) => (
+                  <ComboboxItem key={value} value={value}>
+                    {currencyLabels[value]}
+                  </ComboboxItem>
+                )}
+              </ComboboxList>
+            </ComboboxContent>
+          </Combobox>
+        </AuthField>
+      ) : (
+        <div className="grid gap-2">
+          <input type="hidden" name="currency" value={currency} />
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="min-w-0">
+              <p className="text-body-small text-on-surface-variant">Menu currency</p>
+              <p aria-live="polite" className="text-body-medium wrap-anywhere">
+                {currencyLabel ?? "Selected with your country"}
+              </p>
+            </div>
+            {country && !currencyLocked && (
+              <Button
+                size="icon"
+                aria-label="Change currency"
+                title="Change currency"
+                type="button"
+                variant="ghost"
+                disabled={disabled}
+                onClick={() => {
+                  feedback("tap");
+                  setEditingCurrency(true);
+                  requestAnimationFrame(() => document.getElementById(currencyId)?.focus());
+                }}
+              >
+                <Icon name="edit" aria-hidden="true" />
+              </Button>
+            )}
+          </div>
+          {currencyLocked && (
+            <p className="text-body-small text-on-surface-variant">
+              Currency is fixed while your menu has saved prices.
+            </p>
+          )}
+        </div>
+      )}
     </>
   );
 }

@@ -11,15 +11,22 @@ export const metadata = publicPageMetadata("Forgot password");
 export default async function ForgotPasswordPage({
   searchParams,
 }: {
-  searchParams: Promise<{ preview?: string | string[] }>;
+  searchParams: Promise<{ preview?: string | string[]; error?: string | string[] }>;
 }) {
   const query = await searchParams;
   return (
     <AuthShell>
       {previewMode ? (
-        <PasswordRecoveryForm demoMode={query.preview === "demo"} />
+        <PasswordRecoveryForm />
       ) : (
-        <LiveForgotPasswordForm configured={authConfigurationStatus().configured} />
+        <LiveForgotPasswordForm
+          configured={authConfigurationStatus().configured}
+          message={
+            query.error === "link-unavailable"
+              ? "This reset link is no longer available. Request a new one."
+              : undefined
+          }
+        />
       )}
     </AuthShell>
   );

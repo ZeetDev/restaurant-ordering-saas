@@ -449,9 +449,16 @@ test("email recovery verifies provider token hash; invalid or expired links neve
   );
   assert.equal(
     denied.headers.get("location"),
-    `${configuration.appUrl}/sign-in?error=confirmation-failed`,
+    `${configuration.appUrl}/verify-email?error=link-unavailable`,
   );
   assert.equal(denied.headers.get("location").includes("secret"), false);
+  const expiredRecovery = await expired.route.GET(
+    request(`${configuration.appUrl}/auth/confirm?token_hash=abcdef0123456789&type=recovery`),
+  );
+  assert.equal(
+    expiredRecovery.headers.get("location"),
+    `${configuration.appUrl}/forgot-password?error=link-unavailable`,
+  );
 });
 
 function proxyHarness({ user = null, configured = true, throws = false } = {}) {

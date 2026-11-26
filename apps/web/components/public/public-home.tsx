@@ -1,42 +1,40 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import Image from "next/image";
+/* import Image from "next/image"; */
 import Link from "next/link";
 
 import { useHaptics } from "@workspace/ui/behavior/haptics";
-import {
+/* import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from "@workspace/ui/components/m3e/accordion";
+} from "@workspace/ui/components/m3e/accordion"; */
 import { Badge } from "@workspace/ui/components/m3e/badge";
 import { Button } from "@workspace/ui/components/m3e/button";
-import { Card, CardHeader } from "@workspace/ui/components/m3e/card";
+/* import { Card, CardHeader } from "@workspace/ui/components/m3e/card"; */
 import { Icon } from "@workspace/ui/components/m3e/icon";
-import { Shape, type ShapeName } from "@workspace/ui/components/m3e/shape";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/m3e/tabs";
-import {
+
+/* import { Shape, type ShapeName } from "@workspace/ui/components/m3e/shape"; */
+/* import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/m3e/tabs"; */
+/* import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@workspace/ui/components/m3e/tooltip";
-import { useTheme } from "next-themes";
-
-import { previewMode } from "@/lib/deployment-mode";
-
+} from "@workspace/ui/components/m3e/tooltip"; */
+/* import { useTheme } from "next-themes"; */
+/* import { previewMode } from "@/lib/deployment-mode"; */
 import { TextLoop } from "@/components/motion-primitives/text-loop";
 
-import { publicFaqs, publicPanels, publicSetupSteps } from "@/data/static/public-site";
-
+/* import { publicFaqs, publicPanels, publicSetupSteps } from "@/data/static/public-site"; */
 import { ProductBrand } from "./product-brand";
 import { ServiceExample } from "./service-example";
 
 const heroLoopWords = ["rest.", "kitchen.", "floor.", "bill.", "tables."] as const;
 
-const panelShapes: Record<string, ShapeName> = {
+/* const panelShapes: Record<string, ShapeName> = {
   customer: "flower",
   admin: "gem",
   kitchen: "bun",
@@ -60,6 +58,8 @@ const panelFeatureSpan = {
   12: "lg:col-span-12",
 } as const;
 
+*/
+
 function subscribeReducedMotion(onChange: () => void) {
   const media = window.matchMedia("(prefers-reduced-motion: reduce)");
   media.addEventListener("change", onChange);
@@ -76,7 +76,7 @@ function getReducedMotionServerSnapshot() {
 
 export function PublicHome() {
   const haptics = useHaptics();
-  const { resolvedTheme, setTheme } = useTheme();
+  // const { resolvedTheme, setTheme } = useTheme();
   const prefersReducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
     getReducedMotionSnapshot,
@@ -94,6 +94,7 @@ export function PublicHome() {
       <div className="flex h-svh max-h-svh flex-col overflow-hidden">
         <header className="mx-auto flex w-full max-w-7xl shrink-0 flex-wrap items-center justify-between gap-3 p-5 sm:px-8 lg:px-12">
           <ProductBrand />
+          {/* Navigation to hidden sections.
           <nav
             aria-label="Main navigation"
             className="order-last w-full md:order-0 md:ml-auto md:w-auto"
@@ -128,6 +129,7 @@ export function PublicHome() {
               </Link>
             </div>
           </nav>
+          */}
           <Button
             nativeButton={false}
             render={<Link href="/sign-in" />}
@@ -140,6 +142,8 @@ export function PublicHome() {
         </header>
 
         <section
+          id="main-content"
+          tabIndex={-1}
           aria-labelledby="hero-title"
           className="flex min-h-0 flex-1 flex-col items-center justify-center gap-8 px-0 py-4 sm:gap-10 sm:py-6"
         >
@@ -220,6 +224,7 @@ export function PublicHome() {
         </section>
       </div>
 
+      {/* Additional landing sections and footer temporarily hidden.
       <main id="main-content" tabIndex={-1}>
         <section
           id="features"
@@ -426,6 +431,7 @@ export function PublicHome() {
           </p>
         </div>
       </footer>
+      */}
     </div>
   );
 }

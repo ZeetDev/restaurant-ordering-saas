@@ -1,35 +1,27 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 
 import { FormValidationSummary } from "@workspace/ui/behavior/form-validation-summary";
 import { PasswordInput } from "@workspace/ui/behavior/password-input";
-import {
-  Alert as NativeM3Alert,
-  AlertDescription as NativeM3AlertDescription,
-  AlertTitle as NativeM3AlertTitle,
-} from "@workspace/ui/components/m3e/alert";
 import { Button } from "@workspace/ui/components/m3e/button";
 import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
 
+import { validateLiveCredentials } from "@/lib/auth/validation";
 import { validateBusinessLocale } from "@/lib/business-money";
-import { ownerDestination, validateOwnerSignup } from "@/lib/owner-onboarding";
-import { ownerSetup } from "@/lib/owner-setup-store";
-import { useOwnerSetup } from "@/lib/use-owner-setup";
 
 import { AuthActionError, AuthField, fieldDescription } from "@/components/auth/auth-field";
+import { GooglePreviewButton } from "@/components/auth/google-preview-button";
 
 import { businessCountries, businessCurrencies } from "@/data/static/business-locales";
 
-import { SignupLocationFields } from "./signup-location-fields";
+import { OwnerVerification } from "./owner-verification";
+import { CountryFlag, SignupLocationFields } from "./signup-location-fields";
 
 export function OwnerSignupForm() {
-  const { state, ready, storageIssue } = useOwnerSetup();
-  const router = useRouter();
-  const [pending, startTransition] = useTransition();
+  const [verification, setVerification] = useState(false);
   const [stage, setStage] = useState<"location" | "account">("location");
   const [country, setCountry] = useState("");
   const [currency, setCurrency] = useState("");
@@ -60,80 +52,56 @@ export function OwnerSignupForm() {
     setError("");
   }
   const countryLabel = businessCountries.find((option) => option.value === country)?.label;
-  const currencyLabel = businessCurrencies.find((option) => option.value === currency)?.label;
+  const currencyLabel = businessCurrencies
+    .find((option) => option.value === currency)
+    ?.label.replace(/^[A-Z]{3} · /, "");
+  if (verification) return <OwnerVerification initialEmail={email} linkRequested />;
   return (
     <>
-      {!state && (
-        <ol
-          aria-label="Create account progress"
-          className="mb-6 flex flex-wrap gap-3 text-body-small"
+      <ol
+        aria-label="Create account progress"
+        className="mb-6 flex flex-wrap gap-3 text-body-small"
+      >
+        <li
+          aria-current={stage === "location" ? "step" : undefined}
+          className={
+            stage === "location" ? "font-semibold text-foreground" : "text-muted-foreground"
+          }
         >
-          <li
-            aria-current={stage === "location" ? "step" : undefined}
-            className={
-              stage === "location" ? "font-semibold text-foreground" : "text-muted-foreground"
-            }
-          >
-            Location
-          </li>
-          <li aria-hidden="true" className="text-muted-foreground">
-            /
-          </li>
-          <li
-            aria-current={stage === "account" ? "step" : undefined}
-            className={
-              stage === "account" ? "font-semibold text-foreground" : "text-muted-foreground"
-            }
-          >
-            Owner account
-          </li>
-        </ol>
-      )}
+          Location
+        </li>
+        <li aria-hidden="true" className="text-muted-foreground">
+          /
+        </li>
+        <li
+          aria-current={stage === "account" ? "step" : undefined}
+          className={
+            stage === "account" ? "font-semibold text-foreground" : "text-muted-foreground"
+          }
+        >
+          Owner account
+        </li>
+      </ol>
       <div className="mb-8">
         <h1
           ref={heading}
           tabIndex={-1}
-          className="text-headline-large font-bold tracking-tight text-balance wrap-anywhere outline-none"
+          className="text-headline-large text-balance wrap-anywhere outline-none"
         >
-          {state
-            ? "Welcome back to your setup"
-            : stage === "location"
-              ? "Where will you serve?"
-              : "Create your owner account"}
+          {stage === "location" ? "Where will you serve?" : "Create your account"}
         </h1>
-        <p className="mt-3 text-sm/6 text-muted-foreground">
-          {state
-            ? "Your saved details are ready whenever you are."
-            : stage === "location"
-              ? "A café, restaurant, food truck or street-food stall — start with where you do business."
-              : "Next, we’ll help you set up your business, menu and tables."}
-        </p>
+        {stage === "location" && (
+          <p className="mt-2 text-body-medium text-on-surface-variant">
+            Choose your country. We’ll suggest the currency.
+          </p>
+        )}
       </div>
-      {storageIssue && (
-        <NativeM3Alert variant={"tertiary"} role={"status"}>
-          <NativeM3AlertDescription>{storageIssue}</NativeM3AlertDescription>
-        </NativeM3Alert>
-      )}
-      {state ? (
-        <>
-          <NativeM3Alert variant={"default"} role={"status"}>
-            <NativeM3AlertTitle>{"Your setup is already saved"}</NativeM3AlertTitle>
-            <NativeM3AlertDescription>
-              A setup for {state.owner.email} is saved in this browser. Continue where you left off.
-            </NativeM3AlertDescription>
-          </NativeM3Alert>
-          <Button nativeButton={false} render={<Link href={ownerDestination(state)} />}>
-            Continue your setup
-            <Icon name="arrow_forward" aria-hidden="true" />
-          </Button>
-        </>
-      ) : stage === "location" ? (
+      {stage === "location" ? (
         <form
           noValidate
           className="grid gap-5"
           onSubmit={(event) => {
             event.preventDefault();
-            if (!ready || pending) return;
             const next = validateBusinessLocale(country, currency);
             setErrors(next);
             if (Object.keys(next).length) {
@@ -147,48 +115,53 @@ export function OwnerSignupForm() {
           <SignupLocationFields
             country={country}
             currency={currency}
-            disabled={!ready || pending}
+
             errors={errors}
-            onChange={(field, value) => {
-              if (field === "country") setCountry(value);
-              else setCurrency(value);
-              clear(field);
+            onChange={(locale) => {
+              setCountry(locale.country);
+              setCurrency(locale.currency);
+              clear("country");
+              clear("currency");
             }}
           />
-          <Button type="submit" disabled={!ready || pending}>
-            Continue to owner account
-            <Icon name="arrow_forward" aria-hidden="true" />
+          <Button size="md" type="submit">
+            Continue
           </Button>
         </form>
       ) : (
         <>
           <div className="mb-6 flex flex-wrap items-start justify-between gap-3 border-b border-border pb-5">
-            <div className="min-w-0 flex-1 basis-44">
-              <p className="text-label-large font-semibold wrap-anywhere">{countryLabel}</p>
-              <p className="mt-2 text-body-medium wrap-anywhere text-muted-foreground">
-                {currencyLabel}
-              </p>
+            <div className="flex min-w-0 flex-1 basis-44 items-center gap-3">
+              <CountryFlag country={country} />
+              <div className="min-w-0">
+                <p className="text-label-large font-semibold wrap-anywhere">{countryLabel}</p>
+                <p className="mt-2 text-body-medium wrap-anywhere text-muted-foreground">
+                  {currencyLabel}
+                </p>
+              </div>
             </div>
             <Button
+              size="icon"
+              aria-label="Change location"
+              title="Change location"
               type="button"
-              disabled={pending}
               onClick={() => openStage("location")}
-              variant={"ghost"}
+              variant="ghost"
             >
-              Change location
+              <Icon name="edit" aria-hidden="true" />
             </Button>
           </div>
+          <GooglePreviewButton />
           <AuthActionError message={error} />
           <form
             noValidate
             className="grid gap-5"
             onSubmit={(event) => {
               event.preventDefault();
-              if (!ready || pending) return;
               const locationErrors = validateBusinessLocale(country, currency);
               const next = {
                 ...locationErrors,
-                ...validateOwnerSignup(name, email, password, confirmation),
+                ...validateLiveCredentials({ name, email, password, confirmation }, "sign-up"),
               };
               setErrors(next);
               setError("");
@@ -201,26 +174,18 @@ export function OwnerSignupForm() {
                 setSubmission((previous) => previous + 1);
                 return;
               }
-              try {
-                ownerSetup.start(crypto.randomUUID(), name, email, { country, currency });
-                setPassword("");
-                setConfirmation("");
-                startTransition(() => router.push("/verify-email"));
-              } catch (cause) {
-                setError(
-                  cause instanceof Error
-                    ? cause.message
-                    : "We couldn’t save your setup. Your details are still here; try again.",
-                );
-              }
+              setPassword("");
+              setConfirmation("");
+              setVerification(true);
             }}
           >
             <input type="hidden" name="country" value={country} />
             <input type="hidden" name="currency" value={currency} />
             <FormValidationSummary errors={errors} prefix="signup" submission={submission} />
-            <AuthField id="signup-name" label="Owner full name" error={errors.name}>
+            <AuthField id="signup-name" label="Your name" error={errors.name}>
               <Input
                 id="signup-name"
+                placeholder="e.g. Alex Morgan"
                 name="name"
                 autoComplete="name"
                 required
@@ -237,6 +202,7 @@ export function OwnerSignupForm() {
             <AuthField id="signup-email" label="Email address" error={errors.email}>
               <Input
                 id="signup-email"
+                placeholder="alex@example.com"
                 name="email"
                 type="email"
                 autoComplete="email"
@@ -257,10 +223,11 @@ export function OwnerSignupForm() {
               id="signup-password"
               label="Password"
               error={errors.password}
-              hint="Use 12–128 characters, including a letter and a number."
+              hint="At least 12 characters, including a letter and a number."
             >
               <PasswordInput
                 id="signup-password"
+                placeholder="e.g. RiverTable2026!"
                 name="password"
                 autoComplete="new-password"
                 minLength={12}
@@ -282,6 +249,7 @@ export function OwnerSignupForm() {
             >
               <PasswordInput
                 id="signup-confirmation"
+                placeholder="e.g. RiverTable2026!"
                 name="confirmation"
                 visibilityLabel="password confirmation"
                 autoComplete="new-password"
@@ -296,21 +264,10 @@ export function OwnerSignupForm() {
                 }}
               ></PasswordInput>
             </AuthField>
-            <Button type="submit" disabled={!ready || pending} aria-busy={pending}>
-              {pending ? (
-                "Continuing"
-              ) : (
-                <>
-                  Create owner account
-                  <Icon name="arrow_forward" aria-hidden="true" />
-                </>
-              )}
+            <Button size="md" type="submit">
+              Create account
             </Button>
           </form>
-          <p className="mt-5 text-xs/5 text-muted-foreground">
-            UI preview · Use a sample password. Passwords are validated and discarded; no real
-            account or email is created.
-          </p>
         </>
       )}
       <p className="mt-6 text-body-medium text-muted-foreground">
@@ -321,9 +278,6 @@ export function OwnerSignupForm() {
         >
           Sign in
         </Link>
-      </p>
-      <p className="mt-3 text-xs/5 text-muted-foreground">
-        Joining an existing team? Ask your business admin for your personal invitation link.
       </p>
     </>
   );

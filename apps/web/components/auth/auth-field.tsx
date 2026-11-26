@@ -31,14 +31,14 @@ export function AuthField({
     <Field data-invalid={!!error}>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
       {children}
-      {hint && <FieldDescription id={`${id}-help`}>{hint}</FieldDescription>}
+      {hint && !error && <FieldDescription id={`${id}-help`}>{hint}</FieldDescription>}
       {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
     </Field>
   );
 }
 
 export function fieldDescription(id: string, error?: string, hasHint = false) {
-  return [hasHint && `${id}-help`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
+  return error ? `${id}-error` : hasHint ? `${id}-help` : undefined;
 }
 
 export function AuthActionError({ message }: { message: string }) {

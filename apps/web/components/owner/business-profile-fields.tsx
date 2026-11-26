@@ -31,7 +31,7 @@ export function BusinessProfileFields({
           prefix="setup"
           country={value.country}
           currency={value.currency}
-          onChange={change}
+          onChange={(locale) => onChange({ ...value, ...locale })}
           errors={errors}
           currencyLocked={currencyLocked}
         />

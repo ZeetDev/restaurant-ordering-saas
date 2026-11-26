@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Reset your password</title>
+  </head>
+  <body style="margin: 0; background: #f7f2fa; color: #1d1b20; font-family: Arial, sans-serif">
+    <table role="presentation" style="width: 100%; border-collapse: collapse">
+      <tr>
+        <td align="center" style="padding: 40px 20px">
+          <table
+            role="presentation"
+            style="width: 100%; max-width: 480px; border-collapse: collapse"
+          >
+            <tr>
+              <td style="padding: 0 8px 24px; font-size: 18px; font-weight: 600">Table Service</td>
+            </tr>
+            <tr>
+              <td style="padding: 32px; background: #ffffff; border-radius: 24px">
+                <h1 style="margin: 0 0 16px; font-size: 28px; line-height: 36px; font-weight: 500">
+                  Reset your password
+                </h1>
+                <p style="margin: 0 0 28px; font-size: 16px; line-height: 24px">
+                  Choose a new password for your Table Service account.
+                </p>
+                <a
+                  href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=recovery&amp;next=%2Freset-password"
+                  style="
+                    display: inline-block;
+                    padding: 14px 24px;
+                    border-radius: 28px;
+                    background: #6750a4;
+                    color: #ffffff;
+                    font-size: 16px;
+                    font-weight: 600;
+                    text-decoration: none;
+                  "
+                  >Reset password</a
+                >
+                <p style="margin: 28px 0 0; color: #49454f; font-size: 14px; line-height: 22px">
+                  If you didn’t request this, you can ignore this email.
+                </p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 24px 8px; color: #49454f; font-size: 12px; line-height: 20px">
+                This link is for your account. Don’t share it.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

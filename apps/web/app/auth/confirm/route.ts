@@ -26,12 +26,18 @@ export async function GET(request: NextRequest) {
     ["signup", "recovery", "invite", "email", "email_change"].includes(type);
   const destination =
     type === "recovery" ? "/reset-password" : safeAuthDestination(query.get("next"));
+  const failure =
+    type === "recovery"
+      ? "/forgot-password?error=link-unavailable"
+      : type === "signup" || type === "email"
+        ? "/verify-email?error=link-unavailable"
+        : "/sign-in?error=confirmation-failed";
   const response = NextResponse.redirect(new URL(destination, appUrl));
   response.headers.set("Cache-Control", "private, no-store, max-age=0");
   response.headers.set("Referrer-Policy", "no-referrer");
   response.headers.set("Pragma", "no-cache");
   if (!valid) {
-    response.headers.set("Location", new URL("/sign-in?error=confirmation-failed", appUrl).href);
+    response.headers.set("Location", new URL(failure, appUrl).href);
     return response;
   }
   try {
@@ -44,7 +50,7 @@ export async function GET(request: NextRequest) {
     const verified = await client.auth.getUser();
     if (verified.error || !verified.data.user) throw new Error("Invalid identity.");
   } catch {
-    response.headers.set("Location", new URL("/sign-in?error=confirmation-failed", appUrl).href);
+    response.headers.set("Location", new URL(failure, appUrl).href);
   }
   return response;
 }

@@ -107,6 +107,10 @@ direction; it does not claim every existing screen has already been redesigned.
   stable layouts. Operational status and unseen activity remain separate signals.
 - **Authentication and onboarding:** keep each step focused, with visible labels,
   useful progress where needed, clear validation, and a prominent next action.
+  Keep copy limited to instructions needed for the current step. Omit promotional
+  taglines, generic team-invitation footers, development explanations, and repeated
+  guidance panels. Preserve password requirements, field errors, recovery actions,
+  and accurate provider/action feedback.
 
 ## Colors
 
@@ -279,7 +283,35 @@ Before building a screen or interaction, select its components deliberately:
 
 Import every common control directly from `@workspace/ui/components/m3e/*`. Buttons, badges, accordion, tabs, cards, fields, carousel, navigation, sheets, dialogs, and tables no longer have root compatibility wrappers. Use native variant and size APIs only. Native buttons default to 40 px, inputs to 56 px, and tabs use their native 48 px list and 40 px trigger dimensions. There is no product 40/44/48/52/56 scale or inherited tab-size adapter.
 
+Use the searchable M3E `Combobox` from `@workspace/ui/components/m3e/combobox`
+for country and currency choices. The user selected it instead of `Select` and
+`NativeSelect`; preserve its native defaults, keyboard navigation and filtering. Country selection suggests the menu currency, with a secondary
+“Change currency” action for exceptions. Do not overwrite saved currencies on mount
+or change a currency locked by existing menu prices.
+
 Loading and submission locks are explicit at action call sites: native `disabled`, `aria-busy`, and meaningful processing text. No isLoading/loadingText compatibility button exists. Preserve duplicate-action protection and authoritative success semantics.
+
+Authentication design screens are UI-only and must not read browser-stored accounts,
+resume saved setup, expose seeded account pickers or sample token messages, or create
+local account/session/link records. Registration uses in-memory location → account →
+email-link steps; refreshing starts fresh. Theme, haptics, and operational preview
+persistence are separate from authentication data. Keep backend integration errors
+accurate; a local screen transition is not verified authentication or email delivery.
+Field errors replace helper text, including the accessible description; do not show
+both underneath a field.
+
+Authentication forms use the existing button `size="md"` (56 px) to match default
+inputs and password fields. Apply it to form actions and Google entry buttons;
+retain native sizes for inline text actions and password visibility controls.
+Use the existing size variants and their variables; add no custom height scale.
+Authentication text buttons use text-only labels, except “Continue with Google”,
+which retains its Google logo, and back actions, which use a leading Material back arrow. Keep functional password visibility and combobox
+controls intact.
+The location and currency change actions use native ghost `size="icon"` pen
+buttons with explicit accessible labels and hover titles.
+Editable fields use concise example placeholders, such as “Alex Morgan” or
+“alex@example.com”, alongside their visible labels. Do not repeat the label or
+use an entry instruction as the placeholder. Examples are never prefilled values.
 
 Only behavior without a separate design system is shared under `@workspace/ui/behavior/*`: activity acknowledgements, animated numeric values, password visibility, quantity updates, character counters, form-validation focus, local time, and payment-data presentation. These compose native M3E controls. They must not add alternative control sizes, padding scales, colors, or typography systems.
 

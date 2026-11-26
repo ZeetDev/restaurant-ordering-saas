@@ -4,7 +4,6 @@ import { useId, useRef, useState } from "react";
 import Link from "next/link";
 
 import { Button } from "@workspace/ui/components/m3e/button";
-import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
 
 export function AuthLinkTools({ path, label = "Setup link" }: { path: string; label?: string }) {
@@ -29,10 +28,11 @@ export function AuthLinkTools({ path, label = "Setup link" }: { path: string; la
         onClick={(event) => event.currentTarget.select()}
       ></Input>
       <p id={helpId} className="text-body-small text-muted-foreground">
-        Demo link for this browser only. It grants no live access.
+        Use the latest link.
       </p>
       <div className="flex flex-wrap gap-3">
         <Button
+          size="md"
           type="button"
           onClick={async () => {
             const url = new URL(path, window.location.origin).href;
@@ -56,30 +56,18 @@ export function AuthLinkTools({ path, label = "Setup link" }: { path: string; la
           disabled={busy}
           aria-busy={busy}
         >
-          {busy ? (
-            "Copying"
-          ) : (
-            <>
-              {copied ? (
-                <Icon name="check" aria-hidden="true" />
-              ) : (
-                <Icon name="content_copy" aria-hidden="true" />
-              )}
-              {copied ? "Link copied" : "Copy link"}
-            </>
-          )}
+          {busy ? "Copying" : <>{copied ? "Link copied" : "Copy link"}</>}
         </Button>
-        <Button nativeButton={false} render={<Link href={path} />} variant={"secondary"}>
-          <Icon name="open_in_new" aria-hidden="true" />
-          Open staff preview
+        <Button size="md" nativeButton={false} render={<Link href={path} />} variant={"secondary"}>
+          Open link
         </Button>
       </div>
       <p role="status" className="text-body-small text-muted-foreground">
         {fallback
           ? "Clipboard unavailable. The full link is selected above; copy it manually."
           : copied
-            ? "Demo link copied to clipboard."
-            : "No email or SMS is sent."}
+            ? "Link copied to clipboard."
+            : ""}
       </p>
     </div>
   );

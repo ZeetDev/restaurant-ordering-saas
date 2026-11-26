@@ -1,16 +1,10 @@
 import Link from "next/link";
 
-import {
-  Alert as NativeM3Alert,
-  AlertDescription as NativeM3AlertDescription,
-  AlertTitle as NativeM3AlertTitle,
-} from "@workspace/ui/components/m3e/alert";
 import { Button } from "@workspace/ui/components/m3e/button";
 // @icons schedule shield_lock
 import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import { authEntryRoutes, type AuthLinkIssue, type PreviewAuthLink } from "@/lib/auth-preview";
-import { previewMode } from "@/lib/deployment-mode";
 
 import { AuthHeading } from "./auth-shell";
 
@@ -26,18 +20,15 @@ const linkMessages: Record<AuthLinkIssue, { title: string; description: string }
   },
   expired: {
     title: "This link has expired",
-    description:
-      "For your account’s security, setup and reset links are available for a limited time. You’ll need a new link to continue.",
+    description: "Request a new link to continue.",
   },
   revoked: {
     title: "This link was revoked",
-    description:
-      "Your restaurant admin canceled this link or changed your account details. Ask them to review your access and generate a fresh link.",
+    description: "Ask your restaurant admin for a new link.",
   },
   used: {
     title: "This link was already used",
-    description:
-      "You’ve already completed this step. Sign in to your workspace, or request a new link if you need to reset your password.",
+    description: "You can sign in, or request a new password reset link.",
   },
   inactive: {
     title: "Your account is inactive",
@@ -69,33 +60,26 @@ export function AuthLinkFeedback({
         <Icon name="key" aria-hidden="true" className="size-6" />
       </span>
       <AuthHeading {...message} />
-      {!canRecover && issue !== "used" && (
-        <NativeM3Alert variant={"default"} role={"status"}>
-          <NativeM3AlertTitle>{"Ask your restaurant admin"}</NativeM3AlertTitle>
-          <NativeM3AlertDescription>
-            They can review your account in Staff & Access and generate a new setup link. Your
-            assigned role is managed there.
-          </NativeM3AlertDescription>
-        </NativeM3Alert>
-      )}
       <div className="grid gap-3">
         <Button
+          size="md"
           nativeButton={false}
           render={<Link href={canRecover ? routes.recovery : routes.signIn} />}
         >
+          {!canRecover && <Icon name="arrow_back" data-icon="inline-start" aria-hidden="true" />}
           {canRecover ? "Request a new reset link" : "Back to sign in"}
-          <Icon name="arrow_forward" aria-hidden="true" />
         </Button>
         {issue === "used" && kind === "invite" && (
-          <Button nativeButton={false} render={<Link href={routes.recovery} />} variant={"outline"}>
+          <Button
+            size="md"
+            nativeButton={false}
+            render={<Link href={routes.recovery} />}
+            variant={"outline"}
+          >
             Forgot your password?
           </Button>
         )}
       </div>
-      <p className="mt-6 text-xs/5 text-muted-foreground">
-        Design preview · Demo links work only in the browser where they were generated. No live
-        account is changed.
-      </p>
     </>
   );
 }
@@ -109,34 +93,16 @@ export function AuthSessionFeedback({ screen }: { screen: "session-expired" | "a
         <Icon name={iconName} aria-hidden="true" className="size-7" />
       </span>
       <AuthHeading
-        title={expired ? "Let’s get you signed back in" : "This workspace needs a different role"}
+        title={expired ? "Sign in again" : "You don’t have access"}
         description={
           expired
-            ? "Your session has expired. Sign in again to continue working in your restaurant workspace."
-            : "Your account doesn’t have access to this workspace. Ask your restaurant admin to review your assigned role, or sign in with the right account."
+            ? "Your session has expired."
+            : "Ask your restaurant admin for access, or use another account."
         }
       />
-      <NativeM3Alert variant={"default"} role={"status"}>
-        {<Icon name="lock" className="size-5" />}
-        <NativeM3AlertTitle>
-          {expired ? "Restaurant work stays in place" : "Access is assigned by your admin"}
-        </NativeM3AlertTitle>
-        <NativeM3AlertDescription>
-          {expired
-            ? "Signing in again doesn’t cancel restaurant orders, close visits or change payments."
-            : "Kitchen, Floor staff, Cashier, Manager and Owner accounts each have their own responsibilities."}
-        </NativeM3AlertDescription>
-      </NativeM3Alert>
-      <Button nativeButton={false} render={<Link href="/sign-in" />}>
+      <Button size="md" nativeButton={false} render={<Link href="/sign-in" />}>
         {expired ? "Sign in again" : "Sign in with another account"}
-        <Icon name="arrow_forward" aria-hidden="true" />
       </Button>
-      {previewMode && (
-        <p className="mt-6 text-xs/5 text-muted-foreground">
-          Design preview · This screen illustrates the feedback state. No real session or permission
-          is changed.
-        </p>
-      )}
     </>
   );
 }

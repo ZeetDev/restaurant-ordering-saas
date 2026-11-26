@@ -193,6 +193,7 @@ export async function forgotPasswordAction(
   }
   return result(previous, {
     success: true,
+    retryAt: Date.now() + 60_000,
     message:
       "If an account matches this email, you’ll receive a password reset link. Check your inbox and spam folder.",
   });
