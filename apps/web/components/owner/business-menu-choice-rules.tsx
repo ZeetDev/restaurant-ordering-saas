@@ -21,26 +21,36 @@ import {
 import {
   type BusinessChoiceRule,
   type BusinessOptionGroup,
+  describeBusinessChoiceConditions,
   maxBusinessChoiceRules,
 } from "@/lib/business-menu-options";
+import { formatBusinessMoney, parseBusinessPrice } from "@/lib/business-money";
 
 import { AuthField, fieldDescription } from "@/components/auth/auth-field";
 
 import { BusinessMenuConditions } from "./business-menu-visibility";
-import { OwnerField } from "./owner-setup-fields";
+import { OwnerField, SetupValue } from "./owner-setup-fields";
 
 const availability = { keep: "No change", show: "Show choice", hide: "Hide choice" };
 
 function ruleTitle(rule: BusinessChoiceRule, earlierGroups: BusinessOptionGroup[]) {
-  const condition = rule.when.conditions[0];
-  const group = earlierGroups.find((entry) => entry.id === condition?.groupId);
-  const choice = group?.choices.find((entry) => entry.id === condition?.choiceId);
-  if (!group || !choice) return "New rule";
-  const answer = `${group.name || "Unnamed group"} · ${choice.label || "Unnamed choice"}`;
-  if (rule.when.conditions.length > 1) {
-    return `${answer} ${rule.when.match === "all" ? "and" : "or"} other conditions`;
-  }
-  return `${answer} ${condition?.operator === "notSelected" ? "is not selected" : "is selected"}`;
+  const conditions = describeBusinessChoiceConditions(rule.when, earlierGroups);
+  return conditions ? `When ${conditions}` : "New rule";
+}
+
+function ruleEffect(rule: BusinessChoiceRule, group: BusinessOptionGroup, currency: string) {
+  const [first] = rule.changes;
+  if (!first) return;
+  const choice = group.choices.find((entry) => entry.id === first.choiceId);
+  const name = choice?.label.trim() || "an unnamed choice";
+  const price = first.price;
+  const amount =
+    price !== undefined && parseBusinessPrice(price, currency, true) !== null
+      ? formatBusinessMoney(Number(price), currency)
+      : undefined;
+  if (first.visible === false) return `Hide ${name}`;
+  if (amount) return `${first.visible ? "Show" : "Set"} ${name} at +${amount}`;
+  return first.visible ? `Show ${name}` : `Choose what changes for ${name}`;
 }
 
 function RuleChanges({
@@ -238,6 +248,7 @@ export function BusinessMenuChoiceRules({
           {rules.map((rule, index) => {
             const key = `${field}-rule-${index}`;
             const title = ruleTitle(rule, earlierGroups);
+            const effect = ruleEffect(rule, group, currency);
             const update = (patch: Partial<BusinessChoiceRule>) =>
               onChange(
                 rules.map((entry) => (entry.id === rule.id ? { ...entry, ...patch } : entry)),
@@ -258,12 +269,27 @@ export function BusinessMenuChoiceRules({
                   open={openRule === rule.id}
                   onOpenChange={(next) => setOpenRule(next ? rule.id : "")}
                 >
+                  <div className="grid min-w-0 gap-1">
+                    <p className="text-label-large wrap-anywhere text-on-surface">{title}</p>
+                    {effect && (
+                      <p className="text-body-small wrap-anywhere text-on-surface-variant">
+                        {effect}
+                        {rule.changes.length > 1 && (
+                          <>
+                            {" "}
+                            · <SetupValue value={rule.changes.length - 1} /> more
+                          </>
+                        )}
+                      </p>
+                    )}
+                  </div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <CollapsibleTrigger
                       id={`setup-${key}`}
+                      aria-label={`Edit rule. ${title}`}
                       render={<Button type="button" variant="text" />}
                     >
-                      <span className="min-w-0 truncate">{title}</span>
+                      {openRule === rule.id ? "Close rule" : "Edit rule"}
                       <Icon
                         name={openRule === rule.id ? "expand_less" : "expand_more"}
                         aria-hidden="true"

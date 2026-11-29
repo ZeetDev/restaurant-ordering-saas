@@ -74,8 +74,97 @@ export type BusinessOptionChoice = BusinessOptionGroup["choices"][number];
 export type BusinessFollowUpRule = NonNullable<BusinessOptionGroup["follows"]>["rules"][number];
 export type BusinessChoiceVisibility = NonNullable<BusinessOptionGroup["visibility"]>;
 export type BusinessChoiceRule = z.infer<typeof choiceRuleSchema>;
-type BusinessChoiceChange = z.infer<typeof choiceChangeSchema>;
+export type BusinessChoiceChange = z.infer<typeof choiceChangeSchema>;
 export type BusinessOptionSelections = Record<string, string[]>;
+export type BusinessChoiceAnswer = Pick<
+  BusinessChoiceVisibility["conditions"][number],
+  "groupId" | "choiceId"
+>;
+
+function isAnswerRule(rule: BusinessChoiceRule, answer: BusinessChoiceAnswer) {
+  const [condition] = rule.when.conditions;
+  return (
+    rule.when.conditions.length === 1 &&
+    condition?.operator === "selected" &&
+    condition.groupId === answer.groupId &&
+    condition.choiceId === answer.choiceId
+  );
+}
+
+export function businessAnswerChanges(group: BusinessOptionGroup, answer: BusinessChoiceAnswer) {
+  return mergeBusinessChoiceChanges(
+    (group.choiceRules ?? []).filter((rule) => isAnswerRule(rule, answer)),
+  ).changes;
+}
+
+export function updateBusinessAnswerChanges<Field extends "price" | "visible">(
+  group: BusinessOptionGroup,
+  answer: BusinessChoiceAnswer,
+  choiceIds: string[],
+  field: Field,
+  value: BusinessChoiceChange[Field],
+): BusinessOptionGroup {
+  const rules = group.choiceRules ?? [];
+  const matching = rules.filter((rule) => isAnswerRule(rule, answer));
+  const targets = new Map(choiceIds.map((choiceId) => [choiceId, matching[0]]));
+  for (const rule of matching) {
+    for (const change of rule.changes) {
+      if (targets.has(change.choiceId) && change[field] !== undefined)
+        targets.set(change.choiceId, rule);
+    }
+  }
+  const next = rules.flatMap((rule) => {
+    if (!matching.includes(rule)) return [rule];
+    const changes = rule.changes.map((change) => {
+      if (!targets.has(change.choiceId)) return change;
+      return { ...change, [field]: targets.get(change.choiceId) === rule ? value : undefined };
+    });
+    for (const [choiceId, target] of targets) {
+      if (target === rule && !changes.some((change) => change.choiceId === choiceId)) {
+        changes.push({ choiceId, [field]: value });
+      }
+    }
+    const remaining = changes.filter(
+      (change) => change.price !== undefined || change.visible !== undefined,
+    );
+    return remaining.length ? [{ ...rule, changes: remaining }] : [];
+  });
+  if (
+    !matching.length &&
+    value !== undefined &&
+    choiceIds.length &&
+    rules.length < maxBusinessChoiceRules
+  ) {
+    next.unshift({
+      id: crypto.randomUUID(),
+      when: { match: "all", conditions: [{ ...answer, operator: "selected" }] },
+      changes: choiceIds.map((choiceId) => ({ choiceId, [field]: value })),
+    });
+  }
+  return { ...group, choiceRules: next.length ? next : undefined };
+}
+
+export function canEditBusinessAnswer(group: BusinessOptionGroup, answer: BusinessChoiceAnswer) {
+  const rules = group.choiceRules ?? [];
+  return rules.length < maxBusinessChoiceRules || rules.some((rule) => isAnswerRule(rule, answer));
+}
+
+export function describeBusinessChoiceConditions(
+  when: BusinessChoiceVisibility,
+  groups: BusinessOptionGroup[],
+) {
+  return when.conditions
+    .map((condition) => {
+      const group = groups.find(({ id }) => id === condition.groupId);
+      const choice = group?.choices.find(({ id }) => id === condition.choiceId);
+      const label = choice?.label.trim() || "An unnamed choice";
+      const name = group?.name.trim() || "an earlier group";
+      return condition.operator === "notSelected"
+        ? `${label} is skipped in ${name}`
+        : `${label} is selected in ${name}`;
+    })
+    .join(when.match === "all" ? " and " : " or ");
+}
 
 export function businessOptionDependencies(group: BusinessOptionGroup) {
   return new Set([
@@ -279,18 +368,21 @@ function matchesVisibility(
     : visibility.conditions.some(evaluate);
 }
 
-function matchedChoiceChanges(rules: BusinessChoiceRule[], selections: BusinessOptionSelections) {
+function mergeBusinessChoiceChanges(rules: BusinessChoiceRule[]) {
   const changes = new Map<string, BusinessChoiceChange>();
+  const priceRules = new Map<string, BusinessChoiceVisibility>();
   for (const rule of rules) {
-    if (!matchesVisibility(rule.when, selections)) continue;
     for (const change of rule.changes) {
       const result = changes.get(change.choiceId) ?? { choiceId: change.choiceId };
       if (change.visible !== undefined) result.visible = change.visible;
-      if (change.price !== undefined) result.price = change.price;
+      if (change.price !== undefined) {
+        result.price = change.price;
+        priceRules.set(change.choiceId, rule.when);
+      }
       changes.set(change.choiceId, result);
     }
   }
-  return changes;
+  return { changes, priceRules };
 }
 
 /** The same selection and minor-unit pricing rules apply to any group names. */
@@ -310,10 +402,24 @@ export function resolveBusinessMenuOptions(
       (entry) => entry.choiceId === selections[group.follows!.groupId]?.[0],
     );
     if (group.follows && !rule?.enabled) return [];
-    const changes = group.choiceRules && matchedChoiceChanges(group.choiceRules, selections);
+    const parentChoice = group.follows && selections[group.follows.groupId]?.[0];
+    const { changes, priceRules } = mergeBusinessChoiceChanges(
+      group.choiceRules?.filter(({ when }) => matchesVisibility(when, selections)) ?? [],
+    );
+    if (group.follows && rule && parentChoice) {
+      for (const override of rule.overrides) {
+        if (override.price === null || priceRules.has(override.choiceId)) continue;
+        priceRules.set(override.choiceId, {
+          match: "all",
+          conditions: [
+            { groupId: group.follows.groupId, choiceId: parentChoice, operator: "selected" },
+          ],
+        });
+      }
+    }
     const choices = choicesForRule(group, rule, changes);
     const { min, max: limit } = businessOptionLimits(group);
-    if (changes?.size && !min && !choices.length) return [];
+    if (changes.size && !min && !choices.length) return [];
     const max = Math.min(limit, choices.length);
     const requested = Object.hasOwn(selection, group.id)
       ? selection[group.id]!
@@ -331,7 +437,7 @@ export function resolveBusinessMenuOptions(
       else if (group.priceMode === "replace") baseMinor = amount;
       else extraMinor += amount;
     }
-    return [{ group, choices, selected, min, max }];
+    return [{ group, choices, selected, min, max, priceRules }];
   });
 
   const totalMinor = !priceValid || baseMinor === null ? null : baseMinor + extraMinor;

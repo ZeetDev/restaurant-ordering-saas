@@ -4,9 +4,11 @@ import test from "node:test";
 import { margheritaMenuExample } from "../data/static/margherita-menu-example.ts";
 
 import {
+  businessAnswerChanges,
   businessOptionGroupOrderIssue,
   businessStartingPrice,
   resolveBusinessMenuOptions,
+  updateBusinessAnswerChanges,
 } from "./business-menu-options.ts";
 import { businessMenuDraftSchema, validateBusinessMenu } from "./business-setup.ts";
 import { freshManualSetup, manualSetupSchema, saveSetupMenuItem } from "./manual-setup-preview.ts";
@@ -289,4 +291,56 @@ test("choice-rule validation points to incomplete conditions, misplaced dependen
   size.choices[0].price = "";
   draft.price = "";
   assert.deepEqual(Object.keys(errors()), ["group-0-choice-0-price"]);
+});
+
+test("editing prices by answer supports bulk changes and preserves more specific saved rules", () => {
+  const [size, crust, toppings] = structuredClone(margheritaMenuExample.details.optionGroups);
+  delete toppings.follows;
+  const answer = { groupId: size.id, choiceId: "medium" };
+  const combination = {
+    id: "medium-and-thin",
+    when: {
+      match: "all",
+      conditions: [
+        { ...answer, operator: "selected" },
+        { groupId: crust.id, choiceId: "thin", operator: "selected" },
+      ],
+    },
+    changes: [{ choiceId: "tomatoes", price: "75" }],
+  };
+  toppings.choiceRules = [combination];
+
+  let edited = updateBusinessAnswerChanges(
+    toppings,
+    answer,
+    ["tomatoes", "mushrooms"],
+    "price",
+    "60",
+  );
+  edited = updateBusinessAnswerChanges(edited, answer, ["mushrooms"], "visible", false);
+  const resolve = (selection) =>
+    resolveBusinessMenuOptions([size, crust, edited], selection, "155", "INR");
+  const selection = { size: ["medium"], "veg-toppings": ["tomatoes", "mushrooms"] };
+  const simple = resolve(selection);
+  assert.equal(simple.totalMinor, 43500);
+  assert.deepEqual(simple.selections["veg-toppings"], ["tomatoes"]);
+  assert.deepEqual(edited.choiceRules[1], combination);
+
+  const specific = resolve({ ...selection, [crust.id]: ["thin"] });
+  assert.equal(specific.totalMinor, 48000);
+  assert.deepEqual(specific.visible[2].priceRules.get("tomatoes"), combination.when);
+
+  edited = updateBusinessAnswerChanges(
+    edited,
+    answer,
+    ["tomatoes", "mushrooms"],
+    "price",
+    undefined,
+  );
+  const remaining = businessAnswerChanges(edited, answer);
+  assert.equal(remaining.has("tomatoes"), false);
+  assert.equal(remaining.get("mushrooms").visible, false);
+  assert.equal(resolve(selection).totalMinor, 41500);
+  edited = updateBusinessAnswerChanges(edited, answer, ["mushrooms"], "visible", undefined);
+  assert.deepEqual(edited.choiceRules, [combination]);
 });

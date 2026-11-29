@@ -1,18 +1,16 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId } from "react";
 
-import { useHaptics } from "@workspace/ui/behavior/haptics";
 import { Button } from "@workspace/ui/components/m3e/button";
 import { Checkbox } from "@workspace/ui/components/m3e/checkbox";
-import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Label } from "@workspace/ui/components/m3e/label";
 import { RadioGroup, RadioGroupItem } from "@workspace/ui/components/m3e/radio-group";
 
 import {
   type BusinessOptionGroup,
-  type BusinessOptionSelections,
-  resolveBusinessMenuOptions,
+  describeBusinessChoiceConditions,
+  type resolveBusinessMenuOptions,
 } from "@/lib/business-menu-options";
 import { currencyDigits, parseBusinessPrice } from "@/lib/business-money";
 
@@ -44,23 +42,25 @@ function ChoiceLimit({ min, max }: { min: number; max: number }) {
 export function BusinessMenuGuestPreview({
   name,
   groups,
-  basePrice,
   startingPrice,
   currency,
-  onBack,
+  result,
+  notice,
+  resettable,
+  onSelect,
+  onReset,
 }: {
   name: string;
   groups: BusinessOptionGroup[];
-  basePrice: string;
   startingPrice: string | null;
   currency: string;
-  onBack: () => void;
+  result: ReturnType<typeof resolveBusinessMenuOptions>;
+  notice: string;
+  resettable: boolean;
+  onSelect: (groupId: string, choiceIds: string[]) => void;
+  onReset: () => void;
 }) {
   const prefix = useId();
-  const { feedback } = useHaptics();
-  const [selection, setSelection] = useState<BusinessOptionSelections>({});
-  const [notice, setNotice] = useState("");
-  const result = resolveBusinessMenuOptions(groups, selection, basePrice, currency);
   const scale = 10 ** currencyDigits(currency);
   const needsPriceChoice = result.visible.some(
     ({ group, selected }) => group.priceMode === "replace" && !selected.length,
@@ -70,28 +70,6 @@ export function BusinessMenuGuestPreview({
     : result.totalMinor;
   const blocked = result.visible.some(({ min, max }) => min > max);
   const incomplete = result.visible.some(({ min, selected }) => selected.length < min);
-
-  function select(groupId: string, choices: string[]) {
-    const updated = resolveBusinessMenuOptions(
-      groups,
-      { ...result.selections, [groupId]: choices },
-      basePrice,
-      currency,
-    );
-    const removed = result.visible.flatMap(({ group, choices, selected }) =>
-      choices
-        .filter(
-          ({ id }) =>
-            group.id !== groupId &&
-            selected.includes(id) &&
-            !updated.selections[group.id]?.includes(id),
-        )
-        .map(({ label }) => label.trim() || "An unnamed choice"),
-    );
-    setSelection(updated.selections);
-    setNotice(removed.length ? `Removed ${removed.join(", ")} for this combination.` : "");
-    feedback("selection");
-  }
 
   return (
     <aside
@@ -107,32 +85,15 @@ export function BusinessMenuGuestPreview({
           >
             Guest preview
           </h2>
-          <Button
-            type="button"
-            variant="text"
-            disabled={!Object.keys(selection).length}
-            onClick={() => {
-              setSelection({});
-              setNotice("");
-              feedback("tap");
-            }}
-          >
+          <Button type="button" variant="text" disabled={!resettable} onClick={onReset}>
             Reset
           </Button>
         </div>
         <p className="text-title-large wrap-anywhere text-on-surface">
           {name.trim() || "Item name"}
         </p>
-        <Button
-          type="button"
-          variant="text"
-          className="justify-self-start lg:hidden"
-          onClick={onBack}
-        >
-          <Icon name="arrow_back" aria-hidden="true" /> Back to choices
-        </Button>
       </header>
-      <div className="sticky top-0 z-10 bg-surface-container-low px-4 pb-3">
+      <div className="sticky top-14 z-10 bg-surface-container-low px-4 pb-3 lg:top-0">
         <div
           className="flex flex-wrap items-baseline justify-between gap-2 rounded-md bg-secondary-container p-3 text-on-secondary-container"
           role="status"
@@ -172,7 +133,7 @@ export function BusinessMenuGuestPreview({
             </p>
           )}
         </div>
-        {result.visible.map(({ group, choices, selected, min, max }) => {
+        {result.visible.map(({ group, choices, selected, min, max, priceRules }) => {
           const title = `${prefix}-${group.id}-title`;
           const hint = `${prefix}-${group.id}-hint`;
           const isRadio = !group.multiple && group.required;
@@ -181,6 +142,7 @@ export function BusinessMenuGuestPreview({
             const isSelected = selected.includes(choice.id);
             const replacesPrice = group.priceMode === "replace";
             const price = parseBusinessPrice(choice.price, currency, !replacesPrice);
+            const priceRule = priceRules.get(choice.id);
             return (
               <Label
                 key={choice.id}
@@ -191,6 +153,11 @@ export function BusinessMenuGuestPreview({
                   <span className="text-label-large wrap-anywhere">
                     {choice.label.trim() || "Unnamed choice"}
                   </span>
+                  {priceRule && isSelected && (
+                    <span className="text-body-small wrap-anywhere">
+                      Price applies when {describeBusinessChoiceConditions(priceRule, groups)}.
+                    </span>
+                  )}
                   {choice.description?.trim() && (
                     <span className="text-body-small wrap-anywhere">
                       {choice.description.trim()}
@@ -217,7 +184,7 @@ export function BusinessMenuGuestPreview({
                     checked={isSelected}
                     disabled={group.multiple && selected.length >= max && !isSelected}
                     onCheckedChange={(checked) =>
-                      select(
+                      onSelect(
                         group.id,
                         checked
                           ? max === 1
@@ -262,7 +229,7 @@ export function BusinessMenuGuestPreview({
                   aria-describedby={hint}
                   value={selected[0] ?? ""}
                   onValueChange={(choice) => {
-                    if (typeof choice === "string") select(group.id, [choice]);
+                    if (typeof choice === "string") onSelect(group.id, [choice]);
                   }}
                   className="gap-2"
                 >

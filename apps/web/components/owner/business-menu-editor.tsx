@@ -41,7 +41,6 @@ import { menuCategoryGroups } from "@/data/static/menu-categories";
 import { BusinessMenuCardPreview } from "./business-menu-card-preview";
 import { BusinessMenuCategoryField } from "./business-menu-category-field";
 import { BusinessMenuChoices } from "./business-menu-choices";
-import { BusinessMenuGuestPreview } from "./business-menu-guest-preview";
 import { BusinessMenuPhotos } from "./business-menu-photos";
 import { BusinessMoneyValue } from "./business-money-value";
 import { OwnerField } from "./owner-setup-fields";
@@ -115,7 +114,6 @@ export function BusinessMenuEditor({
   const startingPrice = businessStartingPrice(details.optionGroups, currency);
   const blocked = disabled || preparingPhotos;
   const photos = menuItemPhotos(details);
-  const tryingChoices = tab === "advanced" && details.optionGroups.length > 0;
   const savedCategories = [
     ...new Set([...categories, ...createdCategories, ...details.categories, selectedCategory]),
   ].filter(isCustomMenuCategory);
@@ -195,11 +193,7 @@ export function BusinessMenuEditor({
     const heading = document.getElementById(id);
     if (!heading) return;
     heading.focus({ preventScroll: true });
-    const sidebar = heading.closest("[data-menu-editor-sidebar]");
-    const scrollArea =
-      sidebar && sidebar.scrollHeight > sidebar.clientHeight
-        ? sidebar
-        : heading.closest("[data-slot=dialog-body]");
+    const scrollArea = heading.closest("[data-slot=dialog-body]");
     if (!scrollArea) return;
     scrollArea.scrollTop +=
       heading.getBoundingClientRect().top - scrollArea.getBoundingClientRect().top - 16;
@@ -255,13 +249,25 @@ export function BusinessMenuEditor({
             <Icon name="close" aria-hidden="true" />
           </DialogClose>
         </DialogTopBar>
-        <DialogBody className="overscroll-contain">
-          <div className="mx-auto grid w-full max-w-3xl grid-cols-1 items-start gap-6 lg:max-w-280 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-8">
+        <DialogBody
+          className={
+            tab === "advanced"
+              ? "overscroll-contain group-data-[variant=fullscreen]/dialog:py-0"
+              : "overscroll-contain"
+          }
+        >
+          <div
+            className={
+              tab === "base"
+                ? "mx-auto grid w-full max-w-3xl grid-cols-1 items-start gap-6 lg:max-w-280 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-8"
+                : "min-w-0"
+            }
+          >
             <div className="min-w-0">
               <form
                 id={formId}
                 noValidate
-                className="mx-auto grid w-full max-w-3xl grid-cols-1 gap-6 py-4"
+                className="grid w-full min-w-0 grid-cols-1 gap-6 pt-2 pb-4"
                 onClick={(event) => {
                   const button =
                     event.target instanceof Element ? event.target.closest("button") : null;
@@ -313,15 +319,15 @@ export function BusinessMenuEditor({
                         Discard changes
                       </Button>
                     )}
-                    <div className="flex flex-wrap gap-1 lg:hidden">
-                      <Button
-                        type="button"
-                        variant="text"
-                        onClick={() => jumpTo("setup-menu-availability")}
-                      >
-                        Availability
-                      </Button>
-                      {!tryingChoices && (
+                    {tab === "base" && (
+                      <div className="flex flex-wrap gap-1 lg:hidden">
+                        <Button
+                          type="button"
+                          variant="text"
+                          onClick={() => jumpTo("setup-menu-availability")}
+                        >
+                          Availability
+                        </Button>
                         <Button
                           type="button"
                           variant="text"
@@ -329,8 +335,8 @@ export function BusinessMenuEditor({
                         >
                           Preview
                         </Button>
-                      )}
-                    </div>
+                      </div>
+                    )}
                   </div>
                   <TabsContent value="base" keepMounted>
                     <fieldset disabled={blocked} className="min-w-0">
@@ -480,31 +486,18 @@ export function BusinessMenuEditor({
                         groups={details.optionGroups}
                         currency={currency}
                         errors={errors}
+                        itemName={draft.name}
+                        basePrice={draft.price}
+                        startingPrice={startingPrice}
                         onChange={(groups) => detail("optionGroups", groups)}
-                        onPreview={() => jumpTo("setup-menu-choice-preview")}
                       />
                     </fieldset>
                   </TabsContent>
                 </Tabs>
               </form>
             </div>
-            <div
-              data-menu-editor-sidebar={tryingChoices ? "" : undefined}
-              className="grid w-full max-w-76 min-w-0 gap-6 justify-self-center lg:mt-4 lg:data-menu-editor-sidebar:sticky lg:data-menu-editor-sidebar:top-0 lg:data-menu-editor-sidebar:max-h-[calc(100dvh-6rem)] lg:data-menu-editor-sidebar:overflow-y-auto lg:data-menu-editor-sidebar:overscroll-contain"
-            >
-              {details.optionGroups.length > 0 && (
-                <div hidden={!tryingChoices}>
-                  <BusinessMenuGuestPreview
-                    name={draft.name}
-                    groups={details.optionGroups}
-                    currency={currency}
-                    basePrice={draft.price}
-                    startingPrice={startingPrice}
-                    onBack={() => jumpTo("menu-choices-title")}
-                  />
-                </div>
-              )}
-              {!tryingChoices && (
+            {tab === "base" && (
+              <div className="grid w-full max-w-76 min-w-0 gap-6 justify-self-center lg:mt-4">
                 <BusinessMenuCardPreview
                   draft={draft}
                   category={selectedCategory}
@@ -512,44 +505,44 @@ export function BusinessMenuEditor({
                   price={hasVariantPrice ? startingPrice : draft.price}
                   fromPrice={hasVariantPrice}
                 />
-              )}
-              <section
-                aria-labelledby="setup-menu-availability"
-                className="grid min-w-0 gap-2 rounded-lg bg-surface-container-low p-4"
-              >
-                <h2
-                  id="setup-menu-availability"
-                  tabIndex={-1}
-                  className="scroll-mt-4 text-title-medium text-on-surface"
+                <section
+                  aria-labelledby="setup-menu-availability"
+                  className="grid min-w-0 gap-2 rounded-lg bg-surface-container-low p-4"
                 >
-                  Availability
-                </h2>
-                <div className="divide-y divide-outline-variant">
-                  {availabilitySettings.map(({ key, label, enabled, disabled }) => (
-                    <div
-                      key={key}
-                      className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 py-3"
-                    >
-                      <div className="min-w-0">
-                        <Label htmlFor={`setup-${key}`}>{label}</Label>
+                  <h2
+                    id="setup-menu-availability"
+                    tabIndex={-1}
+                    className="scroll-mt-4 text-title-medium text-on-surface"
+                  >
+                    Availability
+                  </h2>
+                  <div className="divide-y divide-outline-variant">
+                    {availabilitySettings.map(({ key, label, enabled, disabled }) => (
+                      <div
+                        key={key}
+                        className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 py-3"
+                      >
+                        <div className="min-w-0">
+                          <Label htmlFor={`setup-${key}`}>{label}</Label>
+                        </div>
+                        <Switch
+                          id={`setup-${key}`}
+                          checked={details[key]}
+                          disabled={blocked}
+                          onCheckedChange={(checked) => {
+                            detail(key, checked);
+                            feedback("selection");
+                            toast.info(checked ? enabled : disabled, {
+                              id: "menu-item-availability",
+                            });
+                          }}
+                        />
                       </div>
-                      <Switch
-                        id={`setup-${key}`}
-                        checked={details[key]}
-                        disabled={blocked}
-                        onCheckedChange={(checked) => {
-                          detail(key, checked);
-                          feedback("selection");
-                          toast.info(checked ? enabled : disabled, {
-                            id: "menu-item-availability",
-                          });
-                        }}
-                      />
-                    </div>
-                  ))}
-                </div>
-              </section>
-            </div>
+                    ))}
+                  </div>
+                </section>
+              </div>
+            )}
           </div>
         </DialogBody>
       </DialogContent>

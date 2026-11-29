@@ -1,21 +1,21 @@
 "use client";
 
-import { type ReactNode, useId, useState } from "react";
+import { useId, useState } from "react";
 
 import { useHaptics } from "@workspace/ui/behavior/haptics";
 import { SortableList, useSortableListItem } from "@workspace/ui/behavior/sortable-list";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@workspace/ui/components/m3e/accordion";
 import { Button } from "@workspace/ui/components/m3e/button";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@workspace/ui/components/m3e/collapsible";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@workspace/ui/components/m3e/dropdown-menu";
 import {
   Empty,
   EmptyContent,
@@ -27,8 +27,6 @@ import {
 import { FieldDescription, FieldError, FieldLabel } from "@workspace/ui/components/m3e/field";
 import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
-import { Label } from "@workspace/ui/components/m3e/label";
-import { RadioGroup, RadioGroupItem } from "@workspace/ui/components/m3e/radio-group";
 import {
   Select,
   SelectContent,
@@ -38,16 +36,21 @@ import {
 } from "@workspace/ui/components/m3e/select";
 
 import {
+  type BusinessChoiceAnswer,
   type BusinessOptionChoice,
   businessOptionDependencies,
   type BusinessOptionGroup,
   businessOptionGroupOrderIssue,
+  type BusinessOptionSelections,
+  resolveBusinessMenuOptions,
 } from "@/lib/business-menu-options";
 
 import { AuthField, fieldDescription } from "@/components/auth/auth-field";
 
+import { BusinessMenuAnswerEditor } from "./business-menu-answer-editor";
 import { BusinessMenuChoiceOrder, useMenuChoiceReorder } from "./business-menu-choice-order";
 import { BusinessMenuChoiceSettings } from "./business-menu-choice-settings";
+import { BusinessMenuGuestPreview } from "./business-menu-guest-preview";
 import { OwnerField, SetupValue } from "./owner-setup-fields";
 
 const emptyChoice = (setsItemPrice = false): BusinessOptionChoice => ({
@@ -66,6 +69,7 @@ const guestChoiceModes = [
   { value: "optional-many", label: "Skip or choose one or more", required: false, multiple: true },
   { value: "required-many", label: "Choose at least one", required: true, multiple: true },
 ];
+const priceModes = { add: "Add to item price", replace: "Set item price" };
 
 function choiceLimit(value: string) {
   const amount = Number(value);
@@ -296,7 +300,6 @@ function GroupEditor({
       : hasRules
         ? "Remove this group’s conditional settings to use it for item pricing."
         : undefined;
-  const priceModeMessage = priceModeError || (!setsItemPrice ? priceModeRestriction : undefined);
   const [previousRuleIssue, setPreviousRuleIssue] = useState<string>();
   if (ruleIssue !== previousRuleIssue) {
     setPreviousRuleIssue(ruleIssue);
@@ -349,127 +352,97 @@ function GroupEditor({
           error={errors[`${key}-name`]}
           onChange={(event) => onUpdate({ name: event.target.value })}
         />
-        <fieldset
-          id={`setup-${key}-priceMode`}
-          tabIndex={-1}
-          className="min-w-0 rounded-lg border border-outline-variant px-4 pb-3"
-        >
-          <legend
-            id={`setup-${key}-price-mode-label`}
-            className="px-1 text-label-large text-on-surface"
-          >
-            How choices affect the price
-          </legend>
-          <RadioGroup
-            value={setsItemPrice ? "replace" : "add"}
-            aria-labelledby={`setup-${key}-price-mode-label`}
-            aria-describedby={priceModeMessage ? `setup-${key}-price-mode-help` : undefined}
-            aria-invalid={!!priceModeError}
-            onValueChange={(value) => {
-              if (value === "replace" && !priceModeRestriction) {
-                onUpdate({
-                  priceMode: "replace",
-                  required: true,
-                  multiple: false,
-                  min: undefined,
-                  max: undefined,
-                  choices: group.choices.map((choice) =>
-                    !choice.label && choice.price === "0" ? { ...choice, price: "" } : choice,
-                  ),
-                });
-              } else if (value === "add") {
-                onUpdate({
-                  priceMode: undefined,
-                  choices: group.choices.map((choice) =>
-                    !choice.label && !choice.price ? { ...choice, price: "0" } : choice,
-                  ),
-                });
-              } else {
-                return;
-              }
-              feedback("selection");
-            }}
-            className="gap-1"
-          >
-            <Label
-              htmlFor={`setup-${key}-price-add`}
-              className="cursor-pointer items-start gap-4 px-2 py-3"
-            >
-              <RadioGroupItem id={`setup-${key}-price-add`} value="add" className="mt-0.5" />
-              <span className="grid min-w-0 gap-0.5">
-                <span className="text-label-large">Add to item price</span>
-                <span className="text-body-small text-on-surface-variant">
-                  Use for toppings, upgrades, or included choices.
-                </span>
-              </span>
-            </Label>
-            <Label htmlFor={`setup-${key}-price-replace`} className="items-start gap-4 px-2 py-3">
-              <RadioGroupItem
-                id={`setup-${key}-price-replace`}
-                value="replace"
-                disabled={!setsItemPrice && !!priceModeRestriction}
-                className="mt-0.5"
-              />
-              <span className="grid min-w-0 gap-0.5">
-                <span className="text-label-large">Set item price</span>
-                <span className="text-body-small text-on-surface-variant">
-                  Guests pick one choice at its full price, such as a pizza size.
-                </span>
-              </span>
-            </Label>
-          </RadioGroup>
-          {priceModeMessage && (
-            <p
-              id={`setup-${key}-price-mode-help`}
-              className={
-                priceModeError
-                  ? "text-body-small text-error"
-                  : "text-body-small text-on-surface-variant"
-              }
-            >
-              {priceModeMessage}
-            </p>
-          )}
-        </fieldset>
-        {!setsItemPrice && (
+        <div className={setsItemPrice ? "min-w-0" : "grid min-w-0 gap-4 @lg:grid-cols-2"}>
           <AuthField
-            id={selectionId}
-            label="How guests choose"
-            error={selectionError}
-            hint={
-              restrictToOne ? (
-                "Another group uses this answer, so guests can only choose one."
-              ) : (
-                <span role="status">{guestChoiceSummary(group)}</span>
-              )
-            }
+            id={`setup-${key}-priceMode`}
+            label="Pricing"
+            hint={priceModeRestriction && !setsItemPrice ? priceModeRestriction : undefined}
+            error={priceModeError}
           >
             <Select
-              value={selectedMode?.value}
-              items={guestChoiceModes}
-              onValueChange={(next) => {
-                const mode = guestChoiceModes.find(({ value }) => value === next);
-                if (mode) updateGuestChoices(mode.required, mode.multiple);
+              items={priceModes}
+              value={setsItemPrice ? "replace" : "add"}
+              onValueChange={(value) => {
+                if (value === "replace" && !priceModeRestriction) {
+                  onUpdate({
+                    priceMode: "replace",
+                    required: true,
+                    multiple: false,
+                    min: undefined,
+                    max: undefined,
+                    choices: group.choices.map((choice) =>
+                      !choice.label && choice.price === "0" ? { ...choice, price: "" } : choice,
+                    ),
+                  });
+                } else if (value === "add") {
+                  onUpdate({
+                    priceMode: undefined,
+                    choices: group.choices.map((choice) =>
+                      !choice.label && !choice.price ? { ...choice, price: "0" } : choice,
+                    ),
+                  });
+                } else {
+                  return;
+                }
+                feedback("selection");
               }}
             >
               <SelectTrigger
-                id={selectionId}
+                id={`setup-${key}-priceMode`}
                 className="w-full"
-                aria-invalid={!!selectionError}
-                aria-describedby={fieldDescription(selectionId, selectionError, true)}
+                aria-invalid={!!priceModeError}
+                aria-describedby={fieldDescription(
+                  `setup-${key}-priceMode`,
+                  priceModeError,
+                  !setsItemPrice && !!priceModeRestriction,
+                )}
               >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {guestChoiceModes.map(({ value, label, multiple }) => (
-                  <SelectItem key={value} value={value} disabled={restrictToOne && multiple}>
-                    {label}
-                  </SelectItem>
-                ))}
+                <SelectItem value="add">{priceModes.add}</SelectItem>
+                <SelectItem value="replace" disabled={!setsItemPrice && !!priceModeRestriction}>
+                  {priceModes.replace}
+                </SelectItem>
               </SelectContent>
             </Select>
           </AuthField>
-        )}
+          {!setsItemPrice && (
+            <AuthField
+              id={selectionId}
+              label="How guests choose"
+              error={selectionError}
+              hint={
+                restrictToOne ? "A later group uses this answer. Guests can choose one." : undefined
+              }
+            >
+              <Select
+                value={selectedMode?.value}
+                items={guestChoiceModes}
+                onValueChange={(next) => {
+                  const mode = guestChoiceModes.find(({ value }) => value === next);
+                  if (mode) updateGuestChoices(mode.required, mode.multiple);
+                }}
+              >
+                <SelectTrigger
+                  id={selectionId}
+                  className="w-full"
+                  aria-invalid={!!selectionError}
+                  aria-describedby={fieldDescription(selectionId, selectionError, restrictToOne)}
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {guestChoiceModes.map(({ value, label, multiple }) => (
+                    <SelectItem key={value} value={value} disabled={restrictToOne && multiple}>
+                      {label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </AuthField>
+          )}
+        </div>
       </div>
       <section
         aria-labelledby={`setup-${key}-choices-title`}
@@ -665,7 +638,7 @@ function GroupEditor({
           <Collapsible open={rulesOpen} onOpenChange={setRulesOpen}>
             <CollapsibleTrigger render={<Button type="button" variant="text" />}>
               <Icon name="tune" aria-hidden="true" />
-              Customize by earlier choice
+              Advanced rules
               <Icon name={rulesOpen ? "expand_less" : "expand_more"} aria-hidden="true" />
             </CollapsibleTrigger>
             {ruleIssue && !rulesOpen && (
@@ -712,29 +685,32 @@ function ChoiceGroupRow({
   index,
   last,
   dragHelp,
+  active,
+  affected,
+  problem,
+  onOpen,
   onMove,
-  summary,
-  children,
 }: {
   group: BusinessOptionGroup;
   index: number;
   last: number;
   dragHelp?: string;
+  active: boolean;
+  affected: boolean;
+  problem?: string;
+  onOpen: () => void;
   onMove: (id: string, index: number) => void;
-  summary: ReactNode;
-  children: ReactNode;
 }) {
   const { ref, handleRef, isDragSource } = useSortableListItem(group.id, index);
+  const label = groupName(group, index);
   return (
-    <AccordionItem
+    <li
       ref={ref}
-      value={group.id}
       data-dragging={isDragSource || undefined}
-      className="data-dragging:bg-secondary-container"
+      data-affected={affected || undefined}
+      className="grid min-w-0 gap-1 rounded-lg border border-transparent bg-surface-container-low p-2 data-affected:border-outline-variant data-dragging:bg-secondary-container"
     >
-      <div
-        className={dragHelp ? "grid grid-cols-[auto_minmax(0,1fr)] items-center ps-2" : undefined}
-      >
+      <div className="flex min-w-0 items-center gap-1">
         {dragHelp && (
           <Button
             ref={handleRef}
@@ -742,67 +718,112 @@ function ChoiceGroupRow({
             variant="ghost"
             size="icon"
             className="cursor-grab touch-none active:cursor-grabbing"
-            aria-label={`Reorder ${groupName(group, index)}`}
+            aria-label={`Reorder ${label}`}
             aria-describedby={dragHelp}
             title="Drag to reorder"
           >
             <Icon name="drag_indicator" aria-hidden="true" />
           </Button>
         )}
-        <AccordionTrigger id={`setup-group-${index}`}>{summary}</AccordionTrigger>
+        <Button
+          id={`setup-group-${index}`}
+          type="button"
+          variant={active ? "tonal" : "ghost"}
+          aria-pressed={active}
+          className="min-w-0 flex-1 justify-start"
+          onClick={onOpen}
+        >
+          <span className="min-w-0 truncate" title={label}>
+            {label}
+          </span>
+          {active && <Icon name="check" aria-hidden="true" />}
+        </Button>
       </div>
-      <AccordionContent>
-        {children}
-        {dragHelp && (
-          <div className="flex justify-end gap-1">
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label={`Move ${groupName(group, index)} up`}
-              title="Move group up"
-              disabled={index === 0}
-              focusableWhenDisabled
-              onClick={() => onMove(group.id, index - 1)}
-            >
-              <Icon name="arrow_upward" aria-hidden="true" />
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label={`Move ${groupName(group, index)} down`}
-              title="Move group down"
-              disabled={index === last}
-              focusableWhenDisabled
-              onClick={() => onMove(group.id, index + 1)}
-            >
-              <Icon name="arrow_downward" aria-hidden="true" />
-            </Button>
-          </div>
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-2 pb-1 text-body-small text-on-surface-variant">
+        <span>
+          {group.priceMode === "replace"
+            ? "Sets item price"
+            : group.required
+              ? "Required"
+              : "Optional"}
+        </span>
+        <span>
+          <SetupValue value={group.choices.length} />{" "}
+          {group.choices.length === 1 ? "choice" : "choices"}
+        </span>
+        {affected && (
+          <span className="rounded-sm bg-secondary-container px-2 text-on-secondary-container">
+            Changes
+          </span>
         )}
-      </AccordionContent>
-    </AccordionItem>
+        {problem && <span className="basis-full wrap-anywhere text-error">{problem}</span>}
+      </div>
+      {active && dragHelp && (
+        <div className="flex justify-end gap-1">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label={`Move ${label} up`}
+            title="Move group up"
+            disabled={index === 0}
+            focusableWhenDisabled
+            onClick={() => onMove(group.id, index - 1)}
+          >
+            <Icon name="arrow_upward" aria-hidden="true" />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label={`Move ${label} down`}
+            title="Move group down"
+            disabled={index === last}
+            focusableWhenDisabled
+            onClick={() => onMove(group.id, index + 1)}
+          >
+            <Icon name="arrow_downward" aria-hidden="true" />
+          </Button>
+        </div>
+      )}
+    </li>
   );
+}
+
+type BuilderView = "groups" | "answers" | "preview";
+type GroupPreset = "variants" | "extras" | "single";
+
+function preferredAnswer(group: BusinessOptionGroup) {
+  const named = group.choices.filter((choice) => choice.label.trim());
+  return named.find((choice) => choice.id === group.defaultChoiceId)?.id ?? named[0]?.id;
 }
 
 export function BusinessMenuChoices({
   groups,
   currency,
   errors,
+  itemName,
+  basePrice,
+  startingPrice,
   onChange,
-  onPreview,
 }: {
   groups: BusinessOptionGroup[];
   currency: string;
   errors: Record<string, string>;
+  itemName: string;
+  basePrice: string;
+  startingPrice: string | null;
   onChange: (groups: BusinessOptionGroup[]) => void;
-  onPreview: () => void;
 }) {
-  const [expanded, setExpanded] = useState<string[]>([]);
+  const [view, setView] = useState<BuilderView>("groups");
+  const [editingGroup, setEditingGroup] = useState<string>();
+  const [mobileEditing, setMobileEditing] = useState(false);
   const [previousErrors, setPreviousErrors] = useState(errors);
+  const [answer, setAnswer] = useState<BusinessChoiceAnswer>();
+  const [selection, setSelection] = useState<BusinessOptionSelections>({});
+  const [notice, setNotice] = useState("");
   const dragHelp = useId();
-  const canReorder = groups.length > 1;
+  const { feedback } = useHaptics();
   const { move, announcement, error } = useMenuChoiceReorder({
     items: groups,
     label: groupName,
@@ -814,19 +835,126 @@ export function BusinessMenuChoices({
     setPreviousErrors(errors);
     const issue = Object.keys(errors).find((key) => /^(group|optionGroups)-\d+-/.test(key));
     const group = issue && groups[Number(issue.split("-")[1])];
-    if (group) setExpanded([group.id]);
+    if (group) {
+      setEditingGroup(group.id);
+      setView("groups");
+      setMobileEditing(true);
+    }
   }
 
-  function addGroup() {
+  const active = groups.find((group) => group.id === editingGroup) ?? groups[0];
+  const activeIndex = active ? groups.indexOf(active) : -1;
+  const sources = groups.filter(
+    (group, index) =>
+      group.choices.some((choice) => choice.label.trim()) &&
+      groups.slice(index + 1).some((later) => later.priceMode !== "replace"),
+  );
+  const source =
+    sources.find(({ id }) => id === answer?.groupId) ??
+    sources.find((group) => group.priceMode === "replace") ??
+    sources[0];
+  const choiceId = source?.choices.some(
+    (choice) => choice.id === answer?.choiceId && choice.label.trim(),
+  )
+    ? answer?.choiceId
+    : source && preferredAnswer(source);
+  const targets = source
+    ? groups.slice(groups.indexOf(source) + 1).filter((group) => group.priceMode !== "replace")
+    : [];
+  const result = resolveBusinessMenuOptions(groups, selection, basePrice, currency);
+  const previewGroupIds = new Set(result.visible.map(({ group }) => group.id));
+  const canCreateVariants = !groups.some((group) => group.priceMode === "replace");
+
+  function focusPanel(id: string) {
+    requestAnimationFrame(() => {
+      const target = document.getElementById(id);
+      if (!target) return;
+      target.focus({ preventScroll: true });
+      const scrollArea = target.closest("[data-slot=dialog-body]");
+      const toolbar = document.getElementById("setup-choice-toolbar");
+      if (!scrollArea) return;
+      scrollArea.scrollTop +=
+        target.getBoundingClientRect().top -
+        scrollArea.getBoundingClientRect().top -
+        (toolbar?.getBoundingClientRect().height ?? 0) -
+        12;
+    });
+  }
+
+  function followPreview(
+    nextGroups: BusinessOptionGroup[],
+    requested: BusinessOptionSelections,
+    changedGroupId?: string,
+  ) {
+    const updated = resolveBusinessMenuOptions(nextGroups, requested, basePrice, currency);
+    const removed = result.visible.flatMap(({ group, choices, selected }) =>
+      choices
+        .filter(
+          ({ id }) =>
+            group.id !== changedGroupId &&
+            selected.includes(id) &&
+            !updated.selections[group.id]?.includes(id),
+        )
+        .map(({ label }) => label.trim() || "An unnamed choice"),
+    );
+    setSelection(updated.selections);
+    setNotice(removed.length ? `Removed ${removed.join(", ")} for this combination.` : "");
+  }
+
+  function selectInPreview(groupId: string, choiceIds: string[]) {
+    followPreview(groups, { ...result.selections, [groupId]: choiceIds }, groupId);
+    feedback("selection");
+  }
+
+  function chooseAnswer(group: BusinessOptionGroup, id = preferredAnswer(group)) {
+    if (!id) return;
+    setAnswer({ groupId: group.id, choiceId: id });
+    const previous = result.selections[group.id] ?? [];
+    const selected = group.multiple
+      ? [id, ...previous.filter((choiceId) => choiceId !== id)]
+      : [id];
+    if (!previous.includes(id)) selectInPreview(group.id, selected);
+    else feedback("selection");
+  }
+
+  function showView(next: BuilderView) {
+    setView(next);
+    if (next === "answers") {
+      if (source && choiceId) chooseAnswer(source, choiceId);
+      focusPanel("setup-answer-title");
+    } else {
+      if (next === "groups") setMobileEditing(false);
+      focusPanel(next === "preview" ? "setup-menu-choice-preview" : "setup-choice-groups");
+    }
+  }
+
+  function openGroup(id: string) {
+    setEditingGroup(id);
+    setView("groups");
+    setMobileEditing(true);
+    focusPanel("setup-choice-group-title");
+  }
+
+  function addGroup(preset: GroupPreset) {
+    if (groups.length >= 8 || (preset === "variants" && !canCreateVariants)) return;
     const id = crypto.randomUUID();
+    const variant = preset === "variants";
     onChange([
       ...groups,
-      { id, name: "", required: false, multiple: false, choices: [emptyChoice()] },
+      {
+        id,
+        name: "",
+        required: variant,
+        multiple: preset === "extras",
+        priceMode: variant ? "replace" : undefined,
+        choices: [emptyChoice(variant)],
+      },
     ]);
-    setExpanded([id]);
-    requestAnimationFrame(() =>
-      document.getElementById(`setup-group-${groups.length}-name`)?.focus(),
-    );
+    setEditingGroup(id);
+    setView("groups");
+    setMobileEditing(true);
+    focusPanel(`setup-group-${groups.length}-name`);
+    feedback("selection");
   }
 
   function removeChoice(group: BusinessOptionGroup, choiceId: string) {
@@ -868,177 +996,249 @@ export function BusinessMenuChoices({
     );
   }
 
-  const addGroupButton = (
-    <Button
-      id="setup-optionGroups"
-      type="button"
-      variant="tonal"
-      onClick={addGroup}
-      disabled={groups.length >= 8}
-    >
-      <Icon name="add" aria-hidden="true" />
-      Add choice group
-    </Button>
-  );
-  const groupError = errors.optionGroups && (
-    <p role="alert" className="text-body-small text-error">
-      {errors.optionGroups}
-    </p>
-  );
-
-  if (groups.length === 0) {
-    return (
-      <section className="grid min-w-0 gap-4" aria-labelledby="menu-choices-title">
-        <Empty className="bg-surface-container-low">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <Icon name="tune" aria-hidden="true" />
-            </EmptyMedia>
-            <EmptyTitle id="menu-choices-title" role="heading" aria-level={2}>
-              No choice groups yet
-            </EmptyTitle>
-            <EmptyDescription>
-              Choices are optional. Add a group for sizes, spice levels, or extras.
-            </EmptyDescription>
-          </EmptyHeader>
-          <EmptyContent>{addGroupButton}</EmptyContent>
-        </Empty>
-        {groupError}
-      </section>
-    );
-  }
-
   return (
-    <section className="grid min-w-0 gap-4" aria-labelledby="menu-choices-title">
-      <div>
-        <h2
-          id="menu-choices-title"
-          tabIndex={-1}
-          className="scroll-mt-4 text-headline-small text-on-surface"
+    <section aria-label="Customer choices workspace" className="min-w-0">
+      <div
+        id="setup-choice-toolbar"
+        role="group"
+        aria-label="Workspace view"
+        className="sticky top-0 z-20 flex flex-wrap items-center gap-1 border-b border-outline-variant bg-surface-container-high py-2"
+      >
+        <Button
+          type="button"
+          variant={view === "groups" ? "tonal" : "text"}
+          aria-pressed={view === "groups"}
+          onClick={() => showView("groups")}
         >
-          Customer choices
-        </h2>
-        <p className="mt-1 text-body-medium text-on-surface-variant">
-          Set up sizes, included choices, and extras.
-        </p>
-      </div>
-      {groupError}
-      <div className="flex flex-wrap items-center gap-2">
-        {addGroupButton}
-        <Button type="button" variant="text" onClick={onPreview}>
-          <Icon name="visibility" aria-hidden="true" /> Try guest choices
+          Groups
+        </Button>
+        <Button
+          type="button"
+          variant={view === "answers" ? "tonal" : "text"}
+          aria-pressed={view === "answers"}
+          onClick={() => showView("answers")}
+        >
+          Changes
+        </Button>
+        <Button
+          type="button"
+          variant={view === "preview" ? "tonal" : "text"}
+          aria-pressed={view === "preview"}
+          className="lg:hidden"
+          onClick={() => showView("preview")}
+        >
+          Preview
         </Button>
       </div>
-      {canReorder && (
-        <p id={dragHelp} className="sr-only">
-          Press Space to pick up, arrow keys to move, Space to drop, or Escape to cancel.
-        </p>
-      )}
-      {error && (
-        <p role="alert" className="text-body-small text-error">
-          {error}
-        </p>
-      )}
-      <SortableList onMove={move}>
-        <Accordion value={expanded} onValueChange={setExpanded}>
-          {groups.map((group, index) => {
-            const key = `group-${index}`;
-            const problem = Object.entries(errors).find(
-              ([field]) =>
-                field.startsWith(`${key}-`) || field.startsWith(`optionGroups-${index}-`),
-            )?.[1];
-            const parent =
-              group.follows && groups.find((entry) => entry.id === group.follows?.groupId);
-            const conditions = group.visibility?.conditions;
-            const first = conditions?.[0];
-            const source = first && groups.find((entry) => entry.id === first.groupId);
-            const choice = source?.choices.find((entry) => entry.id === first?.choiceId);
-            return (
-              <ChoiceGroupRow
-                key={group.id}
-                group={group}
-                index={index}
-                last={groups.length - 1}
-                dragHelp={canReorder ? dragHelp : undefined}
-                onMove={move}
-                summary={
-                  <span className="min-w-0">
-                    <span className="block wrap-anywhere">{groupName(group, index)}</span>
-                    <span className="block text-body-small text-on-surface-variant">
-                      {group.required ? "Required" : "Optional"} ·{" "}
-                      {group.multiple ? "Multiple picks" : "One pick"}
-                      {" · "}
-                      <SetupValue value={group.choices.length} />{" "}
-                      {group.choices.length === 1 ? "choice" : "choices"}
-                      {group.priceMode === "replace"
-                        ? " · Sets item price"
-                        : " · Adds to item price"}
-                    </span>
-                    {parent && (
-                      <span className="block text-body-small wrap-anywhere text-on-surface-variant">
-                        Depends on {parent.name.trim() || "an earlier group"}
-                      </span>
-                    )}
-                    {conditions && (
-                      <span className="block text-body-small text-on-surface-variant">
-                        {conditions.length === 1 && source?.name.trim() && choice?.label.trim() ? (
-                          <>
-                            Shown when {source.name} · {choice.label} is{" "}
-                            {first?.operator === "notSelected" ? "not " : ""}selected
-                          </>
-                        ) : conditions.length ? (
-                          <>
-                            Show when {group.visibility?.match === "all" ? "all" : "any"} of{" "}
-                            <SetupValue value={conditions.length} />{" "}
-                            {conditions.length === 1 ? "condition matches" : "conditions match"}
-                          </>
-                        ) : (
-                          "Add a display condition"
-                        )}
-                      </span>
-                    )}
-                    {!!group.choiceRules?.length && (
-                      <span className="block text-body-small text-on-surface-variant">
-                        <SetupValue value={group.choiceRules.length} />{" "}
-                        {group.choiceRules.length === 1 ? "conditional rule" : "conditional rules"}
-                      </span>
-                    )}
-                    {problem && !expanded.includes(group.id) && (
-                      <span className="block text-body-small text-error">{problem}</span>
-                    )}
-                  </span>
-                }
-              >
-                <GroupEditor
-                  group={group}
-                  index={index}
-                  groups={groups}
-                  currency={currency}
-                  errors={errors}
-                  onUpdate={(patch) =>
-                    onChange(
-                      groups.map((entry) =>
-                        entry.id === group.id ? { ...entry, ...patch } : entry,
-                      ),
-                    )
-                  }
-                  onRemoveChoice={(id) => removeChoice(group, id)}
-                  onRemove={() => {
-                    onChange(groups.filter((entry) => entry.id !== group.id));
-                    setExpanded([]);
-                    requestAnimationFrame(() =>
-                      document.getElementById("setup-optionGroups")?.focus(),
-                    );
-                  }}
+      <div className="grid min-w-0 items-start gap-5 pt-4 lg:grid-cols-[clamp(11rem,18vw,19rem)_minmax(0,1fr)_clamp(15rem,25vw,25rem)] lg:gap-6">
+        <nav
+          aria-labelledby="setup-choice-groups"
+          className={
+            view === "groups" && !mobileEditing
+              ? "grid min-w-0 gap-3 lg:sticky lg:top-16 lg:max-h-[calc(100dvh-10rem)] lg:overflow-y-auto"
+              : "hidden min-w-0 gap-3 lg:sticky lg:top-16 lg:grid lg:max-h-[calc(100dvh-10rem)] lg:overflow-y-auto"
+          }
+        >
+          <h2 id="setup-choice-groups" tabIndex={-1} className="text-title-large text-on-surface">
+            Guest order
+          </h2>
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              id="setup-optionGroups"
+              render={
+                <Button
+                  type="button"
+                  variant="tonal"
+                  className="justify-self-start"
+                  disabled={groups.length >= 8}
                 />
-              </ChoiceGroupRow>
-            );
-          })}
-        </Accordion>
-      </SortableList>
-      <p className="sr-only" role="status">
-        {announcement}
-      </p>
+              }
+            >
+              <Icon name="add" aria-hidden="true" /> Add group
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuItem disabled={!canCreateVariants} onClick={() => addGroup("variants")}>
+                Sizes or variants
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => addGroup("extras")}>Add-ons</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => addGroup("single")}>Single choice</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          {errors.optionGroups && (
+            <p className="text-body-small text-error" role="alert">
+              {errors.optionGroups}
+            </p>
+          )}
+          {groups.length > 1 && (
+            <p id={dragHelp} className="sr-only">
+              Press Space to pick up, arrow keys to move, Space to drop, or Escape to cancel.
+            </p>
+          )}
+          {error && (
+            <p className="text-body-small text-error" role="alert">
+              {error}
+            </p>
+          )}
+          <SortableList onMove={move}>
+            <ol className="grid min-w-0 gap-2">
+              {groups.map((group, index) => {
+                const problem = Object.entries(errors).find(
+                  ([field]) =>
+                    field.startsWith(`group-${index}-`) ||
+                    field.startsWith(`optionGroups-${index}-`),
+                )?.[1];
+                const affected =
+                  !!source &&
+                  view === "answers" &&
+                  (group.follows?.groupId === source.id ||
+                    [group.visibility, ...(group.choiceRules?.map(({ when }) => when) ?? [])].some(
+                      (when) =>
+                        when?.conditions.some(
+                          (condition) =>
+                            condition.groupId === source.id &&
+                            (condition.operator === "notSelected"
+                              ? condition.choiceId !== choiceId
+                              : condition.choiceId === choiceId),
+                        ),
+                    ));
+                return (
+                  <ChoiceGroupRow
+                    key={group.id}
+                    group={group}
+                    index={index}
+                    last={groups.length - 1}
+                    dragHelp={groups.length > 1 ? dragHelp : undefined}
+                    active={view !== "answers" && active?.id === group.id}
+                    affected={affected}
+                    problem={problem}
+                    onOpen={() => openGroup(group.id)}
+                    onMove={move}
+                  />
+                );
+              })}
+            </ol>
+          </SortableList>
+          <p className="sr-only" role="status">
+            {announcement}
+          </p>
+        </nav>
+
+        <div
+          className={
+            view === "answers" || (view === "groups" && (mobileEditing || !active))
+              ? "min-w-0"
+              : "hidden min-w-0 lg:block"
+          }
+        >
+          {view === "answers" ? (
+            <BusinessMenuAnswerEditor
+              sources={sources}
+              source={source}
+              choiceId={choiceId}
+              targets={targets}
+              currency={currency}
+              previewGroupIds={previewGroupIds}
+              onAnswer={chooseAnswer}
+              onChange={(group) => {
+                const next = groups.map((entry) => (entry.id === group.id ? group : entry));
+                onChange(next);
+                followPreview(next, result.selections);
+              }}
+              onEditGroup={openGroup}
+            />
+          ) : active ? (
+            <section className="grid min-w-0 gap-4" aria-labelledby="setup-choice-group-title">
+              <Button
+                type="button"
+                variant="text"
+                className="justify-self-start lg:hidden"
+                onClick={() => showView("groups")}
+              >
+                <Icon name="arrow_back" aria-hidden="true" /> All groups
+              </Button>
+              <div className="grid gap-1 border-b border-outline-variant pb-3">
+                <h3
+                  id="setup-choice-group-title"
+                  tabIndex={-1}
+                  className="text-headline-small wrap-anywhere text-on-surface"
+                >
+                  {groupName(active, activeIndex)}
+                </h3>
+                <p className="text-body-medium text-on-surface-variant">
+                  {guestChoiceSummary(active)}
+                </p>
+              </div>
+              <GroupEditor
+                key={active.id}
+                group={active}
+                index={activeIndex}
+                groups={groups}
+                currency={currency}
+                errors={errors}
+                onUpdate={(patch) =>
+                  onChange(
+                    groups.map((entry) =>
+                      entry.id === active.id ? { ...entry, ...patch } : entry,
+                    ),
+                  )
+                }
+                onRemoveChoice={(id) => removeChoice(active, id)}
+                onRemove={() => {
+                  onChange(groups.filter((entry) => entry.id !== active.id));
+                  setEditingGroup(undefined);
+                  setMobileEditing(false);
+                  focusPanel("setup-optionGroups");
+                }}
+              />
+            </section>
+          ) : (
+            <Empty className="bg-surface-container-low">
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <Icon name="tune" aria-hidden="true" />
+                </EmptyMedia>
+                <EmptyTitle>Create your first choice group</EmptyTitle>
+                <EmptyDescription>
+                  Let guests pick a size, choose a preparation, or add extras.
+                </EmptyDescription>
+              </EmptyHeader>
+              <EmptyContent>
+                <div className="flex flex-wrap justify-center gap-2">
+                  <Button type="button" variant="tonal" onClick={() => addGroup("variants")}>
+                    Sizes or variants
+                  </Button>
+                  <Button type="button" variant="outlined" onClick={() => addGroup("extras")}>
+                    Add-ons
+                  </Button>
+                </div>
+              </EmptyContent>
+            </Empty>
+          )}
+        </div>
+
+        <div
+          className={
+            view === "preview"
+              ? "min-w-0 lg:sticky lg:top-16 lg:max-h-[calc(100dvh-10rem)] lg:overflow-y-auto lg:overscroll-contain"
+              : "hidden min-w-0 lg:sticky lg:top-16 lg:block lg:max-h-[calc(100dvh-10rem)] lg:overflow-y-auto lg:overscroll-contain"
+          }
+        >
+          <BusinessMenuGuestPreview
+            name={itemName}
+            groups={groups}
+            startingPrice={startingPrice}
+            currency={currency}
+            result={result}
+            notice={notice}
+            resettable={Object.keys(selection).length > 0}
+            onSelect={selectInPreview}
+            onReset={() => {
+              setSelection({});
+              setNotice("");
+            }}
+          />
+        </div>
+      </div>
     </section>
   );
 }
