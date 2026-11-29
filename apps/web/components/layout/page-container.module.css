@@ -1,0 +1,33 @@
+.container {
+  --page-container-sm: 32rem;
+  --page-container-md: 48rem;
+  --page-container-default: 80rem;
+  --page-container-lg: 96rem;
+  --page-container-gutter: 1.25rem;
+  --page-container-width: var(--page-container-default);
+
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: var(--page-container-width);
+  margin-inline: auto;
+  padding-inline: var(--page-container-gutter);
+}
+
+.container[data-size="sm"] {
+  --page-container-width: var(--page-container-sm);
+}
+
+.container[data-size="md"] {
+  --page-container-width: var(--page-container-md);
+}
+
+.container[data-size="lg"] {
+  --page-container-width: var(--page-container-lg);
+}
+
+@media (min-width: 40rem) {
+  .container {
+    --page-container-gutter: 2rem;
+  }
+}

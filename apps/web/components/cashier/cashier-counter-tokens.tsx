@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 
 import { useActivity, useActivityOpened } from "@workspace/ui/behavior/activity";
+import { useHaptics } from "@workspace/ui/behavior/haptics";
 import {
   Alert as NativeM3Alert,
   AlertDescription as NativeM3AlertDescription,
@@ -25,11 +26,14 @@ import { Checkbox } from "@workspace/ui/components/m3e/checkbox";
 import { Field, FieldError, FieldLabel } from "@workspace/ui/components/m3e/field";
 import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
-import {
-  NativeSelect as NativeM3Select,
-  NativeSelectOption as NativeM3SelectOption,
-} from "@workspace/ui/components/m3e/native-select";
 import { RadioGroup, RadioGroupItem } from "@workspace/ui/components/m3e/radio-group";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@workspace/ui/components/m3e/select";
 import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/m3e/tabs";
 import { Textarea as NativeM3Textarea } from "@workspace/ui/components/m3e/textarea";
 
@@ -64,6 +68,7 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
   const billing = useRestaurantPreview().billingDraft.settings;
   const cashierTokenFixtures = preview.tokens;
   const { acknowledge } = useActivity();
+  const { feedback } = useHaptics();
   const [query, setQuery] = useState("");
   const [tab, setTab] = useState("waiting");
   const [opening, setOpening] = useState(0);
@@ -997,14 +1002,28 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
         <div className="flex flex-wrap items-end gap-4 py-4">
           <label className="grid gap-2">
             Payment outcome
-            <NativeM3Select
+            <Select
               value={outcome}
-              onChange={(e) => setOutcome(e.target.value as typeof outcome)}
+              items={{
+                recorded: "Recorded & sent",
+                pending: "Uncertain / needs review",
+                failed: "Recording failed",
+              }}
+              onValueChange={(next) => {
+                if (next === null) return;
+                feedback("selection");
+                setOutcome(next);
+              }}
             >
-              <NativeM3SelectOption value="recorded">Recorded & sent</NativeM3SelectOption>
-              <NativeM3SelectOption value="pending">Uncertain / needs review</NativeM3SelectOption>
-              <NativeM3SelectOption value="failed">Recording failed</NativeM3SelectOption>
-            </NativeM3Select>
+              <SelectTrigger aria-label="Payment outcome">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="recorded">Recorded &amp; sent</SelectItem>
+                <SelectItem value="pending">Uncertain / needs review</SelectItem>
+                <SelectItem value="failed">Recording failed</SelectItem>
+              </SelectContent>
+            </Select>
           </label>
           <Button onClick={() => setOffline(!offline)} variant={"outline"}>
             {offline ? "Restore preview connection" : "Preview connection lost"}

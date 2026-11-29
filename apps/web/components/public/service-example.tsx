@@ -254,8 +254,7 @@ export function ServiceExample({ className }: { className?: string }) {
   const stepCount = publicFlowSteps.length;
   /** `stepCount` is the finale screen after the last how-it-works step. */
   const isFinale = openStep === stepCount;
-  const activeStep =
-    openStep === null || openStep >= stepCount ? null : publicFlowSteps[openStep];
+  const activeStep = openStep === null || openStep >= stepCount ? null : publicFlowSteps[openStep];
   const canGoPrev = openStep !== null && openStep > 0;
   const canGoNext = openStep !== null && openStep < stepCount;
 
@@ -269,7 +268,7 @@ export function ServiceExample({ className }: { className?: string }) {
       <Carousel
         aria-label="How Table Service works"
         tabIndex={0}
-        className={cn("w-full px-5 focus-ring sm:px-8 lg:px-12", className)}
+        className={cn("w-full focus-ring", className)}
         opts={{
           align: "start",
           startIndex: 0,

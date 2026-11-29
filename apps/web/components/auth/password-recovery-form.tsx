@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { FormValidationSummary } from "@workspace/ui/behavior/form-validation-summary";
+import { hapticFeedback } from "@workspace/ui/behavior/haptics";
 import { Button } from "@workspace/ui/components/m3e/button";
 import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
@@ -14,6 +14,8 @@ import {
 } from "@workspace/ui/components/m3e/input-group";
 
 import { validateLiveCredentials } from "@/lib/auth/validation";
+
+import { AuthValidationSummary as FormValidationSummary } from "@/components/auth/auth-snackbar";
 
 import { AuthActionError, AuthField, fieldDescription } from "./auth-field";
 import { AuthInboxButton } from "./auth-inbox-button";
@@ -53,6 +55,7 @@ export function PasswordRecoveryForm({
       return;
     }
     // Screen transition only: no account lookup, token, email delivery or session.
+    hapticFeedback("tap");
     setRetryAt(Date.now() + 60_000);
     setSent(true);
   }
@@ -65,13 +68,16 @@ export function PasswordRecoveryForm({
             title="Check your email"
             description={
               verifying
-                ? "Open the verification link in your email to continue."
+                ? "Open the verification link in your inbox."
                 : "If an account matches, you’ll receive a password reset link."
             }
           />
         </div>
         <AuthField id="recovery-sent-email" label="Email address">
           <InputGroup>
+            <InputGroupAddon align="inline-start">
+              <Icon name="mail" />
+            </InputGroupAddon>
             <InputGroupInput
               id="recovery-sent-email"
               value={contact.trim()}
@@ -84,6 +90,7 @@ export function PasswordRecoveryForm({
                 aria-label="Change email address"
                 title="Change email address"
                 onClick={() => {
+                  hapticFeedback("selection");
                   setSent(false);
                   setValidation(undefined);
                   setError("");
@@ -108,11 +115,7 @@ export function PasswordRecoveryForm({
       <AuthBackLink href="/sign-in" />
       <AuthHeading
         title={verifying ? "Verify your email" : "Forgot your password?"}
-        description={
-          verifying
-            ? "We’ll send a verification link to your email."
-            : "We’ll send you a link to reset your password."
-        }
+        description={verifying ? "Get a verification link by email." : "Get a reset link by email."}
       />
       <AuthActionError message={error} />
       <form
@@ -130,6 +133,7 @@ export function PasswordRecoveryForm({
         />
         <AuthField id="recovery-contact" label="Email address" error={validation}>
           <Input
+            leftIcon={<Icon name="mail" />}
             ref={field}
             id="recovery-contact"
             name="email"

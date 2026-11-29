@@ -12,7 +12,12 @@ import type { PreviewAuthLink } from "./auth-preview";
 import * as authPreview from "./auth-preview.ts";
 // @ts-expect-error Native Node tests load TypeScript source directly.
 import { validateBusinessLocale } from "./business-money.ts";
-import type { BusinessMenuDraft, BusinessProfile, BusinessTableDraft } from "./business-setup";
+import type {
+  BusinessMenuDraft,
+  BusinessProfile,
+  BusinessTableDraft,
+  MenuCategoryChange,
+} from "./business-setup";
 // @ts-expect-error Native Node tests load TypeScript source directly.
 import * as businessSetup from "./business-setup.ts";
 
@@ -88,6 +93,7 @@ export const ownerSetupSchema = z
     previewActorId: z.string().uuid().nullable(),
     profile: profileSchema,
     menuDraft: menuDraftSchema,
+    menuCategoryOrder: z.array(z.string().min(1).max(60)).max(1200).default([]),
     menuEditingId: z.string().uuid().nullable().default(null),
     tablesDraft: z.object({ count: z.string().max(3), seats: z.string().max(3) }).strict(),
     tableRowsDraft: z.array(tableDraftSchema).max(100).default([]),
@@ -258,6 +264,7 @@ export type OwnerSetupCommand =
   | { type: "menuAdd"; id: string }
   | { type: "menuSave"; id: string; draft: BusinessMenuDraft }
   | { type: "menuRemove"; id: string }
+  | { type: "menuCategories"; change: MenuCategoryChange }
   | { type: "tablesSave" }
   | { type: "tableRowsDraft"; rows: BusinessTableDraft[] }
   | { type: "tableRowsSave"; rows: BusinessTableDraft[] }
@@ -364,6 +371,10 @@ export function applyOwnerSetup(
       : [...state.menu, saved];
     next.menuDraft = menuDraftSchema.parse({ ...emptyOwnerMenuItem, category: draft.category });
     next.menuEditingId = null;
+  } else if (command.type === "menuCategories") {
+    next.menuCategoryOrder = command.change.order;
+    next.menu = state.menu.map((item) => businessSetup.changeMenuCategory(item, command.change));
+    next.menuDraft = businessSetup.changeMenuCategory(state.menuDraft, command.change);
   } else if (command.type === "menuRemove") {
     next.menu = state.menu.filter((item) => item.id !== command.id);
     if (state.menuEditingId === command.id) {

@@ -139,6 +139,16 @@ shrink text to fit a crowded layout or import unlicensed Google brand fonts.
 
 ## Layout
 
+Non-admin pages use the shared `PageContainer` in
+`apps/web/components/layout/page-container.tsx` for centered content and responsive
+horizontal gutters. Its CSS module owns the common class and width variables:
+`sm` (32rem), `md` (48rem), `default` (80rem), and `lg` (96rem). The default size is
+used when no size is supplied. Gutters are 1.25rem on mobile and 2rem from 40rem.
+Use semantic `as` tags and compose vertical spacing at the page level. Landing,
+authentication, and onboarding adopt this now; admin panels are excluded. This
+layout component does not change native M3E control sizing or styling. Preserve
+the customer ordering shell contract when applying it to future guest pages.
+
 Compose screens with native components. Component padding, dimensions, shape, and typography come from their native implementation. No className or inline style overrides should be used to recreate the previous control design. Page-level layout and responsive placement belong in application screens, not a global component styling layer.
 
 The guest route keeps its mobile/tablet sequence and centered 820 px shell, safe-area placement, and recovery behavior. Staff role navigation remains responsive. These are application compositions under `apps/web/components/layout`, not alternative UI primitives.
@@ -283,18 +293,31 @@ Before building a screen or interaction, select its components deliberately:
 
 Import every common control directly from `@workspace/ui/components/m3e/*`. Buttons, badges, accordion, tabs, cards, fields, carousel, navigation, sheets, dialogs, and tables no longer have root compatibility wrappers. Use native variant and size APIs only. Native buttons default to 40 px, inputs to 56 px, and tabs use their native 48 px list and 40 px trigger dimensions. There is no product 40/44/48/52/56 scale or inherited tab-size adapter.
 
-Use the searchable M3E `Combobox` from `@workspace/ui/components/m3e/combobox`
-for country and currency choices. The user selected it instead of `Select` and
-`NativeSelect`; preserve its native defaults, keyboard navigation and filtering. Country selection suggests the menu currency, with a secondary
+Use the M3E `Select` from `@workspace/ui/components/m3e/select` for fixed-option
+dropdowns throughout the app. Use the searchable M3E `Combobox` for country and
+currency choices and other fields that need filtering or custom entry. Preserve
+the components' keyboard navigation and native defaults. Country selection suggests the menu currency, with a secondary
 “Change currency” action for exceptions. Do not overwrite saved currencies on mount
 or change a currency locked by existing menu prices.
 
 Loading and submission locks are explicit at action call sites: native `disabled`, `aria-busy`, and meaningful processing text. No isLoading/loadingText compatibility button exists. Preserve duplicate-action protection and authoritative success semantics.
 
+### Shared snackbars
+
+The user approved top-center placement for all app snackbars, with spacing from
+the top safe area. Reuse the single root `SnackbarHost` and the shared native M3E
+implementation. Keep an even control inset (8 px); align Dismiss at the top right
+for rendered text longer than two lines and vertically center it for one or two lines. Actions
+use a footer below 600 px and sit inline on wider screens unless explicitly placed
+on a new line. These approved shared defaults belong in the native component,
+not route-specific overrides. Preserve its queue, focus/hover pause, live feedback,
+inverse semantic colors, and reduced-motion behavior.
+
 Authentication design screens are UI-only and must not read browser-stored accounts,
 resume saved setup, expose seeded account pickers or sample token messages, or create
-local account/session/link records. Registration uses in-memory location → account →
-email-link steps; refreshing starts fresh. Theme, haptics, and operational preview
+local account/session/link records. Registration validates account fields in memory, then opens the restaurant →
+contact → manual setup design flow. Country and currency belong to restaurant
+setup. No local transition proves account creation or email verification. Theme, haptics, and operational preview
 persistence are separate from authentication data. Keep backend integration errors
 accurate; a local screen transition is not verified authentication or email delivery.
 Field errors replace helper text, including the accessible description; do not show

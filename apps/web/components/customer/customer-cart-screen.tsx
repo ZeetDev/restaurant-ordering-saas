@@ -442,18 +442,9 @@ export function CustomerCartScreen({
                       placeholder="For example, serve the drinks first"
                       value={instructions}
                     ></Textarea>
-                    <div className="mt-2 flex items-start justify-between gap-4 text-body-small text-muted-foreground">
-                      <p>For allergies, please speak with our team.</p>
-                      <p className="shrink-0 tabular-nums">
-                        <span className="sr-only">
-                          {instructions.length} of {customerCartPricing.instructionLimit} characters
-                        </span>
-                        <span aria-hidden="true" className="inline-flex">
-                          <SlidingNumber value={instructions.length} />/
-                          {customerCartPricing.instructionLimit}
-                        </span>
-                      </p>
-                    </div>
+                    <p className="mt-2 text-body-small text-muted-foreground">
+                      For allergies, please speak with our team.
+                    </p>
                   </NativeM3CardContent>
                 </NativeM3Card>
               </div>

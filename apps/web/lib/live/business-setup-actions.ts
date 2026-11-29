@@ -9,6 +9,7 @@ import { currencyDigits, parseBusinessPrice } from "@/lib/business-money";
 import {
   businessSetupCommandSchema,
   type BusinessSetupSnapshot,
+  isCustomMenuCategory,
   normalizedBusinessProfile,
   validateBusinessMenu,
   validateBusinessProfile,
@@ -130,6 +131,12 @@ export async function runBusinessSetupAction(input: unknown): Promise<BusinessSe
         p_price_minor: parseBusinessPrice(command.draft.price, profile.currency),
         p_details: command.draft.details,
       };
+    } else if (command.type === "menuCategories") {
+      const { order, from, to } = command.change;
+      if ([...order, from, to].some((category) => category && !isCustomMenuCategory(category)))
+        return { ok: false, error: "Choose a custom category name." };
+      name = "save_business_menu_categories";
+      args = { ...args, p_order: order, p_from: from ?? null, p_to: to ?? null };
     } else if (command.type === "menuRemove") {
       if (!workspace.menu.some((item) => item.id === command.id))
         return { ok: false, error: "This menu item changed. Load the latest saved setup." };

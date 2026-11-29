@@ -72,6 +72,9 @@ export function SignupLocationFields({
           value={country || null}
           required
           disabled={disabled}
+          onOpenChange={(_, details) => {
+            if (details.reason === "trigger-press") feedback("selection");
+          }}
           onValueChange={(value) => {
             if ((value ?? "") === country) return;
             feedback("selection");
@@ -86,15 +89,13 @@ export function SignupLocationFields({
             id={countryId}
             aria-invalid={!!errors.country}
             aria-describedby={fieldDescription(countryId, errors.country)}
-            placeholder="e.g. India"
+            placeholder="India"
             disabled={disabled}
             showClear
           >
-            {country && (
-              <InputGroupAddon align="inline-start">
-                <CountryFlag country={country} />
-              </InputGroupAddon>
-            )}
+            <InputGroupAddon align="inline-start">
+              {country ? <CountryFlag country={country} /> : <Icon name="public" />}
+            </InputGroupAddon>
           </ComboboxInput>
 
           <ComboboxContent>
@@ -111,12 +112,7 @@ export function SignupLocationFields({
         </Combobox>
       </AuthField>
       {showCurrencyCombobox ? (
-        <AuthField
-          id={currencyId}
-          label="Menu currency"
-          error={errors.currency}
-          hint="Your menu prices will use this currency."
-        >
+        <AuthField id={currencyId} label="Menu currency" error={errors.currency}>
           <Combobox
             name="currency"
             items={currencyOptions}
@@ -124,6 +120,9 @@ export function SignupLocationFields({
             value={currency || null}
             required
             disabled={disabled}
+            onOpenChange={(_, details) => {
+              if (details.reason === "trigger-press") feedback("selection");
+            }}
             onValueChange={(value) => {
               if ((value ?? "") === currency) return;
               feedback("selection");
@@ -133,11 +132,15 @@ export function SignupLocationFields({
             <ComboboxInput
               id={currencyId}
               aria-invalid={!!errors.currency}
-              aria-describedby={fieldDescription(currencyId, errors.currency, true)}
-              placeholder="e.g. Indian Rupee"
+              aria-describedby={fieldDescription(currencyId, errors.currency)}
+              placeholder="Indian Rupee"
               disabled={disabled}
               showClear
-            />
+            >
+              <InputGroupAddon align="inline-start">
+                <Icon name="payments" />
+              </InputGroupAddon>
+            </ComboboxInput>
 
             <ComboboxContent>
               <ComboboxEmpty>No currencies found.</ComboboxEmpty>
@@ -181,7 +184,7 @@ export function SignupLocationFields({
           </div>
           {currencyLocked && (
             <p className="text-body-small text-on-surface-variant">
-              Currency is fixed while your menu has saved prices.
+              Currency is locked by saved menu prices.
             </p>
           )}
         </div>

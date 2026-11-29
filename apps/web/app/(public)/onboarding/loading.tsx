@@ -1,14 +1,19 @@
 import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
 
-import { OwnerSetupFrame } from "@/components/owner/owner-setup-frame";
+import { PageContainer } from "@/components/layout/page-container";
 
 export default function Loading() {
   return (
-    <OwnerSetupFrame>
-      <div className="grid gap-5" role="status" aria-label="Loading restaurant setup">
-        <Skeleton></Skeleton>
-        <Skeleton></Skeleton>
-      </div>
-    </OwnerSetupFrame>
+    <PageContainer
+      as="main"
+      size="md"
+      className="grid gap-6 py-10"
+      role="status"
+      aria-label="Loading business details"
+    >
+      <Skeleton />
+      <Skeleton />
+      <Skeleton />
+    </PageContainer>
   );
 }

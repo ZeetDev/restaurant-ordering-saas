@@ -26,10 +26,10 @@ import { CloseIcon } from "./symbols";
  *   - enters and leaves with a fade (fast effects spring) and a scale from 0.8
  *     (fast spatial spring), the Compose FadeInFadeOutWithScale
  *   - SnackbarTokens: inverse-surface, inverse-on-surface Body Medium, 4dp
- *     corners, elevation 3, 48dp tall (68dp with two lines), 12dp from the
+ *     corners, elevation 3, a 56dp minimum height and an 8dp control inset, 12dp from the
  *     edges; 344–600dp wide on medium and larger screens, full width on compact
- *   - bottom center by default; raise it over a navigation bar / FAB with the
- *     `offset` prop or the --snackbar-offset CSS variable
+ *   - top center by user preference; offset from the selected safe-area edge
+ *     with `offset` or --snackbar-offset. Bottom placements remain supported.
  */
 
 type SnackbarId = string | number;
@@ -239,12 +239,13 @@ const toast = Object.assign(((message, options) => show(message, options)) as Sh
 
 /* ------------------------------------------------------------------- view */
 
-type SnackbarPosition = "bottom-center" | "bottom-left" | "bottom-right";
+type SnackbarPosition =
+  "top-center" | "top-left" | "top-right" | "bottom-center" | "bottom-left" | "bottom-right";
 
 interface ToasterProps extends Omit<React.ComponentProps<"div">, "children"> {
-  /** Where it sits at the bottom. Keep it in one place; never flush against an edge without margin. */
+  /** Placement with safe-area spacing. Defaults to top center. */
   position?: SnackbarPosition;
-  /** Extra distance from the bottom, e.g. a navigation bar's height. Number = px. Same as setting --snackbar-offset. */
+  /** Extra distance from the selected edge. Number = px. Same as --snackbar-offset. */
   offset?: number | string;
   /** ms before a snackbar without an action leaves. Default 4000. */
   duration?: number;
@@ -268,6 +269,30 @@ function SnackbarView({
   const { id, closing, revision } = data;
   const duration = data.duration ?? (data.action ? Infinity : hostDuration);
   const showClose = data.closeButton ?? hostCloseButton;
+  const textRef = React.useRef<HTMLDivElement>(null);
+  const [longMessage, setLongMessage] = React.useState(false);
+
+  // Measure rendered lines, rather than guessing from character count. This also
+  // responds to viewport changes, text zoom, loaded fonts and in-place updates.
+  React.useEffect(() => {
+    const text = textRef.current;
+    if (!text) return;
+    const measure = () => {
+      const styles = getComputedStyle(text);
+      const lineHeight = parseFloat(styles.lineHeight) || parseFloat(styles.fontSize) * 1.5;
+      // offsetHeight is unaffected by the snackbar's entrance scale. Allow
+      // rounding tolerance so exactly two lines keep the close button centered.
+      setLongMessage(text.offsetHeight > lineHeight * 2 + 1);
+    };
+    measure();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    observer?.observe(text);
+    window.addEventListener("resize", measure);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [revision]);
 
   /* enter: mount closed, open on the next frame so the transition runs */
   const [entered, setEntered] = React.useState(false);
@@ -332,7 +357,7 @@ function SnackbarView({
     return () => window.clearTimeout(t);
   }, [closing, data.uid]);
 
-  const hasButtons = Boolean(data.action) || showClose;
+  const actionBelow = Boolean(data.actionOnNewLine);
   const open = entered && !closing;
 
   return (
@@ -350,61 +375,54 @@ function SnackbarView({
           finish(data.uid);
       }}
       className={cn(
-        "pointer-events-auto flex w-full min-w-0 rounded-xs bg-inverse-surface text-inverse-on-surface shadow-elevation-3 min-[600px]:w-max min-[600px]:max-w-150 min-[600px]:min-w-86",
-        data.actionOnNewLine ? "flex-col" : "min-h-12 items-center",
+        "pointer-events-auto grid min-h-14 w-full min-w-0 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-2 rounded-xs bg-inverse-surface p-2 text-inverse-on-surface shadow-elevation-3 min-[600px]:w-max min-[600px]:max-w-150 min-[600px]:min-w-86",
         "scale-80 opacity-0 data-[state=open]:scale-100 data-[state=open]:opacity-100",
         "[transition:scale_var(--md-sys-motion-spring-fast-spatial-duration)_var(--md-sys-motion-spring-fast-spatial),opacity_var(--md-sys-motion-spring-fast-effects-duration)_var(--md-sys-motion-spring-fast-effects)] motion-reduce:scale-100 motion-reduce:transition-opacity",
         data.className,
       )}
     >
-      <div
-        className={cn(
-          "flex min-w-0 flex-1 items-center gap-3 py-3.5 pl-4 text-body-medium",
-          hasButtons ? "pr-2" : "pr-4",
-        )}
-      >
+      <div className="col-start-1 row-start-1 flex min-w-0 items-start gap-3 py-1.5 pl-2 text-body-medium">
         {data.icon ? (
           <span className="shrink-0 [&_svg:not([class*='size-'])]:size-6">{data.icon}</span>
         ) : null}
-        <div className="min-w-0">
+        <div ref={textRef} className="min-w-0 wrap-anywhere">
           <div data-slot="snackbar-text">{data.message}</div>
           {data.description ? <div data-slot="snackbar-description">{data.description}</div> : null}
         </div>
       </div>
-      {hasButtons ? (
-        <div
+      {data.action ? (
+        <Button
+          variant="text"
+          size="sm"
+          data-slot="snackbar-action"
           className={cn(
-            "flex shrink-0 items-center",
-            data.actionOnNewLine ? "self-end pr-2 pb-1" : "",
+            "text-inverse-primary",
+            actionBelow
+              ? "col-span-3 col-start-1 row-start-2 justify-self-end"
+              : "col-span-3 col-start-1 row-start-2 justify-self-end min-[600px]:col-span-1 min-[600px]:col-start-2 min-[600px]:row-start-1",
           )}
+          onClick={(e) => {
+            data.action?.onClick?.(e);
+            if (!e.defaultPrevented) close(id, "action");
+          }}
         >
-          {data.action ? (
-            <Button
-              variant="text"
-              size="sm"
-              data-slot="snackbar-action"
-              className="px-3 text-inverse-primary"
-              onClick={(e) => {
-                data.action?.onClick?.(e);
-                if (!e.defaultPrevented) close(id, "action");
-              }}
-            >
-              {data.action.label}
-            </Button>
-          ) : null}
-          {showClose ? (
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              data-slot="snackbar-close"
-              aria-label="Dismiss"
-              className={cn("text-inverse-on-surface", data.action ? "" : "mr-1")}
-              onClick={() => close(id, "close")}
-            >
-              <CloseIcon aria-hidden="true" />
-            </Button>
-          ) : null}
-        </div>
+          {data.action.label}
+        </Button>
+      ) : null}
+      {showClose ? (
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          data-slot="snackbar-close"
+          aria-label="Dismiss"
+          className={cn(
+            "col-start-3 row-start-1 text-inverse-on-surface",
+            longMessage ? "self-start" : "self-center",
+          )}
+          onClick={() => close(id, "close")}
+        >
+          <CloseIcon aria-hidden="true" />
+        </Button>
       ) : null}
     </div>
   );
@@ -416,7 +434,7 @@ function SnackbarView({
  * visibleToasts, ...) do not exist because a snackbar does not stack.
  */
 function Toaster({
-  position = "bottom-center",
+  position = "top-center",
   offset,
   duration = 4000,
   closeButton = false,
@@ -435,6 +453,7 @@ function Toaster({
   if (!mounted) return null;
 
   const extra = typeof offset === "number" ? `${offset}px` : offset;
+  const atTop = position.startsWith("top-");
 
   return createPortal(
     <div
@@ -443,10 +462,13 @@ function Toaster({
       role="region"
       aria-label={label}
       className={cn(
-        "pointer-events-none fixed inset-x-0 bottom-0 z-100 flex px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom)+var(--snackbar-offset,0px))]",
-        position === "bottom-center" && "justify-center",
-        position === "bottom-left" && "justify-start",
-        position === "bottom-right" && "justify-end",
+        "pointer-events-none fixed inset-x-0 z-100 flex px-3",
+        atTop
+          ? "top-0 pt-[calc(0.75rem+env(safe-area-inset-top)+var(--snackbar-offset,0px))]"
+          : "bottom-0 pb-[calc(0.75rem+env(safe-area-inset-bottom)+var(--snackbar-offset,0px))]",
+        position.endsWith("center") && "justify-center",
+        position.endsWith("left") && "justify-start",
+        position.endsWith("right") && "justify-end",
         className,
       )}
       style={{

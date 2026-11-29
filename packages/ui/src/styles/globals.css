@@ -13,6 +13,7 @@
 @import "../lib/m3e/m3e.css";
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant button-disabled (&:is(:disabled, [data-disabled]));
 @source "../../../apps/**/*.{ts,tsx}";
 @source "../**/*.{ts,tsx}";
 

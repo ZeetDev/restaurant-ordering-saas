@@ -1,5 +1,83 @@
 # Owner entry and onboarding
 
+## Manual setup design preview
+
+The current preview starts with two focused steps: Restaurant info (country,
+currency, name, business type and address) and Contact info (restaurant phone,
+WhatsApp, optional email and up to two named additional contacts). Registration
+collects account details only. In the design preview, submitting valid account
+fields opens `/onboarding?step=restaurant`, without claiming a real account or
+verified email. Restaurant info advances to `/onboarding?step=contact`; the contact
+form’s **Continue** action opens Menu as step 3, inside the same wizard layout.
+
+All onboarding screens use `OwnerOnboardingShell` with the same centered `md`
+PageContainer for the header, form and footer. A shared numbered sequence and native
+progress indicator show **Step 1 of 9** through **Step 9 of 9**: Restaurant, Contact,
+Menu, Tables & QR, Service, Payments & billing, Team, Test your setup, and Review.
+Every step uses Back and Continue; only the final action finishes setup and opens
+the panel. There is no task-switching dropdown or separate setup-overview layout.
+Back retains drafts, and a step change restores focus while keeping the progress
+header visible at the top. The Menu editor and saved items are stacked within the
+same form width. Existing `step=setup` preview links open the numbered Menu step.
+
+The steps retain their existing functionality:
+
+- `menu`: create/edit/remove items with the existing menu editor, images, choices,
+  availability and currency validation. Unfinished item details remain drafts;
+  changing tasks never adds an item automatically. A discard confirmation clears
+  unsaved item content. Currency stays locked while saved menu prices exist.
+- `tables`: bulk-create or edit actual table numbers and capacities. Explicitly
+  disable table service for a counter/stall setup. Table QR previews download as
+  PNGs and open the test screen for the selected table. These are test links,
+  not guest QR activation; drafts are not shared with another device.
+- `service`: choose a timezone, weekly ordering hours (including overnight service)
+  and supported guest service requests. Kitchen, floor and cashier responsibilities
+  retain their existing boundaries.
+- `billing`: plan counter/online payment options, explicitly select tax handling,
+  and optionally add a fixed service charge. A sample bill uses an available menu
+  item and currency precision. The preview calculation taxes the menu subtotal
+  and adds the fixed charge separately; it is not regional tax determination.
+  Planned online payments remain inactive until a provider is connected; planning
+  this option does not prevent completing the design onboarding.
+- `team`: save names, email addresses and roles as a team plan, or continue alone.
+  No invitation is sent and no access is granted.
+- `test`: a clearly labeled, button-driven local walkthrough of guest selection,
+  order review, kitchen preparation, floor handoff and cashier bill review. No
+  real command is called. Configuration changes invalidate prior test completion.
+- `review`: show restaurant details and task readiness. **Finish setup & open panel**
+  becomes available when required setup and the test walkthrough are complete.
+  Completing onboarding saves a preview-only completion flag and opens the actual
+  owner panel. Customer ordering activation remains disabled.
+
+`/workspace?setup=manual` is the owner panel, with Overview, Menu, Tables, Team
+and Business navigation populated from the entered restaurant data. Unfinished
+onboarding redirects to the first incomplete step; Save & exit preserves drafts
+and returns home rather than entering the panel. The completed panel has an empty
+orders view, not a repeated onboarding checklist. Planned online payments can be
+saved during onboarding while provider connection remains pending. This panel
+remains separate from legacy account-backed preview workspaces and the existing
+protected live workspace. These new screens are available only in an explicit preview deployment;
+this change does not provision a live restaurant, staff, QR code or payment provider.
+
+`manual-setup-preview.ts` owns schema, validation, readiness, bill calculations and
+browser draft recovery. Shared existing menu/table validators and editors are reused.
+Session drafts live under `preview:onboarding:manual-setup:v1`; the earlier
+`preview:onboarding:business-details:v1` key is retained. Changes persist across
+navigation and refresh in the same tab. Blocked/full storage retains the latest
+in-memory work with recovery guidance; corrupt stored drafts are not overwritten.
+No draft is authentication or authoritative operational state.
+
+Native M3E controls, PageContainer, the shared haptics adapter, saved preferences,
+validation focus and SlidingNumber behavior are preserved. Focused model and
+actual-component checks cover persistence, navigation, optional fields, readiness,
+validation, currency precision and the preview/live boundary. Desktop Chrome
+inspection observed the shared numbered Menu and Service layouts, with no task
+selector. Earlier checks also covered bulk table creation. Full mobile,
+light/dark, keyboard, screen-reader and real-phone haptics verification remains
+outstanding; the native mobile capture was obscured by an undocked DevTools window.
+
+## Retained earlier owner-flow implementation
+
 The public entry now introduces Table Service and guides a first-time owner into their own restaurant setup. The original role directory is at `/demo`.
 
 This is a browser-local, clickable UI preview. **It is not production authentication or operational readiness.** No authentication provider or database is configured for this flow. It creates no real account, email, authenticated session, access grant, order or payment. Completing setup saves the preview; it never activates live service.

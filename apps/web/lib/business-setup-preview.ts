@@ -10,6 +10,7 @@ export function ownerBusinessSnapshot(state: OwnerSetupState): BusinessSetupSnap
     version: state.revision,
     profile: state.profile,
     menu: state.menu,
+    menuCategoryOrder: state.menuCategoryOrder,
     tables: state.tables,
     step: state.step === "team" ? "review" : state.step,
     completed: state.completed,
@@ -41,6 +42,7 @@ export function applyOwnerBusinessCommand(
     dispatch({ type: "continue", from: "restaurant" });
   } else if (command.type === "menuSave") dispatch(command);
   else if (command.type === "menuRemove") dispatch(command);
+  else if (command.type === "menuCategories") dispatch(command);
   else if (command.type === "tables") {
     dispatch({ type: "tableRowsSave", rows: command.rows });
     dispatch({ type: "setupProgress", step: "review" });

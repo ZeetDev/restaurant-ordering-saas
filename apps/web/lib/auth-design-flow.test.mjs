@@ -6,13 +6,14 @@ import { runInNewContext } from "node:vm";
 
 import ts from "typescript";
 
+import { authDemoContact, authDemoDestination, authDemoPassword } from "../data/static/auth.ts";
 import { businessCountries, businessCurrencies } from "../data/static/business-locales.ts";
 
 import { validateLiveCredentials } from "./auth/validation.ts";
 import { validateBusinessLocale } from "./business-money.ts";
 
 const require = createRequire(import.meta.url);
-function load(file, name, props = {}) {
+function load(file, name, props = {}, preview = true) {
   const source = readFileSync(new URL(`../components/${file}`, import.meta.url), "utf8");
   const compiled = ts.transpileModule(source, {
     compilerOptions: {
@@ -22,6 +23,7 @@ function load(file, name, props = {}) {
     },
   }).outputText;
   const values = [];
+  const destinations = [];
   let cursor = 0;
   const exports = {};
   runInNewContext(compiled, {
@@ -51,6 +53,12 @@ function load(file, name, props = {}) {
           useEffect: () => {},
         };
       if (specifier === "@/lib/auth/validation") return { validateLiveCredentials };
+      if (specifier === "@/lib/deployment-mode") return { previewMode: preview };
+      if (specifier === "@/data/static/auth")
+        return { authDemoContact, authDemoPassword, authDemoDestination };
+      if (specifier === "next/navigation")
+        return { useRouter: () => ({ push: (href) => destinations.push(href) }) };
+      if (specifier.endsWith("/haptics")) return { hapticFeedback() {} };
       if (specifier === "@/lib/business-money") return { validateBusinessLocale };
       if (specifier === "@/data/static/business-locales")
         return { businessCountries, businessCurrencies };
@@ -76,6 +84,7 @@ function load(file, name, props = {}) {
       return exports[name](props);
     },
     exports,
+    destinations,
   };
 }
 function find(node, type) {
@@ -90,32 +99,40 @@ function setField(screen, type, id, value) {
 }
 const submit = (screen) => find(screen.render(), "form")[0].props.onSubmit({ preventDefault() {} });
 
-test("sign-in validates without looking up seeded accounts or creating a session", () => {
+test("incorrect demo credentials stay on the sign-in form without creating a session", () => {
   const screen = load("auth/sign-in-form.tsx", "SignInForm");
   setField(screen, "Input", "sign-in-email", "owner@example.com");
   setField(screen, "PasswordInput", "sign-in-password", "SecretRiver2026");
   submit(screen);
-  assert.match(find(screen.render(), "AuthActionError")[0].props.message, /not connected/);
+  assert.match(find(screen.render(), "AuthActionError")[0].props.message, /incorrect/);
+  assert.deepEqual(screen.destinations, []);
 });
 
-test("registration progresses in memory and a fresh mount never resumes saved setup", () => {
+test("test credentials open only the preview workspace and clear the entered password", () => {
+  for (const preview of [true, false]) {
+    const screen = load("auth/sign-in-form.tsx", "SignInForm", {}, preview);
+    setField(screen, "Input", "sign-in-email", ` ${authDemoContact.toUpperCase()} `);
+    setField(screen, "PasswordInput", "sign-in-password", authDemoPassword);
+    submit(screen);
+    assert.deepEqual(screen.destinations, preview ? [authDemoDestination] : []);
+    if (preview) assert.equal(find(screen.render(), "PasswordInput")[0].props.value, "");
+  }
+});
+
+test("registration starts with account details and never requests a business locale", () => {
   const screen = load("owner/owner-signup-form.tsx", "OwnerSignupForm");
-  find(screen.render(), "SignupLocationFields")[0].props.onChange({
-    country: "IN",
-    currency: "INR",
-  });
-  submit(screen);
+  assert.equal(find(screen.render(), "SignupLocationFields").length, 0);
   setField(screen, "Input", "signup-name", "Alex Morgan");
   setField(screen, "Input", "signup-email", "alex@example.com");
   setField(screen, "PasswordInput", "signup-password", "RiverTable2026!");
   setField(screen, "PasswordInput", "signup-confirmation", "RiverTable2026!");
   submit(screen);
-  const confirmation = screen.render();
-  assert.equal(confirmation.type, "OwnerVerification");
-  assert.equal(confirmation.props.initialEmail, "alex@example.com");
+  assert.deepEqual(screen.destinations, ["/onboarding?step=restaurant"]);
+  assert.equal(find(screen.render(), "PasswordInput")[0].props.value, "");
   const fresh = load("owner/owner-signup-form.tsx", "OwnerSignupForm");
-  assert.equal(find(fresh.render(), "SignupLocationFields").length, 1);
-  assert.equal(find(fresh.render(), "Input").length, 0);
+  assert.equal(find(fresh.render(), "SignupLocationFields").length, 0);
+  assert.equal(find(fresh.render(), "Input").length, 2);
+  assert.equal(find(fresh.render(), "Input")[0].props.value, "");
 });
 
 test("recovery preserves only the entered email and allows changing it without a stored identity", () => {
@@ -136,7 +153,7 @@ test("password form never consumes a demo token or reports an unverified update"
   setField(screen, "PasswordInput", "setup-password", "RiverTable2026!");
   setField(screen, "PasswordInput", "setup-confirmation", "RiverTable2026!");
   submit(screen);
-  assert.match(find(screen.render(), "AuthActionError")[0].props.message, /not connected/);
+  assert.match(find(screen.render(), "AuthActionError")[0].props.message, /unavailable/);
 });
 
 test("field errors replace hints and accessible descriptions return to hints after correction", () => {

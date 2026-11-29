@@ -1,6 +1,7 @@
 // Public demonstration values only. These never authenticate against a service.
 export const authDemoPassword = "ServiceDemo2026!";
 export const authDemoContact = "aarav@example.com";
+export const authDemoDestination = "/admin";
 
 export const authPreviewGroups = [
   {

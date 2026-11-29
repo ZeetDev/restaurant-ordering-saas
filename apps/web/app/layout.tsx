@@ -2,10 +2,12 @@ import "@workspace/ui/globals.css";
 
 import Script from "next/script";
 
+import { HapticsRuntime } from "@workspace/ui/behavior/haptics";
 import type { Viewport } from "next";
 
 import { pageMetadata } from "@/lib/page-metadata";
 
+import { SnackbarHost } from "@/components/feedback/snackbar-host";
 import { COLOR_THEME_BOOT_SCRIPT } from "@/components/theme/color-themes";
 import { ThemeProvider } from "@/components/theme-provider";
 
@@ -27,7 +29,11 @@ export default function RootLayout({
         <Script id="restaurant-color-theme" strategy="beforeInteractive">
           {COLOR_THEME_BOOT_SCRIPT}
         </Script>
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <HapticsRuntime />
+          {children}
+          <SnackbarHost />
+        </ThemeProvider>
       </body>
     </html>
   );

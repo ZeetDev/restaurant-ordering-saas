@@ -11,12 +11,11 @@ import { AuthHeading } from "./auth-shell";
 const linkMessages: Record<AuthLinkIssue, { title: string; description: string }> = {
   missing: {
     title: "Your link is missing",
-    description: "Open the complete link you received. If you don’t have it, ask for a new one.",
+    description: "Open your full email link or request a new one.",
   },
   invalid: {
     title: "This link isn’t available",
-    description:
-      "The link may be incomplete or replaced by a newer one. Use the latest link you received.",
+    description: "Use your latest email link or request a new one.",
   },
   expired: {
     title: "This link has expired",
@@ -28,17 +27,15 @@ const linkMessages: Record<AuthLinkIssue, { title: string; description: string }
   },
   used: {
     title: "This link was already used",
-    description: "You can sign in, or request a new password reset link.",
+    description: "Sign in or request a new reset link.",
   },
   inactive: {
     title: "Your account is inactive",
-    description:
-      "Your restaurant admin needs to restore your account before you can finish setup or sign in.",
+    description: "Ask your restaurant admin to restore access.",
   },
   changed: {
     title: "Your account details changed",
-    description:
-      "This link was created for an earlier version of your account. Ask your restaurant admin for a fresh link.",
+    description: "Ask your restaurant admin for a new link.",
   },
 };
 

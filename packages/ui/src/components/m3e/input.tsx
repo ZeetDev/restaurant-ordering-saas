@@ -27,26 +27,74 @@ const inputVariants = cva(
         default: "h-14 px-4 py-2",
         sm: "h-10 px-3 py-1 text-body-medium",
       },
+      hasLeftIcon: { true: "", false: "" },
+      hasRightIcon: { true: "", false: "" },
     },
-    defaultVariants: { variant: "outlined", size: "default" },
+    compoundVariants: [
+      { size: "default", hasLeftIcon: true, className: "pl-12" },
+      { size: "default", hasRightIcon: true, className: "pr-12" },
+      { size: "sm", hasLeftIcon: true, className: "pl-10" },
+      { size: "sm", hasRightIcon: true, className: "pr-10" },
+    ],
+    defaultVariants: {
+      variant: "outlined",
+      size: "default",
+      hasLeftIcon: false,
+      hasRightIcon: false,
+    },
   },
 );
 
-function Input({
-  className,
-  type,
-  variant,
-  size,
-  ...props
-}: Omit<React.ComponentProps<"input">, "size"> & VariantProps<typeof inputVariants>) {
-  return (
+type InputProps = Omit<React.ComponentProps<"input">, "size"> &
+  Omit<VariantProps<typeof inputVariants>, "hasLeftIcon" | "hasRightIcon"> & {
+    /** Decorative icon before the text. Use InputGroup for interactive actions. */
+    leftIcon?: React.ReactNode;
+    /** Decorative icon after the text. Use InputGroup for interactive actions. */
+    rightIcon?: React.ReactNode;
+  };
+
+function Input({ className, type, variant, size, leftIcon, rightIcon, ...props }: InputProps) {
+  const hasLeftIcon = leftIcon != null && leftIcon !== false;
+  const hasRightIcon = rightIcon != null && rightIcon !== false;
+  const input = (
     <InputPrimitive
       type={type}
       data-slot="input"
-      className={cn(inputVariants({ variant, size }), className)}
+      className={cn(inputVariants({ variant, size, hasLeftIcon, hasRightIcon }), className)}
       {...props}
     />
   );
+  // Existing consumers, including InputGroup and forwarded refs, keep a bare input.
+  if (!hasLeftIcon && !hasRightIcon) return input;
+  const small = size === "sm";
+  const iconClassName = cn(
+    "pointer-events-none absolute top-1/2 inline-flex -translate-y-1/2 items-center justify-center text-on-surface-variant *:size-full",
+    props.disabled && "text-on-surface/38",
+    small ? "size-5" : "size-6",
+  );
+  return (
+    <div data-slot="input-with-icons" className="relative w-full min-w-0">
+      {input}
+      {hasLeftIcon && (
+        <span
+          data-slot="input-left-icon"
+          aria-hidden="true"
+          className={cn(iconClassName, small ? "left-3" : "left-4")}
+        >
+          {leftIcon}
+        </span>
+      )}
+      {hasRightIcon && (
+        <span
+          data-slot="input-right-icon"
+          aria-hidden="true"
+          className={cn(iconClassName, small ? "right-3" : "right-4")}
+        >
+          {rightIcon}
+        </span>
+      )}
+    </div>
+  );
 }
 
-export { Input, inputVariants };
+export { Input, type InputProps, inputVariants };

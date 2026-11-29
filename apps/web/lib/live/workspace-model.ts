@@ -74,6 +74,7 @@ export const liveRestaurantRowSchema = z.object({
   contact_email: z.string().max(120).default(""),
   onboarding_step: z.enum(["restaurant", "menu", "tables", "review"]).default("restaurant"),
   setup_draft: z.record(z.string(), z.unknown()).default({}),
+  menu_category_order: z.array(boundedText(60)).default([]),
   version: z.number().int().nonnegative(),
   setup_completed_at: z.string().nullable(),
   ordering_enabled: z.literal(false),
@@ -124,6 +125,7 @@ export type LiveWorkspace = {
     email: string;
     onboardingStep: "restaurant" | "menu" | "tables" | "review";
     setupDraft: Record<string, unknown>;
+    menuCategoryOrder?: string[];
     version: number;
     setupCompletedAt: string | null;
     orderingEnabled: false;

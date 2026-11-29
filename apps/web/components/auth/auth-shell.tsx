@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Button } from "@workspace/ui/components/m3e/button";
 import { Icon } from "@workspace/ui/components/m3e/icon";
 
+import { PageContainer } from "@/components/layout/page-container";
 import { ProductBrand } from "@/components/public/product-brand";
 
 import { AuthInteractions, AuthPreferences } from "./auth-interactions";
@@ -17,26 +18,33 @@ export function AuthShell({ children }: { children: ReactNode }) {
       >
         Skip to form
       </a>
-      <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 p-5 sm:px-8">
+      <PageContainer as="header" className="flex flex-wrap items-center justify-between gap-3 py-5">
         <ProductBrand />
-      </header>
-      <main
+      </PageContainer>
+      <PageContainer
+        as="main"
         id="auth-content"
-        className="flex flex-1 items-center justify-center px-4 py-6 sm:px-6 sm:py-10"
+        className="flex flex-1 items-center justify-center py-6 sm:py-10"
       >
-        <section
+        <PageContainer
+          as="section"
+          size="sm"
           aria-label="Account access"
-          className="w-full max-w-lg min-w-0 rounded-3xl bg-surface-container-lowest px-5 py-8 sm:p-10"
+          className="rounded-3xl bg-surface-container-lowest py-8 sm:py-10"
         >
           <AuthInteractions>{children}</AuthInteractions>
-        </section>
-      </main>
-      <footer className="mx-auto flex w-full max-w-lg flex-wrap items-center justify-center gap-x-4 gap-y-2 px-4 pt-2 pb-6">
+        </PageContainer>
+      </PageContainer>
+      <PageContainer
+        as="footer"
+        size="sm"
+        className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 pt-2 pb-6"
+      >
         <Button variant="ghost" nativeButton={false} render={<Link href="/" />}>
           Home
         </Button>
         <AuthPreferences />
-      </footer>
+      </PageContainer>
     </div>
   );
 }

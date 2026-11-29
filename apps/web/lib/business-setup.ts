@@ -4,9 +4,15 @@ import { z } from "zod";
 import { businessTypes } from "../data/static/business-locales.ts";
 // @ts-expect-error Native Node tests load TypeScript source directly.
 import { emptyBusinessMenuDetails } from "../data/static/business-setup.ts";
+// @ts-expect-error Native Node tests load TypeScript source directly.
+import { menuCategoryGroups } from "../data/static/menu-categories.ts";
 
 // @ts-expect-error Native Node tests load TypeScript source directly.
-import { currencyDigits, parseBusinessPrice, validateBusinessLocale } from "./business-money.ts";
+import { businessOptionGroupsSchema } from "./business-menu-options.ts";
+// @ts-expect-error Native Node tests load TypeScript source directly.
+import { validateBusinessOptionGroups } from "./business-menu-options.ts";
+// @ts-expect-error Native Node tests load TypeScript source directly.
+import { parseBusinessPrice, validateBusinessLocale } from "./business-money.ts";
 
 export const businessProfileDraftSchema = z
   .object({
@@ -23,48 +29,70 @@ export const businessProfileDraftSchema = z
   .strict();
 export type BusinessProfile = z.infer<typeof businessProfileDraftSchema>;
 
-const choiceSchema = z
-  .object({ id: z.string().min(1).max(100), label: z.string().max(60), price: z.string().max(16) })
-  .strict();
+export const maxMenuExtraPhotos = 3;
+export const maxMenuPhotos = maxMenuExtraPhotos + 1;
+export const maxMenuPhotoCharacters = 720000;
+
+export function menuItemPhotos({
+  image,
+  galleryImages,
+}: Pick<SetupMenuDetails, "image" | "galleryImages">) {
+  return image ? [image, ...galleryImages] : galleryImages;
+}
+
+const menuPhotoSchema = z
+  .string()
+  .max(maxMenuPhotoCharacters)
+  .refine(
+    (value) =>
+      /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(value) ||
+      /^\/images\/[a-zA-Z0-9/_-]+\.(png|jpg|jpeg|webp)$/.test(value),
+    "Choose a PNG, JPEG or WebP image.",
+  );
+
 export const setupMenuDetailsSchema = z
   .object({
     shortDescription: z.string().max(90).default(""),
     fullDescription: z.string().max(240).default(""),
-    image: z
-      .string()
-      .max(720000)
-      .refine(
-        (value) =>
-          !value ||
-          /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(value) ||
-          /^\/images\/[a-zA-Z0-9/_-]+\.(png|jpg|jpeg|webp)$/.test(value),
-        "Choose a PNG, JPEG or WebP image.",
-      )
-      .default(""),
+    image: z.literal("").or(menuPhotoSchema).default(""),
+    galleryImages: z.array(menuPhotoSchema).max(maxMenuExtraPhotos).default([]),
     dietaryLabel: z
       .enum(["Vegetarian", "Vegan", "Non-vegetarian", "Not specified"])
-      .default("Vegetarian"),
-    spiceLabel: z.enum(["Mild", "Medium", "Hot", "Not specified"]).default("Mild"),
+      .default("Not specified"),
+    spiceLabel: z.enum(["Mild", "Medium", "Hot", "Not specified"]).default("Not specified"),
     customerLabel: z.string().max(30).default(""),
+    categories: z
+      .array(z.string().trim().min(1).max(60))
+      .max(5)
+      .refine(
+        (categories) =>
+          new Set(categories.map((category) => category.toLowerCase())).size === categories.length,
+        "Each category must be unique.",
+      )
+      .default([]),
+    tags: z
+      .array(z.string().trim().min(1).max(30))
+      .max(8)
+      .refine(
+        (tags) => new Set(tags.map((tag) => tag.toLowerCase())).size === tags.length,
+        "Each tag must be unique.",
+      )
+      .default([]),
     available: z.boolean().default(true),
     visible: z.boolean().default(true),
     allowInstructions: z.boolean().default(true),
-    optionGroups: z
-      .array(
-        z
-          .object({
-            id: z.string().min(1).max(100),
-            name: z.string().max(60),
-            required: z.boolean(),
-            multiple: z.boolean(),
-            choices: z.array(choiceSchema).max(12),
-          })
-          .strict(),
-      )
-      .max(8)
-      .default([]),
+    optionGroups: businessOptionGroupsSchema.default([]),
   })
-  .strict();
+  .strict()
+  .refine(
+    ({ image, galleryImages }) =>
+      image.length + galleryImages.reduce((size, photo) => size + photo.length, 0) <=
+      maxMenuPhotoCharacters,
+    {
+      path: ["galleryImages"],
+      message: "These photos are too large together. Try smaller images.",
+    },
+  );
 export type SetupMenuDetails = z.infer<typeof setupMenuDetailsSchema>;
 export const businessMenuDraftSchema = z
   .object({
@@ -88,6 +116,56 @@ export type BusinessMenuItem = z.infer<typeof businessMenuItemSchema>;
 export type BusinessTableDraft = { id: string; number: string; seats: string };
 export type BusinessTable = { id: string; number: number; seats: number };
 
+const presetMenuCategories = new Set<string>([
+  "Uncategorized",
+  "Other",
+  ...Object.values(menuCategoryGroups).flat(),
+]);
+
+export function isCustomMenuCategory(category: string) {
+  return !!category && !presetMenuCategories.has(category);
+}
+
+export const menuCategoryChangeSchema = z
+  .object({
+    order: z.array(z.string().trim().min(1).max(60)).max(1200),
+    from: z.string().min(1).max(60).optional(),
+    to: z.string().trim().min(1).max(60).nullable().optional(),
+  })
+  .strict()
+  .refine(
+    ({ order, from, to }) =>
+      new Set(order).size === order.length && (from === undefined) === (to === undefined),
+  );
+export type MenuCategoryChange = z.infer<typeof menuCategoryChangeSchema>;
+
+export function changeMenuCategory<T extends BusinessMenuDraft | BusinessMenuItem>(
+  item: T,
+  { from, to }: MenuCategoryChange,
+): T {
+  if (!from || (item.category !== from && !item.details.categories.includes(from))) return item;
+  const category = item.category === from ? (to ?? "Uncategorized") : item.category;
+  const categories = item.details.categories.flatMap((entry) =>
+    entry === from ? (to ? [to] : []) : [entry],
+  );
+  const seen = new Set<string>();
+  return {
+    ...item,
+    category,
+    details: {
+      ...item.details,
+      categories: [category, ...categories]
+        .filter((entry) => {
+          const key = entry.toLowerCase();
+          if (!key || seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        })
+        .slice(0, 5),
+    },
+  };
+}
+
 export type BusinessSetupDraft = {
   profile?: BusinessProfile;
   menuDraft?: BusinessMenuDraft;
@@ -99,6 +177,7 @@ export type BusinessSetupSnapshot = {
   version: number;
   profile: BusinessProfile;
   menu: BusinessMenuItem[];
+  menuCategoryOrder?: string[];
   tables: BusinessTable[];
   step: "restaurant" | "menu" | "tables" | "review";
   completed: boolean;
@@ -108,6 +187,7 @@ export type BusinessSetupCommand =
   | { type: "profile"; profile: BusinessProfile }
   | { type: "menuSave"; id: string; draft: BusinessMenuDraft }
   | { type: "menuRemove"; id: string }
+  | { type: "menuCategories"; change: MenuCategoryChange }
   | { type: "tables"; rows: BusinessTableDraft[] }
   | { type: "progress"; step: BusinessSetupSnapshot["step"]; draft: BusinessSetupDraft }
   | { type: "complete" };
@@ -129,6 +209,7 @@ export const businessSetupCommandSchema = z.discriminatedUnion("type", [
     .object({ type: z.literal("menuSave"), id: z.string().uuid(), draft: businessMenuDraftSchema })
     .strict(),
   z.object({ type: z.literal("menuRemove"), id: z.string().uuid() }).strict(),
+  z.object({ type: z.literal("menuCategories"), change: menuCategoryChangeSchema }).strict(),
   z.object({ type: z.literal("tables"), rows: z.array(setupTableDraftSchema).max(100) }).strict(),
   z
     .object({
@@ -176,33 +257,12 @@ export function validateBusinessMenu(draft: BusinessMenuDraft, currency: string)
   const details = setupMenuDetailsSchema.safeParse(draft.details);
   if (!details.success)
     for (const issue of details.error.issues)
-      errors[issue.path.join("-") || "details"] = issue.message;
-  const groupNames = new Set<string>();
-  const ids = new Set<string>();
-  for (const [index, group] of draft.details.optionGroups.entries()) {
-    const key = `group-${index}`;
-    if (!group.name.trim() || groupNames.has(group.name.trim().toLowerCase()))
-      errors[`${key}-name`] = "Use a unique name for this option group.";
-    groupNames.add(group.name.trim().toLowerCase());
-    if (ids.has(group.id))
-      errors[`${key}-name`] = "This group identity is repeated. Remove it and add it again.";
-    ids.add(group.id);
-    if (!group.choices.length)
-      errors[`${key}-name`] = "Add at least one choice or remove this group.";
-    const labels = new Set<string>();
-    for (const [choiceIndex, choice] of group.choices.entries()) {
-      const field = `${key}-choice-${choiceIndex}`;
-      if (!choice.label.trim() || labels.has(choice.label.trim().toLowerCase()))
-        errors[`${field}-label`] = "Give each choice a unique name.";
-      labels.add(choice.label.trim().toLowerCase());
-      if (ids.has(choice.id))
-        errors[`${field}-label`] = "This choice identity is repeated. Remove it and add it again.";
-      ids.add(choice.id);
-      if (parseBusinessPrice(choice.price, currency, true) === null)
-        errors[`${field}-price`] =
-          `Use zero or a positive ${currency} amount with up to ${currencyDigits(currency)} decimal places.`;
-    }
-  }
+      errors[
+        issue.path[0] === "tags" || issue.path[0] === "galleryImages"
+          ? issue.path[0]
+          : issue.path.join("-") || "details"
+      ] = issue.message;
+  else Object.assign(errors, validateBusinessOptionGroups(details.data.optionGroups, currency));
   return errors;
 }
 

@@ -2,20 +2,29 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
-import { FormValidationSummary } from "@workspace/ui/behavior/form-validation-summary";
+import { hapticFeedback } from "@workspace/ui/behavior/haptics";
 import { PasswordInput } from "@workspace/ui/behavior/password-input";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
 
 import { validateLiveCredentials } from "@/lib/auth/validation";
+import { previewMode } from "@/lib/deployment-mode";
+
+import { AuthValidationSummary as FormValidationSummary } from "@/components/auth/auth-snackbar";
+
+import { authDemoContact, authDemoDestination, authDemoPassword } from "@/data/static/auth";
 
 import { AuthActionError, AuthField, fieldDescription } from "./auth-field";
 import { AuthHeading } from "./auth-shell";
+import { AuthNotice } from "./auth-snackbar";
 import { GooglePreviewButton } from "./google-preview-button";
 
-/** UI-only entry: never reads saved accounts or establishes a session. */
+/** Demo entry selects an isolated preview actor; it never establishes a live session. */
 export function SignInForm() {
+  const router = useRouter();
   const [contact, setContact] = useState("");
   const [password, setPassword] = useState("");
   const [caps, setCaps] = useState(false);
@@ -26,25 +35,41 @@ export function SignInForm() {
     <>
       <AuthHeading title="Welcome back" />
       <GooglePreviewButton />
-      <AuthActionError message={error} />
+      <AuthActionError message={error} revision={submission} />
       <form
         noValidate
         className="grid gap-5"
         onSubmit={(event) => {
           event.preventDefault();
+          setSubmission((previous) => previous + 1);
           const next = validateLiveCredentials({ email: contact, password }, "sign-in");
           setErrors(next);
           setError("");
           if (Object.keys(next).length) {
-            setSubmission((previous) => previous + 1);
             return;
           }
-          setError("Sign-in is not connected yet. Please try again later.");
+          if (
+            previewMode &&
+            contact.trim().toLowerCase() === authDemoContact &&
+            password === authDemoPassword
+          ) {
+            hapticFeedback("tap");
+            setPassword("");
+            router.push(authDemoDestination);
+            return;
+          }
+          hapticFeedback("error");
+          setError(
+            previewMode
+              ? "Email or password is incorrect."
+              : "Sign-in unavailable. Try again later.",
+          );
         }}
       >
         <FormValidationSummary errors={errors} prefix="sign-in" submission={submission} />
         <AuthField id="sign-in-email" label="Email address" error={errors.email}>
           <Input
+            leftIcon={<Icon name="mail" />}
             id="sign-in-email"
             name="email"
             type="email"
@@ -66,8 +91,9 @@ export function SignInForm() {
         </AuthField>
         <AuthField id="sign-in-password" label="Password" error={errors.password}>
           <PasswordInput
+            leftIcon={<Icon name="lock" />}
             id="sign-in-password"
-            placeholder="e.g. RiverTable2026!"
+            placeholder="RiverTable2026!"
             name="password"
             autoComplete="current-password"
             required
@@ -84,11 +110,7 @@ export function SignInForm() {
             }}
           ></PasswordInput>
         </AuthField>
-        {caps && (
-          <p role="status" className="text-body-small text-on-tertiary-container">
-            Caps Lock is on.
-          </p>
-        )}
+        {caps && <AuthNotice type="warning" message="Caps Lock is on." />}
         <div className="-mt-2 flex justify-end">
           <Link
             href="/forgot-password"

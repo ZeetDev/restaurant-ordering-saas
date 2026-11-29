@@ -11,14 +11,14 @@ export function validateLiveCredentials(
 ) {
   const errors: Record<string, string> = {};
   if (kind === "sign-up" && (!input.name?.trim() || input.name.trim().length > 80))
-    errors.name = "Enter your name using 1–80 characters.";
+    errors.name = input.name?.trim() ? "Use 80 characters or fewer." : "Enter your name.";
   if (kind !== "password" && !z.string().email().max(120).safeParse(input.email.trim()).success)
     errors.email = "Enter a valid email address.";
   if (kind === "recovery") return errors;
   const password = input.password ?? "";
   if (kind === "sign-in") {
     if (!password || password.length > 128)
-      errors.password = "Enter your password using up to 128 characters.";
+      errors.password = password ? "Use 128 characters or fewer." : "Enter your password.";
   } else {
     if (
       password.length < 12 ||
@@ -26,9 +26,9 @@ export function validateLiveCredentials(
       !/[a-z]/i.test(password) ||
       !/\d/.test(password)
     )
-      errors.password = "Use 12–128 characters, including a letter and a number.";
+      errors.password = "Use 12–128 characters with a letter and number.";
     if (!input.confirmation || input.confirmation !== password)
-      errors.confirmation = "Enter the same password in both fields.";
+      errors.confirmation = "Passwords must match.";
   }
   return errors;
 }

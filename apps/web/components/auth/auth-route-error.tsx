@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+import { hapticFeedback } from "@workspace/ui/behavior/haptics";
 import { Button } from "@workspace/ui/components/m3e/button";
 import { Icon } from "@workspace/ui/components/m3e/icon";
 
@@ -17,7 +18,14 @@ export function AuthRouteError({ retry }: { retry?: () => void }) {
       </span>
       <AuthHeading title="We couldn’t load this screen" />
       <div className="grid gap-3">
-        <Button size="md" onClick={retry ?? (() => router.push("/sign-in"))}>
+        <Button
+          size="md"
+          onClick={() => {
+            hapticFeedback("tap");
+            if (retry) retry();
+            else router.push("/sign-in");
+          }}
+        >
           Try again
         </Button>
         <Button

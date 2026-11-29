@@ -63,9 +63,7 @@ export function parseAuthConfig(environment: AuthEnvironment): AuthConfig {
       appUrl: safeOrigin(environment.NEXT_PUBLIC_APP_URL, production),
     };
   } catch {
-    throw new Error(
-      "Account services are not configured yet. Please contact the platform administrator.",
-    );
+    throw new Error("Sign-in unavailable. Contact your administrator.");
   }
 }
 
@@ -86,8 +84,7 @@ export function authConfigurationStatus() {
   } catch {
     return {
       configured: false,
-      message:
-        "Account services are not configured yet. Please contact the platform administrator.",
+      message: "Sign-in unavailable. Contact your administrator.",
     };
   }
 }

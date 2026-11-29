@@ -3,8 +3,11 @@
 import { useId, useRef, useState } from "react";
 import Link from "next/link";
 
+import { hapticFeedback } from "@workspace/ui/behavior/haptics";
 import { Button } from "@workspace/ui/components/m3e/button";
 import { Input } from "@workspace/ui/components/m3e/input";
+
+import { authSnackbar } from "./auth-snackbar";
 
 export function AuthLinkTools({ path, label = "Setup link" }: { path: string; label?: string }) {
   const [copied, setCopied] = useState(false);
@@ -35,15 +38,21 @@ export function AuthLinkTools({ path, label = "Setup link" }: { path: string; la
           size="md"
           type="button"
           onClick={async () => {
+            if (busy) return;
+            hapticFeedback("tap");
             const url = new URL(path, window.location.origin).href;
             setBusy(true);
             try {
               await navigator.clipboard.writeText(url);
               setCopied(true);
+              hapticFeedback("success");
+              authSnackbar("Link copied.", "success");
               setFallback("");
             } catch {
               setFallback(url);
               setCopied(false);
+              hapticFeedback("error");
+              authSnackbar("Copy the selected link manually.", "warning");
               requestAnimationFrame(() => {
                 input.current?.focus();
                 input.current?.select();
@@ -62,13 +71,6 @@ export function AuthLinkTools({ path, label = "Setup link" }: { path: string; la
           Open link
         </Button>
       </div>
-      <p role="status" className="text-body-small text-muted-foreground">
-        {fallback
-          ? "Clipboard unavailable. The full link is selected above; copy it manually."
-          : copied
-            ? "Link copied to clipboard."
-            : ""}
-      </p>
     </div>
   );
 }

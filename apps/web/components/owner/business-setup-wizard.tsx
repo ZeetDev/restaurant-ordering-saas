@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 
 import { FormValidationSummary } from "@workspace/ui/behavior/form-validation-summary";
+import { useHaptics } from "@workspace/ui/behavior/haptics";
 import {
   Alert as NativeM3Alert,
   AlertDescription as NativeM3AlertDescription,
@@ -16,16 +17,19 @@ import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Item as NativeM3Item } from "@workspace/ui/components/m3e/item";
 
 import {
+  type BusinessMenuDraft,
   businessMenuDraftSchema,
   type BusinessMenuItem,
   type BusinessSetupCommand,
   type BusinessSetupSnapshot,
+  changeMenuCategory,
   validateBusinessMenu,
   validateBusinessProfile,
   validateBusinessTables,
 } from "@/lib/business-setup";
 
 import { AdminConfirm } from "@/components/admin/admin-confirm";
+import { PageContainer } from "@/components/layout/page-container";
 import { ProductBrand } from "@/components/public/product-brand";
 
 import { businessCountries, businessTypes } from "@/data/static/business-locales";
@@ -59,6 +63,8 @@ export function BusinessSetupWizard({
 }: Props) {
   const router = useRouter();
   const [saved, setSaved] = useState(initial);
+  const [profileStep, setProfileStep] = useState<"restaurant" | "contact">("restaurant");
+  const { feedback } = useHaptics();
   const [profile, setProfile] = useState(initial.draft.profile ?? initial.profile);
   const [menuDraft, setMenuDraft] = useState(initial.draft.menuDraft ?? emptyMenu());
   const [rows, setRows] = useState(
@@ -83,6 +89,7 @@ export function BusinessSetupWizard({
   const [busy, setBusy] = useState(false);
   const locked = useRef(false);
   const [imageBusy, setImageBusy] = useState(false);
+  const [editorOpen, setEditorOpen] = useState(false);
   const [editing, setEditing] = useState<string | null>(initial.draft.menuEditingId ?? null);
   const [remove, setRemove] = useState<BusinessMenuItem | null>(null);
   const [reloadOpen, setReloadOpen] = useState(false);
@@ -90,6 +97,12 @@ export function BusinessSetupWizard({
   const section = businessSetupSteps.find((entry) => entry.id === step)!;
   const index = businessSetupSteps.findIndex((entry) => entry.id === step);
   const disabled = busy || imageBusy;
+  const hasItemDraft = !!(
+    editing ||
+    menuDraft.name.trim() ||
+    menuDraft.price.trim() ||
+    JSON.stringify(menuDraft.details) !== JSON.stringify(emptyBusinessMenuDraft.details)
+  );
   const draft = () => ({ profile, menuDraft, menuEditingId: editing, tableRows: rows });
   function validate(next: Record<string, string>) {
     setErrors(next);
@@ -97,6 +110,7 @@ export function BusinessSetupWizard({
     return !Object.keys(next).length;
   }
   function showStep(next: BusinessSetupSnapshot["step"]) {
+    setEditorOpen(false);
     setStep(next);
     setErrors({});
     setError("");
@@ -133,9 +147,26 @@ export function BusinessSetupWizard({
   async function navigate(next: BusinessSetupSnapshot["step"]) {
     if (disabled) return;
     if (step === "restaurant" && next !== "restaurant") {
-      if (!validate(validateBusinessProfile(profile))) return;
+      const profileErrors = validateBusinessProfile(profile);
+      const restaurantErrors = Object.fromEntries(
+        Object.entries(profileErrors).filter(
+          ([key]) => !["phone", "email", "ownerName"].includes(key),
+        ),
+      );
+      if (profileStep === "restaurant") {
+        if (!validate(restaurantErrors)) return;
+        setProfileStep("contact");
+        feedback("selection");
+        requestAnimationFrame(() => heading.current?.focus());
+        return;
+      }
+      if (!validate(profileErrors)) {
+        if (Object.keys(restaurantErrors).length) setProfileStep("restaurant");
+        return;
+      }
       const result = await execute({ type: "profile", profile });
       if (!result) return;
+      feedback("success");
       setProfile(result.profile);
     } else if (step === "tables" && next === "review") {
       if (!validate(validateBusinessTables(rows))) return;
@@ -150,23 +181,39 @@ export function BusinessSetupWizard({
     if (await execute({ type: "progress", step, draft: draft() }))
       router.push("/workspace?setup=saved");
   }
-  async function saveItem() {
-    if (!validate(validateBusinessMenu(menuDraft, profile.currency))) return;
+  async function saveItem(itemDraft: BusinessMenuDraft) {
+    if (!validate(validateBusinessMenu(itemDraft, profile.currency))) return;
     const result = await execute({
       type: "menuSave",
       id: editing ?? crypto.randomUUID(),
-      draft: menuDraft,
+      draft: itemDraft,
     });
     if (result) {
+      setEditorOpen(false);
+      feedback("success");
       setEditing(null);
-      setMenuDraft({ ...emptyMenu(), category: menuDraft.category });
+      setMenuDraft({ ...emptyMenu(), category: itemDraft.category });
       setErrors({});
       setMessage(
         `Menu item saved. ${result.menu.length} ${result.menu.length === 1 ? "item" : "items"} in your menu.`,
       );
     }
   }
+  function openItemEditor() {
+    setErrors({});
+    setError("");
+    setEditorOpen(true);
+    feedback("tap");
+  }
   function editItem(item: BusinessMenuItem) {
+    if (editing === item.id) {
+      openItemEditor();
+      return;
+    }
+    if (hasItemDraft) {
+      setError("Save or discard your item draft before editing another item.");
+      return;
+    }
     setEditing(item.id);
     setMenuDraft({
       name: item.name,
@@ -174,16 +221,21 @@ export function BusinessSetupWizard({
       price: String(item.price),
       details: structuredClone(item.details),
     });
-    setErrors({});
-    setError("");
-    requestAnimationFrame(() => document.getElementById("setup-name")?.focus());
+    openItemEditor();
   }
   const footer = (
     <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6">
       <Button
         type="button"
         disabled={disabled}
-        onClick={() => void navigate(businessSetupSteps[Math.max(0, index - 1)]!.id)}
+        onClick={() => {
+          if (step === "restaurant" && profileStep === "contact") {
+            setProfileStep("restaurant");
+            setErrors({});
+            feedback("selection");
+            requestAnimationFrame(() => heading.current?.focus());
+          } else void navigate(businessSetupSteps[Math.max(0, index - 1)]!.id);
+        }}
         variant={"ghost"}
       >
         <Icon name="arrow_back" aria-hidden="true" />
@@ -204,7 +256,7 @@ export function BusinessSetupWizard({
               type="button"
               disabled={disabled}
               onClick={() => {
-                if (menuDraft.name.trim() || menuDraft.price.trim() || editing) {
+                if (hasItemDraft) {
                   setError(
                     "Save the item you’re editing before continuing, or choose Set up later to keep it as a draft.",
                   );
@@ -249,7 +301,9 @@ export function BusinessSetupWizard({
               "Saving details"
             ) : (
               <>
-                Save & build your menu
+                {profileStep === "restaurant"
+                  ? "Continue to contact info"
+                  : "Save & build your menu"}
                 <Icon name="arrow_forward" aria-hidden="true" />
               </>
             )}
@@ -277,6 +331,25 @@ export function BusinessSetupWizard({
       </div>
     </div>
   );
+  const actionError = error && (
+    <NativeM3Alert variant="destructive" role="alert">
+      <NativeM3AlertDescription>
+        {error}
+        <Button
+          type="button"
+          disabled={disabled}
+          onClick={() => setReloadOpen(true)}
+          variant="outline"
+        >
+          Review latest saved setup
+        </Button>
+      </NativeM3AlertDescription>
+    </NativeM3Alert>
+  );
+  const validation = (
+    <FormValidationSummary errors={errors} prefix="setup" submission={submission} />
+  );
+  const showingItemEditor = step === "menu" && editorOpen;
   return (
     <div className="min-h-dvh bg-background">
       <a
@@ -286,7 +359,7 @@ export function BusinessSetupWizard({
         Skip to setup
       </a>
       <header className="border-b border-border bg-card">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 p-5 sm:px-8">
+        <PageContainer className="flex flex-wrap items-center justify-between gap-3 py-5">
           <ProductBrand />
           <div className="flex items-center gap-3">
             {preview && <Badge variant={"outline"}>Design preview</Badge>}
@@ -300,9 +373,9 @@ export function BusinessSetupWizard({
               {busy ? "Saving" : <>Save & exit</>}
             </Button>
           </div>
-        </div>
+        </PageContainer>
       </header>
-      <div className="mx-auto grid max-w-7xl gap-8 px-5 py-6 sm:px-8 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-12 lg:py-10">
+      <PageContainer className="grid gap-8 py-6 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-12 lg:py-10">
         <aside className="min-w-0">
           <nav aria-label="Account and business setup">
             <ol className="flex gap-2 overflow-x-auto pb-3 lg:grid lg:gap-2">
@@ -368,22 +441,8 @@ export function BusinessSetupWizard({
               <NativeM3AlertDescription>{storageIssue}</NativeM3AlertDescription>
             </NativeM3Alert>
           )}
-          {error && (
-            <NativeM3Alert variant={"destructive"} role={"alert"}>
-              <NativeM3AlertDescription>
-                {error}
-                <Button
-                  type="button"
-                  disabled={disabled}
-                  onClick={() => setReloadOpen(true)}
-                  variant={"outline"}
-                >
-                  Review latest saved setup
-                </Button>
-              </NativeM3AlertDescription>
-            </NativeM3Alert>
-          )}
-          <FormValidationSummary errors={errors} prefix="setup" submission={submission} />
+          {!showingItemEditor && actionError}
+          {!showingItemEditor && validation}
           {message && (
             <p
               role="status"
@@ -399,11 +458,24 @@ export function BusinessSetupWizard({
               noValidate
               onSubmit={async (event) => {
                 event.preventDefault();
+                feedback("tap");
                 await navigate("menu");
               }}
             >
               <fieldset disabled={disabled} className="min-w-0">
+                <ol
+                  aria-label="Restaurant setup progress"
+                  className="mb-6 flex flex-wrap gap-x-6 gap-y-3 text-label-medium text-on-surface-variant"
+                >
+                  <li aria-current={profileStep === "restaurant" ? "step" : undefined}>
+                    1 · Restaurant info
+                  </li>
+                  <li aria-current={profileStep === "contact" ? "step" : undefined}>
+                    2 · Contact info
+                  </li>
+                </ol>
                 <BusinessProfileFields
+                  section={profileStep}
                   value={profile}
                   onChange={(next) => {
                     setProfile(next);
@@ -416,8 +488,14 @@ export function BusinessSetupWizard({
             </form>
           )}
           {step === "menu" && (
-            <div className="grid min-w-0 items-start gap-8 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+            <>
               <BusinessMenuEditor
+                open={editorOpen}
+                onClose={() => {
+                  setEditorOpen(false);
+                  setErrors({});
+                  setError("");
+                }}
                 draft={menuDraft}
                 onChange={(next) => {
                   setMenuDraft(next);
@@ -427,25 +505,59 @@ export function BusinessSetupWizard({
                 errors={errors}
                 disabled={disabled}
                 editing={!!editing}
-                onCancel={() => {
-                  setEditing(null);
-                  setMenuDraft(emptyMenu());
-                  setErrors({});
-                }}
-                onSave={() => void saveItem()}
+                saving={busy}
+                validation={
+                  <>
+                    {actionError}
+                    {validation}
+                  </>
+                }
+                onCancel={
+                  hasItemDraft
+                    ? () => {
+                        setEditing(null);
+                        setMenuDraft(emptyMenu());
+                        setErrors({});
+                        setError("");
+                        setEditorOpen(false);
+                        feedback("tap");
+                      }
+                    : undefined
+                }
+                onSave={(draft) => void saveItem(draft)}
                 onBusyChange={setImageBusy}
-                categories={[...new Set(saved.menu.map((item) => item.category))]}
+                categories={[
+                  ...new Set([
+                    ...(saved.menuCategoryOrder ?? []),
+                    ...saved.menu.flatMap((item) => [
+                      item.category,
+                      ...(item.details.categories ?? []),
+                    ]),
+                  ]),
+                ]}
+                onCategoryChange={async (change) => {
+                  const result = await execute({ type: "menuCategories", change });
+                  if (!result) return false;
+                  setMenuDraft((current) => changeMenuCategory(current, change));
+                  return true;
+                }}
               />
               <section
                 className="min-w-0 rounded-md border border-border bg-card p-5 sm:p-6"
                 aria-labelledby="saved-menu-title"
               >
-                <h2 id="saved-menu-title" className="text-title-large font-bold">
-                  Your menu{" "}
-                  <span className="ml-2 text-muted-foreground">
-                    <SetupValue value={saved.menu.length} />
-                  </span>
-                </h2>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h2 id="saved-menu-title" className="text-title-large font-bold">
+                    Your menu{" "}
+                    <span className="ml-2 text-muted-foreground">
+                      <SetupValue value={saved.menu.length} />
+                    </span>
+                  </h2>
+                  <Button aria-haspopup="dialog" disabled={disabled} onClick={openItemEditor}>
+                    <Icon name="add" aria-hidden="true" />
+                    {hasItemDraft ? "Resume item draft" : "Create item"}
+                  </Button>
+                </div>
                 {!saved.menu.length ? (
                   <p className="mt-4 text-body-medium text-muted-foreground">
                     Your first item will appear here. Start with a bestseller or an everyday
@@ -453,94 +565,98 @@ export function BusinessSetupWizard({
                   </p>
                 ) : (
                   <ul className="mt-4 divide-y divide-border">
-                    {saved.menu.map((item) => (
-                      <li key={item.id} className="min-w-0 py-5 first:pt-0">
-                        <div className="flex items-start gap-3">
-                          {item.details.image && (
-                            <Image
-                              src={item.details.image}
-                              alt={item.name}
-                              width={64}
-                              height={64}
-                              unoptimized={item.details.image.startsWith("data:")}
-                              className="size-16 rounded-md object-cover"
-                            />
-                          )}
-                          <div className="min-w-0 flex-1">
-                            <h3 className="text-label-large font-bold wrap-anywhere">
-                              {item.name}
-                            </h3>
-                            <p className="mt-1 text-body-small wrap-anywhere text-muted-foreground">
-                              {item.category}
-                            </p>
-                            <p className="mt-2 text-body-medium font-semibold">
-                              <BusinessMoneyValue
-                                amount={item.price}
-                                currency={saved.profile.currency}
+                    {saved.menu
+                      .slice()
+                      .reverse()
+                      .map((item) => (
+                        <li key={item.id} className="min-w-0 py-5 first:pt-0">
+                          <div className="flex items-start gap-3">
+                            {item.details.image && (
+                              <Image
+                                src={item.details.image}
+                                alt={item.name}
+                                width={64}
+                                height={64}
+                                unoptimized={item.details.image.startsWith("data:")}
+                                className="size-16 rounded-md object-cover"
                               />
-                            </p>
-                          </div>
-                        </div>
-                        {item.details.optionGroups.length > 0 && (
-                          <p className="mt-3 text-body-small text-muted-foreground">
-                            <SetupValue value={item.details.optionGroups.length} /> option groups
-                          </p>
-                        )}
-                        <div className="mt-3 flex flex-wrap items-center gap-2">
-                          <Badge
-                            variant={((value: string) =>
-                              value === "success" ||
-                              value === "info" ||
-                              value === "vegetarian" ||
-                              value === "mild"
-                                ? "secondary"
-                                : value === "warning" || value === "medium"
-                                  ? "tertiary"
-                                  : value === "hot" || value === "nonVegetarian"
-                                    ? "destructive"
-                                    : value === "neutral"
-                                      ? "outline"
-                                      : "default")(
-                              !item.details.visible
-                                ? "neutral"
-                                : item.details.available
-                                  ? "success"
-                                  : "warning",
                             )}
-                          >
-                            {!item.details.visible
-                              ? "Hidden"
-                              : item.details.available
-                                ? "Available"
-                                : "Sold out"}
-                          </Badge>
-                          <Button
-                            type="button"
-                            disabled={disabled}
-                            onClick={() => editItem(item)}
-                            aria-label={`Edit ${item.name}`}
-                            variant={"ghost"}
-                          >
-                            <Icon name="edit" aria-hidden="true" />
-                            Edit
-                          </Button>
-                          <Button
-                            type="button"
-                            disabled={disabled}
-                            onClick={() => setRemove(item)}
-                            aria-label={`Remove ${item.name}`}
-                            variant={"ghost"}
-                          >
-                            <Icon name="delete" aria-hidden="true" />
-                            Remove
-                          </Button>
-                        </div>
-                      </li>
-                    ))}
+                            <div className="min-w-0 flex-1">
+                              <h3 className="text-label-large font-bold wrap-anywhere">
+                                {item.name}
+                              </h3>
+                              <p className="mt-1 text-body-small wrap-anywhere text-muted-foreground">
+                                {item.category}
+                              </p>
+                              <p className="mt-2 text-body-medium font-semibold">
+                                <BusinessMoneyValue
+                                  amount={item.price}
+                                  currency={saved.profile.currency}
+                                />
+                              </p>
+                            </div>
+                          </div>
+                          {item.details.optionGroups.length > 0 && (
+                            <p className="mt-3 text-body-small text-muted-foreground">
+                              <SetupValue value={item.details.optionGroups.length} /> option groups
+                            </p>
+                          )}
+                          <div className="mt-3 flex flex-wrap items-center gap-2">
+                            <Badge
+                              variant={((value: string) =>
+                                value === "success" ||
+                                value === "info" ||
+                                value === "vegetarian" ||
+                                value === "mild"
+                                  ? "secondary"
+                                  : value === "warning" || value === "medium"
+                                    ? "tertiary"
+                                    : value === "hot" || value === "nonVegetarian"
+                                      ? "destructive"
+                                      : value === "neutral"
+                                        ? "outline"
+                                        : "default")(
+                                !item.details.visible
+                                  ? "neutral"
+                                  : item.details.available
+                                    ? "success"
+                                    : "warning",
+                              )}
+                            >
+                              {!item.details.visible
+                                ? "Hidden"
+                                : item.details.available
+                                  ? "Available"
+                                  : "Sold out"}
+                            </Badge>
+                            <Button
+                              type="button"
+                              disabled={disabled}
+                              onClick={() => editItem(item)}
+                              aria-haspopup="dialog"
+                              aria-label={`Edit ${item.name}`}
+                              variant={"ghost"}
+                            >
+                              <Icon name="edit" aria-hidden="true" />
+                              Edit
+                            </Button>
+                            <Button
+                              type="button"
+                              disabled={disabled}
+                              onClick={() => setRemove(item)}
+                              aria-label={`Remove ${item.name}`}
+                              variant={"ghost"}
+                            >
+                              <Icon name="delete" aria-hidden="true" />
+                              Remove
+                            </Button>
+                          </div>
+                        </li>
+                      ))}
                   </ul>
                 )}
               </section>
-            </div>
+            </>
           )}
           {step === "tables" && (
             <fieldset disabled={disabled} className="min-w-0">
@@ -686,7 +802,7 @@ export function BusinessSetupWizard({
               : "Your business setup is saved to your account. Completing setup does not activate ordering or payments."}
           </p>
         </main>
-      </div>
+      </PageContainer>
       <AdminConfirm
         open={!!remove}
         onOpenChange={(open) => {
@@ -733,6 +849,7 @@ export function BusinessSetupWizard({
                   })),
               );
               setEditing(next.draft.menuEditingId ?? null);
+              setEditorOpen(false);
               setErrors({});
               setError("");
               if (

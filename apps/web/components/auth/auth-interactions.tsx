@@ -11,13 +11,22 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@workspace/ui/components/m3e/dropdown-menu";
+import { toast } from "@workspace/ui/components/m3e/sonner";
 import { useTheme } from "next-themes";
 
-/** A submission acknowledges the tap, never the account outcome. */
+/** Auth navigation uses a soft tap; forms own validation and result feedback. */
 export function AuthInteractions({ children }: { children: ReactNode }) {
   const { feedback } = useHaptics();
+  useEffect(() => () => toast.dismiss(), []);
   return (
-    <div className="space-y-5" onSubmitCapture={() => feedback("tap")}>
+    <div
+      className="space-y-5"
+      onClick={(event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
+        if (link && !link.closest('[aria-disabled="true"], [data-disabled]')) feedback("tap");
+      }}
+    >
       {children}
     </div>
   );
@@ -31,14 +40,28 @@ export function AuthPreferences() {
       <Button
         variant="ghost"
         aria-pressed={haptics.enabled}
-        onClick={() => haptics.setEnabled(!haptics.enabled)}
+        onClick={() => {
+          haptics.setEnabled(!haptics.enabled);
+          if (!haptics.enabled) haptics.feedback("selection");
+        }}
       >
         Haptics {haptics.enabled ? "on" : "off"}
       </Button>
-      <DropdownMenu>
+      <DropdownMenu
+        onOpenChange={(_, details) => {
+          if (details.reason === "trigger-press") haptics.feedback("selection");
+        }}
+      >
         <DropdownMenuTrigger render={<Button variant="ghost" />}>Appearance</DropdownMenuTrigger>
         <DropdownMenuContent side="top" align="end">
-          <DropdownMenuRadioGroup value={theme ?? "system"} onValueChange={setTheme}>
+          <DropdownMenuRadioGroup
+            value={theme ?? "system"}
+            onValueChange={(value) => {
+              if (value === (theme ?? "system")) return;
+              haptics.feedback("selection");
+              setTheme(value);
+            }}
+          >
             <DropdownMenuRadioItem value="system">Use device setting</DropdownMenuRadioItem>
             <DropdownMenuRadioItem value="light">Light</DropdownMenuRadioItem>
             <DropdownMenuRadioItem value="dark">Dark</DropdownMenuRadioItem>

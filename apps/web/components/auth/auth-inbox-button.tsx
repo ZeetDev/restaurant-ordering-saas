@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 
+import { hapticFeedback } from "@workspace/ui/behavior/haptics";
 import { Button } from "@workspace/ui/components/m3e/button";
 import {
   DropdownMenu,
@@ -18,7 +19,11 @@ export function AuthInboxButton({ email }: { email: string }) {
   const inbox = emailInbox(email);
   if (!inbox) return null;
   return (
-    <DropdownMenu>
+    <DropdownMenu
+      onOpenChange={(_, details) => {
+        if (details.reason === "trigger-press") hapticFeedback("selection");
+      }}
+    >
       <DropdownMenuTrigger render={<Button type="button" size="md" />}>
         Open email
       </DropdownMenuTrigger>
@@ -26,6 +31,7 @@ export function AuthInboxButton({ email }: { email: string }) {
         {emailInboxes.map((provider) => (
           <DropdownMenuItem
             key={provider.name}
+            onClick={() => hapticFeedback("tap")}
             render={<a href={provider.href} target="_blank" rel="noopener noreferrer" />}
           >
             <Image

@@ -10,6 +10,7 @@ export function liveBusinessSnapshot(workspace: LiveWorkspace): BusinessSetupSna
   return {
     id: saved.id,
     version: saved.version,
+    menuCategoryOrder: saved.menuCategoryOrder,
     profile: {
       country: saved.country,
       currency: saved.currency,

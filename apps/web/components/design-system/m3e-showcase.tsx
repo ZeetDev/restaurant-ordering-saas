@@ -14,16 +14,106 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@workspace/ui/components/m3e/dialog";
+import { Icon } from "@workspace/ui/components/m3e/icon";
+import { Input } from "@workspace/ui/components/m3e/input";
+import { Label } from "@workspace/ui/components/m3e/label";
 import { LoadingIndicator } from "@workspace/ui/components/m3e/loading-indicator";
+import { MultiSelect } from "@workspace/ui/components/m3e/multi-select";
 import { Switch } from "@workspace/ui/components/m3e/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/m3e/tabs";
 import { TextField } from "@workspace/ui/components/m3e/text-field";
 
+import { multiSelectDemoOptions } from "@/data/static/multi-select";
+
 export function M3eShowcase() {
   const [notifications, setNotifications] = useState(true);
   const [checked, setChecked] = useState(false);
+  const [tags, setTags] = useState<string[]>(["Vegetarian", "Spicy"]);
+  const [tagOptions, setTagOptions] = useState(multiSelectDemoOptions);
+  const [requiredTags, setRequiredTags] = useState<string[]>([]);
   return (
     <div className="mt-10 grid gap-10 lg:grid-cols-2">
+      <section id="multi-select" className="lg:col-span-2" aria-labelledby="multi-select-title">
+        <h2 id="multi-select-title" className="text-headline-small">
+          Multi-select tags
+        </h2>
+        <p className="mt-3 text-body-large text-on-surface-variant">
+          Create and select tags. Drag the left handle to reorder, or open a tag’s menu to rename,
+          color or delete it.
+        </p>
+        <div className="mt-6 grid items-start gap-6 sm:grid-cols-2">
+          <MultiSelect
+            label="Tags"
+            options={tagOptions}
+            onOptionsChange={setTagOptions}
+            onCreateOption={(label) => setTagOptions((previous) => [...previous, label])}
+            value={tags}
+            onValueChange={setTags}
+            maxSelected={8}
+            description="Removing a chip detaches it. Delete tag removes it from this demo’s options. Clear search before reordering."
+          />
+          <MultiSelect
+            label="Disabled tags"
+            options={multiSelectDemoOptions}
+            value={["Vegetarian", "Spicy"]}
+            onValueChange={() => {}}
+            disabled
+          />
+          <MultiSelect
+            label="Read-only tags"
+            options={multiSelectDemoOptions}
+            value={["Seasonal"]}
+            onValueChange={() => {}}
+            readOnly
+          />
+          <MultiSelect
+            label="Tags with an error"
+            options={multiSelectDemoOptions}
+            value={requiredTags}
+            onValueChange={setRequiredTags}
+            error={requiredTags.length ? undefined : "Choose at least one tag."}
+            required
+            creatable={false}
+          />
+        </div>
+      </section>
+      <section className="lg:col-span-2" aria-labelledby="m3e-input-icons">
+        <h2 id="m3e-input-icons" className="text-headline-small">
+          Input icons
+        </h2>
+        <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {(["outlined", "filled"] as const).flatMap((variant) =>
+            (["default", "sm"] as const).flatMap((size) =>
+              (["none", "left", "right", "both"] as const).map((placement) => {
+                const id = `input-${variant}-${size}-${placement}`;
+                return (
+                  <div key={id} className="grid content-start gap-2">
+                    <Label htmlFor={id}>
+                      {variant} · {size} · {placement}
+                    </Label>
+                    <Input
+                      id={id}
+                      variant={variant}
+                      size={size}
+                      placeholder="alex@example.com"
+                      leftIcon={
+                        placement === "left" || placement === "both" ? (
+                          <Icon name="mail" />
+                        ) : undefined
+                      }
+                      rightIcon={
+                        placement === "right" || placement === "both" ? (
+                          <Icon name="check" />
+                        ) : undefined
+                      }
+                    />
+                  </div>
+                );
+              }),
+            ),
+          )}
+        </div>
+      </section>
       <section aria-labelledby="m3e-actions">
         <h2 id="m3e-actions" className="text-headline-small">
           Actions and feedback

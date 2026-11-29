@@ -20,8 +20,12 @@ function load({
   blocked = false,
   full = false,
   server = false,
+  ios = false,
+  active = false,
 } = {}) {
   const calls = [];
+  const presets = [];
+  const effects = [];
   const listeners = new Map();
   let now = 100;
   let subscription;
@@ -64,21 +68,43 @@ function load({
                   calls.push(pattern);
                 },
               }
-            : {},
+            : { userActivation: { isActive: active } },
         }),
     performance: { now: () => now },
-    require: () => ({
-      useSyncExternalStore(subscribe, snapshot, serverSnapshot) {
-        subscription = subscribe;
-        return server ? serverSnapshot() : snapshot();
-      },
-    }),
+    require: (name) =>
+      name === "@haptics/react"
+        ? {
+            useHaptics: () => ({
+              isSupported: supported,
+              isIOSSupported: ios,
+              trigger(preset) {
+                if (broken) throw new Error("device");
+                presets.push(preset);
+              },
+              cancel() {
+                calls.push(0);
+              },
+            }),
+          }
+        : {
+            useEffect: (effect) => effects.push(effect),
+            useSyncExternalStore(subscribe, snapshot, serverSnapshot) {
+              subscription = subscribe;
+              return server ? serverSnapshot() : snapshot();
+            },
+          },
   });
   return {
     ...exports,
     calls,
+    presets,
     window,
     values,
+    mountRuntime() {
+      exports.HapticsRuntime();
+      const cleanups = effects.splice(0).map((effect) => effect());
+      return () => cleanups.forEach((cleanup) => cleanup?.());
+    },
     tick: (ms = 100) => {
       now += ms;
     },
@@ -162,4 +188,53 @@ test("preference subscriptions react to same-tab and cross-tab changes and clean
   unsubscribe();
   adapter.window.dispatchEvent({ type: "storage", key: null });
   assert.equal(changes, 2);
+});
+
+test("the shared runtime routes semantic feedback through the package and cancels on cleanup", () => {
+  const adapter = load();
+  const unmount = adapter.mountRuntime();
+  for (const kind of ["selection", "tap", "success", "error"]) {
+    adapter.hapticFeedback(kind);
+    adapter.tick();
+  }
+  assert.deepEqual(adapter.presets, ["selection", "impact-light", "success", "error"]);
+  assert.deepEqual(adapter.calls, []);
+  adapter.useHaptics().setEnabled(false);
+  adapter.hapticFeedback("tap");
+  assert.equal(adapter.presets.length, 4);
+  assert.deepEqual(adapter.calls, [0]);
+  unmount();
+  assert.deepEqual(adapter.calls, [0, 0]);
+});
+
+test("runtime feedback stays quiet for hidden, reduced-motion, fine-pointer and disabled contexts", () => {
+  for (const options of [
+    { hidden: true },
+    { reduced: true },
+    { coarse: false },
+    { values: new Map([["restaurant-haptics-enabled", "false"]]) },
+  ]) {
+    const adapter = load(options);
+    adapter.mountRuntime();
+    adapter.hapticFeedback("tap");
+    assert.deepEqual(adapter.presets, []);
+  }
+  const broken = load({ broken: true });
+  broken.mountRuntime();
+  assert.doesNotThrow(() => broken.hapticFeedback("tap"));
+});
+
+test("Safari only attempts a single tick during direct activation, never async result patterns", () => {
+  const adapter = load({ supported: false, ios: true, active: true });
+  adapter.mountRuntime();
+  adapter.hapticFeedback("tap");
+  adapter.hapticFeedback("selection");
+  adapter.tick();
+  adapter.hapticFeedback("success");
+  adapter.hapticFeedback("error");
+  assert.deepEqual(adapter.presets, ["selection"]);
+  const inactive = load({ supported: false, ios: true });
+  inactive.mountRuntime();
+  inactive.hapticFeedback("tap");
+  assert.deepEqual(inactive.presets, []);
 });

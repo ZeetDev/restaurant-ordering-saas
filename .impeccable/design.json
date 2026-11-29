@@ -23,6 +23,11 @@
         "name": "Native components",
         "body": "Import common controls directly from @workspace/ui/components/m3e/*.",
         "section": "components"
+      },
+      {
+        "name": "Shared snackbars",
+        "body": "The user approved top-center placement for all app snackbars, with spacing from the top safe area. Reuse the single root SnackbarHost and the shared native M3E implementation. Keep an even control inset (8 px); align Dismiss at the top right for rendered text longer than two lines and vertically center it for one or two lines. Actions use a footer below 600 px and sit inline on wider screens unless explicitly placed on a new line. These approved shared defaults belong in the native component, not route-specific overrides. Preserve its queue, focus/hover pause, live feedback, inverse semantic colors, and reduced-motion behavior.",
+        "section": "components"
       }
     ],
     "dos": [

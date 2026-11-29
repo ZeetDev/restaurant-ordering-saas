@@ -2,11 +2,14 @@
 
 import { useState } from "react";
 
-import { FormValidationSummary } from "@workspace/ui/behavior/form-validation-summary";
+import { hapticFeedback } from "@workspace/ui/behavior/haptics";
 import { PasswordInput } from "@workspace/ui/behavior/password-input";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import { validateLiveCredentials } from "@/lib/auth/validation";
+
+import { AuthValidationSummary as FormValidationSummary } from "@/components/auth/auth-snackbar";
 
 import { AuthActionError, AuthField, fieldDescription } from "./auth-field";
 import { AuthBackLink, AuthHeading } from "./auth-shell";
@@ -22,20 +25,21 @@ export function PasswordSetup({ kind }: { kind: "reset" | "invite" }) {
     <>
       <AuthBackLink />
       <AuthHeading title={kind === "invite" ? "Create your password" : "Choose a new password"} />
-      <AuthActionError message={error} />
+      <AuthActionError message={error} revision={submission} />
       <form
         noValidate
         className="grid gap-5"
         onSubmit={(event) => {
           event.preventDefault();
+          setSubmission((previous) => previous + 1);
           const next = validateLiveCredentials({ email: "", password, confirmation }, "password");
           setErrors(next);
           setError("");
           if (Object.keys(next).length) {
-            setSubmission((previous) => previous + 1);
             return;
           }
-          setError("Password updates are not connected yet. Please try again later.");
+          hapticFeedback("error");
+          setError("Password updates unavailable. Try again later.");
         }}
       >
         <FormValidationSummary errors={errors} prefix="setup" submission={submission} />
@@ -43,11 +47,12 @@ export function PasswordSetup({ kind }: { kind: "reset" | "invite" }) {
           id="setup-password"
           label="New password"
           error={errors.password}
-          hint="At least 12 characters, including a letter and a number."
+          hint="12–128 characters with a letter and number."
         >
           <PasswordInput
+            leftIcon={<Icon name="lock" />}
             id="setup-password"
-            placeholder="e.g. RiverTable2026!"
+            placeholder="RiverTable2026!"
             name="new-password"
             visibilityLabel="new password"
             autoComplete="new-password"
@@ -65,8 +70,9 @@ export function PasswordSetup({ kind }: { kind: "reset" | "invite" }) {
         </AuthField>
         <AuthField id="setup-confirmation" label="Confirm new password" error={errors.confirmation}>
           <PasswordInput
+            leftIcon={<Icon name="lock" />}
             id="setup-confirmation"
-            placeholder="e.g. RiverTable2026!"
+            placeholder="RiverTable2026!"
             name="password-confirmation"
             visibilityLabel="password confirmation"
             autoComplete="new-password"

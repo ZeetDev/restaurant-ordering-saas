@@ -22,8 +22,8 @@ import { CloseIcon } from "./symbols";
  *   Tokens: Compose DialogTokens.
  *
  * Full-screen dialog (`variant="fullscreen"`): 0dp corners, the whole screen
- *   (the spec says to use it on compact windows only), a 56dp header with the close icon, the headline and a
- *   text button, an optional divider under it, and an optional 56dp action bar
+ *   (the spec says to use it on compact windows only), a 56dp header with the headline and a
+ *   trailing close icon, an optional divider under it, and an optional 56dp action bar
  *   (DialogFooter). 24dp side padding, 8dp between elements. The spec has no
  *   Compose tokens for it, the numbers come from the spec page.
  */
@@ -187,8 +187,8 @@ function DialogDivider({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 /**
- * The header of a full-screen dialog, 56dp: the close icon, the headline and a
- * text button. Put `DialogClose` around the icon button.
+ * The 56dp header of a full-screen dialog. Place `DialogClose` after the title
+ * and any header actions so the icon button sits at the trailing edge.
  */
 function DialogTopBar({
   className,
@@ -200,7 +200,7 @@ function DialogTopBar({
       data-slot="dialog-topbar"
       data-divider={divider ? "" : undefined}
       className={cn(
-        "flex h-14 shrink-0 items-center gap-2 border-b border-transparent px-6 data-divider:border-b-outline-variant",
+        "flex h-14 shrink-0 items-center gap-2 border-b border-transparent px-6 data-divider:border-b-outline-variant [&>[data-slot=dialog-close]]:ms-auto [&>[data-slot=dialog-close]]:shrink-0",
         className,
       )}
       {...props}

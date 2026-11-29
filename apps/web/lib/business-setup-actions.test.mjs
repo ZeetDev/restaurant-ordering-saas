@@ -112,6 +112,60 @@ function harness({
 }
 const request = (command, version = 3) => ({ version, command });
 
+test("custom category changes use the verified workspace and reject preset categories", async () => {
+  const app = harness();
+  const change = {
+    from: "House specials",
+    to: "Lunch specials",
+    order: ["Fresh eggs", "Lunch specials"],
+  };
+  const result = await app.actions.runBusinessSetupAction(
+    request({ type: "menuCategories", change }),
+  );
+  assert.equal(result.ok, true);
+  assert.deepEqual(app.calls, [
+    {
+      name: "save_business_menu_categories",
+      args: {
+        p_restaurant_id: app.workspace.restaurant.id,
+        p_expected_version: 3,
+        p_order: change.order,
+        p_from: change.from,
+        p_to: change.to,
+      },
+    },
+  ]);
+  const rejected = await app.actions.runBusinessSetupAction(
+    request({ type: "menuCategories", change: { from: "Pizza", to: null, order: [] } }),
+  );
+  assert.equal(rejected.ok, false);
+  assert.equal(app.calls.length, 1);
+});
+
+test("renaming and deleting a custom category update menu items without changing their identity", () => {
+  const item = {
+    ...menuDraft(),
+    category: "House specials",
+    details: { ...emptyBusinessMenuDetails, categories: ["House specials", "Breakfast"] },
+  };
+  const renamed = businessSetup.changeMenuCategory(item, {
+    order: ["Lunch specials"],
+    from: "House specials",
+    to: "Lunch specials",
+  });
+  assert.equal(renamed.category, "Lunch specials");
+  assert.deepEqual(renamed.details.categories, ["Lunch specials", "Breakfast"]);
+  const removed = businessSetup.changeMenuCategory(renamed, {
+    order: [],
+    from: "Lunch specials",
+    to: null,
+  });
+  assert.equal(removed.category, "Uncategorized");
+  assert.deepEqual(removed.details.categories, ["Uncategorized", "Breakfast"]);
+  assert.equal(removed.name, item.name);
+  assert.equal(removed.price, item.price);
+});
+
 test("business setup mutations derive tenant and revision from the verified owner, rejecting forged selectors", async () => {
   const app = harness();
   const command = { type: "menuSave", id: itemId, draft: menuDraft() };
@@ -172,6 +226,8 @@ test("saved currency controls menu and extra precision, including zero-decimal a
   assert.deepEqual(yen.calls, []);
   const kwd = harness({ workspace: fixture("KWD") });
   const draft = menuDraft("1.234");
+  draft.details.image = "/images/menu/cover.webp";
+  draft.details.galleryImages = ["/images/menu/side.webp"];
   draft.details.optionGroups = [
     {
       id: "extras",
@@ -186,6 +242,11 @@ test("saved currency controls menu and extra precision, including zero-decimal a
     true,
   );
   assert.equal(kwd.calls[0].args.p_price_minor, 1234);
+  assert.equal(kwd.calls[0].args.p_details.image, draft.details.image);
+  assert.deepEqual(
+    Array.from(kwd.calls[0].args.p_details.galleryImages),
+    draft.details.galleryImages,
+  );
   assert.equal(kwd.calls[0].args.p_details.optionGroups[0].choices[0].price, "0.125");
   const dollar = harness();
   const badExtra = menuDraft();

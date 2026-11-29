@@ -37,7 +37,13 @@ export function OwnerField({
   return (
     <AuthField id={id} label={label} error={error} hint={hint}>
       {multiline ? (
-        <Textarea {...common} rows={3} onChange={props.onChange}></Textarea>
+        <Textarea
+          {...common}
+          rows={3}
+          placeholder={props.placeholder}
+          leftIcon={props.leftIcon}
+          onChange={props.onChange}
+        ></Textarea>
       ) : (
         <Input {...props} {...common}></Input>
       )}

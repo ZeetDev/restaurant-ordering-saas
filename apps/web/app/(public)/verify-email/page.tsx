@@ -20,9 +20,7 @@ export default async function VerifyEmailPage({
         <LiveVerifyEmailForm
           configured={authConfigurationStatus().configured}
           message={
-            query.error === "link-unavailable"
-              ? "This link is no longer available. Request a new verification link."
-              : undefined
+            query.error === "link-unavailable" ? "Link unavailable. Request a new one." : undefined
           }
         />
       </AuthShell>

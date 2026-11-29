@@ -42,9 +42,12 @@ export const emptyBusinessMenuDetails = {
   shortDescription: "",
   fullDescription: "",
   image: "",
-  dietaryLabel: "Vegetarian" as const,
-  spiceLabel: "Mild" as const,
+  galleryImages: [] as string[],
+  dietaryLabel: "Not specified" as const,
+  spiceLabel: "Not specified" as const,
   customerLabel: "",
+  categories: [] as string[],
+  tags: [] as string[],
   available: true,
   visible: true,
   allowInstructions: true,
@@ -52,7 +55,17 @@ export const emptyBusinessMenuDetails = {
 };
 export const emptyBusinessMenuDraft = {
   name: "",
-  category: "",
+  category: "Uncategorized",
   price: "",
   details: emptyBusinessMenuDetails,
 };
+
+export const businessMenuLabelOptions = [
+  "Bestseller",
+  "Hot",
+  "Vegetarian",
+  "Vegan",
+  "Spicy",
+  "Chef’s special",
+  "Seasonal",
+] as const;

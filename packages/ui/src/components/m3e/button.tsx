@@ -18,7 +18,7 @@ import { Ripple } from "./ripple";
  *   --btn-r-selected corner of a selected toggle (round ↔ square swap)
  */
 const buttonVariants = cva(
-  "group/button state-layer relative inline-flex shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-(--btn-r) border border-transparent whitespace-nowrap focus-ring transition-shape outline-none select-none disabled:pointer-events-none disabled:cursor-default disabled:border-transparent! disabled:bg-on-surface/10! disabled:text-on-surface/38! disabled:shadow-none! aria-invalid:border-error data-press:rounded-(--btn-r-pressed) [&_svg]:pointer-events-none [&_svg]:shrink-0 [&>*:not([data-slot=ripple])]:relative [&>*:not([data-slot=ripple])]:z-1",
+  "group/button state-layer relative inline-flex shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-(--btn-r) border border-transparent whitespace-nowrap focus-ring transition-shape outline-none select-none button-disabled:pointer-events-none button-disabled:cursor-default button-disabled:border-transparent! button-disabled:bg-on-surface/10! button-disabled:text-on-surface/38! button-disabled:shadow-none! aria-invalid:border-error data-press:rounded-(--btn-r-pressed) [&_svg]:pointer-events-none [&_svg]:shrink-0 [&>*:not([data-slot=ripple])]:relative [&>*:not([data-slot=ripple])]:z-1",
   {
     variants: {
       variant: {
@@ -29,8 +29,8 @@ const buttonVariants = cva(
         elevated:
           "bg-surface-container-low text-primary shadow-elevation-1 hover:shadow-elevation-2 data-press:shadow-elevation-1",
         outlined:
-          "border-outline-variant bg-transparent text-on-surface-variant disabled:border-on-surface/12!",
-        text: "bg-transparent text-primary disabled:bg-transparent!",
+          "border-outline-variant bg-transparent text-on-surface-variant button-disabled:border-on-surface/12!",
+        text: "bg-transparent text-primary button-disabled:bg-transparent!",
         /* shadcn names */
         default: "bg-primary text-on-primary hover:shadow-elevation-1 data-press:shadow-none",
         secondary:
@@ -38,11 +38,11 @@ const buttonVariants = cva(
         tertiary:
           "bg-tertiary-container text-on-tertiary-container hover:shadow-elevation-1 data-press:shadow-none",
         outline:
-          "border-outline-variant bg-transparent text-on-surface-variant disabled:border-on-surface/12! aria-expanded:bg-on-surface-variant/8",
+          "border-outline-variant bg-transparent text-on-surface-variant button-disabled:border-on-surface/12! aria-expanded:bg-on-surface-variant/8",
         ghost:
-          "bg-transparent text-on-surface-variant disabled:bg-transparent! aria-expanded:bg-on-surface-variant/8",
+          "bg-transparent text-on-surface-variant button-disabled:bg-transparent! aria-expanded:bg-on-surface-variant/8",
         destructive: "bg-error text-on-error hover:shadow-elevation-1 data-press:shadow-none",
-        link: "bg-transparent text-primary underline-offset-4 before:hidden hover:underline disabled:bg-transparent!",
+        link: "bg-transparent text-primary underline-offset-4 before:hidden hover:underline button-disabled:bg-transparent!",
       },
       size: {
         xs: "h-8 gap-2 px-4 text-label-large [--btn-h2:16px] [--btn-r-pressed:var(--radius-sm)] [--btn-r-square:var(--radius-md)] [--btn-r:16px] has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3 [&_svg:not([class*='size-'])]:size-5",

@@ -721,8 +721,7 @@ function TableVisit({ table }: { table: FloorTable }) {
                   ></Textarea>
                   <div className={styles.noteFooter}>
                     <p id="table-note-help" className="text-xs/5 text-muted-foreground">
-                      For the floor team · <FloorCount value={note.length} />
-                      /500 characters
+                      For the floor team
                     </p>
                     <Button
                       disabled={!online || note.trim() === table.note}

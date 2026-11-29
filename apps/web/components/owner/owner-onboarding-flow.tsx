@@ -14,6 +14,8 @@ import { ownerDestination } from "@/lib/owner-onboarding";
 import { ownerSetup } from "@/lib/owner-setup-store";
 import { useOwnerSetup } from "@/lib/use-owner-setup";
 
+import { PageContainer } from "@/components/layout/page-container";
+
 import { BusinessSetupWizard } from "./business-setup-wizard";
 import { OwnerSetupFrame } from "./owner-setup-frame";
 
@@ -21,14 +23,15 @@ export function OwnerOnboardingFlow({ requestedStep }: { requestedStep: string }
   const { state, ready, storageIssue } = useOwnerSetup();
   if (!ready)
     return (
-      <main
-        className="mx-auto grid max-w-5xl gap-6 p-5"
+      <PageContainer
+        as="main"
+        className="grid gap-6 py-5"
         role="status"
         aria-label="Loading business setup"
       >
         <Skeleton></Skeleton>
         <Skeleton></Skeleton>
-      </main>
+      </PageContainer>
     );
   if (!state || state.previewActorId !== state.id || state.emailStep !== "preview-confirmed")
     return (

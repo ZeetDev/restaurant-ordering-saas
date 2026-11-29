@@ -1,441 +1,564 @@
 "use client";
 
-import { useState } from "react";
-import Image from "next/image";
+import { type ReactNode, useRef, useState } from "react";
 
-import { Badge } from "@workspace/ui/components/m3e/badge";
+import { useHaptics } from "@workspace/ui/behavior/haptics";
 import { Button } from "@workspace/ui/components/m3e/button";
-import { Checkbox as NativeM3Checkbox } from "@workspace/ui/components/m3e/checkbox";
+import {
+  Dialog,
+  DialogBody,
+  DialogClose,
+  DialogContent,
+  DialogTitle,
+  DialogTopBar,
+} from "@workspace/ui/components/m3e/dialog";
 import { Icon } from "@workspace/ui/components/m3e/icon";
-import { Input } from "@workspace/ui/components/m3e/input";
-import { NativeSelectOption as NativeM3SelectOption } from "@workspace/ui/components/m3e/native-select";
+import { Label } from "@workspace/ui/components/m3e/label";
+import { MultiSelect } from "@workspace/ui/components/m3e/multi-select";
+import { toast } from "@workspace/ui/components/m3e/sonner";
+import { Switch } from "@workspace/ui/components/m3e/switch";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/m3e/tabs";
 
 import { readPreviewImage } from "@/lib/admin-image";
-import { currencyDigits, parseBusinessPrice } from "@/lib/business-money";
-import { type BusinessMenuDraft, type SetupMenuDetails } from "@/lib/business-setup";
+import { businessStartingPrice } from "@/lib/business-menu-options";
+import { currencyDigits } from "@/lib/business-money";
+import {
+  type BusinessMenuDraft,
+  isCustomMenuCategory,
+  maxMenuPhotoCharacters,
+  maxMenuPhotos,
+  type MenuCategoryChange,
+  menuItemPhotos,
+  type SetupMenuDetails,
+  validateBusinessMenu,
+} from "@/lib/business-setup";
 
-import { AdminRule, AdminSelect } from "@/components/admin/admin-ui";
+import { AuthField } from "@/components/auth/auth-field";
+import { AuthValidationSummary } from "@/components/auth/auth-snackbar";
 
+import { businessMenuLabelOptions } from "@/data/static/business-setup";
+import { menuCategoryGroups } from "@/data/static/menu-categories";
+
+import { BusinessMenuCardPreview } from "./business-menu-card-preview";
+import { BusinessMenuCategoryField } from "./business-menu-category-field";
+import { BusinessMenuChoices } from "./business-menu-choices";
+import { BusinessMenuPhotos } from "./business-menu-photos";
 import { BusinessMoneyValue } from "./business-money-value";
-import { OwnerField, SetupValue } from "./owner-setup-fields";
+import { OwnerField } from "./owner-setup-fields";
+
+const formId = "setup-menu-item-form";
+const defaultCategory = "Uncategorized";
+
+const availabilitySettings = [
+  {
+    key: "visible",
+    label: "Show on menu",
+    enabled: "This item will appear on the menu after you save.",
+    disabled: "This item will be hidden from guests after you save.",
+  },
+  {
+    key: "available",
+    label: "Available to order",
+    enabled: "This item is marked available to order.",
+    disabled: "This item is marked sold out.",
+  },
+  {
+    key: "allowInstructions",
+    label: "Allow preparation notes",
+    enabled: "Preparation notes are enabled for this item.",
+    disabled: "Preparation notes are disabled for this item.",
+  },
+] as const;
 
 export function BusinessMenuEditor({
+  open,
+  onClose,
   draft,
   onChange,
   currency,
-  errors,
+  errors: saveErrors,
   disabled,
   editing,
   onCancel,
   onSave,
   onBusyChange,
   categories,
+  onCategoryChange,
+  validation,
+  saving,
 }: {
+  open: boolean;
+  onClose: () => void;
   draft: BusinessMenuDraft;
   onChange: (draft: BusinessMenuDraft) => void;
   currency: string;
   errors: Record<string, string>;
   disabled: boolean;
   editing: boolean;
-  onCancel: () => void;
-  onSave: () => void;
+  onCancel?: () => void;
+  onSave: (draft: BusinessMenuDraft) => void;
   onBusyChange: (busy: boolean) => void;
   categories: string[];
+  onCategoryChange: (change: MenuCategoryChange) => boolean | Promise<boolean>;
+  validation?: ReactNode;
+  saving?: boolean;
 }) {
-  const [imageBusy, setImageBusy] = useState(false);
-  const [imageError, setImageError] = useState("");
+  const [tab, setTab] = useState<"base" | "advanced">("base");
+  const [tabAttempt, setTabAttempt] = useState(0);
+  const [preparingPhotos, setPreparingPhotos] = useState(false);
+  const [photoError, setPhotoError] = useState<string>();
+  const [createdCategories, setCreatedCategories] = useState<string[]>([]);
+  const photoUpload = useRef(false);
+  const { feedback } = useHaptics();
   const details = draft.details;
+  const selectedCategory = draft.category || details.categories[0] || defaultCategory;
+  const hasVariantPrice = details.optionGroups.some((group) => group.priceMode === "replace");
+  const startingPrice = businessStartingPrice(details.optionGroups, currency);
+  const blocked = disabled || preparingPhotos;
+  const photos = menuItemPhotos(details);
+  const tabErrors = tabAttempt ? validateTab() : {};
+  const firstTabError = Object.entries(tabErrors)[0];
+  const errors = { ...saveErrors, ...tabErrors };
+  const savedCategories = [
+    ...new Set([...categories, ...createdCategories, ...details.categories, selectedCategory]),
+  ].filter(isCustomMenuCategory);
+  const categoryGroups: { label: string; items: readonly string[]; custom?: boolean }[] = [
+    { label: "General", items: [defaultCategory, "Other"] },
+    { label: "Custom categories", items: savedCategories, custom: true },
+    ...Object.entries(menuCategoryGroups).map(([label, items]) => ({ label, items })),
+  ];
+
   function detail<K extends keyof SetupMenuDetails>(key: K, value: SetupMenuDetails[K]) {
     onChange({ ...draft, details: { ...details, [key]: value } });
   }
-  function groupChange(index: number, patch: Partial<SetupMenuDetails["optionGroups"][number]>) {
-    detail(
-      "optionGroups",
-      details.optionGroups.map((group, i) => (i === index ? { ...group, ...patch } : group)),
+
+  function updatePhotos([image = "", ...galleryImages]: string[]) {
+    setPhotoError(undefined);
+    onChange({ ...draft, details: { ...details, image, galleryImages } });
+  }
+
+  async function choosePhotos(files: File[]) {
+    if (!open || blocked || photoUpload.current || !files.length) return;
+    if (files.length + photos.length > maxMenuPhotos) {
+      setPhotoError(`Add up to ${maxMenuPhotos} photos.`);
+      feedback("error");
+      return;
+    }
+    photoUpload.current = true;
+    setPreparingPhotos(true);
+    onBusyChange(true);
+    setPhotoError(undefined);
+    try {
+      const nextPhotos = [...photos];
+      for (const file of files) {
+        nextPhotos.push(await readPreviewImage(file));
+      }
+      if (nextPhotos.reduce((length, photo) => length + photo.length, 0) > maxMenuPhotoCharacters) {
+        throw new Error("These photos are too large together. Try smaller images.");
+      }
+      updatePhotos(nextPhotos);
+      feedback("success");
+    } catch (cause) {
+      setPhotoError(cause instanceof Error ? cause.message : "Choose another image.");
+      feedback("error");
+    } finally {
+      photoUpload.current = false;
+      setPreparingPhotos(false);
+      onBusyChange(false);
+    }
+  }
+
+  function itemToSave(): BusinessMenuDraft {
+    const [image = "", ...galleryImages] = photos;
+    return {
+      ...draft,
+      category: selectedCategory,
+      price: startingPrice ?? draft.price,
+      details: {
+        ...details,
+        image,
+        galleryImages,
+        categories: draft.category ? details.categories : [selectedCategory],
+      },
+    };
+  }
+
+  function validateTab() {
+    const issues = validateBusinessMenu(itemToSave(), currency);
+    return Object.fromEntries(
+      Object.entries(issues).filter(([field]) => {
+        if (field === "price" && hasVariantPrice) return false;
+        const isChoiceField = /^(group-|optionGroups)/.test(field);
+        return tab === "advanced" ? isChoiceField : !isChoiceField;
+      }),
     );
   }
-  const priceMinor = parseBusinessPrice(draft.price, currency);
+
+  function save() {
+    if (!open || blocked || photoUpload.current) return;
+    feedback("tap");
+    setTabAttempt(0);
+    const item = itemToSave();
+    const firstError = Object.keys(validateBusinessMenu(item, currency))[0];
+    if (firstError) {
+      setTab(/^(group-|optionGroups)/.test(firstError) ? "advanced" : "base");
+    }
+    onSave(item);
+  }
+
+  function jumpTo(id: string) {
+    const heading = document.getElementById(id);
+    heading?.focus({ preventScroll: true });
+    heading?.scrollIntoView({ block: "start" });
+  }
+
   return (
-    <form
-      noValidate
-      className="grid min-w-0 gap-6"
-      onSubmit={(event) => {
-        event.preventDefault();
-        if (!disabled && !imageBusy) onSave();
+    <Dialog
+      open={open}
+      onOpenChangeComplete={(next) => {
+        if (!next) {
+          setTab("base");
+          setTabAttempt(0);
+          setPhotoError(undefined);
+          setCreatedCategories([]);
+        }
+      }}
+      onOpenChange={(next, event) => {
+        if (next) return;
+        if (blocked || photoUpload.current) {
+          event.cancel();
+          return;
+        }
+        feedback("tap");
+        onClose();
       }}
     >
-      <fieldset disabled={disabled || imageBusy} className="grid min-w-0 gap-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-title-large font-bold">
-            {editing ? "Edit menu item" : "Add a menu item"}
-          </h2>
-          <Badge variant={"outline"}>{editing ? "Editing saved item" : "New item"}</Badge>
-        </div>
-        <OwnerField
-          id="setup-name"
-          label="Item name"
-          value={draft.name}
-          maxLength={80}
-          required
-          error={errors.name}
-          onChange={(event) => onChange({ ...draft, name: event.target.value })}
-          placeholder="For example, Flat white or Falafel wrap"
-        />
-        <div className="grid min-w-0 gap-5 sm:grid-cols-2">
-          <OwnerField
-            id="setup-category"
-            label="Category"
-            value={draft.category}
-            maxLength={60}
-            list="setup-menu-categories"
-            required
-            error={errors.category}
-            hint="Choose an existing category or type a new one."
-            onChange={(event) => onChange({ ...draft, category: event.target.value })}
-          />
-          <datalist id="setup-menu-categories">
-            {categories.map((category) => (
-              <NativeM3SelectOption key={category} value={category} />
-            ))}
-          </datalist>
-          <OwnerField
-            id="setup-price"
-            label={`Base price (${currency})`}
-            inputMode="decimal"
-            value={draft.price}
-            maxLength={16}
-            required
-            error={errors.price}
-            hint={
-              currencyDigits(currency) === 0
-                ? "This currency uses whole amounts."
-                : `Up to ${currencyDigits(currency)} decimal places.`
+      <DialogContent
+        variant="fullscreen"
+        className="overflow-hidden pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
+        initialFocus={(type) =>
+          type === "touch" ? true : document.getElementById("setup-menu-details")
+        }
+        aria-busy={blocked || undefined}
+      >
+        <DialogTopBar divider className="h-auto min-h-14 py-2">
+          <DialogTitle className="min-w-0 wrap-anywhere">
+            {editing ? "Edit menu item" : "Create menu item"}
+          </DialogTitle>
+          <Button type="submit" form={formId} disabled={blocked} className="shrink-0">
+            <Icon name="check" aria-hidden="true" className="hidden sm:block" />
+            {saving ? "Saving item…" : editing ? "Save changes" : "Add to menu"}
+          </Button>
+          <DialogClose
+            render={
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                aria-label="Close menu item editor"
+                disabled={blocked}
+              />
             }
-            onChange={(event) => onChange({ ...draft, price: event.target.value })}
-          />
-        </div>
-        <OwnerField
-          id="setup-shortDescription"
-          label="Short description"
-          multiline
-          value={details.shortDescription}
-          maxLength={90}
-          error={errors.shortDescription}
-          hint="A short description helps guests decide."
-          onChange={(event) => detail("shortDescription", event.target.value)}
-        />
-        <details
-          className="rounded-md border border-border p-5"
-          open={!!details.image || !!errors.image || !!errors.fullDescription || undefined}
-        >
-          <summary className="min-h-11 cursor-pointer content-center rounded-full text-label-large font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            Photo & item details
-          </summary>
-          <div className="mt-5 grid gap-5">
-            <p className="text-body-medium text-muted-foreground">
-              Optional, just like in your menu manager. Add a photo, dietary information and a
-              little more detail.
-            </p>
-            {details.image && (
-              <div className="flex flex-wrap items-center gap-4">
-                <Image
-                  src={details.image}
-                  alt={draft.name || "Menu item photo"}
-                  width={160}
-                  height={120}
-                  unoptimized={details.image.startsWith("data:")}
-                  className="h-30 w-40 rounded-md bg-muted object-cover"
-                />
-                <Button type="button" onClick={() => detail("image", "")} variant={"ghost"}>
-                  Remove photo
-                </Button>
-              </div>
-            )}
-            <label className="grid gap-2 text-label-large font-semibold">
-              <span className="flex items-center gap-2">
-                <Icon name="image" aria-hidden="true" className="size-5" />
-                {details.image ? "Change photo" : "Upload item photo"}
-              </span>
-              <Input
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-                disabled={imageBusy || disabled}
-                onChange={async (event) => {
-                  const file = event.target.files?.[0];
-                  event.target.value = "";
-                  if (!file) return;
-                  setImageBusy(true);
-                  onBusyChange(true);
-                  setImageError("");
-                  try {
-                    detail("image", await readPreviewImage(file));
-                  } catch (cause) {
-                    setImageError(cause instanceof Error ? cause.message : "Choose another image.");
-                  } finally {
-                    setImageBusy(false);
-                    onBusyChange(false);
-                  }
+          >
+            <Icon name="close" aria-hidden="true" />
+          </DialogClose>
+        </DialogTopBar>
+        <DialogBody className="overscroll-contain">
+          <div className="mx-auto grid w-full max-w-3xl grid-cols-1 items-start gap-6 lg:max-w-280 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-8">
+            <div className="min-w-0">
+              <form
+                id={formId}
+                noValidate
+                className="mx-auto grid w-full max-w-3xl grid-cols-1 gap-6 py-4"
+                onClick={(event) => {
+                  const button =
+                    event.target instanceof Element ? event.target.closest("button") : null;
+                  if (
+                    button &&
+                    !button.disabled &&
+                    button.type !== "submit" &&
+                    button.getAttribute("role") !== "tab"
+                  )
+                    feedback("tap");
                 }}
-              ></Input>
-            </label>
-            <p className="text-body-small text-muted-foreground">
-              PNG, JPEG or WebP, up to 5 MB. Leave this empty for a text-only menu item.
-            </p>
-            {(imageBusy || imageError || errors.image) && (
-              <p
-                role={imageError ? "alert" : "status"}
-                className="text-body-medium text-on-error-container"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  save();
+                }}
               >
-                {imageBusy ? "Preparing your image…" : imageError || errors.image}
-              </p>
-            )}
-            <div className="grid gap-5 sm:grid-cols-2">
-              <AdminSelect
-                label="Food type"
-                value={details.dietaryLabel}
-                options={["Vegetarian", "Vegan", "Non-vegetarian", "Not specified"].map(
-                  (value) => ({ value, label: value }),
-                )}
-                onChange={(value) =>
-                  detail("dietaryLabel", value as SetupMenuDetails["dietaryLabel"])
-                }
-              />
-              <AdminSelect
-                label="Spice level"
-                value={details.spiceLabel}
-                options={["Mild", "Medium", "Hot", "Not specified"].map((value) => ({
-                  value,
-                  label: value,
-                }))}
-                onChange={(value) => detail("spiceLabel", value as SetupMenuDetails["spiceLabel"])}
-              />
-            </div>
-            <OwnerField
-              id="setup-customerLabel"
-              label="Menu label"
-              value={details.customerLabel}
-              maxLength={30}
-              placeholder="For example, Bestseller"
-              onChange={(event) => detail("customerLabel", event.target.value)}
-            />
-            <OwnerField
-              id="setup-fullDescription"
-              label="Full description"
-              multiline
-              value={details.fullDescription}
-              maxLength={240}
-              onChange={(event) => detail("fullDescription", event.target.value)}
-              hint="Ingredients, preparation or other details your guests should know."
-            />
-          </div>
-        </details>
-        <details
-          className="rounded-md border border-border p-5"
-          open={details.optionGroups.length > 0 || undefined}
-        >
-          <summary className="min-h-11 cursor-pointer content-center rounded-full text-label-large font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            Options & add-ons{" "}
-            {details.optionGroups.length > 0 && (
-              <span className="ml-2 text-muted-foreground">
-                (<SetupValue value={details.optionGroups.length} />)
-              </span>
-            )}
-          </summary>
-          <div className="mt-5 grid gap-5">
-            <p className="text-body-medium text-muted-foreground">
-              Let guests choose a size or add an extra. Prices here are added to the base price; use
-              0 for an included choice.
-            </p>
-            {details.optionGroups.map((group, index) => (
-              <section
-                key={group.id}
-                className="grid min-w-0 gap-4 border-t border-border pt-5"
-                aria-label={`Option group ${index + 1}`}
-              >
-                <div className="flex items-end gap-3">
-                  <div className="min-w-0 flex-1">
-                    <OwnerField
-                      id={`setup-group-${index}-name`}
-                      label="Option group name"
-                      value={group.name}
-                      maxLength={60}
-                      error={errors[`group-${index}-name`]}
-                      placeholder="For example, Size or Extras"
-                      onChange={(event) => groupChange(index, { name: event.target.value })}
-                    />
-                  </div>
-                  <Button
-                    type="button"
-                    aria-label={`Remove ${group.name || "option group"}`}
-                    onClick={() =>
-                      detail(
-                        "optionGroups",
-                        details.optionGroups.filter((entry) => entry.id !== group.id),
-                      )
+                {validation}
+                {tabAttempt > 0 && (
+                  <AuthValidationSummary
+                    errors={
+                      firstTabError
+                        ? {
+                            [firstTabError[0].replace(
+                              /^(?:group|optionGroups)-(\d+)-.*$/,
+                              "group-$1",
+                            )]: firstTabError[1],
+                          }
+                        : {}
                     }
-                    variant={"ghost"}
-                    size={"icon"}
-                  >
-                    <Icon name="delete" aria-hidden="true" />
-                  </Button>
-                </div>
-                <div className="flex flex-wrap gap-x-8 gap-y-2">
-                  <label className="flex min-h-11 cursor-pointer items-center gap-3 text-body-medium">
-                    <NativeM3Checkbox
-                      checked={group.required}
-                      onCheckedChange={(checked) => groupChange(index, { required: checked })}
-                    />
-                    Required choice
-                  </label>
-                  <label className="flex min-h-11 cursor-pointer items-center gap-3 text-body-medium">
-                    <NativeM3Checkbox
-                      checked={group.multiple}
-                      onCheckedChange={(checked) => groupChange(index, { multiple: checked })}
-                    />
-                    Allow multiple choices
-                  </label>
-                </div>
-                {group.choices.map((choice, choiceIndex) => (
-                  <div
-                    key={choice.id}
-                    className="grid min-w-0 grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto] items-start gap-3"
-                  >
-                    <OwnerField
-                      id={`setup-group-${index}-choice-${choiceIndex}-label`}
-                      label="Choice"
-                      maxLength={60}
-                      value={choice.label}
-                      error={errors[`group-${index}-choice-${choiceIndex}-label`]}
-                      onChange={(event) =>
-                        groupChange(index, {
-                          choices: group.choices.map((row) =>
-                            row.id === choice.id ? { ...row, label: event.target.value } : row,
-                          ),
-                        })
-                      }
-                    />
-                    <OwnerField
-                      id={`setup-group-${index}-choice-${choiceIndex}-price`}
-                      label={`Extra (${currency})`}
-                      inputMode="decimal"
-                      maxLength={16}
-                      value={choice.price}
-                      error={errors[`group-${index}-choice-${choiceIndex}-price`]}
-                      onChange={(event) =>
-                        groupChange(index, {
-                          choices: group.choices.map((row) =>
-                            row.id === choice.id ? { ...row, price: event.target.value } : row,
-                          ),
-                        })
-                      }
-                    />
-                    <Button
-                      type="button"
-                      aria-label={`Remove ${choice.label || "choice"}`}
-                      onClick={() =>
-                        groupChange(index, {
-                          choices: group.choices.filter((row) => row.id !== choice.id),
-                        })
-                      }
-                      variant={"ghost"}
-                      size={"icon"}
-                    >
-                      <Icon name="delete" aria-hidden="true" />
-                    </Button>
-                  </div>
-                ))}
-                <Button
-                  type="button"
-                  disabled={group.choices.length >= 12}
-                  onClick={() =>
-                    groupChange(index, {
-                      choices: [
-                        ...group.choices,
-                        { id: crypto.randomUUID(), label: "", price: "0" },
-                      ],
-                    })
-                  }
-                  variant={"ghost"}
+                    prefix="setup"
+                    submission={tabAttempt}
+                  />
+                )}
+                <Tabs
+                  value={tab}
+                  onValueChange={(value, event) => {
+                    if ((value !== "base" && value !== "advanced") || value === tab) return;
+                    if (blocked || Object.keys(validateTab()).length > 0) {
+                      event.cancel();
+                      if (!blocked) setTabAttempt((attempt) => attempt + 1);
+                      return;
+                    }
+                    setTabAttempt(0);
+                    setTab(value);
+                    feedback("selection");
+                  }}
                 >
-                  <Icon name="add" aria-hidden="true" />
-                  Add a choice
-                </Button>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <TabsList variant="segmented" aria-label="Menu item settings">
+                      <TabsTrigger value="base" type="button">
+                        Item details
+                      </TabsTrigger>
+                      <TabsTrigger value="advanced" type="button">
+                        Customer choices
+                      </TabsTrigger>
+                    </TabsList>
+                    {onCancel && (
+                      <Button
+                        type="button"
+                        variant="text"
+                        disabled={blocked}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          onCancel();
+                        }}
+                      >
+                        Discard changes
+                      </Button>
+                    )}
+                    <div className="flex flex-wrap gap-1 lg:hidden">
+                      <Button
+                        type="button"
+                        variant="text"
+                        onClick={() => jumpTo("setup-menu-availability")}
+                      >
+                        Availability
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="text"
+                        onClick={() => jumpTo("setup-menu-preview")}
+                      >
+                        Preview
+                      </Button>
+                    </div>
+                  </div>
+                  <TabsContent value="base" keepMounted>
+                    <fieldset disabled={blocked} className="min-w-0">
+                      <section
+                        aria-labelledby="setup-menu-details"
+                        className="grid min-w-0 grid-cols-1 gap-5"
+                      >
+                        <h2
+                          id="setup-menu-details"
+                          tabIndex={-1}
+                          className="scroll-mt-4 text-headline-small text-on-surface"
+                        >
+                          Item details
+                        </h2>
+                        <BusinessMenuPhotos
+                          photos={photos}
+                          disabled={blocked}
+                          preparing={preparingPhotos}
+                          error={photoError || errors.image || errors.galleryImages}
+                          onSelect={(files) => void choosePhotos(files)}
+                          onChange={updatePhotos}
+                        />
+                        <OwnerField
+                          id="setup-name"
+                          label="Item name"
+                          value={draft.name}
+                          maxLength={80}
+                          required
+                          error={errors.name}
+                          placeholder="Falafel wrap"
+                          onChange={(event) => onChange({ ...draft, name: event.target.value })}
+                        />
+                        <div className="grid min-w-0 items-start gap-5 sm:grid-cols-2">
+                          <AuthField id="setup-category" label="Category" error={errors.category}>
+                            <BusinessMenuCategoryField
+                              id="setup-category"
+                              value={selectedCategory}
+                              groups={categoryGroups}
+                              disabled={blocked}
+                              error={errors.category}
+                              onChange={async (change) => {
+                                if (!(await onCategoryChange(change))) return false;
+                                setCreatedCategories([]);
+                                feedback("success");
+                                return true;
+                              }}
+                              onSelect={(category) => {
+                                if (
+                                  !categoryGroups.some((group) => group.items.includes(category))
+                                ) {
+                                  setCreatedCategories((previous) => [...previous, category]);
+                                }
+                                feedback("selection");
+                                onChange({
+                                  ...draft,
+                                  category,
+                                  details: {
+                                    ...details,
+                                    categories: [
+                                      category,
+                                      ...details.categories.filter(
+                                        (entry) =>
+                                          entry !== draft.category &&
+                                          entry.toLowerCase() !== category.toLowerCase(),
+                                      ),
+                                    ].slice(0, 5),
+                                  },
+                                });
+                              }}
+                            />
+                          </AuthField>
+                          <MultiSelect
+                            id="setup-tags"
+                            label="Label"
+                            options={businessMenuLabelOptions}
+                            value={details.tags}
+                            onValueChange={(labels) => detail("tags", labels)}
+                            placeholder="Select or create labels"
+                            description="Choose up to 2 labels."
+                            error={errors.tags}
+                            disabled={blocked}
+                            maxSelected={2}
+                          />
+                        </div>
+                        {hasVariantPrice ? (
+                          <div className="grid gap-1">
+                            <h3
+                              id="setup-price"
+                              tabIndex={-1}
+                              className="text-label-large text-on-surface"
+                            >
+                              Starting price
+                            </h3>
+                            <p className="text-body-medium text-on-surface">
+                              {startingPrice === null ? (
+                                "Set prices for each variant"
+                              ) : (
+                                <BusinessMoneyValue
+                                  amount={Number(startingPrice)}
+                                  currency={currency}
+                                />
+                              )}
+                            </p>
+                            <p className="text-body-small">
+                              Calculated from the lowest price in the group that sets the item
+                              price.
+                            </p>
+                            {errors.price && (
+                              <p className="text-body-small text-error" role="alert">
+                                {errors.price}
+                              </p>
+                            )}
+                          </div>
+                        ) : (
+                          <OwnerField
+                            id="setup-price"
+                            label={`Price (${currency})`}
+                            inputMode="decimal"
+                            value={draft.price}
+                            maxLength={16}
+                            required
+                            error={errors.price}
+                            hint={
+                              currencyDigits(currency)
+                                ? `Up to ${currencyDigits(currency)} decimal places.`
+                                : "Enter a whole amount."
+                            }
+                            onChange={(event) => onChange({ ...draft, price: event.target.value })}
+                          />
+                        )}
+                        <OwnerField
+                          id="setup-shortDescription"
+                          label="Menu description (optional)"
+                          multiline
+                          value={details.shortDescription}
+                          maxLength={90}
+                          error={errors.shortDescription}
+                          placeholder="Crispy falafel, hummus and fresh salad"
+                          onChange={(event) => detail("shortDescription", event.target.value)}
+                        />
+                      </section>
+                    </fieldset>
+                  </TabsContent>
+                  <TabsContent value="advanced" keepMounted>
+                    <fieldset disabled={blocked} className="min-w-0">
+                      <BusinessMenuChoices
+                        groups={details.optionGroups}
+                        currency={currency}
+                        errors={errors}
+                        onChange={(groups) => detail("optionGroups", groups)}
+                      />
+                    </fieldset>
+                  </TabsContent>
+                </Tabs>
+              </form>
+            </div>
+            <div className="grid w-full max-w-76 min-w-0 gap-6 justify-self-center lg:mt-4">
+              <BusinessMenuCardPreview
+                draft={draft}
+                category={selectedCategory}
+                currency={currency}
+                price={hasVariantPrice ? startingPrice : draft.price}
+                fromPrice={hasVariantPrice}
+              />
+              <section
+                aria-labelledby="setup-menu-availability"
+                className="grid min-w-0 gap-2 rounded-lg bg-surface-container-low p-4"
+              >
+                <h2
+                  id="setup-menu-availability"
+                  tabIndex={-1}
+                  className="scroll-mt-4 text-title-medium text-on-surface"
+                >
+                  Availability
+                </h2>
+                <div className="divide-y divide-outline-variant">
+                  {availabilitySettings.map(({ key, label, enabled, disabled }) => (
+                    <div
+                      key={key}
+                      className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 py-3"
+                    >
+                      <div className="min-w-0">
+                        <Label htmlFor={`setup-${key}`}>{label}</Label>
+                      </div>
+                      <Switch
+                        id={`setup-${key}`}
+                        checked={details[key]}
+                        disabled={blocked}
+                        onCheckedChange={(checked) => {
+                          detail(key, checked);
+                          feedback("selection");
+                          toast.info(checked ? enabled : disabled, {
+                            id: "menu-item-availability",
+                          });
+                        }}
+                      />
+                    </div>
+                  ))}
+                </div>
               </section>
-            ))}
-            <Button
-              type="button"
-              disabled={details.optionGroups.length >= 8}
-              onClick={() =>
-                detail("optionGroups", [
-                  ...details.optionGroups,
-                  {
-                    id: crypto.randomUUID(),
-                    name: "",
-                    required: false,
-                    multiple: false,
-                    choices: [{ id: crypto.randomUUID(), label: "", price: "0" }],
-                  },
-                ])
-              }
-              variant={"outline"}
-            >
-              <Icon name="add" aria-hidden="true" />
-              Add an option group
-            </Button>
+            </div>
           </div>
-        </details>
-        <details className="rounded-md border border-border p-5">
-          <summary className="min-h-11 cursor-pointer content-center rounded-full text-label-large font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            Availability & ordering
-          </summary>
-          <div className="mt-3 divide-y divide-border">
-            <AdminRule
-              label="Available for ordering"
-              description="Turn off for items that are sold out."
-              checked={details.available}
-              onChange={(value) => detail("available", value)}
-            />
-            <AdminRule
-              label="Show on the menu"
-              description="Keep this item visible when guests browse."
-              checked={details.visible}
-              onChange={(value) => detail("visible", value)}
-            />
-            <AdminRule
-              label="Allow special instructions"
-              description="Let guests add a preparation note."
-              checked={details.allowInstructions}
-              onChange={(value) => detail("allowInstructions", value)}
-            />
-          </div>
-        </details>
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-5">
-          <div>
-            <p className="text-body-small text-muted-foreground">Base price preview</p>
-            <p className="mt-2 text-title-large font-bold">
-              {priceMinor !== null ? (
-                <BusinessMoneyValue
-                  amount={priceMinor / 10 ** currencyDigits(currency)}
-                  currency={currency}
-                />
-              ) : (
-                "Add a price"
-              )}
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            {editing && (
-              <Button type="button" onClick={onCancel} variant={"ghost"}>
-                Cancel editing
-              </Button>
-            )}
-            <Button type="submit" disabled={disabled || imageBusy}>
-              <Icon name="check" aria-hidden="true" />
-              {editing ? "Save item changes" : "Add to menu"}
-            </Button>
-          </div>
-        </div>
-      </fieldset>
-    </form>
+        </DialogBody>
+      </DialogContent>
+    </Dialog>
   );
 }

@@ -74,6 +74,8 @@ function harness(step = "restaurant", setup) {
     document: { getElementById: () => null },
     require(name) {
       if (name === "react/jsx-runtime") return require(name);
+      if (name === "@workspace/ui/behavior/haptics")
+        return { useHaptics: () => ({ feedback: () => {} }) };
       if (name === "react")
         return {
           useState(initial) {
@@ -140,6 +142,10 @@ test("wizard business validation blocks skipping and repeated submit persists on
   assert.ok(Object.keys(app.component(app.render(), "FormValidationSummary").props.errors).length);
   app.component(app.render(), "BusinessProfileFields").props.onChange(profile);
   tree = app.render();
+  await nodes(tree, (node) => node.type === "form")[0].props.onSubmit({ preventDefault() {} });
+  assert.equal(app.calls.length, 0);
+  tree = app.render();
+  assert.equal(app.component(tree, "BusinessProfileFields").props.section, "contact");
   const submit = nodes(tree, (node) => node.type === "form")[0].props.onSubmit;
   await Promise.all([submit({ preventDefault() {} }), submit({ preventDefault() {} })]);
   assert.equal(app.calls.length, 1);
@@ -172,10 +178,16 @@ test("wizard retains a resumed menu edit identity and saves individual tables fr
     );
   });
   let tree = app.render();
+  assert.equal(app.component(tree, "BusinessMenuEditor").props.open, false);
+  app.button(tree, "Resume item draft").props.onClick();
+  tree = app.render();
+  assert.equal(app.component(tree, "BusinessMenuEditor").props.open, true);
   assert.equal(app.component(tree, "BusinessMenuEditor").props.editing, true);
-  app.component(tree, "BusinessMenuEditor").props.onSave();
+  const editor = app.component(tree, "BusinessMenuEditor");
+  editor.props.onSave(editor.props.draft);
   await app.flush();
   tree = app.render();
+  assert.equal(app.component(tree, "BusinessMenuEditor").props.open, false);
   assert.equal(app.store.getSnapshot().menu.length, 1);
   assert.equal(app.store.getSnapshot().menu[0].id, itemId);
   assert.equal(app.store.getSnapshot().menu[0].name, "Green tea");

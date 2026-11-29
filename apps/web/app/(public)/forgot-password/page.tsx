@@ -23,7 +23,7 @@ export default async function ForgotPasswordPage({
           configured={authConfigurationStatus().configured}
           message={
             query.error === "link-unavailable"
-              ? "This reset link is no longer available. Request a new one."
+              ? "Reset link unavailable. Request a new one."
               : undefined
           }
         />

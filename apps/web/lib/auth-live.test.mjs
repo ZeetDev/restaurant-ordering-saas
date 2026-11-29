@@ -62,7 +62,7 @@ test("auth configuration requires HTTPS deployment origins and rejects secret br
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: `header.${Buffer.from(JSON.stringify({ role: "service_role" })).toString("base64url")}.signature`,
     },
   ])
-    assert.throws(() => parseAuthConfig({ ...environment, ...patch }), /not configured/);
+    assert.throws(() => parseAuthConfig({ ...environment, ...patch }), /Sign-in unavailable/);
   const local = parseAuthConfig({
     ...environment,
     NODE_ENV: "development",
@@ -298,8 +298,6 @@ test("signup without a confirmed session offers email confirmation and never cre
     form({
       email: "owner@example.com",
       name: "Owner",
-      country: "GB",
-      currency: "GBP",
       password: "LongPassword12!",
       confirmation: "LongPassword12!",
     }),
@@ -311,8 +309,9 @@ test("signup without a confirmed session offers email confirmation and never cre
     ["signUp"],
   );
   assert.equal(harness.calls[0].args[0].options.data.role, undefined);
-  assert.equal(harness.calls[0].args[0].options.data.country, "GB");
-  assert.equal(harness.calls[0].args[0].options.data.currency, "GBP");
+  assert.equal(harness.calls[0].args[0].options.data.full_name, "Owner");
+  assert.equal(harness.calls[0].args[0].options.data.country, undefined);
+  assert.equal(harness.calls[0].args[0].options.data.currency, undefined);
 });
 
 test("recovery keeps generic account-matching copy and provider failures never pretend success", async () => {

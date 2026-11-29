@@ -42,7 +42,7 @@ export async function getLiveWorkspace(): Promise<LiveWorkspace | null> {
     supabase
       .from("restaurants")
       .select(
-        "id,owner_user_id,name,outlet,phone,address,country_code,currency_code,business_type,owner_name,contact_email,onboarding_step,setup_draft,version,setup_completed_at,ordering_enabled",
+        "id,owner_user_id,name,outlet,phone,address,country_code,currency_code,business_type,owner_name,contact_email,onboarding_step,setup_draft,menu_category_order,version,setup_completed_at,ordering_enabled",
       )
       .eq("id", restaurantId)
       .single(),
@@ -90,6 +90,7 @@ export async function getLiveWorkspace(): Promise<LiveWorkspace | null> {
       email: restaurant.data.contact_email,
       onboardingStep: restaurant.data.onboarding_step,
       setupDraft: restaurant.data.setup_draft,
+      menuCategoryOrder: restaurant.data.menu_category_order,
       version: restaurant.data.version,
       setupCompletedAt: restaurant.data.setup_completed_at,
       orderingEnabled: restaurant.data.ordering_enabled,

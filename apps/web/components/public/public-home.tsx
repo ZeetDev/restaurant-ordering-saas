@@ -16,6 +16,8 @@ import { Button } from "@workspace/ui/components/m3e/button";
 /* import { Card, CardHeader } from "@workspace/ui/components/m3e/card"; */
 import { Icon } from "@workspace/ui/components/m3e/icon";
 
+/* import { publicFaqs, publicPanels, publicSetupSteps } from "@/data/static/public-site"; */
+import { PageContainer } from "@/components/layout/page-container";
 /* import { Shape, type ShapeName } from "@workspace/ui/components/m3e/shape"; */
 /* import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/m3e/tabs"; */
 /* import {
@@ -28,7 +30,6 @@ import { Icon } from "@workspace/ui/components/m3e/icon";
 /* import { previewMode } from "@/lib/deployment-mode"; */
 import { TextLoop } from "@/components/motion-primitives/text-loop";
 
-/* import { publicFaqs, publicPanels, publicSetupSteps } from "@/data/static/public-site"; */
 import { ProductBrand } from "./product-brand";
 import { ServiceExample } from "./service-example";
 
@@ -92,7 +93,10 @@ export function PublicHome() {
         Skip to content
       </a>
       <div className="flex h-svh max-h-svh flex-col overflow-hidden">
-        <header className="mx-auto flex w-full max-w-7xl shrink-0 flex-wrap items-center justify-between gap-3 p-5 sm:px-8 lg:px-12">
+        <PageContainer
+          as="header"
+          className="flex shrink-0 flex-wrap items-center justify-between gap-3 py-5"
+        >
           <ProductBrand />
           {/* Navigation to hidden sections.
           <nav
@@ -139,7 +143,7 @@ export function PublicHome() {
           >
             Sign in
           </Button>
-        </header>
+        </PageContainer>
 
         <section
           id="main-content"
@@ -147,7 +151,7 @@ export function PublicHome() {
           aria-labelledby="hero-title"
           className="flex min-h-0 flex-1 flex-col items-center justify-center gap-8 px-0 py-4 sm:gap-10 sm:py-6"
         >
-          <div className="w-full max-w-3xl px-5 text-center sm:px-8">
+          <PageContainer size="md" className="text-center">
             <div className="mb-4 flex justify-center">
               <Badge variant="secondary" className="gap-1.5 pr-3 pl-2">
                 <Icon name="qr_code_2" size={16} aria-hidden="true" />
@@ -218,9 +222,11 @@ export function PublicHome() {
                 Watch setup
               </Button>
             </div>
-          </div>
+          </PageContainer>
 
-          <ServiceExample className="mt-0 w-full shrink-0 sm:mt-0" />
+          <PageContainer className="shrink-0">
+            <ServiceExample className="mt-0 w-full shrink-0 sm:mt-0" />
+          </PageContainer>
         </section>
       </div>
 

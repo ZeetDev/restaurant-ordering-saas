@@ -23,10 +23,9 @@ export default async function SignInPage({
   const query = await searchParams;
   if (!previewMode) {
     const messages: Record<string, string> = {
-      "auth-failed": "Sign-in could not be completed. Please try again.",
-      "confirmation-failed":
-        "This confirmation link is invalid or expired. Request a fresh link and try again.",
-      configuration: "Account services are not configured yet. Please try again later.",
+      "auth-failed": "Couldn’t sign in. Try again.",
+      "confirmation-failed": "Link invalid or expired. Request a new one.",
+      configuration: "Sign-in unavailable. Try again later.",
     };
     return (
       <AuthShell>

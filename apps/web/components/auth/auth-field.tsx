@@ -1,18 +1,15 @@
 "use client";
 
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode } from "react";
 
-import {
-  Alert as NativeM3Alert,
-  AlertDescription as NativeM3AlertDescription,
-} from "@workspace/ui/components/m3e/alert";
 import {
   Field,
   FieldDescription,
   FieldError,
   FieldLabel,
 } from "@workspace/ui/components/m3e/field";
-import { Icon } from "@workspace/ui/components/m3e/icon";
+
+import { AuthNotice } from "./auth-snackbar";
 
 export function AuthField({
   id,
@@ -41,16 +38,6 @@ export function fieldDescription(id: string, error?: string, hasHint = false) {
   return error ? `${id}-error` : hasHint ? `${id}-help` : undefined;
 }
 
-export function AuthActionError({ message }: { message: string }) {
-  const target = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (message) target.current?.focus();
-  }, [message]);
-  if (!message) return null;
-  return (
-    <NativeM3Alert ref={target} tabIndex={-1} variant={"destructive"} role={"alert"}>
-      {<Icon name="error" className="size-5" />}
-      <NativeM3AlertDescription>{message}</NativeM3AlertDescription>
-    </NativeM3Alert>
-  );
+export function AuthActionError({ message, revision }: { message: string; revision?: number }) {
+  return <AuthNotice message={message} revision={revision} />;
 }

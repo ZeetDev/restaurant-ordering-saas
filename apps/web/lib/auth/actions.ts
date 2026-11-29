@@ -16,12 +16,11 @@ function result(previous: AuthActionState, values: AuthActionState): AuthActionS
 }
 
 async function readyForAuth() {
-  if (!isLiveMode()) return "Real account services are disabled in this design preview.";
+  if (!isLiveMode()) return "Sign-in unavailable in this preview.";
   const configuration = authConfigurationStatus();
   if (!configuration.configured) return configuration.message;
   const origin = (await headers()).get("origin");
-  if (origin !== getAuthConfig().appUrl)
-    return "Open this form on the platform's configured website and try again.";
+  if (origin !== getAuthConfig().appUrl) return "Open the official website to continue.";
   return "";
 }
 
@@ -46,19 +45,16 @@ export async function signInAction(
       return unavailable(
         previous,
         error.status === 429
-          ? "Too many attempts. Wait a moment before trying again."
+          ? "Too many attempts. Try again shortly."
           : error.code === "email_not_confirmed"
-            ? "Confirm your email before signing in. You can request another verification email."
-            : "We couldn’t sign you in with those details. Check your email and password, then try again.",
+            ? "Verify your email or request a new link."
+            : "Couldn’t sign in. Check your email and password.",
       );
     const verified = await client.auth.getUser();
     if (verified.error || !verified.data.user)
-      return unavailable(previous, "Your sign-in could not be verified. Please try again.");
+      return unavailable(previous, "Couldn’t verify sign-in. Try again.");
   } catch {
-    return unavailable(
-      previous,
-      "We couldn’t connect to account services. Your form is preserved; try again.",
-    );
+    return unavailable(previous, "Connection failed. Your details are saved here; try again.");
   }
   redirect(safeAuthDestination(authField(form, "next")));
 }
@@ -73,12 +69,7 @@ export async function signUpAction(
   const name = authField(form, "name").trim();
   const password = authField(form, "password");
   const confirmation = authField(form, "confirmation");
-  const country = authField(form, "country");
-  const currency = authField(form, "currency");
-  const errors = {
-    ...validateLiveCredentials({ email, name, password, confirmation }, "sign-up"),
-    ...validateBusinessLocale(country, currency),
-  };
+  const errors = validateLiveCredentials({ email, name, password, confirmation }, "sign-up");
   if (Object.keys(errors).length) return result(previous, { errors });
   let verifiedSession = false;
   try {
@@ -87,7 +78,7 @@ export async function signUpAction(
       email,
       password,
       options: {
-        data: { full_name: name, country, currency },
+        data: { full_name: name },
         emailRedirectTo: `${getAuthConfig().appUrl}/auth/callback?next=%2Fworkspace`,
       },
     });
@@ -95,24 +86,20 @@ export async function signUpAction(
       return unavailable(
         previous,
         error.status === 429
-          ? "Please wait before requesting another account email."
-          : "We couldn’t create this account. Check your details or use Sign in if you already have an account.",
+          ? "Please wait before requesting another email."
+          : "Couldn’t create account. Check your details or sign in.",
       );
     if (data.session) {
       const verified = await client.auth.getUser();
       verifiedSession = !verified.error && !!verified.data.user;
     }
   } catch {
-    return unavailable(
-      previous,
-      "We couldn’t connect to account services. Your form is preserved; try again.",
-    );
+    return unavailable(previous, "Connection failed. Your details are saved here; try again.");
   }
   if (verifiedSession) redirect("/workspace");
   return result(previous, {
     success: true,
-    message:
-      "Check your email to confirm your account, then return to sign in. If you already have an account, use Sign in or reset your password.",
+    message: "Check your email to verify your account.",
   });
 }
 
@@ -149,23 +136,16 @@ export async function googleSignInAction(
         queryParams: { prompt: "select_account" },
       },
     });
-    if (error || !data.url)
-      return unavailable(
-        previous,
-        "Google sign-in is unavailable. Try again or sign in with email.",
-      );
+    if (error || !data.url) return unavailable(previous, "Google unavailable. Sign in with email.");
     const provider = new URL(data.url);
     if (
       provider.origin !== new URL(config.supabaseUrl).origin ||
       provider.pathname !== "/auth/v1/authorize"
     )
-      return unavailable(
-        previous,
-        "Google sign-in could not be started safely. Use email sign-in or contact support.",
-      );
+      return unavailable(previous, "Couldn’t open Google safely. Sign in with email.");
     destination = provider.href;
   } catch {
-    return unavailable(previous, "We couldn’t connect to Google sign-in. Please try again.");
+    return unavailable(previous, "Couldn’t connect to Google. Try again.");
   }
   redirect(destination);
 }
@@ -185,17 +165,15 @@ export async function forgotPasswordAction(
       redirectTo: `${getAuthConfig().appUrl}/auth/callback?next=%2Freset-password`,
     });
     if (error && error.status === 429)
-      return unavailable(previous, "Please wait before requesting another recovery email.");
-    if (error)
-      return unavailable(previous, "We couldn’t prepare a recovery email. Please try again later.");
+      return unavailable(previous, "Please wait before requesting another email.");
+    if (error) return unavailable(previous, "Couldn’t send reset link. Try again later.");
   } catch {
-    return unavailable(previous, "We couldn’t reach account services. Please try again.");
+    return unavailable(previous, "Couldn’t connect. Try again.");
   }
   return result(previous, {
     success: true,
     retryAt: Date.now() + 60_000,
-    message:
-      "If an account matches this email, you’ll receive a password reset link. Check your inbox and spam folder.",
+    message: "If an account matches, you’ll receive a reset link.",
   });
 }
 
@@ -213,27 +191,21 @@ export async function updatePasswordAction(
     const client = await createSupabaseServerClient();
     const verified = await client.auth.getUser();
     if (verified.error || !verified.data.user)
-      return unavailable(
-        previous,
-        "Your reset session has expired. Request a fresh password reset link.",
-      );
+      return unavailable(previous, "Reset session expired. Request a new link.");
     const { error } = await client.auth.updateUser({ password });
     if (error)
       return unavailable(
         previous,
         error.code === "same_password"
-          ? "Choose a password different from your current password."
-          : "The password could not be updated. You may need a fresh reset link or recent sign-in. Please try again.",
+          ? "Choose a different password."
+          : "Couldn’t update password. Request a new reset link.",
       );
   } catch {
-    return unavailable(
-      previous,
-      "We couldn’t confirm the password update. Try signing in with your new password before requesting another reset.",
-    );
+    return unavailable(previous, "Update unconfirmed. Try signing in with your new password.");
   }
   return result(previous, {
     success: true,
-    message: "Your password was updated. You can continue to your workspace.",
+    message: "Password updated.",
   });
 }
 
@@ -254,19 +226,15 @@ export async function resendVerificationAction(
       options: { emailRedirectTo: `${getAuthConfig().appUrl}/auth/callback?next=%2Fworkspace` },
     });
     if (error && error.status === 429)
-      return unavailable(previous, "Please wait before requesting another verification email.");
+      return unavailable(previous, "Please wait before requesting another email.");
     if (error && (error.status ?? 500) >= 500)
-      return unavailable(
-        previous,
-        "Account email services are unavailable. Please try again later.",
-      );
+      return unavailable(previous, "Email unavailable. Try again later.");
   } catch {
-    return unavailable(previous, "We couldn’t reach account services. Please try again.");
+    return unavailable(previous, "Couldn’t connect. Try again.");
   }
   return result(previous, {
     success: true,
-    message:
-      "If this email needs verification, a confirmation link will arrive shortly. Check your inbox and spam folder.",
+    message: "If verification is needed, you’ll receive an email link.",
   });
 }
 

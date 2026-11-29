@@ -6,6 +6,18 @@ import { Select as SelectPrimitive } from "@base-ui/react/select";
 
 import { cn } from "../../lib/m3e/cn";
 
+import {
+  Combobox,
+  ComboboxCollection,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxGroup,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxLabel,
+  ComboboxList,
+  ComboboxSeparator,
+} from "./combobox";
 import { usePortalContainer } from "./portal-container";
 import { Ripple } from "./ripple";
 import {
@@ -204,6 +216,132 @@ function SelectSeparator({ className, ...props }: SelectPrimitive.Separator.Prop
   );
 }
 
+type SearchableSelectGroup = {
+  label: string;
+  items: readonly string[];
+};
+
+type SearchableSelectProps = Pick<
+  React.ComponentProps<typeof ComboboxInput>,
+  "id" | "placeholder" | "aria-describedby" | "aria-invalid"
+> & {
+  groups: readonly SearchableSelectGroup[];
+  value: string;
+  onValueChange: (value: string) => void;
+  allowCreate?: boolean;
+  maxOptionLength?: number;
+  disabled?: boolean;
+  required?: boolean;
+};
+
+function SearchableSelect({
+  groups,
+  value,
+  onValueChange,
+  allowCreate = false,
+  maxOptionLength,
+  disabled,
+  required,
+  ...inputProps
+}: SearchableSelectProps) {
+  const [open, setOpen] = React.useState(false);
+  const [query, setQuery] = React.useState<string | null>(null);
+  const name = query?.trim() ?? "";
+  const search = name.toLocaleLowerCase();
+  const visibleGroups = groups
+    .map((group) => ({
+      label: group.label,
+      items: group.items.filter((item) => item.toLocaleLowerCase().includes(search)),
+    }))
+    .filter((group) => group.items.length > 0);
+  const createOption =
+    allowCreate &&
+    name &&
+    (maxOptionLength === undefined || name.length <= maxOptionLength) &&
+    !visibleGroups.some((group) => group.items.some((item) => item.toLocaleLowerCase() === search))
+      ? name
+      : null;
+  const items = createOption
+    ? [...visibleGroups, { label: "", items: [createOption] }]
+    : visibleGroups;
+
+  return (
+    <div
+      className="min-w-0"
+      onKeyDown={(event) => {
+        if (
+          event.target instanceof HTMLInputElement &&
+          event.key === "Enter" &&
+          !event.nativeEvent.isComposing &&
+          event.keyCode !== 229
+        )
+          event.preventDefault();
+      }}
+    >
+      <Combobox
+        items={items}
+        filter={null}
+        autoHighlight
+        openOnInputClick
+        open={open}
+        value={value || null}
+        inputValue={query ?? value}
+        disabled={disabled}
+        required={required}
+        onInputValueChange={(next, details) => {
+          if (details.reason !== "input-change") return;
+          setQuery(next);
+          if (next === "") setOpen(true);
+        }}
+        onOpenChange={(nextOpen) => {
+          setOpen(nextOpen);
+          if (!nextOpen) setQuery(null);
+        }}
+        onValueChange={(next, details) => {
+          // Clearing search text should keep the selection until another item is chosen.
+          if (details.reason === "input-clear") {
+            details.cancel();
+            return;
+          }
+          if (next !== null && next !== value) onValueChange(next);
+          setQuery(null);
+        }}
+      >
+        <ComboboxInput
+          {...inputProps}
+          disabled={disabled}
+          maxLength={maxOptionLength}
+          onFocus={(event) => event.currentTarget.select()}
+        />
+        <ComboboxContent>
+          <ComboboxEmpty>No matching options</ComboboxEmpty>
+          <ComboboxList>
+            {(group: { label: string; items: string[] }, index: number) => (
+              <React.Fragment key={group.label}>
+                {index > 0 && (
+                  <ComboboxSeparator aria-hidden="true" className="mx-3 h-px bg-outline-variant" />
+                )}
+                <ComboboxGroup items={group.items}>
+                  {group.label && <ComboboxLabel>{group.label}</ComboboxLabel>}
+                  <ComboboxCollection>
+                    {(item: string) => (
+                      <ComboboxItem key={item} value={item}>
+                        <span className="min-w-0 wrap-break-word">
+                          {item === createOption ? `Create “${item}”` : item}
+                        </span>
+                      </ComboboxItem>
+                    )}
+                  </ComboboxCollection>
+                </ComboboxGroup>
+              </React.Fragment>
+            )}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+    </div>
+  );
+}
+
 function SelectScrollUpButton({
   className,
   ...props
@@ -241,6 +379,7 @@ function SelectScrollDownButton({
 }
 
 export {
+  SearchableSelect,
   Select,
   SelectContent,
   SelectGroup,

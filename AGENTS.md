@@ -264,6 +264,22 @@ view acknowledgement, and the floor event adapter.
 - Customer-facing menu items with an image region must use a real local image asset. Never
   ship an empty image box, blank placeholder, or broken remote image as finished UI.
 
+## Shared page container (non-admin pages)
+
+Whenever creating a non-admin page, use `PageContainer` from
+`@/components/layout/page-container` for its content, header, and footer alignment.
+It provides the common container class, centered width, responsive horizontal gutters,
+and CSS variables in `page-container.module.css`. Omit `size` to use `default`;
+choose `sm`, `md`, or `lg` only when the content needs a different measure. Use the
+`as` prop to preserve semantic landmarks. Keep vertical spacing and page composition
+at the call site; do not duplicate container widths or horizontal gutters per route.
+This is a page layout component, not a wrapper for sizing native M3E controls.
+
+Current adoption covers landing, authentication (including feedback/loading/error
+screens through `AuthShell`), and onboarding (preview and live). Do not add it to
+admin panels. Other existing surfaces are not migrated by this change; when working
+on customer ordering, preserve its required 820 px shell and safe-area behavior.
+
 ## Native M3E reset
 
 The user explicitly requested native M3E defaults and removal of custom control sizing,
@@ -272,3 +288,12 @@ product-specific control size rules. Common controls live only in
 `packages/ui/src/components/m3e/`; import them directly. Preserve the shared business
 behavior in `@workspace/ui/behavior/*` and application route compositions without
 recreating a second visual component system. See `DESIGN.md`.
+
+Use `Select`, `SelectTrigger`, `SelectValue`, `SelectContent`, and `SelectItem`
+directly from `@workspace/ui/components/m3e/select` for fixed-option dropdowns on
+every app surface. Do not use `NativeSelect` or a raw HTML `<select>` in app UI.
+Keep the searchable M3E combobox for fields that need filtering or custom entry.
+
+In the onboarding menu item editor, put drag handles directly on the choice-group
+rows. Keep the keyboard and up/down controls available and preserve the order
+when the item is saved. Keep dependent groups after the group they follow.

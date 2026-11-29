@@ -14,6 +14,20 @@ import { CheckIcon, CloseIcon, KeyboardArrowDownIcon } from "./symbols";
 
 const Combobox = ComboboxPrimitive.Root;
 
+/** A row of independent cells for tag selection plus accessible management actions. */
+function ComboboxRow({
+  className,
+  ...props
+}: ComboboxPrimitive.Row.Props & React.RefAttributes<HTMLDivElement>) {
+  return (
+    <ComboboxPrimitive.Row
+      data-slot="combobox-row"
+      className={cn("flex items-center gap-1", className)}
+      {...props}
+    />
+  );
+}
+
 function ComboboxValue({ ...props }: ComboboxPrimitive.Value.Props) {
   return <ComboboxPrimitive.Value data-slot="combobox-value" {...props} />;
 }
@@ -274,6 +288,7 @@ export {
   ComboboxItem,
   ComboboxLabel,
   ComboboxList,
+  ComboboxRow,
   ComboboxSeparator,
   ComboboxTrigger,
   ComboboxValue,

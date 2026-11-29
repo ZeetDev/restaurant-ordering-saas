@@ -1,0 +1,279 @@
+import { z } from "zod";
+
+// @ts-expect-error Native Node tests load TypeScript source directly.
+import { currencyDigits, parseBusinessPrice } from "./business-money.ts";
+
+const id = z.string().min(1).max(100);
+const price = z.string().max(16);
+const choiceSchema = z
+  .object({
+    id,
+    label: z.string().max(60),
+    price,
+    description: z.string().max(80).optional(),
+  })
+  .strict();
+const ruleSchema = z
+  .object({
+    choiceId: id,
+    enabled: z.boolean(),
+    overrides: z.array(z.object({ choiceId: id, price: price.nullable() }).strict()).max(12),
+  })
+  .strict();
+const visibilitySchema = z
+  .object({
+    match: z.enum(["all", "any"]),
+    conditions: z
+      .array(
+        z
+          .object({
+            groupId: id,
+            choiceId: id,
+            operator: z.enum(["selected", "notSelected"]),
+          })
+          .strict(),
+      )
+      .max(12),
+  })
+  .strict();
+
+export const businessOptionGroupsSchema = z
+  .array(
+    z
+      .object({
+        id,
+        name: z.string().max(60),
+        required: z.boolean(),
+        multiple: z.boolean(),
+        choices: z.array(choiceSchema).max(12),
+        min: z.number().int().min(1).max(12).optional(),
+        max: z.number().int().min(1).max(12).optional(),
+        priceMode: z.literal("replace").optional(),
+        defaultChoiceId: id.optional(),
+        visibility: visibilitySchema.optional(),
+        follows: z
+          .object({ groupId: id, rules: z.array(ruleSchema).max(12) })
+          .strict()
+          .optional(),
+      })
+      .strict(),
+  )
+  .max(8);
+
+export type BusinessOptionGroup = z.infer<typeof businessOptionGroupsSchema>[number];
+export type BusinessOptionChoice = BusinessOptionGroup["choices"][number];
+export type BusinessFollowUpRule = NonNullable<BusinessOptionGroup["follows"]>["rules"][number];
+export type BusinessChoiceVisibility = NonNullable<BusinessOptionGroup["visibility"]>;
+export type BusinessOptionSelections = Record<string, string[]>;
+
+export function businessOptionDependencies(group: BusinessOptionGroup) {
+  return new Set([
+    ...(group.follows ? [group.follows.groupId] : []),
+    ...(group.visibility?.conditions.map(({ groupId }) => groupId) ?? []),
+  ]);
+}
+
+export function businessOptionGroupOrderIssue(groups: BusinessOptionGroup[]) {
+  const positions = new Map(groups.map((group, index) => [group.id, index]));
+  for (const [index, group] of groups.entries()) {
+    for (const groupId of businessOptionDependencies(group)) {
+      const parent = positions.get(groupId);
+      if (parent === undefined || parent < index) continue;
+      const parentName = groups[parent]?.name.trim() || "its earlier group";
+      return `“${group.name.trim() || "This group"}” needs to stay after ${parentName} because its visibility depends on that group.`;
+    }
+  }
+}
+
+export function businessStartingPrice(groups: BusinessOptionGroup[], currency: string) {
+  const variants = groups.find((group) => group.priceMode === "replace");
+  if (!variants?.choices.length) return null;
+  const prices = variants.choices.map((choice) => parseBusinessPrice(choice.price, currency));
+  if (!prices.every((price) => price !== null)) return null;
+  const digits = currencyDigits(currency);
+  return (Math.min(...prices) / 10 ** digits).toFixed(digits);
+}
+
+export function businessOptionLimits(group: BusinessOptionGroup) {
+  return {
+    min: group.required ? (group.multiple ? (group.min ?? 1) : 1) : 0,
+    max: group.multiple ? (group.max ?? group.choices.length) : 1,
+  };
+}
+
+function choicesForRule(group: BusinessOptionGroup, rule?: BusinessFollowUpRule) {
+  return group.choices.flatMap((choice) => {
+    const override = rule?.overrides.find((entry) => entry.choiceId === choice.id);
+    if (!override) return [choice];
+    return override.price === null ? [] : [{ ...choice, price: override.price }];
+  });
+}
+
+export function validateBusinessOptionGroups(groups: BusinessOptionGroup[], currency: string) {
+  const errors: Record<string, string> = {};
+  const names = new Set<string>();
+  const ids = new Set<string>();
+  let hasPriceGroup = false;
+  groups.forEach((group, index) => {
+    const key = `group-${index}`;
+    const name = group.name.trim().toLowerCase();
+    if (!name || names.has(name))
+      errors[`${key}-name`] = "Use a unique name for this option group.";
+    names.add(name);
+    if (ids.has(group.id)) errors[`${key}-name`] = "This group identity is repeated.";
+    ids.add(group.id);
+    if (!group.choices.length)
+      errors[`${key}-name`] = "Add at least one choice or remove this group.";
+
+    const { min, max } = businessOptionLimits(group);
+    if (min > max || min > group.choices.length)
+      errors[`${key}-limits`] = "The minimum must fit the maximum and available choices.";
+    if (
+      (!group.multiple && (group.min !== undefined || group.max !== undefined)) ||
+      (!group.required && group.min !== undefined)
+    )
+      errors[`${key}-limits`] = "Set limits that match the selection type.";
+    if (group.priceMode === "replace") {
+      if (hasPriceGroup || group.multiple || !group.required || group.follows || group.visibility)
+        errors[`${key}-priceMode`] =
+          "Only one required, always-visible single-choice group can set the item price.";
+      hasPriceGroup = true;
+    }
+    const choiceIds = new Set(group.choices.map((choice) => choice.id));
+    if (group.defaultChoiceId && !choiceIds.has(group.defaultChoiceId))
+      errors[`${key}-default`] = "Choose a default from this group.";
+
+    const labels = new Set<string>();
+    group.choices.forEach((choice, choiceIndex) => {
+      const field = `${key}-choice-${choiceIndex}`;
+      const label = choice.label.trim().toLowerCase();
+      if (!label || labels.has(label)) errors[`${field}-label`] = "Give each choice a unique name.";
+      labels.add(label);
+      if (ids.has(choice.id)) errors[`${field}-label`] = "This choice identity is repeated.";
+      ids.add(choice.id);
+      if (parseBusinessPrice(choice.price, currency, group.priceMode !== "replace") === null)
+        errors[`${field}-price`] =
+          group.priceMode === "replace"
+            ? `Enter a positive item price in ${currency}.`
+            : `Enter zero or a valid price in ${currency}.`;
+    });
+
+    const earlier = groups.slice(0, index);
+    if (group.visibility) {
+      const key = `group-${index}-visibility`;
+      if (!group.visibility.conditions.length)
+        errors[key] = "Add a condition or choose Always show.";
+      const used = new Set<string>();
+      for (const condition of group.visibility.conditions) {
+        const source = earlier.find((entry) => entry.id === condition.groupId);
+        if (
+          !source?.choices.some((choice) => choice.id === condition.choiceId) ||
+          used.has(condition.choiceId)
+        ) {
+          errors[key] = "Each condition needs a different choice from an earlier group.";
+          break;
+        }
+        used.add(condition.choiceId);
+      }
+    }
+    if (!group.follows) return;
+    const parent = earlier.find((entry) => entry.id === group.follows?.groupId);
+    const followKey = `${key}-follows`;
+    if (!parent || parent.multiple) {
+      errors[followKey] = "Choose an earlier group that lets guests pick one option.";
+      return;
+    }
+    if (!group.follows.rules.some((rule) => rule.enabled))
+      errors[followKey] =
+        "Show the group for at least one earlier choice, or set it to always show.";
+    const branches = new Set<string>();
+    for (const rule of group.follows.rules) {
+      const branch = parent.choices.find((choice) => choice.id === rule.choiceId);
+      if (!branch || branches.has(rule.choiceId)) {
+        errors[followKey] = "Each rule needs a different choice from the earlier group.";
+        continue;
+      }
+      branches.add(rule.choiceId);
+      const overridden = new Set<string>();
+      for (const option of rule.overrides) {
+        if (!choiceIds.has(option.choiceId) || overridden.has(option.choiceId))
+          errors[followKey] = "A follow-up rule refers to a missing or repeated choice.";
+        overridden.add(option.choiceId);
+        if (option.price !== null && parseBusinessPrice(option.price, currency, true) === null)
+          errors[followKey] =
+            `Enter valid ${currency} prices for ${branch.label || "the earlier choice"}.`;
+      }
+      if (rule.enabled && choicesForRule(group, rule).length < Math.max(1, min))
+        errors[followKey] =
+          `Make at least ${Math.max(1, min)} choice(s) available for ${branch.label || "this rule"}.`;
+    }
+  });
+  return errors;
+}
+
+function matchesVisibility(
+  visibility: BusinessChoiceVisibility,
+  selections: BusinessOptionSelections,
+) {
+  const evaluate = ({
+    groupId,
+    choiceId,
+    operator,
+  }: BusinessChoiceVisibility["conditions"][number]) => {
+    const selected = selections[groupId];
+    if (!selected) return false;
+    const includes = selected.includes(choiceId);
+    return operator === "selected" ? includes : !includes;
+  };
+  if (!visibility.conditions.length) return false;
+  return visibility.match === "all"
+    ? visibility.conditions.every(evaluate)
+    : visibility.conditions.some(evaluate);
+}
+
+/** The same selection and minor-unit pricing rules apply to any group names. */
+export function resolveBusinessMenuOptions(
+  groups: BusinessOptionGroup[],
+  selection: BusinessOptionSelections,
+  basePrice: string,
+  currency: string,
+) {
+  const selections: BusinessOptionSelections = Object.create(null);
+  let baseMinor = parseBusinessPrice(basePrice, currency, true);
+  let extraMinor = 0;
+  let priceValid = true;
+  const visible = groups.flatMap((group) => {
+    if (group.visibility && !matchesVisibility(group.visibility, selections)) return [];
+    const rule = group.follows?.rules.find(
+      (entry) => entry.choiceId === selections[group.follows!.groupId]?.[0],
+    );
+    if (group.follows && !rule?.enabled) return [];
+    const choices = choicesForRule(group, rule);
+    const { min, max } = businessOptionLimits(group);
+    const requested = Object.hasOwn(selection, group.id)
+      ? selection[group.id]!
+      : group.defaultChoiceId
+        ? [group.defaultChoiceId]
+        : [];
+    const selected = [...new Set(requested)]
+      .filter((choiceId) => choices.some((choice) => choice.id === choiceId))
+      .slice(0, max);
+    selections[group.id] = selected;
+    for (const choice of choices) {
+      if (!selected.includes(choice.id)) continue;
+      const amount = parseBusinessPrice(choice.price, currency, group.priceMode !== "replace");
+      if (amount === null) priceValid = false;
+      else if (group.priceMode === "replace") baseMinor = amount;
+      else extraMinor += amount;
+    }
+    return [{ group, choices, selected, min, max }];
+  });
+
+  const totalMinor = !priceValid || baseMinor === null ? null : baseMinor + extraMinor;
+  return {
+    visible,
+    selections,
+    totalMinor,
+    complete: totalMinor !== null && visible.every(({ min, selected }) => selected.length >= min),
+  };
+}

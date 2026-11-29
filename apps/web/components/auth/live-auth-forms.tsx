@@ -1,16 +1,11 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
-import { FormValidationSummary } from "@workspace/ui/behavior/form-validation-summary";
+import { hapticFeedback } from "@workspace/ui/behavior/haptics";
 import { PasswordInput } from "@workspace/ui/behavior/password-input";
-import {
-  Alert as NativeM3Alert,
-  AlertDescription as NativeM3AlertDescription,
-  AlertTitle as NativeM3AlertTitle,
-} from "@workspace/ui/components/m3e/alert";
 import { Button } from "@workspace/ui/components/m3e/button";
 import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
@@ -30,17 +25,15 @@ import {
   updatePasswordAction,
 } from "@/lib/auth/actions";
 import { type AuthActionState } from "@/lib/auth/types";
-import { validateBusinessLocale } from "@/lib/business-money";
 
-import { CountryFlag, SignupLocationFields } from "@/components/owner/signup-location-fields";
-
-import { businessCountries, businessCurrencies } from "@/data/static/business-locales";
+import { AuthValidationSummary as FormValidationSummary } from "@/components/auth/auth-snackbar";
 
 import { AuthActionError, AuthField, fieldDescription } from "./auth-field";
 import { AuthInboxButton } from "./auth-inbox-button";
 import { AuthResult } from "./auth-interactions";
 import { AuthResendButton } from "./auth-resend-button";
 import { AuthBackLink, AuthHeading } from "./auth-shell";
+import { AuthNotice } from "./auth-snackbar";
 
 type LiveAuthProps = { configured?: boolean; message?: string };
 type AuthAction = (state: AuthActionState, data: FormData) => Promise<AuthActionState>;
@@ -48,8 +41,20 @@ const initialState: AuthActionState = { submission: 0 };
 const authLinkClass =
   "inline-flex min-h-11 items-center rounded-full px-2 font-semibold text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring";
 
+/** Only a successful server action can confirm an outcome. */
+function useAuthSuccess(state: AuthActionState) {
+  const handled = useRef(0);
+  useEffect(() => {
+    const revision = state.submission ?? 0;
+    if (!state.success || revision <= handled.current) return;
+    handled.current = revision;
+    hapticFeedback("success");
+  }, [state.success, state.submission]);
+}
+
 function useLiveAuth(action: AuthAction) {
   const [state, submit, pending] = useActionState(action, initialState);
+  useAuthSuccess(state);
   const [googleState, googleSubmit, googlePending] = useActionState(
     googleSignInAction,
     initialState,
@@ -73,7 +78,7 @@ function GoogleButtonForm({
   disabled: boolean;
 }) {
   return (
-    <form action={action} className="grid gap-3">
+    <form action={action} onSubmit={() => hapticFeedback("tap")} className="grid gap-3">
       <input type="hidden" name="next" value={next} />
       {locale && (
         <>
@@ -81,7 +86,7 @@ function GoogleButtonForm({
           <input type="hidden" name="currency" value={locale.currency} />
         </>
       )}
-      <AuthActionError key={state.submission} message={state.message ?? ""} />
+      <AuthActionError revision={state.submission} message={state.message ?? ""} />
       <Button
         size="md"
         type="submit"
@@ -120,23 +125,17 @@ function EmailDivider() {
 
 export function LiveAuthUnavailable({ message }: { message?: string }) {
   return (
-    <NativeM3Alert variant={"tertiary"} role={"status"}>
-      <NativeM3AlertTitle>{"Sign-in is unavailable"}</NativeM3AlertTitle>
-      <NativeM3AlertDescription>
-        {message || "We can’t connect to account services right now. Please try again later."}
-      </NativeM3AlertDescription>
-    </NativeM3Alert>
+    <AuthNotice
+      type="warning"
+      message={message || "Account services unavailable. Try again later."}
+    />
   );
 }
 
 function ActionFeedback({ state, message }: { state: AuthActionState; message?: string }) {
   if (state.success && state.message)
-    return (
-      <NativeM3Alert key={state.submission} variant={"default"} role={"status"}>
-        <NativeM3AlertDescription>{state.message}</NativeM3AlertDescription>
-      </NativeM3Alert>
-    );
-  return <AuthActionError key={state.submission} message={state.message ?? message ?? ""} />;
+    return <AuthNotice type="success" message={state.message} revision={state.submission} />;
+  return <AuthActionError revision={state.submission} message={state.message ?? message ?? ""} />;
 }
 
 export function LiveSignInForm({
@@ -163,7 +162,12 @@ export function LiveSignInForm({
       />
       <EmailDivider />
       <ActionFeedback state={auth.state} message={message} />
-      <form action={auth.submit} noValidate className="grid gap-5">
+      <form
+        action={auth.submit}
+        onSubmit={() => hapticFeedback("tap")}
+        noValidate
+        className="grid gap-5"
+      >
         <input type="hidden" name="next" value={next} />
         <FormValidationSummary
           errors={errors}
@@ -172,6 +176,7 @@ export function LiveSignInForm({
         />
         <AuthField id="live-sign-in-email" label="Email address" error={errors.email}>
           <Input
+            leftIcon={<Icon name="mail" />}
             id="live-sign-in-email"
             placeholder="alex@example.com"
             name="email"
@@ -190,8 +195,9 @@ export function LiveSignInForm({
         </AuthField>
         <AuthField id="live-sign-in-password" label="Password" error={errors.password}>
           <PasswordInput
+            leftIcon={<Icon name="lock" />}
             id="live-sign-in-password"
-            placeholder="e.g. RiverTable2026!"
+            placeholder="RiverTable2026!"
             name="password"
             autoComplete="current-password"
             required
@@ -205,11 +211,7 @@ export function LiveSignInForm({
             aria-describedby={fieldDescription("live-sign-in-password", errors.password)}
           ></PasswordInput>
         </AuthField>
-        {caps && (
-          <p className="text-body-small text-on-tertiary-container" role="status">
-            Caps Lock is on.
-          </p>
-        )}
+        {caps && <AuthNotice type="warning" message="Caps Lock is on." />}
         <div className="-mt-2 flex justify-end">
           <Link className={authLinkClass} href="/forgot-password">
             Forgot password?
@@ -242,11 +244,6 @@ export function LiveSignInForm({
 
 export function LiveSignUpForm({ configured = true, message }: LiveAuthProps) {
   const auth = useLiveAuth(signUpAction);
-  const [stage, setStage] = useState<"location" | "account">("location");
-  const [country, setCountry] = useState("");
-  const [currency, setCurrency] = useState("");
-  const [regionErrors, setRegionErrors] = useState<Record<string, string>>({});
-  const [regionSubmission, setRegionSubmission] = useState(0);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -259,66 +256,11 @@ export function LiveSignUpForm({ configured = true, message }: LiveAuthProps) {
         <LiveVerifyEmailForm initialEmail={email} linkRequested configured={configured} />
       </AuthResult>
     );
-  if (stage === "location")
-    return (
-      <>
-        <p className="mb-5 text-body-small text-muted-foreground">Step 1 of 2</p>
-        <AuthHeading
-          title="Where will you serve?"
-          description="Choose your country. We’ll suggest the currency."
-        />
-        {!configured && <LiveAuthUnavailable />}
-        <form
-          noValidate
-          className="grid gap-5"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (!configured || busy) return;
-            const next = validateBusinessLocale(country, currency);
-            setRegionErrors(next);
-            setRegionSubmission((value) => value + 1);
-            if (!Object.keys(next).length) {
-              setStage("account");
-              requestAnimationFrame(() => document.getElementById("live-sign-up-name")?.focus());
-            }
-          }}
-        >
-          <FormValidationSummary
-            errors={regionErrors}
-            prefix="live-sign-up"
-            submission={regionSubmission}
-          />
-          <SignupLocationFields
-            prefix="live-sign-up"
-            country={country}
-            currency={currency}
-            errors={regionErrors}
-            disabled={!configured || busy}
-            onChange={(locale) => {
-              setCountry(locale.country);
-              setCurrency(locale.currency);
-              setRegionErrors({});
-            }}
-          />
-          <Button size="md" type="submit" disabled={!configured || busy}>
-            Continue
-          </Button>
-        </form>
-        <p className="mt-6 text-body-medium text-muted-foreground">
-          Already have an account?{" "}
-          <Link href="/sign-in" className={authLinkClass}>
-            Sign in
-          </Link>
-        </p>
-      </>
-    );
   return (
     <>
-      <p className="mb-5 text-body-small text-muted-foreground">Step 2 of 2</p>
       <AuthHeading title="Create your account" />
       {!configured && <LiveAuthUnavailable />}
       <GoogleButtonForm
-        locale={{ country, currency }}
         action={auth.googleSubmit}
         state={auth.googleState}
         pending={auth.googlePending}
@@ -326,60 +268,22 @@ export function LiveSignUpForm({ configured = true, message }: LiveAuthProps) {
       />
       <EmailDivider />
       <ActionFeedback state={auth.state} message={message} />
-      <form action={auth.submit} noValidate className="grid gap-5">
+      <form
+        action={auth.submit}
+        onSubmit={() => hapticFeedback("tap")}
+        noValidate
+        className="grid gap-5"
+      >
         <FormValidationSummary
           errors={errors}
           prefix="live-sign-up"
           submission={auth.state.submission ?? 0}
         />
-        {errors.country || errors.currency ? (
-          <SignupLocationFields
-            prefix="live-sign-up"
-            country={country}
-            currency={currency}
-            errors={errors}
-            disabled={!configured || busy}
-            onChange={(locale) => {
-              setCountry(locale.country);
-              setCurrency(locale.currency);
-            }}
-          />
-        ) : (
-          <>
-            <input type="hidden" name="country" value={country} />
-            <input type="hidden" name="currency" value={currency} />
-          </>
-        )}
-        <div className="flex flex-wrap items-center justify-between gap-2 text-body-small text-on-surface-variant">
-          <div className="flex min-w-0 items-center gap-3">
-            <CountryFlag country={country} />
-            <div className="min-w-0">
-              <p className="text-label-large wrap-anywhere">
-                {businessCountries.find((option) => option.value === country)?.label}
-              </p>
-              <p className="mt-1 wrap-anywhere">
-                {businessCurrencies
-                  .find((option) => option.value === currency)
-                  ?.label.replace(/^[A-Z]{3} · /, "")}
-              </p>
-            </div>
-          </div>
-          <Button
-            size="icon"
-            aria-label="Change location"
-            title="Change location"
-            type="button"
-            variant="ghost"
-            disabled={busy}
-            onClick={() => setStage("location")}
-          >
-            <Icon name="edit" aria-hidden="true" />
-          </Button>
-        </div>
         <AuthField id="live-sign-up-name" label="Your name" error={errors.name}>
           <Input
+            leftIcon={<Icon name="person" />}
             id="live-sign-up-name"
-            placeholder="e.g. Alex Morgan"
+            placeholder="Alex Morgan"
             name="name"
             autoComplete="name"
             required
@@ -393,6 +297,7 @@ export function LiveSignUpForm({ configured = true, message }: LiveAuthProps) {
         </AuthField>
         <AuthField id="live-sign-up-email" label="Email address" error={errors.email}>
           <Input
+            leftIcon={<Icon name="mail" />}
             id="live-sign-up-email"
             placeholder="alex@example.com"
             name="email"
@@ -413,11 +318,12 @@ export function LiveSignUpForm({ configured = true, message }: LiveAuthProps) {
           id="live-sign-up-password"
           label="Password"
           error={errors.password}
-          hint="At least 12 characters, including a letter and a number."
+          hint="12–128 characters with a letter and number."
         >
           <PasswordInput
+            leftIcon={<Icon name="lock" />}
             id="live-sign-up-password"
-            placeholder="e.g. RiverTable2026!"
+            placeholder="RiverTable2026!"
             name="password"
             autoComplete="new-password"
             required
@@ -436,8 +342,9 @@ export function LiveSignUpForm({ configured = true, message }: LiveAuthProps) {
           error={errors.confirmation}
         >
           <PasswordInput
+            leftIcon={<Icon name="lock" />}
             id="live-sign-up-confirmation"
-            placeholder="e.g. RiverTable2026!"
+            placeholder="RiverTable2026!"
             name="confirmation"
             visibilityLabel="password confirmation"
             autoComplete="new-password"
@@ -471,6 +378,7 @@ export function LiveSignUpForm({ configured = true, message }: LiveAuthProps) {
 
 export function LiveForgotPasswordForm({ configured = true, message }: LiveAuthProps) {
   const [state, submit, pending] = useActionState(forgotPasswordAction, initialState);
+  useAuthSuccess(state);
   const [email, setEmail] = useState("");
   const [editingSubmission, setEditingSubmission] = useState<number | null>(null);
   const errors = state.errors ?? {};
@@ -480,10 +388,13 @@ export function LiveForgotPasswordForm({ configured = true, message }: LiveAuthP
         <AuthBackLink />
         <AuthHeading
           title="Check your email"
-          description="If an account matches this address, you’ll get a password reset link."
+          description="If an account matches, you’ll receive a password reset link."
         />
         <AuthField id="live-recovery-sent-email" label="Email address">
           <InputGroup>
+            <InputGroupAddon align="inline-start">
+              <Icon name="mail" />
+            </InputGroupAddon>
             <InputGroupInput id="live-recovery-sent-email" value={email} readOnly title={email} />
             <InputGroupAddon align="inline-end">
               <InputGroupButton
@@ -492,6 +403,7 @@ export function LiveForgotPasswordForm({ configured = true, message }: LiveAuthP
                 title="Change email address"
                 disabled={pending}
                 onClick={() => {
+                  hapticFeedback("selection");
                   setEditingSubmission(state.submission ?? 0);
                   requestAnimationFrame(() =>
                     document.getElementById("live-recovery-email")?.focus(),
@@ -503,7 +415,7 @@ export function LiveForgotPasswordForm({ configured = true, message }: LiveAuthP
             </InputGroupAddon>
           </InputGroup>
         </AuthField>
-        <form action={submit} className="grid gap-3">
+        <form action={submit} onSubmit={() => hapticFeedback("tap")} className="grid gap-3">
           <input type="hidden" name="email" value={email} />
           <AuthInboxButton email={email} />
           <AuthResendButton
@@ -518,17 +430,18 @@ export function LiveForgotPasswordForm({ configured = true, message }: LiveAuthP
   return (
     <>
       <AuthBackLink />
-      <AuthHeading
-        icon="key"
-        title="Forgot password?"
-        description="We’ll email you a link to reset it."
-      />
+      <AuthHeading icon="key" title="Forgot password?" description="Get a reset link by email." />
       {!configured && <LiveAuthUnavailable />}
       <ActionFeedback
         state={{ ...state, success: false, message: state.success ? undefined : state.message }}
         message={message}
       />
-      <form action={submit} noValidate className="grid gap-5">
+      <form
+        action={submit}
+        onSubmit={() => hapticFeedback("tap")}
+        noValidate
+        className="grid gap-5"
+      >
         <FormValidationSummary
           errors={errors}
           prefix="live-recovery"
@@ -536,6 +449,7 @@ export function LiveForgotPasswordForm({ configured = true, message }: LiveAuthP
         />
         <AuthField id="live-recovery-email" label="Email address" error={errors.email}>
           <Input
+            leftIcon={<Icon name="mail" />}
             id="live-recovery-email"
             placeholder="alex@example.com"
             name="email"
@@ -566,6 +480,7 @@ export function LiveResetPasswordForm({
   sessionReady = true,
 }: LiveAuthProps & { sessionReady?: boolean }) {
   const [state, submit, pending] = useActionState(updatePasswordAction, initialState);
+  useAuthSuccess(state);
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const errors = state.errors ?? {};
@@ -602,7 +517,12 @@ export function LiveResetPasswordForm({
       <AuthHeading icon="lock" title="Choose a new password" />
       {!configured && <LiveAuthUnavailable />}
       <ActionFeedback state={state} message={message} />
-      <form action={submit} noValidate className="grid gap-5">
+      <form
+        action={submit}
+        onSubmit={() => hapticFeedback("tap")}
+        noValidate
+        className="grid gap-5"
+      >
         <FormValidationSummary
           errors={errors}
           prefix="live-reset"
@@ -612,11 +532,12 @@ export function LiveResetPasswordForm({
           id="live-reset-password"
           label="New password"
           error={errors.password}
-          hint="At least 12 characters, including a letter and a number."
+          hint="12–128 characters with a letter and number."
         >
           <PasswordInput
+            leftIcon={<Icon name="lock" />}
             id="live-reset-password"
-            placeholder="e.g. RiverTable2026!"
+            placeholder="RiverTable2026!"
             name="password"
             autoComplete="new-password"
             required
@@ -635,8 +556,9 @@ export function LiveResetPasswordForm({
           error={errors.confirmation}
         >
           <PasswordInput
+            leftIcon={<Icon name="lock" />}
             id="live-reset-confirmation"
-            placeholder="e.g. RiverTable2026!"
+            placeholder="RiverTable2026!"
             name="confirmation"
             visibilityLabel="password confirmation"
             autoComplete="new-password"
@@ -674,15 +596,18 @@ export function LiveVerifyEmailForm({
         icon="mail"
         title={sent ? "Check your email" : "Verify your email"}
         description={
-          sent
-            ? "Open the verification link in your email to continue."
-            : "We’ll send a verification link to your account email."
+          sent ? "Open the verification link in your inbox." : "Get a verification link by email."
         }
       />
       {!configured && <LiveAuthUnavailable />}
       {sent && <p className="text-body-large wrap-anywhere">{email}</p>}
       <ActionFeedback state={state} message={message} />
-      <form action={submit} noValidate className="grid gap-5">
+      <form
+        action={submit}
+        onSubmit={() => hapticFeedback("tap")}
+        noValidate
+        className="grid gap-5"
+      >
         <FormValidationSummary
           errors={errors}
           prefix="live-verify"
@@ -693,6 +618,7 @@ export function LiveVerifyEmailForm({
         ) : (
           <AuthField id="live-verify-email" label="Email address" error={errors.email}>
             <Input
+              leftIcon={<Icon name="mail" />}
               id="live-verify-email"
               placeholder="alex@example.com"
               name="email"
@@ -721,9 +647,7 @@ export function LiveVerifyEmailForm({
         </Button>
       </form>
       <p className="text-body-small text-on-surface-variant">
-        {sent
-          ? "Can’t find it? Check spam or request a new link."
-          : "Already verified? You can sign in."}
+        {sent ? "No email? Check spam or resend." : "Already verified? You can sign in."}
       </p>
       <div className="grid gap-2">
         <Button

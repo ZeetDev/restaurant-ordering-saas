@@ -93,3 +93,26 @@ test("editing fields and ordinary rerenders never steal focus", () => {
   assert.equal(empty, null);
   assert.deepEqual(view.focused, ["login-contact"]);
 });
+
+test("alternative validation feedback retains focus, repeats on submit, and stays quiet during edits", () => {
+  const view = validationHarness();
+  const feedback = [];
+  const props = {
+    errors: { email: "Enter your email." },
+    prefix: "auth",
+    submission: 1,
+    onInvalid: (message, first) => feedback.push([message, first]),
+  };
+  assert.equal(view.render(props), null);
+  view.commit();
+  view.render({ ...props, errors: { email: "Use a valid email." } });
+  view.commit();
+  assert.equal(feedback.length, 1);
+  view.render({ ...props, submission: 2 });
+  view.commit();
+  assert.deepEqual(feedback, [
+    ["Enter your email.", "auth-email"],
+    ["Enter your email.", "auth-email"],
+  ]);
+  assert.deepEqual(view.focused, ["auth-email", "auth-email"]);
+});

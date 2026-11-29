@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { Button } from "@workspace/ui/components/m3e/button";
 
+import { PageContainer } from "@/components/layout/page-container";
 import { ProductBrand } from "@/components/public/product-brand";
 
 export function OwnerSetupFrame({ children }: { children: ReactNode }) {
@@ -15,20 +16,20 @@ export function OwnerSetupFrame({ children }: { children: ReactNode }) {
         Skip to content
       </a>
       <header className="border-b border-border bg-card">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 p-5 sm:px-8">
+        <PageContainer className="flex flex-wrap items-center justify-between gap-3 py-5">
           <ProductBrand />
           <Button nativeButton={false} render={<Link href="/workspace" />} variant={"ghost"}>
             Save & exit
           </Button>
-        </div>
+        </PageContainer>
       </header>
-      <main id="owner-content" className="mx-auto max-w-6xl px-5 py-8 sm:px-8 lg:py-12">
+      <PageContainer as="main" id="owner-content" className="py-8 lg:py-12">
         {children}
-      </main>
-      <footer className="mx-auto max-w-6xl px-5 py-6 text-body-small text-muted-foreground sm:px-8">
+      </PageContainer>
+      <PageContainer as="footer" className="py-6 text-body-small text-muted-foreground">
         UI preview · Setup is kept in this browser. No accounts, emails, live orders or payments are
         created.
-      </footer>
+      </PageContainer>
     </div>
   );
 }
