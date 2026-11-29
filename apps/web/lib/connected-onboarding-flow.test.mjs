@@ -15,14 +15,14 @@ import {
 } from "../data/static/onboarding-business-details.ts";
 
 import { validateLiveCredentials } from "./auth/validation.ts";
+import * as businessCanvas from "./business-choice-canvas.ts";
 import * as businessMenuOptions from "./business-menu-options.ts";
-import * as businessSetup from "./business-setup.ts";
 import * as businessMoney from "./business-money.ts";
+import * as businessSetup from "./business-setup.ts";
 import * as setup from "./manual-setup-preview.ts";
 import * as detailsValidation from "./onboarding-business-details.ts";
 const require = createRequire(import.meta.url);
 const { emptyBusinessMenuDraft } = businessFixtures;
-const { validateBusinessLocale } = businessMoney;
 function nodes(node, predicate) {
   if (Array.isArray(node)) return node.flatMap((child) => nodes(child, predicate));
   if (!node || typeof node !== "object") return [];
@@ -109,6 +109,7 @@ function mount(file, name, props = {}) {
         return { toast: { info: (message) => snackbars.push(message) } };
       if (specifier === "@/lib/manual-setup-preview") return setup;
       if (specifier === "@/lib/business-setup") return businessSetup;
+      if (specifier === "@/lib/business-choice-canvas") return businessCanvas;
       if (specifier === "@/lib/business-menu-options") return businessMenuOptions;
       if (specifier === "@/data/static/business-setup") return businessFixtures;
       if (specifier === "@/data/static/menu-categories") return { menuCategoryGroups: {} };
@@ -130,6 +131,8 @@ function mount(file, name, props = {}) {
           fieldDescription: () => undefined,
         };
       if (specifier === "next/link") return { __esModule: true, default: "Link" };
+      if (specifier === "next/dynamic")
+        return { __esModule: true, default: () => "BusinessMenuChoiceCanvas" };
       return new Proxy({}, { get: (_target, key) => String(key) });
     },
   });
@@ -320,7 +323,38 @@ test("the menu editor lets owners switch tabs with unfinished details or choices
   });
   changeTab("base");
   assert.equal(tabs().props.value, "base");
-  assert.equal(component(app, "BusinessMenuChoices").props.groups[0].id, "size");
+  assert.equal(component(app, "BusinessMenuChoiceCanvas").props.groups[0].id, "size");
+});
+
+test("unfinished canvas links prevent saving through the item details tab", () => {
+  let saves = 0;
+  const props = {
+    open: true,
+    draft: { ...structuredClone(emptyBusinessMenuDraft), name: "Pizza", price: "155" },
+    currency: "INR",
+    errors: {},
+    categories: [],
+    onChange(draft) {
+      props.draft = draft;
+    },
+    onSave() {
+      saves++;
+    },
+  };
+  const app = mount("business-menu-editor", "BusinessMenuEditor", props);
+  const switchTo = (value) =>
+    component(app, "Tabs").props.onValueChange(value, { cancel: assert.fail });
+  switchTo("advanced");
+  component(app, "BusinessMenuChoiceCanvas").props.onChange(
+    props.draft.details.optionGroups,
+    { conditions: [{ id: "empty", when: { match: "all", conditions: [] } }], actions: [] },
+    "Connect an answer to this condition.",
+  );
+  switchTo("base");
+  submit(app);
+  assert.equal(saves, 0);
+  assert.equal(component(app, "Tabs").props.value, "advanced");
+  assert.equal(component(app, "BusinessMenuChoiceCanvas").props.reviewRequest, 1);
 });
 
 test("availability switches describe the resulting draft setting in a snackbar", () => {

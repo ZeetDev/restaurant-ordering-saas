@@ -72,28 +72,18 @@ export function BusinessMenuGuestPreview({
   const incomplete = result.visible.some(({ min, selected }) => selected.length < min);
 
   return (
-    <aside
-      aria-labelledby="setup-menu-choice-preview"
-      className="min-w-0 rounded-lg bg-surface-container-low"
-    >
+    <aside aria-label="Guest preview" className="min-w-0 rounded-lg bg-surface-container-low">
       <header className="grid gap-3 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2
-            id="setup-menu-choice-preview"
-            tabIndex={-1}
-            className="text-title-medium text-on-surface"
-          >
-            Guest preview
-          </h2>
+          <p className="text-title-large wrap-anywhere text-on-surface">
+            {name.trim() || "Item name"}
+          </p>
           <Button type="button" variant="text" disabled={!resettable} onClick={onReset}>
             Reset
           </Button>
         </div>
-        <p className="text-title-large wrap-anywhere text-on-surface">
-          {name.trim() || "Item name"}
-        </p>
       </header>
-      <div className="sticky top-14 z-10 bg-surface-container-low px-4 pb-3 lg:top-0">
+      <div className="sticky top-0 z-10 bg-surface-container-low px-4 pb-3">
         <div
           className="flex flex-wrap items-baseline justify-between gap-2 rounded-md bg-secondary-container p-3 text-on-secondary-container"
           role="status"

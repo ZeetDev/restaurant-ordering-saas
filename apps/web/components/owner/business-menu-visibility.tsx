@@ -30,6 +30,7 @@ export function BusinessMenuConditions({
   prefix,
   error,
   allowAlways = false,
+  canvas = false,
   onChange,
 }: {
   earlierGroups: BusinessOptionGroup[];
@@ -37,6 +38,7 @@ export function BusinessMenuConditions({
   prefix: string;
   error?: string;
   allowAlways?: boolean;
+  canvas?: boolean;
   onChange: (visibility: BusinessChoiceVisibility | undefined) => void;
 }) {
   const { feedback } = useHaptics();
@@ -59,7 +61,9 @@ export function BusinessMenuConditions({
       {showMode ? (
         <AuthField
           id={field}
-          label={allowAlways ? "Show this group" : "When to apply"}
+          label={
+            allowAlways ? "Show this group" : canvas ? "Which answers must match?" : "When to apply"
+          }
           error={error}
         >
           <Select
@@ -94,9 +98,9 @@ export function BusinessMenuConditions({
             </SelectContent>
           </Select>
         </AuthField>
-      ) : (
+      ) : !canvas ? (
         <h5 className="text-title-small text-on-surface">When to apply</h5>
-      )}
+      ) : null}
       {visibility && (
         <>
           {visibility.conditions.length > 0 && (
@@ -178,11 +182,11 @@ export function BusinessMenuConditions({
             <SelectTrigger
               id={showMode ? undefined : field}
               className="w-full"
-              aria-label="Add a condition"
+              aria-label={canvas ? "Connect a guest answer" : "Add a condition"}
               aria-invalid={!showMode && !!error}
               aria-describedby={showMode ? undefined : fieldDescription(field, error)}
             >
-              <SelectValue placeholder="Add a condition" />
+              <SelectValue placeholder={canvas ? "Connect a guest answer" : "Add a condition"} />
             </SelectTrigger>
             <SelectContent>
               {unused.map(({ value, label }) => (

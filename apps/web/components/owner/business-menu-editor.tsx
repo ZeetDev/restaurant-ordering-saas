@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 
 import { useHaptics } from "@workspace/ui/behavior/haptics";
 import { Button } from "@workspace/ui/components/m3e/button";
@@ -20,6 +21,7 @@ import { Switch } from "@workspace/ui/components/m3e/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/m3e/tabs";
 
 import { readPreviewImage } from "@/lib/admin-image";
+import { type ChoiceCanvas, choiceCanvasSourceKey } from "@/lib/business-choice-canvas";
 import { businessStartingPrice } from "@/lib/business-menu-options";
 import { currencyDigits } from "@/lib/business-money";
 import {
@@ -40,13 +42,23 @@ import { menuCategoryGroups } from "@/data/static/menu-categories";
 
 import { BusinessMenuCardPreview } from "./business-menu-card-preview";
 import { BusinessMenuCategoryField } from "./business-menu-category-field";
-import { BusinessMenuChoices } from "./business-menu-choices";
+import canvasStyles from "./business-menu-choice-canvas.module.css";
 import { BusinessMenuPhotos } from "./business-menu-photos";
 import { BusinessMoneyValue } from "./business-money-value";
 import { OwnerField } from "./owner-setup-fields";
 
 const formId = "setup-menu-item-form";
 const defaultCategory = "Uncategorized";
+const BusinessMenuChoiceCanvas = dynamic(
+  () => import("./business-menu-choice-canvas").then((module) => module.BusinessMenuChoiceCanvas),
+  {
+    loading: () => (
+      <p className="px-4 pt-32" role="status">
+        Opening customer choices…
+      </p>
+    ),
+  },
+);
 
 const availabilitySettings = [
   {
@@ -103,12 +115,23 @@ export function BusinessMenuEditor({
   saving?: boolean;
 }) {
   const [tab, setTab] = useState<"base" | "advanced">("base");
+  const [canvasVisited, setCanvasVisited] = useState(false);
+  const [workingCanvas, setWorkingCanvas] = useState<{
+    sourceKey: string;
+    graph: ChoiceCanvas;
+    issue?: string;
+  }>();
+  const [canvasReview, setCanvasReview] = useState(0);
   const [preparingPhotos, setPreparingPhotos] = useState(false);
   const [photoError, setPhotoError] = useState<string>();
   const [createdCategories, setCreatedCategories] = useState<string[]>([]);
   const photoUpload = useRef(false);
   const { feedback } = useHaptics();
   const details = draft.details;
+  const canvasDraft =
+    workingCanvas?.sourceKey === choiceCanvasSourceKey(details.optionGroups)
+      ? workingCanvas
+      : undefined;
   const selectedCategory = draft.category || details.categories[0] || defaultCategory;
   const hasVariantPrice = details.optionGroups.some((group) => group.priceMode === "replace");
   const startingPrice = businessStartingPrice(details.optionGroups, currency);
@@ -180,11 +203,20 @@ export function BusinessMenuEditor({
 
   function save() {
     if (!open || blocked || photoUpload.current) return;
+    if (canvasDraft?.issue) {
+      setCanvasVisited(true);
+      setTab("advanced");
+      setCanvasReview((previous) => previous + 1);
+      feedback("error");
+      return;
+    }
     feedback("tap");
     const item = itemToSave();
     const firstError = Object.keys(validateBusinessMenu(item, currency))[0];
     if (firstError) {
-      setTab(/^(group-|optionGroups)/.test(firstError) ? "advanced" : "base");
+      const choiceError = /^(group-|optionGroups)/.test(firstError);
+      if (choiceError) setCanvasVisited(true);
+      setTab(choiceError ? "advanced" : "base");
     }
     onSave(item);
   }
@@ -205,6 +237,8 @@ export function BusinessMenuEditor({
       onOpenChangeComplete={(next) => {
         if (!next) {
           setTab("base");
+          setCanvasVisited(false);
+          setCanvasReview(0);
           setPhotoError(undefined);
           setCreatedCategories([]);
         }
@@ -221,123 +255,164 @@ export function BusinessMenuEditor({
     >
       <DialogContent
         variant="fullscreen"
-        className="overflow-hidden pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
+        className={`overflow-hidden pt-[env(safe-area-inset-top)] ${tab === "base" ? "pb-[env(safe-area-inset-bottom)]" : ""}`}
         initialFocus={(type) =>
           type === "touch" ? true : document.getElementById("setup-menu-details")
         }
         aria-busy={blocked || undefined}
       >
-        <DialogTopBar divider className="h-auto min-h-14 py-2">
-          <DialogTitle className="min-w-0 wrap-anywhere">
-            {editing ? "Edit menu item" : "Create menu item"}
-          </DialogTitle>
-          <Button type="submit" form={formId} disabled={blocked} className="shrink-0">
-            <Icon name="check" aria-hidden="true" className="hidden sm:block" />
-            {saving ? "Saving item…" : editing ? "Save changes" : "Add to menu"}
-          </Button>
-          <DialogClose
-            render={
-              <Button
-                type="button"
-                size="icon"
-                variant="ghost"
-                aria-label="Close menu item editor"
-                disabled={blocked}
-              />
+        <Tabs
+          className="min-h-0 flex-1 gap-0"
+          value={tab}
+          onValueChange={(value, event) => {
+            if ((value !== "base" && value !== "advanced") || value === tab) return;
+            if (blocked) {
+              event.cancel();
+              return;
             }
-          >
-            <Icon name="close" aria-hidden="true" />
-          </DialogClose>
-        </DialogTopBar>
-        <DialogBody
-          className={
-            tab === "advanced"
-              ? "overscroll-contain group-data-[variant=fullscreen]/dialog:py-0"
-              : "overscroll-contain"
-          }
+            if (value === "advanced") setCanvasVisited(true);
+            setTab(value);
+            feedback("selection");
+          }}
         >
-          <div
+          <DialogTopBar
+            divider
+            className="grid h-auto min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center px-2 py-2 sm:px-6 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
+          >
+            <DialogTitle className="min-w-0 wrap-anywhere">
+              {tab === "advanced" ? (
+                <>
+                  <span className="sm:hidden">{editing ? "Edit item" : "New item"}</span>
+                  <span className="hidden sm:inline">
+                    {editing ? "Edit menu item" : "Create menu item"}
+                  </span>
+                </>
+              ) : editing ? (
+                "Edit menu item"
+              ) : (
+                "Create menu item"
+              )}
+            </DialogTitle>
+            <TabsList
+              variant="segmented"
+              size="sm"
+              aria-label="Menu item settings"
+              className="col-span-2 row-start-2 justify-self-center md:col-span-1 md:col-start-2 md:row-start-1"
+            >
+              <TabsTrigger value="base" type="button" aria-label="Item details">
+                <span className="hidden min-[22rem]:inline">Item details</span>
+                <span className="min-[22rem]:hidden">Details</span>
+              </TabsTrigger>
+              <TabsTrigger value="advanced" type="button">
+                Customer choices
+              </TabsTrigger>
+            </TabsList>
+            <div className="col-start-2 row-start-1 grid auto-cols-max grid-flow-col items-center gap-2 justify-self-end md:col-start-3">
+              <Button type="submit" size="xs" form={formId} disabled={blocked}>
+                <Icon name="check" aria-hidden="true" className="hidden sm:block" />
+                {saving ? "Saving item…" : editing ? "Save changes" : "Add to menu"}
+              </Button>
+              <DialogClose
+                render={
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="ghost"
+                    aria-label="Close menu item editor"
+                    disabled={blocked}
+                  />
+                }
+              >
+                <Icon name="close" aria-hidden="true" />
+              </DialogClose>
+            </div>
+          </DialogTopBar>
+          <DialogBody
             className={
-              tab === "base"
-                ? "mx-auto grid w-full max-w-3xl grid-cols-1 items-start gap-6 lg:max-w-280 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-8"
-                : "min-w-0"
+              tab === "advanced"
+                ? "flex flex-col overflow-clip border-0 group-data-[variant=fullscreen]/dialog:p-0"
+                : "overscroll-contain"
             }
           >
-            <div className="min-w-0">
-              <form
-                id={formId}
-                noValidate
-                className="grid w-full min-w-0 grid-cols-1 gap-6 pt-2 pb-4"
-                onClick={(event) => {
-                  const button =
-                    event.target instanceof Element ? event.target.closest("button") : null;
-                  if (
-                    button &&
-                    !button.disabled &&
-                    button.type !== "submit" &&
-                    button.getAttribute("role") !== "tab"
-                  )
-                    feedback("tap");
-                }}
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  save();
-                }}
+            <div
+              className={
+                tab === "base"
+                  ? "mx-auto grid w-full max-w-3xl grid-cols-1 items-start gap-6 lg:max-w-280 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-8"
+                  : "flex min-h-0 min-w-0 flex-1 flex-col"
+              }
+            >
+              <div
+                className={tab === "advanced" ? "flex min-h-0 min-w-0 flex-1 flex-col" : "min-w-0"}
               >
-                {validation}
-                <Tabs
-                  value={tab}
-                  onValueChange={(value, event) => {
-                    if ((value !== "base" && value !== "advanced") || value === tab) return;
-                    if (blocked) {
-                      event.cancel();
-                      return;
-                    }
-                    setTab(value);
-                    feedback("selection");
+                <form
+                  id={formId}
+                  noValidate
+                  className={
+                    tab === "advanced"
+                      ? "relative flex min-h-0 min-w-0 flex-1 flex-col"
+                      : "grid w-full min-w-0 grid-cols-1 gap-6 pt-2 pb-4"
+                  }
+                  onClick={(event) => {
+                    const button =
+                      event.target instanceof Element ? event.target.closest("button") : null;
+                    if (
+                      button &&
+                      !button.disabled &&
+                      button.type !== "submit" &&
+                      button.getAttribute("role") !== "tab"
+                    )
+                      feedback("tap");
+                  }}
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    save();
                   }}
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <TabsList variant="segmented" aria-label="Menu item settings">
-                      <TabsTrigger value="base" type="button">
-                        Item details
-                      </TabsTrigger>
-                      <TabsTrigger value="advanced" type="button">
-                        Customer choices
-                      </TabsTrigger>
-                    </TabsList>
-                    {onCancel && (
-                      <Button
-                        type="button"
-                        variant="text"
-                        disabled={blocked}
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          onCancel();
-                        }}
-                      >
-                        Discard changes
-                      </Button>
-                    )}
-                    {tab === "base" && (
-                      <div className="flex flex-wrap gap-1 lg:hidden">
+                  {validation}
+                  {(onCancel || tab === "base") && (
+                    <div
+                      className={
+                        tab === "advanced"
+                          ? canvasStyles.editorNavigation
+                          : `grid items-center gap-2 ${onCancel ? "" : "lg:hidden"}`
+                      }
+                    >
+                      {onCancel && (
                         <Button
                           type="button"
-                          variant="text"
-                          onClick={() => jumpTo("setup-menu-availability")}
+                          variant={tab === "advanced" ? "elevated" : "text"}
+                          disabled={blocked}
+                          className="justify-self-start"
+                          aria-label="Discard changes"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            setWorkingCanvas(undefined);
+                            onCancel();
+                          }}
                         >
-                          Availability
+                          {tab === "advanced" ? "Discard" : "Discard changes"}
                         </Button>
-                        <Button
-                          type="button"
-                          variant="text"
-                          onClick={() => jumpTo("setup-menu-preview")}
-                        >
-                          Preview
-                        </Button>
-                      </div>
-                    )}
-                  </div>
+                      )}
+                      {tab === "base" && (
+                        <div className="flex flex-wrap gap-1 lg:hidden">
+                          <Button
+                            type="button"
+                            variant="text"
+                            onClick={() => jumpTo("setup-menu-availability")}
+                          >
+                            Availability
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="text"
+                            onClick={() => jumpTo("setup-menu-preview")}
+                          >
+                            Preview
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+                  )}
                   <TabsContent value="base" keepMounted>
                     <fieldset disabled={blocked} className="min-w-0">
                       <section
@@ -480,71 +555,83 @@ export function BusinessMenuEditor({
                       </section>
                     </fieldset>
                   </TabsContent>
-                  <TabsContent value="advanced" keepMounted>
-                    <fieldset disabled={blocked} className="min-w-0">
-                      <BusinessMenuChoices
-                        groups={details.optionGroups}
-                        currency={currency}
-                        errors={errors}
-                        itemName={draft.name}
-                        basePrice={draft.price}
-                        startingPrice={startingPrice}
-                        onChange={(groups) => detail("optionGroups", groups)}
-                      />
-                    </fieldset>
-                  </TabsContent>
-                </Tabs>
-              </form>
-            </div>
-            {tab === "base" && (
-              <div className="grid w-full max-w-76 min-w-0 gap-6 justify-self-center lg:mt-4">
-                <BusinessMenuCardPreview
-                  draft={draft}
-                  category={selectedCategory}
-                  currency={currency}
-                  price={hasVariantPrice ? startingPrice : draft.price}
-                  fromPrice={hasVariantPrice}
-                />
-                <section
-                  aria-labelledby="setup-menu-availability"
-                  className="grid min-w-0 gap-2 rounded-lg bg-surface-container-low p-4"
-                >
-                  <h2
-                    id="setup-menu-availability"
-                    tabIndex={-1}
-                    className="scroll-mt-4 text-title-medium text-on-surface"
-                  >
-                    Availability
-                  </h2>
-                  <div className="divide-y divide-outline-variant">
-                    {availabilitySettings.map(({ key, label, enabled, disabled }) => (
-                      <div
-                        key={key}
-                        className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 py-3"
-                      >
-                        <div className="min-w-0">
-                          <Label htmlFor={`setup-${key}`}>{label}</Label>
-                        </div>
-                        <Switch
-                          id={`setup-${key}`}
-                          checked={details[key]}
-                          disabled={blocked}
-                          onCheckedChange={(checked) => {
-                            detail(key, checked);
-                            feedback("selection");
-                            toast.info(checked ? enabled : disabled, {
-                              id: "menu-item-availability",
+                  <TabsContent value="advanced" className="min-h-0" keepMounted>
+                    <fieldset disabled={blocked} className="h-full min-h-0 min-w-0">
+                      {canvasVisited && (
+                        <BusinessMenuChoiceCanvas
+                          groups={details.optionGroups}
+                          currency={currency}
+                          errors={errors}
+                          itemName={draft.name}
+                          basePrice={draft.price}
+                          startingPrice={startingPrice}
+                          blocked={blocked}
+                          reviewRequest={canvasReview}
+                          initialCanvas={canvasDraft?.graph}
+                          onChange={(groups, graph, issue) => {
+                            setWorkingCanvas({
+                              sourceKey: choiceCanvasSourceKey(groups),
+                              graph,
+                              issue,
                             });
+                            detail("optionGroups", groups);
                           }}
                         />
-                      </div>
-                    ))}
-                  </div>
-                </section>
+                      )}
+                    </fieldset>
+                  </TabsContent>
+                </form>
               </div>
-            )}
-          </div>
-        </DialogBody>
+              {tab === "base" && (
+                <div className="grid w-full max-w-76 min-w-0 gap-6 justify-self-center lg:mt-4">
+                  <BusinessMenuCardPreview
+                    draft={draft}
+                    category={selectedCategory}
+                    currency={currency}
+                    price={hasVariantPrice ? startingPrice : draft.price}
+                    fromPrice={hasVariantPrice}
+                  />
+                  <section
+                    aria-labelledby="setup-menu-availability"
+                    className="grid min-w-0 gap-2 rounded-lg bg-surface-container-low p-4"
+                  >
+                    <h2
+                      id="setup-menu-availability"
+                      tabIndex={-1}
+                      className="scroll-mt-4 text-title-medium text-on-surface"
+                    >
+                      Availability
+                    </h2>
+                    <div className="divide-y divide-outline-variant">
+                      {availabilitySettings.map(({ key, label, enabled, disabled }) => (
+                        <div
+                          key={key}
+                          className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 py-3"
+                        >
+                          <div className="min-w-0">
+                            <Label htmlFor={`setup-${key}`}>{label}</Label>
+                          </div>
+                          <Switch
+                            id={`setup-${key}`}
+                            checked={details[key]}
+                            disabled={blocked}
+                            onCheckedChange={(checked) => {
+                              detail(key, checked);
+                              feedback("selection");
+                              toast.info(checked ? enabled : disabled, {
+                                id: "menu-item-availability",
+                              });
+                            }}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                </div>
+              )}
+            </div>
+          </DialogBody>
+        </Tabs>
       </DialogContent>
     </Dialog>
   );

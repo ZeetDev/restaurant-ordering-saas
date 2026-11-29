@@ -17,8 +17,6 @@ import { type BusinessFollowUpRule, type BusinessOptionGroup } from "@/lib/busin
 
 import { AuthField, fieldDescription } from "@/components/auth/auth-field";
 
-import { BusinessMenuChoiceRules } from "./business-menu-choice-rules";
-import { BusinessMenuConditions } from "./business-menu-visibility";
 import { OwnerField } from "./owner-setup-fields";
 
 export function BusinessMenuChoiceSettings({
@@ -89,26 +87,6 @@ export function BusinessMenuChoiceSettings({
 
   return (
     <div className="grid min-w-0 gap-6">
-      <BusinessMenuChoiceRules
-        group={group}
-        earlierGroups={earlierGroups}
-        currency={currency}
-        field={field}
-        errors={errors}
-        onChange={(choiceRules) => onUpdate({ choiceRules })}
-      />
-      {(group.priceMode !== "replace" || group.visibility) && (
-        <div className="border-t border-outline-variant pt-4">
-          <BusinessMenuConditions
-            earlierGroups={earlierGroups}
-            visibility={group.visibility}
-            prefix={`${prefix}-visibility`}
-            allowAlways
-            error={errors[`${field}-visibility`]}
-            onChange={(visibility) => onUpdate({ visibility })}
-          />
-        </div>
-      )}
       {group.follows && (
         <>
           <AuthField

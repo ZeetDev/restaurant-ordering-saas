@@ -144,11 +144,6 @@ export function updateBusinessAnswerChanges<Field extends "price" | "visible">(
   return { ...group, choiceRules: next.length ? next : undefined };
 }
 
-export function canEditBusinessAnswer(group: BusinessOptionGroup, answer: BusinessChoiceAnswer) {
-  const rules = group.choiceRules ?? [];
-  return rules.length < maxBusinessChoiceRules || rules.some((rule) => isAnswerRule(rule, answer));
-}
-
 export function describeBusinessChoiceConditions(
   when: BusinessChoiceVisibility,
   groups: BusinessOptionGroup[],
@@ -348,7 +343,7 @@ export function validateBusinessOptionGroups(groups: BusinessOptionGroup[], curr
   return errors;
 }
 
-function matchesVisibility(
+export function matchesVisibility(
   visibility: BusinessChoiceVisibility,
   selections: BusinessOptionSelections,
 ) {

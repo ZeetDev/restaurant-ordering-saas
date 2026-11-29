@@ -45,9 +45,22 @@ const tabsListVariants = cva(
         segmented:
           "w-fit gap-0.5 rounded-full bg-surface-container p-1 group-data-horizontal/tabs:h-12 group-data-vertical/tabs:rounded-3xl",
       },
+      size: {
+        default: "",
+        sm: "",
+      },
     },
+    compoundVariants: [
+      {
+        variant: "segmented",
+        size: "sm",
+        className:
+          "group-data-horizontal/tabs:h-10 [&>[data-slot=tabs-trigger]]:px-4 group-data-vertical/tabs:[&>[data-slot=tabs-trigger]]:min-h-8",
+      },
+    ],
     defaultVariants: {
       variant: "default",
+      size: "default",
     },
   },
 );
@@ -55,6 +68,7 @@ const tabsListVariants = cva(
 function TabsList({
   className,
   variant = "default",
+  size = "default",
   children,
   ...props
 }: TabsPrimitive.List.Props & VariantProps<typeof tabsListVariants>) {
@@ -62,7 +76,7 @@ function TabsList({
     <TabsPrimitive.List
       data-slot="tabs-list"
       data-variant={variant}
-      className={cn(tabsListVariants({ variant }), className)}
+      className={cn(tabsListVariants({ variant, size }), className)}
       {...props}
     >
       {children}
@@ -107,7 +121,7 @@ function TabsTrigger({ className, children, ...props }: TabsPrimitive.Tab.Props)
         "group-data-[variant=default]/tabs-list:data-active:text-primary group-data-[variant=primary]/tabs-list:data-active:text-primary",
         "group-data-[variant=line]/tabs-list:data-active:text-on-surface group-data-[variant=secondary]/tabs-list:data-active:text-on-surface",
         "group-data-horizontal/tabs:group-data-[variant=segmented]/tabs-list:my-0 group-data-horizontal/tabs:group-data-[variant=segmented]/tabs-list:h-full",
-        "group-data-[variant=segmented]/tabs-list:rounded-full group-data-[variant=segmented]/tabs-list:text-label-large group-data-[variant=segmented]/tabs-list:data-active:text-on-secondary-container",
+        "group-data-[variant=segmented]/tabs-list:rounded-full group-data-[variant=segmented]/tabs-list:px-6 group-data-[variant=segmented]/tabs-list:text-label-large group-data-[variant=segmented]/tabs-list:data-active:text-on-secondary-container",
         className,
       )}
       {...props}
