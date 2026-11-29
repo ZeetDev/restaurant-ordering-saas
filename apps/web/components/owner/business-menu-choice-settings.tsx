@@ -17,7 +17,8 @@ import { type BusinessFollowUpRule, type BusinessOptionGroup } from "@/lib/busin
 
 import { AuthField, fieldDescription } from "@/components/auth/auth-field";
 
-import { BusinessMenuVisibility } from "./business-menu-visibility";
+import { BusinessMenuChoiceRules } from "./business-menu-choice-rules";
+import { BusinessMenuConditions } from "./business-menu-visibility";
 import { OwnerField } from "./owner-setup-fields";
 
 export function BusinessMenuChoiceSettings({
@@ -46,7 +47,6 @@ export function BusinessMenuChoiceSettings({
     ) ?? [];
   const branch = shown.find((choice) => choice.id === editingBranch);
   const branchRule = rules.find((rule) => rule.choiceId === branch?.id);
-  const showVisibility = group.priceMode !== "replace" || !!group.follows;
   const visibilityError = errors[`${field}-follows`];
   const prefix = `setup-${field}`;
   const visibilityChoices = [
@@ -88,8 +88,28 @@ export function BusinessMenuChoiceSettings({
   }
 
   return (
-    <div className="grid min-w-0 gap-5">
-      {showVisibility && (parents.length > 0 || group.follows) && (
+    <div className="grid min-w-0 gap-6">
+      <BusinessMenuChoiceRules
+        group={group}
+        earlierGroups={earlierGroups}
+        currency={currency}
+        field={field}
+        errors={errors}
+        onChange={(choiceRules) => onUpdate({ choiceRules })}
+      />
+      {(group.priceMode !== "replace" || group.visibility) && (
+        <div className="border-t border-outline-variant pt-4">
+          <BusinessMenuConditions
+            earlierGroups={earlierGroups}
+            visibility={group.visibility}
+            prefix={`${prefix}-visibility`}
+            allowAlways
+            error={errors[`${field}-visibility`]}
+            onChange={(visibility) => onUpdate({ visibility })}
+          />
+        </div>
+      )}
+      {group.follows && (
         <>
           <AuthField
             id={`${prefix}-follows`}
@@ -218,15 +238,6 @@ export function BusinessMenuChoiceSettings({
             </div>
           )}
         </>
-      )}
-      {group.priceMode !== "replace" && (
-        <BusinessMenuVisibility
-          earlierGroups={earlierGroups}
-          visibility={group.visibility}
-          prefix={prefix}
-          error={errors[`${field}-visibility`]}
-          onChange={(visibility) => onUpdate({ visibility })}
-        />
       )}
     </div>
   );

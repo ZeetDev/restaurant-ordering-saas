@@ -2,6 +2,7 @@
 
 import { useHaptics } from "@workspace/ui/behavior/haptics";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { FieldError } from "@workspace/ui/components/m3e/field";
 import { Icon } from "@workspace/ui/components/m3e/icon";
 import {
   Select,
@@ -16,23 +17,26 @@ import type { BusinessChoiceVisibility, BusinessOptionGroup } from "@/lib/busine
 import { AuthField, fieldDescription } from "@/components/auth/auth-field";
 
 const visibilityModes = {
-  always: "No display conditions",
-  all: "Match all conditions",
-  any: "Match any condition",
+  always: "Always show",
+  all: "When all conditions match",
+  any: "When any condition matches",
 };
+const matchModes = { all: "All conditions match", any: "Any condition matches" };
 const operators = { selected: "Is selected", notSelected: "Is not selected" };
 
-export function BusinessMenuVisibility({
+export function BusinessMenuConditions({
   earlierGroups,
   visibility,
   prefix,
   error,
+  allowAlways = false,
   onChange,
 }: {
   earlierGroups: BusinessOptionGroup[];
   visibility?: BusinessChoiceVisibility;
   prefix: string;
   error?: string;
+  allowAlways?: boolean;
   onChange: (visibility: BusinessChoiceVisibility | undefined) => void;
 }) {
   const { feedback } = useHaptics();
@@ -46,100 +50,114 @@ export function BusinessMenuVisibility({
   const unused = options.filter(
     (option) => !visibility?.conditions.some((condition) => condition.choiceId === option.value),
   );
-  const field = `${prefix}-visibility`;
+  const field = prefix;
+  const showMode = allowAlways || (visibility?.conditions.length ?? 0) > 1;
   if (!options.length && !visibility) return null;
 
   return (
-    <div className="grid gap-3 border-t border-outline-variant pt-4">
-      <AuthField
-        id={field}
-        label="Display conditions"
-        error={error}
-        hint="Use earlier answers to decide when to show this group."
-      >
-        <Select
-          items={visibilityModes}
-          value={visibility?.match ?? "always"}
-          onValueChange={(match) => {
-            if (match !== "all" && match !== "any" && match !== "always") return;
-            feedback("selection");
-            onChange(
-              match === "always" ? undefined : { match, conditions: visibility?.conditions ?? [] },
-            );
-          }}
+    <div className="grid min-w-0 gap-3">
+      {showMode ? (
+        <AuthField
+          id={field}
+          label={allowAlways ? "Show this group" : "When to apply"}
+          error={error}
         >
-          <SelectTrigger
-            id={field}
-            className="w-full"
-            aria-invalid={!!error}
-            aria-describedby={fieldDescription(field, error, true)}
+          <Select
+            items={allowAlways ? visibilityModes : matchModes}
+            value={visibility?.match ?? (allowAlways ? "always" : "all")}
+            onValueChange={(match) => {
+              if (match !== "all" && match !== "any" && match !== "always") return;
+              feedback("selection");
+              onChange(
+                match === "always"
+                  ? undefined
+                  : { match, conditions: visibility?.conditions ?? [] },
+              );
+            }}
           >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="always">No display conditions</SelectItem>
-            <SelectItem value="all">Match all conditions</SelectItem>
-            <SelectItem value="any">Match any condition</SelectItem>
-          </SelectContent>
-        </Select>
-      </AuthField>
+            <SelectTrigger
+              id={field}
+              className="w-full"
+              aria-invalid={!!error}
+              aria-describedby={fieldDescription(field, error)}
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {allowAlways && <SelectItem value="always">{visibilityModes.always}</SelectItem>}
+              <SelectItem value="all">
+                {allowAlways ? visibilityModes.all : matchModes.all}
+              </SelectItem>
+              <SelectItem value="any">
+                {allowAlways ? visibilityModes.any : matchModes.any}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </AuthField>
+      ) : (
+        <h5 className="text-title-small text-on-surface">When to apply</h5>
+      )}
       {visibility && (
         <>
-          <ul className="divide-y divide-outline-variant">
-            {visibility.conditions.map((condition) => {
-              const label =
-                options.find((option) => option.value === condition.choiceId)?.label ??
-                "Choice unavailable";
-              return (
-                <li key={condition.choiceId} className="grid min-w-0 gap-1 py-3">
-                  <span className="text-label-large wrap-anywhere">{label}</span>
-                  <div className="flex items-center gap-2">
-                    <Select
-                      items={operators}
-                      value={condition.operator}
-                      onValueChange={(operator) => {
-                        if (operator !== "selected" && operator !== "notSelected") return;
-                        feedback("selection");
-                        onChange({
-                          ...visibility,
-                          conditions: visibility.conditions.map((entry) =>
-                            entry.choiceId === condition.choiceId ? { ...entry, operator } : entry,
-                          ),
-                        });
-                      }}
-                    >
-                      <SelectTrigger
-                        className="min-w-0 flex-1"
-                        aria-label={`Condition for ${label}`}
+          {visibility.conditions.length > 0 && (
+            <ul className="divide-y divide-outline-variant">
+              {visibility.conditions.map((condition) => {
+                const label =
+                  options.find((option) => option.value === condition.choiceId)?.label ??
+                  "Choice unavailable";
+                return (
+                  <li key={condition.choiceId} className="grid min-w-0 gap-1 py-3">
+                    <span className="text-label-large wrap-anywhere">{label}</span>
+                    <div className="flex items-center gap-2">
+                      <Select
+                        items={operators}
+                        value={condition.operator}
+                        onValueChange={(operator) => {
+                          if (operator !== "selected" && operator !== "notSelected") return;
+                          feedback("selection");
+                          onChange({
+                            ...visibility,
+                            conditions: visibility.conditions.map((entry) =>
+                              entry.choiceId === condition.choiceId
+                                ? { ...entry, operator }
+                                : entry,
+                            ),
+                          });
+                        }}
                       >
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="selected">Is selected</SelectItem>
-                        <SelectItem value="notSelected">Is not selected</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      aria-label={`Remove condition for ${label}`}
-                      onClick={() =>
-                        onChange({
-                          ...visibility,
-                          conditions: visibility.conditions.filter(
-                            (entry) => entry.choiceId !== condition.choiceId,
-                          ),
-                        })
-                      }
-                    >
-                      <Icon name="delete" aria-hidden="true" />
-                    </Button>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+                        <SelectTrigger
+                          className="min-w-0 flex-1"
+                          aria-label={`Condition for ${label}`}
+                        >
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="selected">Is selected</SelectItem>
+                          <SelectItem value="notSelected">Is not selected</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Remove condition for ${label}`}
+                        onClick={() =>
+                          onChange({
+                            ...visibility,
+                            conditions: visibility.conditions.filter(
+                              (entry) => entry.choiceId !== condition.choiceId,
+                            ),
+                          })
+                        }
+                      >
+                        <Icon name="delete" aria-hidden="true" />
+                      </Button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
           <Select
             items={unused}
             value={null as string | null}
@@ -157,7 +175,13 @@ export function BusinessMenuVisibility({
               });
             }}
           >
-            <SelectTrigger className="w-full" aria-label="Add a display condition">
+            <SelectTrigger
+              id={showMode ? undefined : field}
+              className="w-full"
+              aria-label="Add a condition"
+              aria-invalid={!showMode && !!error}
+              aria-describedby={showMode ? undefined : fieldDescription(field, error)}
+            >
               <SelectValue placeholder="Add a condition" />
             </SelectTrigger>
             <SelectContent>
@@ -168,8 +192,9 @@ export function BusinessMenuVisibility({
               ))}
             </SelectContent>
           </Select>
+          {!showMode && error && <FieldError id={`${field}-error`}>{error}</FieldError>}
           {visibility.conditions.length >= 12 && (
-            <p className="text-body-small">This group has 12 conditions.</p>
+            <p className="text-body-small">You can add up to 12 conditions.</p>
           )}
         </>
       )}

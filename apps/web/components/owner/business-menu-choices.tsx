@@ -27,6 +27,8 @@ import {
 import { FieldDescription, FieldError, FieldLabel } from "@workspace/ui/components/m3e/field";
 import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
+import { Label } from "@workspace/ui/components/m3e/label";
+import { RadioGroup, RadioGroupItem } from "@workspace/ui/components/m3e/radio-group";
 import {
   Select,
   SelectContent,
@@ -48,10 +50,10 @@ import { BusinessMenuChoiceOrder, useMenuChoiceReorder } from "./business-menu-c
 import { BusinessMenuChoiceSettings } from "./business-menu-choice-settings";
 import { OwnerField, SetupValue } from "./owner-setup-fields";
 
-const emptyChoice = (): BusinessOptionChoice => ({
+const emptyChoice = (setsItemPrice = false): BusinessOptionChoice => ({
   id: crypto.randomUUID(),
   label: "",
-  price: "0",
+  price: setsItemPrice ? "" : "0",
 });
 const groupName = (group: BusinessOptionGroup, index: number) =>
   group.name.trim() || `Unnamed group ${index + 1}`;
@@ -84,7 +86,7 @@ function guestChoiceSummary({ required, multiple, min = 1, max }: BusinessOption
     );
   }
   if (max !== undefined) {
-    if (max < min) return "Check the choice limits in More settings.";
+    if (max < min) return "Check the choice limits in Selection settings.";
     if (max === min)
       return (
         <>
@@ -144,7 +146,7 @@ function ChoiceFields({
             Choice name
           </FieldLabel>
           <FieldLabel htmlFor={priceId} className="col-start-2 row-start-1 self-end">
-            {setsItemPrice ? "Item price" : "Extra"} ({currency})
+            {setsItemPrice ? "Item price" : "Extra charge"} ({currency})
           </FieldLabel>
           <Input
             id={nameId}
@@ -153,7 +155,7 @@ function ChoiceFields({
             aria-describedby={fieldDescription(nameId, nameError, showNote)}
             value={choice.label}
             maxLength={60}
-            placeholder={index === 0 ? "e.g. Mild" : "e.g. Hot"}
+            placeholder={setsItemPrice ? "e.g. Regular" : "e.g. Extra cheese"}
             onChange={(event) => onUpdate({ label: event.target.value })}
             onKeyDown={(event) => {
               if (event.key !== "Enter" || event.nativeEvent.isComposing || event.defaultPrevented)
@@ -170,6 +172,7 @@ function ChoiceFields({
             value={choice.price}
             inputMode="decimal"
             maxLength={16}
+            placeholder={setsItemPrice ? "e.g. 155" : undefined}
             onChange={(event) => onUpdate({ price: event.target.value })}
           />
           <div className="col-span-full flex items-center justify-end @md:col-span-1 @md:col-start-3 @md:row-start-2 @md:self-center">
@@ -254,6 +257,7 @@ function GroupEditor({
 }) {
   const [reordering, setReordering] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [rulesOpen, setRulesOpen] = useState(false);
   const { feedback } = useHaptics();
   const key = `group-${index}`;
   const canReorder = group.choices.length > 1;
@@ -270,19 +274,41 @@ function GroupEditor({
   const selectedMode = guestChoiceModes.find(
     (mode) => mode.required === group.required && mode.multiple === group.multiple,
   );
-  const settingsError =
-    (group.multiple && limitError) ||
-    ["follows", "visibility"].map((field) => errors[`${key}-${field}`]).find(Boolean);
+  const ruleIssue = Object.keys(errors).find(
+    (field) =>
+      field === `${key}-visibility` ||
+      field === `${key}-follows` ||
+      field.startsWith(`${key}-rule-`),
+  );
   const priceModeError = group.priceMode && errors[`${key}-priceMode`];
   const defaultError = group.defaultChoiceId && errors[`${key}-default`];
   const showReorder = reordering && canReorder && !hasChoiceErrors;
   const earlierGroups = groups.slice(0, index);
-  const hasMoreSettings =
-    group.multiple ||
-    !!group.follows ||
-    (!setsItemPrice &&
-      (!!group.visibility ||
-        earlierGroups.some((entry) => !entry.multiple || entry.choices.length > 0)));
+  const hasRules = !!(group.follows || group.visibility || group.choiceRules?.length);
+  const canCustomize =
+    hasRules || (!setsItemPrice && earlierGroups.some((entry) => entry.choices.length));
+  const otherPriceGroup = groups.findIndex(
+    (entry) => entry.id !== group.id && entry.priceMode === "replace",
+  );
+  const priceModeRestriction =
+    otherPriceGroup >= 0
+      ? `${groupName(groups[otherPriceGroup]!, otherPriceGroup)} already sets the item price.`
+      : hasRules
+        ? "Remove this group’s conditional settings to use it for item pricing."
+        : undefined;
+  const priceModeMessage = priceModeError || (!setsItemPrice ? priceModeRestriction : undefined);
+  const [previousRuleIssue, setPreviousRuleIssue] = useState<string>();
+  if (ruleIssue !== previousRuleIssue) {
+    setPreviousRuleIssue(ruleIssue);
+    if (ruleIssue) setRulesOpen(true);
+  }
+  const defaults = [
+    { value: "", label: "No preselection" },
+    ...group.choices.map((choice, index) => ({
+      value: choice.id,
+      label: choiceName(choice, index),
+    })),
+  ];
 
   function updateGuestChoices(required: boolean, multiple: boolean) {
     onUpdate({
@@ -290,7 +316,6 @@ function GroupEditor({
       multiple,
       min: required && multiple ? group.min : undefined,
       max: multiple ? group.max : undefined,
-      priceMode: required && !multiple ? group.priceMode : undefined,
     });
     feedback("selection");
   }
@@ -308,7 +333,7 @@ function GroupEditor({
       return;
     }
     if (group.choices.length >= 12) return;
-    onUpdate({ choices: [...group.choices, emptyChoice()] });
+    onUpdate({ choices: [...group.choices, emptyChoice(setsItemPrice)] });
     focusChoice(group.choices.length);
   }
 
@@ -324,43 +349,127 @@ function GroupEditor({
           error={errors[`${key}-name`]}
           onChange={(event) => onUpdate({ name: event.target.value })}
         />
-        <AuthField
-          id={selectionId}
-          label="How guests choose"
-          error={selectionError}
-          hint={
-            restrictToOne ? (
-              "Another group uses this answer, so guests can only choose one."
-            ) : (
-              <span role="status">{guestChoiceSummary(group)}</span>
-            )
-          }
+        <fieldset
+          id={`setup-${key}-priceMode`}
+          tabIndex={-1}
+          className="min-w-0 rounded-lg border border-outline-variant px-4 pb-3"
         >
-          <Select
-            value={selectedMode?.value}
-            items={guestChoiceModes}
-            onValueChange={(next) => {
-              const mode = guestChoiceModes.find(({ value }) => value === next);
-              if (mode) updateGuestChoices(mode.required, mode.multiple);
-            }}
+          <legend
+            id={`setup-${key}-price-mode-label`}
+            className="px-1 text-label-large text-on-surface"
           >
-            <SelectTrigger
-              id={selectionId}
-              className="w-full"
-              aria-invalid={!!selectionError}
-              aria-describedby={fieldDescription(selectionId, selectionError, true)}
+            How choices affect the price
+          </legend>
+          <RadioGroup
+            value={setsItemPrice ? "replace" : "add"}
+            aria-labelledby={`setup-${key}-price-mode-label`}
+            aria-describedby={priceModeMessage ? `setup-${key}-price-mode-help` : undefined}
+            aria-invalid={!!priceModeError}
+            onValueChange={(value) => {
+              if (value === "replace" && !priceModeRestriction) {
+                onUpdate({
+                  priceMode: "replace",
+                  required: true,
+                  multiple: false,
+                  min: undefined,
+                  max: undefined,
+                  choices: group.choices.map((choice) =>
+                    !choice.label && choice.price === "0" ? { ...choice, price: "" } : choice,
+                  ),
+                });
+              } else if (value === "add") {
+                onUpdate({
+                  priceMode: undefined,
+                  choices: group.choices.map((choice) =>
+                    !choice.label && !choice.price ? { ...choice, price: "0" } : choice,
+                  ),
+                });
+              } else {
+                return;
+              }
+              feedback("selection");
+            }}
+            className="gap-1"
+          >
+            <Label
+              htmlFor={`setup-${key}-price-add`}
+              className="cursor-pointer items-start gap-4 px-2 py-3"
             >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {guestChoiceModes.map(({ value, label, multiple }) => (
-                <SelectItem key={value} value={value} disabled={restrictToOne && multiple}>
-                  {label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </AuthField>
+              <RadioGroupItem id={`setup-${key}-price-add`} value="add" className="mt-0.5" />
+              <span className="grid min-w-0 gap-0.5">
+                <span className="text-label-large">Add to item price</span>
+                <span className="text-body-small text-on-surface-variant">
+                  Use for toppings, upgrades, or included choices.
+                </span>
+              </span>
+            </Label>
+            <Label htmlFor={`setup-${key}-price-replace`} className="items-start gap-4 px-2 py-3">
+              <RadioGroupItem
+                id={`setup-${key}-price-replace`}
+                value="replace"
+                disabled={!setsItemPrice && !!priceModeRestriction}
+                className="mt-0.5"
+              />
+              <span className="grid min-w-0 gap-0.5">
+                <span className="text-label-large">Set item price</span>
+                <span className="text-body-small text-on-surface-variant">
+                  Guests pick one choice at its full price, such as a pizza size.
+                </span>
+              </span>
+            </Label>
+          </RadioGroup>
+          {priceModeMessage && (
+            <p
+              id={`setup-${key}-price-mode-help`}
+              className={
+                priceModeError
+                  ? "text-body-small text-error"
+                  : "text-body-small text-on-surface-variant"
+              }
+            >
+              {priceModeMessage}
+            </p>
+          )}
+        </fieldset>
+        {!setsItemPrice && (
+          <AuthField
+            id={selectionId}
+            label="How guests choose"
+            error={selectionError}
+            hint={
+              restrictToOne ? (
+                "Another group uses this answer, so guests can only choose one."
+              ) : (
+                <span role="status">{guestChoiceSummary(group)}</span>
+              )
+            }
+          >
+            <Select
+              value={selectedMode?.value}
+              items={guestChoiceModes}
+              onValueChange={(next) => {
+                const mode = guestChoiceModes.find(({ value }) => value === next);
+                if (mode) updateGuestChoices(mode.required, mode.multiple);
+              }}
+            >
+              <SelectTrigger
+                id={selectionId}
+                className="w-full"
+                aria-invalid={!!selectionError}
+                aria-describedby={fieldDescription(selectionId, selectionError, true)}
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {guestChoiceModes.map(({ value, label, multiple }) => (
+                  <SelectItem key={value} value={value} disabled={restrictToOne && multiple}>
+                    {label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </AuthField>
+        )}
       </div>
       <section
         aria-labelledby={`setup-${key}-choices-title`}
@@ -435,9 +544,12 @@ function GroupEditor({
                     else addChoice();
                   }}
                   usedInCondition={groups.some((entry) =>
-                    entry.visibility?.conditions.some(
-                      (condition) =>
-                        condition.groupId === group.id && condition.choiceId === choice.id,
+                    [entry.visibility, ...(entry.choiceRules?.map((rule) => rule.when) ?? [])].some(
+                      (when) =>
+                        when?.conditions.some(
+                          (condition) =>
+                            condition.groupId === group.id && condition.choiceId === choice.id,
+                        ),
                     ),
                   )}
                 />
@@ -456,21 +568,24 @@ function GroupEditor({
           </>
         )}
       </section>
-      {hasMoreSettings && (
+      {(group.choices.length > 0 || group.multiple) && (
         <div className="min-w-0 border-t border-outline-variant pt-3">
-          <Collapsible open={settingsOpen} onOpenChange={setSettingsOpen}>
+          <Collapsible
+            open={settingsOpen || (!!limitError && group.multiple) || !!defaultError}
+            onOpenChange={setSettingsOpen}
+          >
             <CollapsibleTrigger render={<Button type="button" variant="text" />}>
-              <Icon name="tune" aria-hidden="true" /> More settings
-              <Icon name={settingsOpen ? "expand_less" : "expand_more"} aria-hidden="true" />
+              <Icon name="tune" aria-hidden="true" /> Selection settings
             </CollapsibleTrigger>
-            <CollapsibleContent className="pt-4">
-              <div className="grid min-w-0 gap-6">
+            <CollapsibleContent keepMounted>
+              <div className="grid min-w-0 gap-5 pt-4">
                 {group.multiple && (
-                  <section
-                    aria-labelledby={`setup-${key}-limits`}
-                    className="grid gap-3 border-b border-outline-variant pb-6"
-                  >
-                    <h3 id={`setup-${key}-limits`} className="text-title-small text-on-surface">
+                  <section aria-labelledby={`setup-${key}-limits`} className="grid gap-3">
+                    <h3
+                      id={`setup-${key}-limits`}
+                      tabIndex={-1}
+                      className="text-title-small text-on-surface"
+                    >
                       Choice limits
                     </h3>
                     {limitError && (
@@ -502,6 +617,62 @@ function GroupEditor({
                     />
                   </section>
                 )}
+                {group.choices.length > 0 && (
+                  <AuthField
+                    id={`setup-${key}-default`}
+                    label="Preselect a choice"
+                    hint="Guests can change this selection."
+                    error={defaultError}
+                  >
+                    <Select
+                      items={defaults}
+                      value={group.defaultChoiceId ?? ""}
+                      onValueChange={(value) => {
+                        if (value === null) return;
+                        onUpdate({ defaultChoiceId: value || undefined });
+                        feedback("selection");
+                      }}
+                    >
+                      <SelectTrigger
+                        id={`setup-${key}-default`}
+                        className="w-full"
+                        aria-invalid={!!defaultError}
+                        aria-describedby={fieldDescription(
+                          `setup-${key}-default`,
+                          defaultError,
+                          true,
+                        )}
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {defaults.map(({ value, label }) => (
+                          <SelectItem key={value} value={value}>
+                            {label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </AuthField>
+                )}
+              </div>
+            </CollapsibleContent>
+          </Collapsible>
+        </div>
+      )}
+      {canCustomize && (
+        <div className="min-w-0 rounded-lg bg-surface-container-low p-3">
+          <Collapsible open={rulesOpen} onOpenChange={setRulesOpen}>
+            <CollapsibleTrigger render={<Button type="button" variant="text" />}>
+              <Icon name="tune" aria-hidden="true" />
+              Customize by earlier choice
+              <Icon name={rulesOpen ? "expand_less" : "expand_more"} aria-hidden="true" />
+            </CollapsibleTrigger>
+            {ruleIssue && !rulesOpen && (
+              <p className="text-body-small text-error">{errors[ruleIssue]}</p>
+            )}
+            <CollapsibleContent keepMounted>
+              <div className="pt-3">
                 <BusinessMenuChoiceSettings
                   group={group}
                   field={key}
@@ -513,35 +684,6 @@ function GroupEditor({
               </div>
             </CollapsibleContent>
           </Collapsible>
-          {settingsError && !settingsOpen && (
-            <p role="alert" className="text-body-small text-error">
-              {settingsError}
-            </p>
-          )}
-        </div>
-      )}
-      {priceModeError && (
-        <div className="grid justify-items-start gap-1">
-          <p role="alert" className="text-body-small text-error">
-            {priceModeError}
-          </p>
-          <Button type="button" variant="text" onClick={() => onUpdate({ priceMode: undefined })}>
-            Use extra charges
-          </Button>
-        </div>
-      )}
-      {defaultError && (
-        <div className="grid justify-items-start gap-1">
-          <p role="alert" className="text-body-small text-error">
-            {defaultError}
-          </p>
-          <Button
-            type="button"
-            variant="text"
-            onClick={() => onUpdate({ defaultChoiceId: undefined })}
-          >
-            Clear unavailable choice
-          </Button>
         </div>
       )}
       <div className="grid gap-1 border-t border-outline-variant pt-2">
@@ -557,7 +699,7 @@ function GroupEditor({
         </Button>
         {hasFollowers && (
           <p className="text-body-small">
-            Change the dependent group’s visibility before removing this group.
+            Remove the rules that use this group before deleting it.
           </p>
         )}
       </div>
@@ -649,11 +791,13 @@ export function BusinessMenuChoices({
   currency,
   errors,
   onChange,
+  onPreview,
 }: {
   groups: BusinessOptionGroup[];
   currency: string;
   errors: Record<string, string>;
   onChange: (groups: BusinessOptionGroup[]) => void;
+  onPreview: () => void;
 }) {
   const [expanded, setExpanded] = useState<string[]>([]);
   const [previousErrors, setPreviousErrors] = useState(errors);
@@ -688,11 +832,20 @@ export function BusinessMenuChoices({
   function removeChoice(group: BusinessOptionGroup, choiceId: string) {
     onChange(
       groups.map((entry) => {
-        if (entry.id === group.id)
+        if (entry.id === group.id) {
+          const choiceRules = entry.choiceRules?.flatMap((rule) => {
+            const changes = rule.changes.filter((change) => change.choiceId !== choiceId);
+            return changes.length === rule.changes.length
+              ? [rule]
+              : changes.length
+                ? [{ ...rule, changes }]
+                : [];
+          });
           return {
             ...entry,
             choices: entry.choices.filter((choice) => choice.id !== choiceId),
             defaultChoiceId: entry.defaultChoiceId === choiceId ? undefined : entry.defaultChoiceId,
+            choiceRules: choiceRules?.length ? choiceRules : undefined,
             follows: entry.follows && {
               ...entry.follows,
               rules: entry.follows.rules.map((rule) => ({
@@ -701,6 +854,7 @@ export function BusinessMenuChoices({
               })),
             },
           };
+        }
         if (entry.follows?.groupId === group.id)
           return {
             ...entry,
@@ -723,7 +877,7 @@ export function BusinessMenuChoices({
       disabled={groups.length >= 8}
     >
       <Icon name="add" aria-hidden="true" />
-      {groups.length === 0 ? "Add group" : "Add choice group"}
+      Add choice group
     </Button>
   );
   const groupError = errors.optionGroups && (
@@ -765,11 +919,16 @@ export function BusinessMenuChoices({
           Customer choices
         </h2>
         <p className="mt-1 text-body-medium text-on-surface-variant">
-          Optional. Let guests choose a size, pick a spice level, or add extras.
+          Set up sizes, included choices, and extras.
         </p>
       </div>
       {groupError}
-      <div>{addGroupButton}</div>
+      <div className="flex flex-wrap items-center gap-2">
+        {addGroupButton}
+        <Button type="button" variant="text" onClick={onPreview}>
+          <Icon name="visibility" aria-hidden="true" /> Try guest choices
+        </Button>
+      </div>
       {canReorder && (
         <p id={dragHelp} className="sr-only">
           Press Space to pick up, arrow keys to move, Space to drop, or Escape to cancel.
@@ -811,7 +970,9 @@ export function BusinessMenuChoices({
                       {" · "}
                       <SetupValue value={group.choices.length} />{" "}
                       {group.choices.length === 1 ? "choice" : "choices"}
-                      {group.priceMode === "replace" && " · Sets the price"}
+                      {group.priceMode === "replace"
+                        ? " · Sets item price"
+                        : " · Adds to item price"}
                     </span>
                     {parent && (
                       <span className="block text-body-small wrap-anywhere text-on-surface-variant">
@@ -834,6 +995,12 @@ export function BusinessMenuChoices({
                         ) : (
                           "Add a display condition"
                         )}
+                      </span>
+                    )}
+                    {!!group.choiceRules?.length && (
+                      <span className="block text-body-small text-on-surface-variant">
+                        <SetupValue value={group.choiceRules.length} />{" "}
+                        {group.choiceRules.length === 1 ? "conditional rule" : "conditional rules"}
                       </span>
                     )}
                     {problem && !expanded.includes(group.id) && (

@@ -167,13 +167,14 @@ test("a menu editor can add and edit conditions from different groups", () => {
       { id: "size", name: "Size", choices: [{ id: "large", label: "Large" }] },
       { id: "drink", name: "Drinks", choices: [{ id: "tea", label: "Iced tea" }] },
     ],
-    prefix: "setup-group-2",
+    prefix: "setup-group-2-visibility",
+    allowAlways: true,
     visibility: undefined,
     onChange(next) {
       props.visibility = next;
     },
   };
-  const app = mount("business-menu-visibility", "BusinessMenuVisibility", props);
+  const app = mount("business-menu-visibility", "BusinessMenuConditions", props);
   const choose = (value, next) =>
     nodes(
       app.render(),
@@ -297,7 +298,7 @@ test("menu editor selects the tab containing the first invalid field", () => {
   assert.ok(props.errors["group-0-name"]);
 });
 
-test("switching item editor tabs requires a valid current section", () => {
+test("the menu editor lets owners switch tabs with unfinished details or choices", () => {
   const props = {
     open: true,
     draft: structuredClone(emptyBusinessMenuDraft),
@@ -307,18 +308,7 @@ test("switching item editor tabs requires a valid current section", () => {
   };
   const app = mount("business-menu-editor", "BusinessMenuEditor", props);
   const tabs = () => component(app, "Tabs");
-  let blocked = 0;
-  const changeTab = (value) =>
-    tabs().props.onValueChange(value, {
-      cancel() {
-        blocked++;
-      },
-    });
-  changeTab("advanced");
-  assert.equal(tabs().props.value, "base");
-  assert.ok(component(app, "AuthValidationSummary").props.errors.name);
-  props.draft.name = "Iced tea";
-  props.draft.price = "4.50";
+  const changeTab = (value) => tabs().props.onValueChange(value, { cancel: assert.fail });
   changeTab("advanced");
   assert.equal(tabs().props.value, "advanced");
   props.draft.details.optionGroups.push({
@@ -329,12 +319,8 @@ test("switching item editor tabs requires a valid current section", () => {
     choices: [],
   });
   changeTab("base");
-  assert.equal(tabs().props.value, "advanced");
-  assert.ok(component(app, "AuthValidationSummary").props.errors["group-0"]);
-  props.draft.details.optionGroups[0].choices.push({ id: "regular", label: "Regular", price: "0" });
-  changeTab("base");
   assert.equal(tabs().props.value, "base");
-  assert.equal(blocked, 2);
+  assert.equal(component(app, "BusinessMenuChoices").props.groups[0].id, "size");
 });
 
 test("availability switches describe the resulting draft setting in a snackbar", () => {

@@ -10,6 +10,7 @@ import { emptyBusinessMenuDetails } from "../data/static/business-setup.ts";
 
 import { liveBusinessSnapshot } from "./live/business-setup-adapter.ts";
 import { workspaceErrorMessage } from "./live/workspace-model.ts";
+import { businessStartingPrice } from "./business-menu-options.ts";
 import * as businessMoney from "./business-money.ts";
 import * as businessSetup from "./business-setup.ts";
 
@@ -86,6 +87,7 @@ function harness({
       if (name === "@/lib/auth/config") return { isLiveMode: () => live };
       if (name === "next/cache") return { revalidatePath: (path) => revalidated.push(path) };
       if (name === "@/lib/business-money") return businessMoney;
+      if (name === "@/lib/business-menu-options") return { businessStartingPrice };
       if (name === "@/lib/business-setup") return businessSetup;
       if (name === "./business-setup-adapter") return { liveBusinessSnapshot };
       if (name === "./workspace-model") return { workspaceErrorMessage };
@@ -111,6 +113,47 @@ function harness({
   return { actions: exports, calls, revalidated, workspace, clients: () => clients };
 }
 const request = (command, version = 3) => ({ version, command });
+
+test("saving a priced choice group derives its starting price and forwards conditional rules", async () => {
+  const app = harness();
+  const draft = menuDraft("");
+  draft.details.optionGroups = [
+    {
+      id: "size",
+      name: "Size",
+      required: true,
+      multiple: false,
+      priceMode: "replace",
+      choices: [
+        { id: "medium", label: "Medium", price: "6.50" },
+        { id: "regular", label: "Regular", price: "4.25" },
+      ],
+    },
+    {
+      id: "extras",
+      name: "Extras",
+      required: false,
+      multiple: true,
+      choices: [{ id: "syrup", label: "Vanilla syrup", price: "0.50" }],
+      choiceRules: [
+        {
+          id: "extra-for-medium",
+          when: {
+            match: "all",
+            conditions: [{ groupId: "size", choiceId: "medium", operator: "selected" }],
+          },
+          changes: [{ choiceId: "syrup", price: "0.75" }],
+        },
+      ],
+    },
+  ];
+  const result = await app.actions.runBusinessSetupAction(
+    request({ type: "menuSave", id: itemId, draft }),
+  );
+  assert.equal(result.ok, true);
+  assert.equal(app.calls[0].args.p_price_minor, 425);
+  assert.deepEqual(app.calls[0].args.p_details.optionGroups, draft.details.optionGroups);
+});
 
 test("custom category changes use the verified workspace and reject preset categories", async () => {
   const app = harness();

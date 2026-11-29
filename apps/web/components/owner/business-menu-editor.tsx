@@ -34,7 +34,6 @@ import {
 } from "@/lib/business-setup";
 
 import { AuthField } from "@/components/auth/auth-field";
-import { AuthValidationSummary } from "@/components/auth/auth-snackbar";
 
 import { businessMenuLabelOptions } from "@/data/static/business-setup";
 import { menuCategoryGroups } from "@/data/static/menu-categories";
@@ -42,6 +41,7 @@ import { menuCategoryGroups } from "@/data/static/menu-categories";
 import { BusinessMenuCardPreview } from "./business-menu-card-preview";
 import { BusinessMenuCategoryField } from "./business-menu-category-field";
 import { BusinessMenuChoices } from "./business-menu-choices";
+import { BusinessMenuGuestPreview } from "./business-menu-guest-preview";
 import { BusinessMenuPhotos } from "./business-menu-photos";
 import { BusinessMoneyValue } from "./business-money-value";
 import { OwnerField } from "./owner-setup-fields";
@@ -76,7 +76,7 @@ export function BusinessMenuEditor({
   draft,
   onChange,
   currency,
-  errors: saveErrors,
+  errors,
   disabled,
   editing,
   onCancel,
@@ -104,7 +104,6 @@ export function BusinessMenuEditor({
   saving?: boolean;
 }) {
   const [tab, setTab] = useState<"base" | "advanced">("base");
-  const [tabAttempt, setTabAttempt] = useState(0);
   const [preparingPhotos, setPreparingPhotos] = useState(false);
   const [photoError, setPhotoError] = useState<string>();
   const [createdCategories, setCreatedCategories] = useState<string[]>([]);
@@ -116,9 +115,7 @@ export function BusinessMenuEditor({
   const startingPrice = businessStartingPrice(details.optionGroups, currency);
   const blocked = disabled || preparingPhotos;
   const photos = menuItemPhotos(details);
-  const tabErrors = tabAttempt ? validateTab() : {};
-  const firstTabError = Object.entries(tabErrors)[0];
-  const errors = { ...saveErrors, ...tabErrors };
+  const tryingChoices = tab === "advanced" && details.optionGroups.length > 0;
   const savedCategories = [
     ...new Set([...categories, ...createdCategories, ...details.categories, selectedCategory]),
   ].filter(isCustomMenuCategory);
@@ -183,21 +180,9 @@ export function BusinessMenuEditor({
     };
   }
 
-  function validateTab() {
-    const issues = validateBusinessMenu(itemToSave(), currency);
-    return Object.fromEntries(
-      Object.entries(issues).filter(([field]) => {
-        if (field === "price" && hasVariantPrice) return false;
-        const isChoiceField = /^(group-|optionGroups)/.test(field);
-        return tab === "advanced" ? isChoiceField : !isChoiceField;
-      }),
-    );
-  }
-
   function save() {
     if (!open || blocked || photoUpload.current) return;
     feedback("tap");
-    setTabAttempt(0);
     const item = itemToSave();
     const firstError = Object.keys(validateBusinessMenu(item, currency))[0];
     if (firstError) {
@@ -208,8 +193,16 @@ export function BusinessMenuEditor({
 
   function jumpTo(id: string) {
     const heading = document.getElementById(id);
-    heading?.focus({ preventScroll: true });
-    heading?.scrollIntoView({ block: "start" });
+    if (!heading) return;
+    heading.focus({ preventScroll: true });
+    const sidebar = heading.closest("[data-menu-editor-sidebar]");
+    const scrollArea =
+      sidebar && sidebar.scrollHeight > sidebar.clientHeight
+        ? sidebar
+        : heading.closest("[data-slot=dialog-body]");
+    if (!scrollArea) return;
+    scrollArea.scrollTop +=
+      heading.getBoundingClientRect().top - scrollArea.getBoundingClientRect().top - 16;
   }
 
   return (
@@ -218,7 +211,6 @@ export function BusinessMenuEditor({
       onOpenChangeComplete={(next) => {
         if (!next) {
           setTab("base");
-          setTabAttempt(0);
           setPhotoError(undefined);
           setCreatedCategories([]);
         }
@@ -287,32 +279,14 @@ export function BusinessMenuEditor({
                 }}
               >
                 {validation}
-                {tabAttempt > 0 && (
-                  <AuthValidationSummary
-                    errors={
-                      firstTabError
-                        ? {
-                            [firstTabError[0].replace(
-                              /^(?:group|optionGroups)-(\d+)-.*$/,
-                              "group-$1",
-                            )]: firstTabError[1],
-                          }
-                        : {}
-                    }
-                    prefix="setup"
-                    submission={tabAttempt}
-                  />
-                )}
                 <Tabs
                   value={tab}
                   onValueChange={(value, event) => {
                     if ((value !== "base" && value !== "advanced") || value === tab) return;
-                    if (blocked || Object.keys(validateTab()).length > 0) {
+                    if (blocked) {
                       event.cancel();
-                      if (!blocked) setTabAttempt((attempt) => attempt + 1);
                       return;
                     }
-                    setTabAttempt(0);
                     setTab(value);
                     feedback("selection");
                   }}
@@ -347,13 +321,15 @@ export function BusinessMenuEditor({
                       >
                         Availability
                       </Button>
-                      <Button
-                        type="button"
-                        variant="text"
-                        onClick={() => jumpTo("setup-menu-preview")}
-                      >
-                        Preview
-                      </Button>
+                      {!tryingChoices && (
+                        <Button
+                          type="button"
+                          variant="text"
+                          onClick={() => jumpTo("setup-menu-preview")}
+                        >
+                          Preview
+                        </Button>
+                      )}
                     </div>
                   </div>
                   <TabsContent value="base" keepMounted>
@@ -450,7 +426,7 @@ export function BusinessMenuEditor({
                             </h3>
                             <p className="text-body-medium text-on-surface">
                               {startingPrice === null ? (
-                                "Set prices for each variant"
+                                "Enter the full prices under Customer choices."
                               ) : (
                                 <BusinessMoneyValue
                                   amount={Number(startingPrice)}
@@ -505,20 +481,38 @@ export function BusinessMenuEditor({
                         currency={currency}
                         errors={errors}
                         onChange={(groups) => detail("optionGroups", groups)}
+                        onPreview={() => jumpTo("setup-menu-choice-preview")}
                       />
                     </fieldset>
                   </TabsContent>
                 </Tabs>
               </form>
             </div>
-            <div className="grid w-full max-w-76 min-w-0 gap-6 justify-self-center lg:mt-4">
-              <BusinessMenuCardPreview
-                draft={draft}
-                category={selectedCategory}
-                currency={currency}
-                price={hasVariantPrice ? startingPrice : draft.price}
-                fromPrice={hasVariantPrice}
-              />
+            <div
+              data-menu-editor-sidebar={tryingChoices ? "" : undefined}
+              className="grid w-full max-w-76 min-w-0 gap-6 justify-self-center lg:mt-4 lg:data-menu-editor-sidebar:sticky lg:data-menu-editor-sidebar:top-0 lg:data-menu-editor-sidebar:max-h-[calc(100dvh-6rem)] lg:data-menu-editor-sidebar:overflow-y-auto lg:data-menu-editor-sidebar:overscroll-contain"
+            >
+              {details.optionGroups.length > 0 && (
+                <div hidden={!tryingChoices}>
+                  <BusinessMenuGuestPreview
+                    name={draft.name}
+                    groups={details.optionGroups}
+                    currency={currency}
+                    basePrice={draft.price}
+                    startingPrice={startingPrice}
+                    onBack={() => jumpTo("menu-choices-title")}
+                  />
+                </div>
+              )}
+              {!tryingChoices && (
+                <BusinessMenuCardPreview
+                  draft={draft}
+                  category={selectedCategory}
+                  currency={currency}
+                  price={hasVariantPrice ? startingPrice : draft.price}
+                  fromPrice={hasVariantPrice}
+                />
+              )}
               <section
                 aria-labelledby="setup-menu-availability"
                 className="grid min-w-0 gap-2 rounded-lg bg-surface-container-low p-4"

@@ -9,6 +9,7 @@ import {
 } from "../data/static/manual-setup";
 import { emptyOnboardingBusinessDetails } from "../data/static/onboarding-business-details";
 
+import { businessStartingPrice } from "./business-menu-options";
 import { currencyDigits, parseBusinessPrice } from "./business-money";
 import {
   type BusinessMenuDraft,
@@ -264,12 +265,13 @@ export function saveSetupMenuItem(
   if (!value.editingId && value.menu.length >= 200)
     errors.name = "Keep up to 200 items in this setup.";
   if (Object.keys(errors).length) return { errors, value };
+  const price = businessStartingPrice(draft.details.optionGroups, currency) ?? draft.price;
   const item = businessMenuItemSchema.parse({
     ...draft,
     id: value.editingId ?? id,
     name: draft.name.trim(),
     category: draft.category.trim(),
-    price: parseBusinessPrice(draft.price, currency)! / 10 ** currencyDigits(currency),
+    price: parseBusinessPrice(price, currency)! / 10 ** currencyDigits(currency),
   });
   return {
     errors,

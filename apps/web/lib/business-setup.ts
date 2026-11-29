@@ -252,9 +252,11 @@ export function validateBusinessMenu(draft: BusinessMenuDraft, currency: string)
     errors.name = "Enter an item name using 1–80 characters.";
   if (!draft.category.trim() || draft.category.trim().length > 60)
     errors.category = "Enter a category using 1–60 characters.";
-  if (parseBusinessPrice(draft.price, currency) === null)
-    errors.price = `Enter a price greater than zero, up to 100,000 ${currency || "in your currency"}.`;
   const details = setupMenuDetailsSchema.safeParse(draft.details);
+  const hasVariantPrice =
+    details.success && details.data.optionGroups.some((group) => group.priceMode === "replace");
+  if (!hasVariantPrice && parseBusinessPrice(draft.price, currency) === null)
+    errors.price = `Enter a price greater than zero, up to 100,000 ${currency || "in your currency"}.`;
   if (!details.success)
     for (const issue of details.error.issues)
       errors[

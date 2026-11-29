@@ -202,3 +202,91 @@ test("new rules persist through item save and old additive menu items still load
     7000,
   );
 });
+
+test("per-choice rules combine answers, reprice retained toppings and clear unavailable crusts", () => {
+  const draft = structuredClone(margheritaMenuExample);
+  const [size, crust, toppings] = draft.details.optionGroups;
+  delete crust.follows;
+  delete toppings.follows;
+  crust.required = true;
+  const is = (groupId, choiceId) => ({ groupId, choiceId, operator: "selected" });
+  crust.choiceRules = [
+    {
+      id: "hide-burst",
+      when: { match: "all", conditions: [is(size.id, "medium")] },
+      changes: [{ choiceId: "burst", visible: false }],
+    },
+  ];
+  toppings.choiceRules = [
+    {
+      id: "bigger-pizza",
+      when: { match: "any", conditions: [is(size.id, "medium"), is(size.id, "large")] },
+      changes: [{ choiceId: "tomatoes", price: "60" }],
+    },
+    {
+      id: "medium-and-thin",
+      when: { match: "all", conditions: [is(size.id, "medium"), is(crust.id, "thin")] },
+      changes: [
+        { choiceId: "tomatoes", price: "75" },
+        { choiceId: "corn", visible: false },
+      ],
+    },
+  ];
+  draft.price = "";
+  assert.match(businessOptionGroupOrderIssue([size, toppings, crust]), /Upgrade your base/);
+  const saved = saveSetupMenuItem(
+    freshManualSetup(),
+    draft,
+    "INR",
+    "5bdf26de-8de3-4bb5-b31e-329dcd2b2354",
+  );
+  assert.deepEqual(saved.errors, {});
+  const [item] = manualSetupSchema.parse(JSON.parse(JSON.stringify(saved.value))).menu;
+  assert.equal(item.price, 155);
+  assert.deepEqual(item.details.optionGroups, draft.details.optionGroups);
+
+  const resolve = (selection) =>
+    resolveBusinessMenuOptions(item.details.optionGroups, selection, "155", "INR");
+  const regular = resolve({
+    [size.id]: ["regular"],
+    [crust.id]: ["burst"],
+    [toppings.id]: ["tomatoes", "corn"],
+  });
+  assert.equal(regular.totalMinor, 33400);
+  const medium = resolve({ ...regular.selections, [size.id]: ["medium"] });
+  assert.equal(medium.complete, false);
+  assert.deepEqual(medium.selections[crust.id], []);
+  assert.deepEqual(medium.selections[toppings.id], ["tomatoes", "corn"]);
+  assert.equal(medium.totalMinor, 47500);
+
+  const thin = resolve({ ...medium.selections, [crust.id]: ["thin"] });
+  assert.equal(thin.complete, true);
+  assert.deepEqual(thin.selections[toppings.id], ["tomatoes"]);
+  assert.equal(thin.totalMinor, 47000);
+  item.details.optionGroups[2].choiceRules.reverse();
+  assert.equal(resolve(thin.selections).totalMinor, 45500);
+
+  const back = resolve({ ...thin.selections, [size.id]: ["regular"] });
+  assert.deepEqual(back.selections[crust.id], ["thin"]);
+  assert.deepEqual(back.selections[toppings.id], ["tomatoes"]);
+  assert.equal(back.totalMinor, 21500);
+});
+
+test("choice-rule validation points to incomplete conditions, misplaced dependencies and invalid prices", () => {
+  const draft = structuredClone(margheritaMenuExample);
+  const [size, crust] = draft.details.optionGroups;
+  const errors = () => validateBusinessMenu(draft, "INR");
+  crust.choiceRules = [{ id: "crust", when: { match: "all", conditions: [] }, changes: [] }];
+  assert.match(errors()["group-1-rule-0-when"], /Add at least one/);
+  assert.match(errors()["group-1-rule-0"], /Choose what/);
+  const [rule] = crust.choiceRules;
+  rule.when.conditions = [{ groupId: crust.id, choiceId: "thin", operator: "selected" }];
+  rule.changes = [{ choiceId: "burst", price: "0.001" }];
+  assert.match(errors()["group-1-rule-0-when"], /earlier group/);
+  assert.match(errors()["group-1-rule-0-change-0-price"], /valid price/);
+  rule.when.conditions = [{ groupId: size.id, choiceId: "medium", operator: "selected" }];
+  rule.changes = [{ choiceId: "burst", visible: false }];
+  size.choices[0].price = "";
+  draft.price = "";
+  assert.deepEqual(Object.keys(errors()), ["group-0-choice-0-price"]);
+});

@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { isLiveMode } from "@/lib/auth/config";
+import { businessStartingPrice } from "@/lib/business-menu-options";
 import { currencyDigits, parseBusinessPrice } from "@/lib/business-money";
 import {
   businessSetupCommandSchema,
@@ -123,12 +124,15 @@ export async function runBusinessSetupAction(input: unknown): Promise<BusinessSe
           error: "An item with this name already exists. Edit it or use another name.",
         };
       name = "save_business_menu_item";
+      const price =
+        businessStartingPrice(command.draft.details.optionGroups, profile.currency) ??
+        command.draft.price;
       args = {
         ...args,
         p_item_id: command.id,
         p_name: command.draft.name.trim(),
         p_category: command.draft.category.trim(),
-        p_price_minor: parseBusinessPrice(command.draft.price, profile.currency),
+        p_price_minor: parseBusinessPrice(price, profile.currency),
         p_details: command.draft.details,
       };
     } else if (command.type === "menuCategories") {

@@ -36,6 +36,14 @@ const visibilitySchema = z
       .max(12),
   })
   .strict();
+const choiceChangeSchema = z
+  .object({ choiceId: id, visible: z.boolean().optional(), price: price.optional() })
+  .strict();
+const choiceRuleSchema = z
+  .object({ id, when: visibilitySchema, changes: z.array(choiceChangeSchema).max(12) })
+  .strict();
+
+export const maxBusinessChoiceRules = 24;
 
 export const businessOptionGroupsSchema = z
   .array(
@@ -51,6 +59,7 @@ export const businessOptionGroupsSchema = z
         priceMode: z.literal("replace").optional(),
         defaultChoiceId: id.optional(),
         visibility: visibilitySchema.optional(),
+        choiceRules: z.array(choiceRuleSchema).max(maxBusinessChoiceRules).optional(),
         follows: z
           .object({ groupId: id, rules: z.array(ruleSchema).max(12) })
           .strict()
@@ -64,12 +73,16 @@ export type BusinessOptionGroup = z.infer<typeof businessOptionGroupsSchema>[num
 export type BusinessOptionChoice = BusinessOptionGroup["choices"][number];
 export type BusinessFollowUpRule = NonNullable<BusinessOptionGroup["follows"]>["rules"][number];
 export type BusinessChoiceVisibility = NonNullable<BusinessOptionGroup["visibility"]>;
+export type BusinessChoiceRule = z.infer<typeof choiceRuleSchema>;
+type BusinessChoiceChange = z.infer<typeof choiceChangeSchema>;
 export type BusinessOptionSelections = Record<string, string[]>;
 
 export function businessOptionDependencies(group: BusinessOptionGroup) {
   return new Set([
     ...(group.follows ? [group.follows.groupId] : []),
     ...(group.visibility?.conditions.map(({ groupId }) => groupId) ?? []),
+    ...(group.choiceRules?.flatMap(({ when }) => when.conditions.map(({ groupId }) => groupId)) ??
+      []),
   ]);
 }
 
@@ -80,7 +93,7 @@ export function businessOptionGroupOrderIssue(groups: BusinessOptionGroup[]) {
       const parent = positions.get(groupId);
       if (parent === undefined || parent < index) continue;
       const parentName = groups[parent]?.name.trim() || "its earlier group";
-      return `“${group.name.trim() || "This group"}” needs to stay after ${parentName} because its visibility depends on that group.`;
+      return `“${group.name.trim() || "This group"}” needs to stay after ${parentName} because it uses answers from that group.`;
     }
   }
 }
@@ -101,12 +114,32 @@ export function businessOptionLimits(group: BusinessOptionGroup) {
   };
 }
 
-function choicesForRule(group: BusinessOptionGroup, rule?: BusinessFollowUpRule) {
+function choicesForRule(
+  group: BusinessOptionGroup,
+  rule?: BusinessFollowUpRule,
+  changes?: Map<string, BusinessChoiceChange>,
+) {
   return group.choices.flatMap((choice) => {
     const override = rule?.overrides.find((entry) => entry.choiceId === choice.id);
-    if (!override) return [choice];
-    return override.price === null ? [] : [{ ...choice, price: override.price }];
+    const change = changes?.get(choice.id);
+    if (!(change?.visible ?? override?.price !== null)) return [];
+    const amount = change?.price ?? override?.price;
+    return amount === undefined || amount === null ? [choice] : [{ ...choice, price: amount }];
   });
+}
+
+function choiceConditionsIssue(when: BusinessChoiceVisibility, earlier: BusinessOptionGroup[]) {
+  if (!when.conditions.length) return "Add at least one condition.";
+  const used = new Set<string>();
+  for (const condition of when.conditions) {
+    const source = earlier.find((entry) => entry.id === condition.groupId);
+    if (
+      !source?.choices.some((choice) => choice.id === condition.choiceId) ||
+      used.has(condition.choiceId)
+    )
+      return "Each condition needs a different choice from an earlier group.";
+    used.add(condition.choiceId);
+  }
 }
 
 export function validateBusinessOptionGroups(groups: BusinessOptionGroup[], currency: string) {
@@ -117,8 +150,8 @@ export function validateBusinessOptionGroups(groups: BusinessOptionGroup[], curr
   groups.forEach((group, index) => {
     const key = `group-${index}`;
     const name = group.name.trim().toLowerCase();
-    if (!name || names.has(name))
-      errors[`${key}-name`] = "Use a unique name for this option group.";
+    if (!name) errors[`${key}-name`] = "Enter a group name.";
+    else if (names.has(name)) errors[`${key}-name`] = "Use a unique name for this option group.";
     names.add(name);
     if (ids.has(group.id)) errors[`${key}-name`] = "This group identity is repeated.";
     ids.add(group.id);
@@ -134,7 +167,14 @@ export function validateBusinessOptionGroups(groups: BusinessOptionGroup[], curr
     )
       errors[`${key}-limits`] = "Set limits that match the selection type.";
     if (group.priceMode === "replace") {
-      if (hasPriceGroup || group.multiple || !group.required || group.follows || group.visibility)
+      if (
+        hasPriceGroup ||
+        group.multiple ||
+        !group.required ||
+        group.follows ||
+        group.visibility ||
+        group.choiceRules?.length
+      )
         errors[`${key}-priceMode`] =
           "Only one required, always-visible single-choice group can set the item price.";
       hasPriceGroup = true;
@@ -147,7 +187,8 @@ export function validateBusinessOptionGroups(groups: BusinessOptionGroup[], curr
     group.choices.forEach((choice, choiceIndex) => {
       const field = `${key}-choice-${choiceIndex}`;
       const label = choice.label.trim().toLowerCase();
-      if (!label || labels.has(label)) errors[`${field}-label`] = "Give each choice a unique name.";
+      if (!label) errors[`${field}-label`] = "Enter a choice name.";
+      else if (labels.has(label)) errors[`${field}-label`] = "Give each choice a unique name.";
       labels.add(label);
       if (ids.has(choice.id)) errors[`${field}-label`] = "This choice identity is repeated.";
       ids.add(choice.id);
@@ -160,22 +201,29 @@ export function validateBusinessOptionGroups(groups: BusinessOptionGroup[], curr
 
     const earlier = groups.slice(0, index);
     if (group.visibility) {
-      const key = `group-${index}-visibility`;
-      if (!group.visibility.conditions.length)
-        errors[key] = "Add a condition or choose Always show.";
-      const used = new Set<string>();
-      for (const condition of group.visibility.conditions) {
-        const source = earlier.find((entry) => entry.id === condition.groupId);
-        if (
-          !source?.choices.some((choice) => choice.id === condition.choiceId) ||
-          used.has(condition.choiceId)
-        ) {
-          errors[key] = "Each condition needs a different choice from an earlier group.";
-          break;
-        }
-        used.add(condition.choiceId);
-      }
+      const issue = choiceConditionsIssue(group.visibility, earlier);
+      if (issue) errors[`${key}-visibility`] = issue;
     }
+    const ruleIds = new Set<string>();
+    group.choiceRules?.forEach((rule, ruleIndex) => {
+      const ruleField = `${key}-rule-${ruleIndex}`;
+      if (ruleIds.has(rule.id)) errors[ruleField] = "This rule identity is repeated.";
+      ruleIds.add(rule.id);
+      const issue = choiceConditionsIssue(rule.when, earlier);
+      if (issue) errors[`${ruleField}-when`] = issue;
+      if (!rule.changes.length) errors[ruleField] = "Choose what this rule should change.";
+      const targets = new Set<string>();
+      rule.changes.forEach((change, changeIndex) => {
+        const changeField = `${ruleField}-change-${changeIndex}`;
+        if (!choiceIds.has(change.choiceId) || targets.has(change.choiceId))
+          errors[ruleField] = "Choose a different target for each change in this rule.";
+        targets.add(change.choiceId);
+        if (change.visible === undefined && change.price === undefined)
+          errors[`${changeField}-visibility`] = "Set availability or enter an extra charge.";
+        if (change.price !== undefined && parseBusinessPrice(change.price, currency, true) === null)
+          errors[`${changeField}-price`] = `Enter zero or a valid price in ${currency}.`;
+      });
+    });
     if (!group.follows) return;
     const parent = earlier.find((entry) => entry.id === group.follows?.groupId);
     const followKey = `${key}-follows`;
@@ -231,6 +279,20 @@ function matchesVisibility(
     : visibility.conditions.some(evaluate);
 }
 
+function matchedChoiceChanges(rules: BusinessChoiceRule[], selections: BusinessOptionSelections) {
+  const changes = new Map<string, BusinessChoiceChange>();
+  for (const rule of rules) {
+    if (!matchesVisibility(rule.when, selections)) continue;
+    for (const change of rule.changes) {
+      const result = changes.get(change.choiceId) ?? { choiceId: change.choiceId };
+      if (change.visible !== undefined) result.visible = change.visible;
+      if (change.price !== undefined) result.price = change.price;
+      changes.set(change.choiceId, result);
+    }
+  }
+  return changes;
+}
+
 /** The same selection and minor-unit pricing rules apply to any group names. */
 export function resolveBusinessMenuOptions(
   groups: BusinessOptionGroup[],
@@ -248,8 +310,11 @@ export function resolveBusinessMenuOptions(
       (entry) => entry.choiceId === selections[group.follows!.groupId]?.[0],
     );
     if (group.follows && !rule?.enabled) return [];
-    const choices = choicesForRule(group, rule);
-    const { min, max } = businessOptionLimits(group);
+    const changes = group.choiceRules && matchedChoiceChanges(group.choiceRules, selections);
+    const choices = choicesForRule(group, rule, changes);
+    const { min, max: limit } = businessOptionLimits(group);
+    if (changes?.size && !min && !choices.length) return [];
+    const max = Math.min(limit, choices.length);
     const requested = Object.hasOwn(selection, group.id)
       ? selection[group.id]!
       : group.defaultChoiceId
