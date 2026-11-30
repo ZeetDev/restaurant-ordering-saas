@@ -108,14 +108,14 @@ function CustomCategoryRow({
                 variant="ghost"
                 size="icon"
                 aria-label={`Edit ${category}`}
-                title="Category options"
+                title={`Edit ${category}`}
               />
             }
           >
             <Icon name="more_horiz" aria-hidden="true" />
           </PopoverTrigger>
           <PopoverContent side="right" align="start" onKeyDown={(event) => event.stopPropagation()}>
-            <PopoverTitle>Category options</PopoverTitle>
+            <PopoverTitle>Edit category</PopoverTitle>
             <OwnerField
               id={`${id}-name`}
               label="Category name"
@@ -257,7 +257,7 @@ export function BusinessMenuCategoryField({
       >
         <ComboboxInput
           id={id}
-          placeholder="Select or create a category"
+          placeholder="Find or add a category"
           maxLength={60}
           disabled={disabled}
           aria-invalid={!!error}

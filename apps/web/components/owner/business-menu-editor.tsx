@@ -438,6 +438,7 @@ export function BusinessMenuEditor({
                         <OwnerField
                           id="setup-name"
                           label="Item name"
+                          leftIcon={<Icon name="restaurant" />}
                           value={draft.name}
                           maxLength={80}
                           required
@@ -486,11 +487,11 @@ export function BusinessMenuEditor({
                           </AuthField>
                           <MultiSelect
                             id="setup-tags"
-                            label="Label"
+                            label="Menu labels"
                             options={businessMenuLabelOptions}
                             value={details.tags}
                             onValueChange={(labels) => detail("tags", labels)}
-                            placeholder="Select or create labels"
+                            placeholder="Choose labels"
                             description="Choose up to 2 labels."
                             error={errors.tags}
                             disabled={blocked}
@@ -508,7 +509,7 @@ export function BusinessMenuEditor({
                             </h3>
                             <p className="text-body-medium text-on-surface">
                               {startingPrice === null ? (
-                                "Enter the full prices under Customer choices."
+                                "Set the full prices in Customer choices."
                               ) : (
                                 <BusinessMoneyValue
                                   amount={Number(startingPrice)}
@@ -517,8 +518,7 @@ export function BusinessMenuEditor({
                               )}
                             </p>
                             <p className="text-body-small">
-                              Calculated from the lowest price in the group that sets the item
-                              price.
+                              Guests see the lowest price in the group that sets the item price.
                             </p>
                             {errors.price && (
                               <p className="text-body-small text-error" role="alert">
@@ -530,6 +530,7 @@ export function BusinessMenuEditor({
                           <OwnerField
                             id="setup-price"
                             label={`Price (${currency})`}
+                            leftIcon={<Icon name="payments" />}
                             inputMode="decimal"
                             value={draft.price}
                             maxLength={16}
@@ -538,7 +539,7 @@ export function BusinessMenuEditor({
                             hint={
                               currencyDigits(currency)
                                 ? `Up to ${currencyDigits(currency)} decimal places.`
-                                : "Enter a whole amount."
+                                : "Enter a whole number."
                             }
                             onChange={(event) => onChange({ ...draft, price: event.target.value })}
                           />

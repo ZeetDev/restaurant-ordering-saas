@@ -21,8 +21,8 @@ const visibilityModes = {
   all: "When all conditions match",
   any: "When any condition matches",
 };
-const matchModes = { all: "All conditions match", any: "Any condition matches" };
-const operators = { selected: "Is selected", notSelected: "Is not selected" };
+const matchModes = { all: "All listed choices match", any: "Any listed choice matches" };
+const operators = { selected: "Guest chooses this", notSelected: "Guest skips this" };
 
 export function BusinessMenuConditions({
   earlierGroups,
@@ -61,9 +61,7 @@ export function BusinessMenuConditions({
       {showMode ? (
         <AuthField
           id={field}
-          label={
-            allowAlways ? "Show this group" : canvas ? "Which answers must match?" : "When to apply"
-          }
+          label={allowAlways ? "When to show this group" : "Which choices must match?"}
           error={error}
         >
           <Select
@@ -136,8 +134,8 @@ export function BusinessMenuConditions({
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="selected">Is selected</SelectItem>
-                          <SelectItem value="notSelected">Is not selected</SelectItem>
+                          <SelectItem value="selected">{operators.selected}</SelectItem>
+                          <SelectItem value="notSelected">{operators.notSelected}</SelectItem>
                         </SelectContent>
                       </Select>
                       <Button
@@ -182,11 +180,11 @@ export function BusinessMenuConditions({
             <SelectTrigger
               id={showMode ? undefined : field}
               className="w-full"
-              aria-label={canvas ? "Connect a guest answer" : "Add a condition"}
+              aria-label={canvas ? "Add a choice to this condition" : "Add a condition"}
               aria-invalid={!showMode && !!error}
               aria-describedby={showMode ? undefined : fieldDescription(field, error)}
             >
-              <SelectValue placeholder={canvas ? "Connect a guest answer" : "Add a condition"} />
+              <SelectValue placeholder={canvas ? "Add a choice" : "Add a condition"} />
             </SelectTrigger>
             <SelectContent>
               {unused.map(({ value, label }) => (
@@ -198,7 +196,9 @@ export function BusinessMenuConditions({
           </Select>
           {!showMode && error && <FieldError id={`${field}-error`}>{error}</FieldError>}
           {visibility.conditions.length >= 12 && (
-            <p className="text-body-small">You can add up to 12 conditions.</p>
+            <p className="text-body-small">
+              {canvas ? "Use up to 12 choices per condition." : "You can add up to 12 conditions."}
+            </p>
           )}
         </>
       )}

@@ -77,7 +77,7 @@ export function BusinessMenuGuestPreview({
             {name.trim() || "Item name"}
           </p>
           <Button type="button" variant="text" disabled={!resettable} onClick={onReset}>
-            Reset
+            Reset choices
           </Button>
         </div>
       </header>
@@ -92,7 +92,7 @@ export function BusinessMenuGuestPreview({
           </span>
           <span className="text-title-medium">
             {amount === null ? (
-              "Price pending"
+              "Price not set"
             ) : (
               <BusinessMoneyValue amount={amount / scale} currency={currency} />
             )}
@@ -103,12 +103,14 @@ export function BusinessMenuGuestPreview({
         {!result.complete && (
           <p className="text-body-small text-on-surface-variant">
             {blocked
-              ? "This combination has too few available choices."
+              ? "There aren’t enough choices to meet the required minimum."
               : needsPriceChoice
-                ? "Choose an option that sets the item price."
+                ? "Select a choice to see the item price."
                 : incomplete
-                  ? "Complete the required choices."
-                  : "Check the item and choice prices in the editor."}
+                  ? "Make the required choices to complete the preview."
+                  : groups.length
+                    ? "Check the item price and the prices for each choice."
+                    : "Set the item price in Item details."}
           </p>
         )}
         {result.visible.map(({ group, choices, selected, min, max, priceRules }) => {
@@ -143,7 +145,7 @@ export function BusinessMenuGuestPreview({
                   )}
                   <span className="text-label-medium">
                     {price === null ? (
-                      "Price pending"
+                      "Price not set"
                     ) : price === 0 ? (
                       "Included"
                     ) : (
@@ -194,11 +196,11 @@ export function BusinessMenuGuestPreview({
                 }
               >
                 {min > max ? (
-                  "Make more choices available for this combination."
+                  "Show more choices or lower the minimum for this group."
                 ) : choices.length ? (
                   <ChoiceLimit min={min} max={max} />
                 ) : (
-                  "Add a choice in the editor."
+                  "Add a choice to this group."
                 )}
               </p>
               {isRadio ? (
@@ -221,7 +223,9 @@ export function BusinessMenuGuestPreview({
         })}
         {!result.visible.length && (
           <p className="text-body-small text-on-surface-variant">
-            No choices appear for this configuration.
+            {groups.length
+              ? "No choices are shown for these selections."
+              : "This item has no customer choices."}
           </p>
         )}
       </div>

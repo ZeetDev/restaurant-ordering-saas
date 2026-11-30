@@ -57,7 +57,7 @@ export function BusinessMenuCanvasSelectionMenu({
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" aria-label="Canvas selection actions">
         <DropdownMenuCheckboxItem checked={picking} onCheckedChange={onPick} closeOnClick>
-          Pick multiple
+          Select multiple items
         </DropdownMenuCheckboxItem>
         <DropdownMenuItem disabled={allSelected} onClick={onSelectAll}>
           Select all <DropdownMenuShortcut>Ctrl/⌘ A</DropdownMenuShortcut>
@@ -70,7 +70,7 @@ export function BusinessMenuCanvasSelectionMenu({
           Edit card
         </DropdownMenuItem>
         <DropdownMenuItem disabled={!count} onClick={onFit}>
-          Fit selection
+          Zoom to selection
         </DropdownMenuItem>
         <DropdownMenuItem variant="destructive" disabled={!count} onClick={onDelete}>
           Delete selection <DropdownMenuShortcut>Del</DropdownMenuShortcut>

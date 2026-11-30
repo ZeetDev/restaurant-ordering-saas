@@ -157,7 +157,7 @@ export function BusinessMenuCardPreview({
         tabIndex={-1}
         className="mb-3 scroll-mt-4 text-title-medium text-on-surface"
       >
-        Customer card preview
+        Menu card preview
       </h2>
       <Card variant="outlined">
         <CardContent>
@@ -190,7 +190,7 @@ export function BusinessMenuCardPreview({
         <CardFooter className="flex-wrap justify-between">
           <p className="text-label-large text-primary">
             {minor === null ? (
-              <span className="text-on-surface-variant">Price pending</span>
+              <span className="text-on-surface-variant">Price not set</span>
             ) : (
               <>
                 {fromPrice && "From "}

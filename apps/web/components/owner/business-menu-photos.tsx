@@ -165,7 +165,7 @@ export function BusinessMenuPhotos({
       <CardHeader>
         <h3 className="text-title-medium">Item photos</h3>
         <CardDescription id="setup-photo-order">
-          Add up to {maxMenuPhotos} photos. The first photo is the cover. Drag to reorder.
+          Add up to {maxMenuPhotos} photos. Guests see the first photo as the cover.
         </CardDescription>
       </CardHeader>
       <CardContent className="@container/photos grid gap-3">
@@ -196,7 +196,7 @@ export function BusinessMenuPhotos({
         {(!limitReached || preparing) && (
           <Attachment state={preparing ? "processing" : "idle"} className="w-full">
             <AttachmentMedia>
-              <Icon name={preparing ? "image" : "add"} aria-hidden="true" />
+              <Icon name="image" aria-hidden="true" />
             </AttachmentMedia>
             <AttachmentContent>
               <AttachmentTitle id="setup-photo-action">
@@ -239,7 +239,7 @@ export function BusinessMenuPhotos({
           </Attachment>
         ) : (
           <p id="setup-photo-formats" className="text-body-small text-on-surface-variant">
-            Optional. Recommended 4:3 (1000 × 750 px). PNG, JPEG or WebP, up to 5 MB each.
+            Optional. PNG, JPEG or WebP, up to 5 MB each. A 4:3 photo fits best.
           </p>
         )}
       </CardContent>

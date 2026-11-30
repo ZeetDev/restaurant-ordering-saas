@@ -360,12 +360,12 @@ function UiCanvas({
         "condition",
         condition.id,
         {
-          title: "When guests choose",
+          title: "When it applies",
           subtitle:
             condition.when.conditions.length > 1
               ? condition.when.match === "all"
-                ? "All answers must match"
-                : "Any answer can match"
+                ? "All listed choices must match"
+                : "Any listed choice can match"
               : undefined,
           lines: condition.when.conditions.map(({ groupId, choiceId, operator }) => {
             const at = groups.findIndex((group) => group.id === groupId);
@@ -377,7 +377,7 @@ function UiCanvas({
               text:
                 group && choice
                   ? `${groupName(group, at)} · ${choiceName(choice, choiceAt)}`
-                  : "Unavailable answer",
+                  : "Choice unavailable",
               detail: operator === "notSelected" ? "Skipped" : undefined,
             };
           }),
@@ -393,13 +393,13 @@ function UiCanvas({
         "action",
         action.id,
         {
-          title: group ? groupName(group, at) : "What changes?",
+          title: group ? groupName(group, at) : "Choose a group to change",
           subtitle:
             action.kind === "showGroup"
               ? "Show this group when the condition matches"
               : action.changes.length
                 ? undefined
-                : "Change a price or choice availability",
+                : "Show or hide choices, or change their prices",
           lines:
             action.kind === "choices" && group
               ? action.changes.map((change) => {
@@ -470,7 +470,7 @@ function UiCanvas({
       target,
       targetHandle: "in",
       type: "smoothstep",
-      ariaLabel: `${answer ? "Guest answer to condition" : "Condition to action"}${selectedEdges.has(id) ? ", selected" : ""}`,
+      ariaLabel: `${answer ? "Choice to condition" : "Condition to action"}${selectedEdges.has(id) ? ", selected" : ""}`,
       selected: selectedEdges.has(id),
       deletable: false,
       reconnectable: false,
@@ -700,11 +700,11 @@ function UiCanvas({
     if (condition && link.sourceHandle) {
       const group = groups.find(({ id }) => canvasGroupId(id) === link.source);
       const choice = group?.choices.find(({ id }) => canvasAnswerHandle(id) === link.sourceHandle);
-      if (!group || !choice) return "Connect a guest answer to this condition.";
+      if (!group || !choice) return "Connect a choice to this condition.";
       const inputs = condition.when.conditions;
       if (inputs.some(({ choiceId }) => choiceId === choice.id))
-        return "That answer is already connected.";
-      if (inputs.length >= 12) return "One condition can use up to 12 answers.";
+        return "That choice is already connected.";
+      if (inputs.length >= 12) return "One condition can use up to 12 choices.";
       for (const action of graph.actions) {
         if (action.conditionId !== condition.id || !action.groupId) continue;
         const issue = choiceCanvasTargetIssue(
@@ -721,8 +721,7 @@ function UiCanvas({
     }
     const action = graph.actions.find(({ id }) => id === link.target);
     const source = graph.conditions.find(({ id }) => id === link.source);
-    if (!action || !source)
-      return "Connect a guest answer to a condition, or a condition to an action.";
+    if (!action || !source) return "Connect a choice to a condition, or a condition to an action.";
     if (action.conditionId === source.id) return "That condition is already connected.";
     if (action.groupId) return choiceCanvasTargetIssue(groups, source.when, action.groupId);
   }
@@ -787,7 +786,7 @@ function UiCanvas({
         when.conditions.some((answer) => answer.groupId === group.id && answer.choiceId === id),
       )
     ) {
-      toast.error("Disconnect this answer before removing it.", canvasFeedback);
+      toast.error("Remove this choice from its conditions before deleting it.", canvasFeedback);
       feedback("error");
       return;
     }
@@ -1102,15 +1101,17 @@ function UiCanvas({
                 >
                   <header className={styles.inspectorHeader}>
                     <h2 ref={panelTitle} id="menu-canvas-inspector-title" tabIndex={-1}>
-                      {panel.kind === "order" ? "Guest order" : (editTitle ?? "Node settings")}
+                      {panel.kind === "order"
+                        ? "Choice group order"
+                        : (editTitle ?? "Card settings")}
                     </h2>
                     {!desktop && historyControls}
                     <Button
                       type="button"
                       size="icon"
                       variant="ghost"
-                      aria-label="Close sidebar"
-                      title="Close sidebar"
+                      aria-label="Close settings"
+                      title="Close settings"
                       onClick={() => {
                         setPanel(undefined);
                         setSelectedNodes(new Set());
@@ -1230,7 +1231,7 @@ function UiCanvas({
                       setPicking(enabled);
                       if (enabled)
                         toast.info(
-                          "Tap cards or connections to add or remove them from the selection.",
+                          "Select cards or connections. Select them again to clear them.",
                           canvasFeedback,
                         );
                       feedback("selection");
@@ -1254,8 +1255,8 @@ function UiCanvas({
                     type="button"
                     variant="elevated"
                     size="icon"
-                    aria-label="Guest order"
-                    title="Guest order"
+                    aria-label="Choice group order"
+                    title="Change the order guests see choice groups"
                     aria-expanded={panel?.kind === "order"}
                     onClick={openOrder}
                   >
@@ -1317,14 +1318,14 @@ function UiCanvas({
                 onClickConnectStart={() => {
                   linkCompleted.current = false;
                   setConnectingByTap(true);
-                  toast.info("Tap a card’s input to connect it.", canvasFeedback);
+                  toast.info("Choose where the connection should end.", canvasFeedback);
                   feedback("selection");
                 }}
                 onClickConnectEnd={() => {
                   setConnectingByTap(false);
                   if (!linkCompleted.current) {
                     toast.error(
-                      "Connect an answer to a condition, or a condition to an action.",
+                      "Connect a choice to a condition, or a condition to an action.",
                       canvasFeedback,
                     );
                     feedback("error");
@@ -1338,7 +1339,7 @@ function UiCanvas({
                         sourceHandle: state.fromHandle.id ?? null,
                         target: state.toHandle.nodeId,
                         targetHandle: state.toHandle.id ?? null,
-                      }) ?? "Use the input on the left side of a node.",
+                      }) ?? "Connect to the left side of a condition or action card.",
                       canvasFeedback,
                     );
                     feedback("error");
@@ -1378,7 +1379,7 @@ function UiCanvas({
               </ReactFlow>
               <FloatingToolbar
                 className={styles.stepDock}
-                aria-label="Add canvas steps"
+                aria-label="Add to customer choices"
                 onDragOver={(event) => event.stopPropagation()}
               >
                 {toolbarButton("group", groups.length >= 8)}
@@ -1408,12 +1409,11 @@ function UiCanvas({
                   <Empty className="p-4">
                     <EmptyHeader>
                       <EmptyMedia variant="icon">
-                        <Icon name="link" aria-hidden="true" />
+                        <Icon name="list" aria-hidden="true" />
                       </EmptyMedia>
-                      <EmptyTitle>Start with a choice group</EmptyTitle>
+                      <EmptyTitle>Add sizes, toppings, or extras</EmptyTitle>
                       <EmptyDescription>
-                        Add sizes, extras, or any other options guests can choose. Connect answers
-                        to conditions when choices or prices depend on each other.
+                        You can skip this tab for items without choices.
                       </EmptyDescription>
                     </EmptyHeader>
                     <Button type="button" disabled={blocked} onClick={() => addStep("group")}>
@@ -1437,8 +1437,8 @@ function UiCanvas({
                     type="button"
                     variant="ghost"
                     size="icon"
-                    aria-label="Fit canvas"
-                    title="Fit canvas"
+                    aria-label="Show all cards"
+                    title="Show all cards"
                     onClick={() => void flow.fitView(canvasFit(canvasTop()))}
                   >
                     <Icon name="grid_view" aria-hidden="true" />

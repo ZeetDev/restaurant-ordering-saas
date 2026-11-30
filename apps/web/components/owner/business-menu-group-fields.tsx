@@ -43,10 +43,10 @@ export const choiceName = (choice: BusinessOptionChoice, index: number) =>
   choice.label.trim() || `Choice ${index + 1}`;
 
 const guestChoiceModes = [
-  { value: "optional-one", label: "Choose one or skip", required: false, multiple: false },
-  { value: "required-one", label: "Choose exactly one", required: true, multiple: false },
-  { value: "optional-many", label: "Skip or choose one or more", required: false, multiple: true },
-  { value: "required-many", label: "Choose at least one", required: true, multiple: true },
+  { value: "optional-one", label: "Up to one choice", required: false, multiple: false },
+  { value: "required-one", label: "One choice required", required: true, multiple: false },
+  { value: "optional-many", label: "Multiple choices allowed", required: false, multiple: true },
+  { value: "required-many", label: "One or more choices required", required: true, multiple: true },
 ];
 const priceModes = { add: "Add to item price", replace: "Set item price" };
 
@@ -95,7 +95,7 @@ function ChoiceFields({
             Choice name
           </FieldLabel>
           <FieldLabel htmlFor={priceId} className="col-start-2 row-start-1 self-end">
-            {setsItemPrice ? "Item price" : "Extra charge"} ({currency})
+            {setsItemPrice ? "Full price" : "Extra charge"} ({currency})
           </FieldLabel>
           <Input
             id={nameId}
@@ -104,7 +104,7 @@ function ChoiceFields({
             aria-describedby={fieldDescription(nameId, nameError, showNote)}
             value={choice.label}
             maxLength={60}
-            placeholder={setsItemPrice ? "e.g. Regular" : "e.g. Extra cheese"}
+            placeholder={setsItemPrice ? "Regular" : "Extra cheese"}
             onChange={(event) => onUpdate({ label: event.target.value })}
             onKeyDown={(event) => {
               if (event.key !== "Enter" || event.nativeEvent.isComposing || event.defaultPrevented)
@@ -121,16 +121,16 @@ function ChoiceFields({
             value={choice.price}
             inputMode="decimal"
             maxLength={16}
-            placeholder={setsItemPrice ? "e.g. 155" : undefined}
+            placeholder={setsItemPrice ? "155" : "0"}
             onChange={(event) => onUpdate({ price: event.target.value })}
           />
           <div className="col-span-full flex items-center justify-end @md:col-span-1 @md:col-start-3 @md:row-start-2 @md:self-center">
             <CollapsibleTrigger
               render={<Button variant="ghost" size="icon-md" type="button" />}
               aria-label={`Guest note for ${title}`}
-              title={detailsOpen ? "Hide guest note" : "Show guest note"}
+              title={detailsOpen ? "Close guest note" : "Edit guest note"}
             >
-              <Icon name={detailsOpen ? "expand_less" : "expand_more"} aria-hidden="true" />
+              <Icon name="chat" aria-hidden="true" />
             </CollapsibleTrigger>
             <Button
               type="button"
@@ -166,17 +166,17 @@ function ChoiceFields({
           )}
           {usedInCondition && (
             <p id={removalHelpId} className="col-span-full text-body-small text-on-surface-variant">
-              Disconnect this answer from its conditions before deleting it.
+              Remove this choice from its conditions before deleting it.
             </p>
           )}
         </div>
         <CollapsibleContent className="mt-4">
           <OwnerField
             id={`setup-${field}-description`}
-            label="Note for guests (optional)"
+            label="Guest note (optional)"
             value={choice.description ?? ""}
             maxLength={80}
-            placeholder="e.g. Serves 2"
+            placeholder="Serves 2"
             onChange={(event) => onUpdate({ description: event.target.value || undefined })}
           />
         </CollapsibleContent>
@@ -236,7 +236,7 @@ export function BusinessMenuGroupFields({
     otherPriceGroup >= 0
       ? `${groupName(groups[otherPriceGroup]!, otherPriceGroup)} already sets the item price.`
       : hasRules
-        ? "Remove this group’s conditional settings to use it for item pricing."
+        ? "Remove the rules for this group before using it to set the item price."
         : undefined;
   const [previousRuleIssue, setPreviousRuleIssue] = useState<string>();
   if (ruleIssue !== previousRuleIssue) {
@@ -244,7 +244,7 @@ export function BusinessMenuGroupFields({
     if (ruleIssue) setRulesOpen(true);
   }
   const defaults = [
-    { value: "", label: "No preselection" },
+    { value: "", label: "No default choice" },
     ...group.choices.map((choice, index) => ({
       value: choice.id,
       label: choiceName(choice, index),
@@ -283,8 +283,8 @@ export function BusinessMenuGroupFields({
       <div className="grid min-w-0 gap-4">
         <OwnerField
           id={`setup-${key}-name`}
-          label="Group name"
-          placeholder="e.g. Spice level"
+          label="Choice group name"
+          placeholder="Spice level"
           value={group.name}
           maxLength={60}
           error={errors[`${key}-name`]}
@@ -293,7 +293,7 @@ export function BusinessMenuGroupFields({
         <div className={setsItemPrice ? "min-w-0" : "grid min-w-0 gap-4 @lg:grid-cols-2"}>
           <AuthField
             id={`setup-${key}-priceMode`}
-            label="Pricing"
+            label="How this group affects the price"
             hint={priceModeRestriction && !setsItemPrice ? priceModeRestriction : undefined}
             error={priceModeError}
           >
@@ -351,7 +351,9 @@ export function BusinessMenuGroupFields({
               label="How guests choose"
               error={selectionError}
               hint={
-                restrictToOne ? "A later group uses this answer. Guests can choose one." : undefined
+                restrictToOne
+                  ? "Guests can choose one because another group depends on this choice."
+                  : undefined
               }
             >
               <Select
@@ -394,8 +396,8 @@ export function BusinessMenuGroupFields({
             {!showReorder && !!group.choices.length && (
               <p className="text-body-small text-on-surface-variant">
                 {setsItemPrice
-                  ? "Set the item price for each choice."
-                  : "Enter 0 for choices included in the item price."}
+                  ? "Enter the full item price for each choice."
+                  : "Enter 0 for an included choice."}
               </p>
             )}
           </div>
@@ -486,7 +488,7 @@ export function BusinessMenuGroupFields({
             onOpenChange={setSettingsOpen}
           >
             <CollapsibleTrigger render={<Button type="button" variant="text" />}>
-              <Icon name="tune" aria-hidden="true" /> Selection settings
+              <Icon name="tune" aria-hidden="true" /> Choice limits and default
             </CollapsibleTrigger>
             <CollapsibleContent keepMounted>
               <div className="grid min-w-0 gap-5 pt-4">
@@ -507,7 +509,7 @@ export function BusinessMenuGroupFields({
                     {group.required && (
                       <OwnerField
                         id={`setup-${key}-min`}
-                        label="Minimum choices"
+                        label="Fewest choices allowed"
                         hint="Leave blank to require at least one choice."
                         type="number"
                         min={1}
@@ -518,8 +520,8 @@ export function BusinessMenuGroupFields({
                     )}
                     <OwnerField
                       id={`setup-${key}-max`}
-                      label="Maximum choices"
-                      hint="Leave blank to let guests select all available choices."
+                      label="Most choices allowed"
+                      hint="Leave blank to let guests choose as many as they want."
                       type="number"
                       min={1}
                       max={12}
@@ -531,7 +533,7 @@ export function BusinessMenuGroupFields({
                 {group.choices.length > 0 && (
                   <AuthField
                     id={`setup-${key}-default`}
-                    label="Preselect a choice"
+                    label="Default choice"
                     hint="Guests can change this selection."
                     error={defaultError}
                   >
@@ -576,7 +578,7 @@ export function BusinessMenuGroupFields({
           <Collapsible open={rulesOpen} onOpenChange={setRulesOpen}>
             <CollapsibleTrigger render={<Button type="button" variant="text" />}>
               <Icon name="tune" aria-hidden="true" />
-              Earlier answer settings
+              Rules based on earlier choices
               <Icon name={rulesOpen ? "expand_less" : "expand_more"} aria-hidden="true" />
             </CollapsibleTrigger>
             {ruleIssue && !rulesOpen && <p className="text-body-small text-error">{ruleIssue}</p>}

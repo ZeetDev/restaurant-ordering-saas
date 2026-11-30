@@ -364,6 +364,7 @@ test("canvas shortcuts respect text editing and require confirmation before dele
   assert.equal(published.length, 1);
   assert.equal(app.snackbars.at(-1), "Selected cards deleted.");
   assert.equal(props.groups.length, 0);
+  assert.match(content(app.render()), /You can skip this tab for items without choices/);
   assert.equal(published[0][1].conditions.length, 0);
   assert.equal(published[0][1].actions.length, 0);
   assert.equal(selection(), undefined);
@@ -676,14 +677,14 @@ test("unfinished canvas links prevent saving through the item details tab", () =
   component(app, "BusinessMenuChoiceCanvas").props.onChange(
     props.draft.details.optionGroups,
     { conditions: [{ id: "empty", when: { match: "all", conditions: [] } }], actions: [] },
-    "Connect an answer to this condition.",
+    "Add a choice to this condition.",
   );
   switchTo("base");
   submit(app);
   assert.equal(saves, 0);
   assert.equal(component(app, "Tabs").props.value, "advanced");
   assert.equal(component(app, "BusinessMenuChoiceCanvas").props.reviewRequest, 1);
-  assert.equal(app.snackbars.at(-1), "Connect an answer to this condition.");
+  assert.equal(app.snackbars.at(-1), "Add a choice to this condition.");
 });
 
 test("availability switches describe the resulting draft setting in a snackbar", () => {

@@ -63,7 +63,7 @@ export function removeChoiceCanvasSelection(
   ) {
     return {
       issue:
-        "Select the conditions that use these groups, or remove their answer connections first.",
+        "Select the conditions that use choices from these groups, or disconnect those choices first.",
     };
   }
 
@@ -149,9 +149,8 @@ export function choiceCanvasTargetIssue(
   for (const input of when.conditions) {
     const index = groups.findIndex((group) => group.id === input.groupId);
     if (index < 0 || !groups[index]?.choices.some((choice) => choice.id === input.choiceId))
-      return "Connect an available answer.";
-    if (index >= targetIndex)
-      return "A condition must use answers from groups that guests see earlier.";
+      return "Connect a choice that’s still in the group.";
+    if (index >= targetIndex) return "Use choices from a group guests see earlier.";
   }
 }
 
@@ -168,7 +167,7 @@ export function compileChoiceCanvas(
   const issueByNode = new Map<string, string>();
   for (const condition of canvas.conditions) {
     if (!condition.when.conditions.length)
-      issueByNode.set(condition.id, "Connect an answer to this condition.");
+      issueByNode.set(condition.id, "Add a choice to this condition.");
     else if (!canvas.actions.some((action) => action.conditionId === condition.id))
       issueByNode.set(condition.id, "Connect this condition to an action.");
   }
@@ -180,7 +179,7 @@ export function compileChoiceCanvas(
       continue;
     }
     if (!group) {
-      issueByNode.set(action.id, "Choose the group to change.");
+      issueByNode.set(action.id, "Choose the choice group this action changes.");
       continue;
     }
     if (!condition.when.conditions.length) continue;
@@ -203,11 +202,14 @@ export function compileChoiceCanvas(
           (change.price === undefined && change.visible === undefined),
       )
     ) {
-      issueByNode.set(action.id, "Choose what this action changes.");
+      issueByNode.set(action.id, "Choose what to show, hide, or charge for.");
       continue;
     }
     if ((group.choiceRules?.length ?? 0) >= maxRules) {
-      issueByNode.set(action.id, "This group has reached its rule limit.");
+      issueByNode.set(
+        action.id,
+        "This group has too many rules. Remove one before adding another.",
+      );
       continue;
     }
     group.choiceRules = [

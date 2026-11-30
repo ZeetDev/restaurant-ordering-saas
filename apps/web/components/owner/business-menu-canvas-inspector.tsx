@@ -35,6 +35,7 @@ function StepSelect({
   items,
   onChange,
   hint,
+  placeholder,
 }: {
   id: string;
   label: string;
@@ -42,6 +43,7 @@ function StepSelect({
   items: { value: string; label: string; disabled?: boolean }[];
   onChange: (value: string) => void;
   hint?: string;
+  placeholder?: string;
 }) {
   const { feedback } = useHaptics();
   return (
@@ -60,7 +62,7 @@ function StepSelect({
           className="w-full"
           aria-describedby={fieldDescription(id, undefined, !!hint)}
         >
-          <SelectValue className="min-w-0" placeholder="Choose an option" />
+          <SelectValue className="min-w-0" placeholder={placeholder} />
         </SelectTrigger>
         <SelectContent>
           {items.map((item) => (
@@ -106,7 +108,7 @@ export function CanvasConditionFields({
       />
       {!earlierGroups.some((group) => group.choices.length) && (
         <p className="text-body-small text-on-surface-variant">
-          Add an answer to an earlier choice group first.
+          Add a choice to a group guests see earlier.
         </p>
       )}
       <Button
@@ -116,10 +118,10 @@ export function CanvasConditionFields({
         disabled={!canAddAction}
         onClick={onAddAction}
       >
-        <Icon name="add" aria-hidden="true" /> Add a connected action
+        <Icon name="add" aria-hidden="true" /> Add action
       </Button>
       <Button type="button" variant="text" className="justify-self-start" onClick={onRemove}>
-        <Icon name="delete" aria-hidden="true" /> Remove condition
+        <Icon name="delete" aria-hidden="true" /> Delete condition
       </Button>
     </>
   );
@@ -186,14 +188,16 @@ export function CanvasActionFields({
       <StepSelect
         id="canvas-action-when"
         label="When should this happen?"
+        placeholder="Choose a condition"
         value={action.conditionId ?? null}
         items={conditionOptions}
         onChange={(conditionId) => onChange({ ...action, conditionId })}
-        hint={conditions.length ? undefined : "Add a condition to the canvas first."}
+        hint={conditions.length ? undefined : "Add a condition first."}
       />
       <StepSelect
         id="canvas-action-group"
-        label="Which group changes?"
+        label="Which choice group changes?"
+        placeholder="Choose a group"
         value={action.groupId ?? null}
         items={groupOptions}
         onChange={(groupId) => {
@@ -202,7 +206,7 @@ export function CanvasActionFields({
         hint={
           groupOptions.some((entry) => !entry.disabled)
             ? undefined
-            : "Add a group that guests see after these answers."
+            : "Choose a later group that adds to the item price."
         }
       />
       {group && (
@@ -215,7 +219,7 @@ export function CanvasActionFields({
               { value: "choices", label: "Change choices or prices" },
               {
                 value: "showGroup",
-                label: "Show this group only when this matches",
+                label: "Show group when the condition matches",
                 disabled: !canShowGroup,
               },
             ]}
@@ -242,7 +246,7 @@ export function CanvasActionFields({
               Action <SetupValue value={order + 1} /> of <SetupValue value={groupActions.length} />
             </p>
             <p className="text-body-small text-on-surface-variant">
-              If two matching actions change the same value, the later action wins.
+              If actions change the same choice, the later change applies.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -252,7 +256,7 @@ export function CanvasActionFields({
               disabled={order === 0}
               onClick={() => onMove(-1)}
             >
-              <Icon name="arrow_upward" aria-hidden="true" /> Earlier
+              <Icon name="arrow_upward" aria-hidden="true" /> Move earlier
             </Button>
             <Button
               type="button"
@@ -260,13 +264,13 @@ export function CanvasActionFields({
               disabled={order === groupActions.length - 1}
               onClick={() => onMove(1)}
             >
-              <Icon name="arrow_downward" aria-hidden="true" /> Later
+              <Icon name="arrow_downward" aria-hidden="true" /> Move later
             </Button>
           </div>
         </div>
       )}
       <Button type="button" variant="text" className="justify-self-start" onClick={onRemove}>
-        <Icon name="delete" aria-hidden="true" /> Remove action
+        <Icon name="delete" aria-hidden="true" /> Delete action
       </Button>
     </>
   );

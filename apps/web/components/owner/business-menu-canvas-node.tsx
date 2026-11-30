@@ -139,6 +139,7 @@ export function BusinessMenuCanvasNode({
           variant="ghost"
           className={styles.nodeEdit}
           aria-label={`Edit ${label.toLowerCase()} ${title}`}
+          title={`Edit ${label.toLowerCase()}`}
           onClick={(event) => {
             event.stopPropagation();
             data.onEdit(id);
@@ -174,7 +175,7 @@ export function BusinessMenuCanvasNode({
       )}
       {active && (
         <p className={styles.nodeActive}>
-          <Icon name="check" aria-hidden="true" /> Matches guest preview
+          <Icon name="check" aria-hidden="true" /> Applies in this preview
         </p>
       )}
     </article>

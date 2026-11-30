@@ -126,7 +126,10 @@ export function BusinessMenuChoiceOrder<Item extends { id: string }>({
   return (
     <div className="grid gap-3">
       <p className="text-body-small text-on-surface-variant">
-        Drag the handles or use the arrows to set the display order.
+        {kind === "groups"
+          ? "Set the order guests see these groups."
+          : "Set the order guests see these choices."}{" "}
+        Drag a row or use the arrows.
       </p>
       <p id={instruction} className="sr-only">
         Press Space to pick up, arrow keys to move, Space to drop, or Escape to cancel.

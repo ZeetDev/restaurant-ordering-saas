@@ -42,9 +42,9 @@ export function BusinessMenuActionChanges({
   return (
     <div className="grid min-w-0 gap-3">
       <div className="grid gap-1">
-        <h5 className="text-title-small text-on-surface">What changes</h5>
+        <h5 className="text-title-small text-on-surface">Choices to change</h5>
         <p className="text-body-small text-on-surface-variant">
-          Set availability, enter an extra charge, or do both.
+          Show or hide a choice, change its extra charge, or do both.
         </p>
       </div>
       {changes.length > 0 && (
@@ -77,7 +77,7 @@ export function BusinessMenuActionChanges({
                   </Button>
                 </div>
                 <div className={showPrice ? "grid min-w-0 gap-3 @xl:grid-cols-2" : "grid min-w-0"}>
-                  <AuthField id={id} label="Availability" error={error}>
+                  <AuthField id={id} label="Show or hide" error={error}>
                     <Select
                       items={availability}
                       value={
@@ -110,6 +110,7 @@ export function BusinessMenuActionChanges({
                     <OwnerField
                       id={`setup-${changeField}-price`}
                       label={`Extra charge (${currency})`}
+                      leftIcon={<Icon name="payments" />}
                       value={change.price ?? ""}
                       placeholder={choice?.price || "0"}
                       hint={
@@ -139,8 +140,8 @@ export function BusinessMenuActionChanges({
             feedback("selection");
           }}
         >
-          <SelectTrigger className="w-full" aria-label="Choose what changes">
-            <SelectValue placeholder="Choose what changes" />
+          <SelectTrigger className="w-full" aria-label="Choose a choice to change">
+            <SelectValue placeholder="Add a choice to change" />
           </SelectTrigger>
           <SelectContent>
             {choiceOptions.map(({ value, label }) => (

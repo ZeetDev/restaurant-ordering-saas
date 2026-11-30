@@ -155,7 +155,7 @@ export function describeBusinessChoiceConditions(
       const label = choice?.label.trim() || "An unnamed choice";
       const name = group?.name.trim() || "an earlier group";
       return condition.operator === "notSelected"
-        ? `${label} is skipped in ${name}`
+        ? `${label} is left unselected in ${name}`
         : `${label} is selected in ${name}`;
     })
     .join(when.match === "all" ? " and " : " or ");
@@ -177,7 +177,7 @@ export function businessOptionGroupOrderIssue(groups: BusinessOptionGroup[]) {
       const parent = positions.get(groupId);
       if (parent === undefined || parent < index) continue;
       const parentName = groups[parent]?.name.trim() || "its earlier group";
-      return `“${group.name.trim() || "This group"}” needs to stay after ${parentName} because it uses answers from that group.`;
+      return `Keep “${group.name.trim() || "This group"}” after ${parentName}. It depends on choices from that group.`;
     }
   }
 }
@@ -234,8 +234,8 @@ export function validateBusinessOptionGroups(groups: BusinessOptionGroup[], curr
   groups.forEach((group, index) => {
     const key = `group-${index}`;
     const name = group.name.trim().toLowerCase();
-    if (!name) errors[`${key}-name`] = "Enter a group name.";
-    else if (names.has(name)) errors[`${key}-name`] = "Use a unique name for this option group.";
+    if (!name) errors[`${key}-name`] = "Enter a choice group name.";
+    else if (names.has(name)) errors[`${key}-name`] = "Give each choice group a different name.";
     names.add(name);
     if (ids.has(group.id)) errors[`${key}-name`] = "This group identity is repeated.";
     ids.add(group.id);
@@ -244,12 +244,13 @@ export function validateBusinessOptionGroups(groups: BusinessOptionGroup[], curr
 
     const { min, max } = businessOptionLimits(group);
     if (min > max || min > group.choices.length)
-      errors[`${key}-limits`] = "The minimum must fit the maximum and available choices.";
+      errors[`${key}-limits`] =
+        "Set the minimum at or below the maximum and the number of choices.";
     if (
       (!group.multiple && (group.min !== undefined || group.max !== undefined)) ||
       (!group.required && group.min !== undefined)
     )
-      errors[`${key}-limits`] = "Set limits that match the selection type.";
+      errors[`${key}-limits`] = "Review how guests choose before setting these limits.";
     if (group.priceMode === "replace") {
       if (
         hasPriceGroup ||
@@ -260,7 +261,7 @@ export function validateBusinessOptionGroups(groups: BusinessOptionGroup[], curr
         group.choiceRules?.length
       )
         errors[`${key}-priceMode`] =
-          "Only one required, always-visible single-choice group can set the item price.";
+          "Only one group can set the item price. It must always appear and require exactly one choice.";
       hasPriceGroup = true;
     }
     const choiceIds = new Set(group.choices.map((choice) => choice.id));
@@ -295,7 +296,7 @@ export function validateBusinessOptionGroups(groups: BusinessOptionGroup[], curr
       ruleIds.add(rule.id);
       const issue = choiceConditionsIssue(rule.when, earlier);
       if (issue) errors[`${ruleField}-when`] = issue;
-      if (!rule.changes.length) errors[ruleField] = "Choose what this rule should change.";
+      if (!rule.changes.length) errors[ruleField] = "Choose what this action changes.";
       const targets = new Set<string>();
       rule.changes.forEach((change, changeIndex) => {
         const changeField = `${ruleField}-change-${changeIndex}`;
@@ -303,7 +304,8 @@ export function validateBusinessOptionGroups(groups: BusinessOptionGroup[], curr
           errors[ruleField] = "Choose a different target for each change in this rule.";
         targets.add(change.choiceId);
         if (change.visible === undefined && change.price === undefined)
-          errors[`${changeField}-visibility`] = "Set availability or enter an extra charge.";
+          errors[`${changeField}-visibility`] =
+            "Show or hide the choice, or enter an extra charge.";
         if (change.price !== undefined && parseBusinessPrice(change.price, currency, true) === null)
           errors[`${changeField}-price`] = `Enter zero or a valid price in ${currency}.`;
       });

@@ -48,7 +48,7 @@ export function BusinessMenuChoiceSettings({
   const visibilityError = errors[`${field}-follows`];
   const prefix = `setup-${field}`;
   const visibilityChoices = [
-    { value: "", label: "No per-answer rules", disabled: false },
+    { value: "", label: "Always show this group", disabled: false },
     ...(group.follows && !parent
       ? [{ value: group.follows.groupId, label: "Earlier group unavailable", disabled: true }]
       : []),
@@ -91,9 +91,9 @@ export function BusinessMenuChoiceSettings({
         <>
           <AuthField
             id={`${prefix}-follows`}
-            label="Choices and prices by earlier answer"
+            label="Earlier choice group"
             error={visibilityError}
-            hint="Choose the earlier answers that show this group. Adjust available choices and prices for each answer."
+            hint="Choose which group controls when this group appears."
           >
             <Select
               value={group.follows?.groupId ?? ""}
@@ -152,7 +152,7 @@ export function BusinessMenuChoiceSettings({
             </fieldset>
           )}
           {shown.length > 0 && (
-            <AuthField id={`${prefix}-customize`} label="Customize choices or prices for">
+            <AuthField id={`${prefix}-customize`} label="Earlier choice to customize for">
               <Select
                 value={branch?.id ?? ""}
                 items={branchChoices}
@@ -178,7 +178,7 @@ export function BusinessMenuChoiceSettings({
           {branchRule && (
             <div className="grid gap-4">
               <p className="text-body-small text-on-surface-variant">
-                Leave the price blank to use its usual amount. Uncheck a choice to hide it.
+                Leave the extra charge blank to keep the usual price. Uncheck a choice to hide it.
               </p>
               {group.choices.map((choice, index) => {
                 const override = branchRule.overrides.find((entry) => entry.choiceId === choice.id);
@@ -200,7 +200,7 @@ export function BusinessMenuChoiceSettings({
                     {visible && (
                       <OwnerField
                         id={`${prefix}-override-${index}`}
-                        label={`${label} extra price (${currency})`}
+                        label={`Extra charge for ${label} (${currency})`}
                         value={override?.price ?? ""}
                         placeholder={choice.price || "0"}
                         maxLength={16}
