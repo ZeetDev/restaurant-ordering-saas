@@ -19,6 +19,7 @@ import {
   ComboboxSeparator,
 } from "@workspace/ui/components/m3e/combobox";
 import { Icon } from "@workspace/ui/components/m3e/icon";
+import { InputGroupAddon } from "@workspace/ui/components/m3e/input-group";
 import {
   Popover,
   PopoverContent,
@@ -263,7 +264,11 @@ export function BusinessMenuCategoryField({
           aria-invalid={!!error}
           aria-describedby={error ? `${id}-error` : undefined}
           onFocus={(event) => event.currentTarget.select()}
-        />
+        >
+          <InputGroupAddon>
+            <Icon name="grid_view" />
+          </InputGroupAddon>
+        </ComboboxInput>
         <SortableList
           onDraggingChange={(next) => {
             dragging.current = next;

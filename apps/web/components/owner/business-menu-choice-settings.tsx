@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { useHaptics } from "@workspace/ui/behavior/haptics";
 import { Checkbox } from "@workspace/ui/components/m3e/checkbox";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Label } from "@workspace/ui/components/m3e/label";
 import {
   Select,
@@ -107,6 +108,7 @@ export function BusinessMenuChoiceSettings({
             >
               <SelectTrigger
                 id={`${prefix}-follows`}
+                leadingIcon={<Icon name="link" fill={false} />}
                 className="w-full"
                 aria-invalid={!!visibilityError}
                 aria-describedby={fieldDescription(`${prefix}-follows`, visibilityError, true)}
@@ -162,7 +164,11 @@ export function BusinessMenuChoiceSettings({
                   setEditingBranch(next);
                 }}
               >
-                <SelectTrigger id={`${prefix}-customize`} className="w-full">
+                <SelectTrigger
+                  id={`${prefix}-customize`}
+                  className="w-full"
+                  leadingIcon={<Icon name="edit" fill={false} />}
+                >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -201,6 +207,7 @@ export function BusinessMenuChoiceSettings({
                       <OwnerField
                         id={`${prefix}-override-${index}`}
                         label={`Extra charge for ${label} (${currency})`}
+                        leftIcon={<Icon name="payments" fill={false} />}
                         value={override?.price ?? ""}
                         placeholder={choice.price || "0"}
                         maxLength={16}

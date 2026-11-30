@@ -236,6 +236,7 @@ function mountChoiceCanvas() {
       useReactFlow: () => ({
         setNodes: (update) => (currentNodes = update(currentNodes)),
         fitView: (options) => fits.push(options),
+        getNodesBounds: () => ({ y: 180, height: 600 }),
       }),
     },
     "./business-menu-canvas-layout": {
@@ -399,6 +400,45 @@ function canvasHistoryButton(app, direction) {
   return nodes(app.render(), (node) => node.props?.["aria-label"] === `${direction} canvas edit`)[0]
     .props;
 }
+
+test("a choice group duplicates into the draft without its rules and supports undo and redo", () => {
+  const canvas = mountChoiceCanvas();
+  const { app, props, published } = canvas;
+  const menu = () => component(app, "BusinessMenuCanvasSelectionMenu").props;
+  const flow = () => component(app, "ReactFlow").props;
+  const select = (groupId) => {
+    flow().onNodesChange(
+      new NodeChangeset(
+        canvas.currentNodes.map(({ id }) => ({
+          id,
+          type: "select",
+          selected: id === businessCanvas.canvasGroupId(groupId),
+        })),
+      ),
+    );
+  };
+  select("size");
+  assert.match(menu().duplicateIssue, /Only one group/);
+  const sizeGroupCount = props.groups.length;
+  menu().onDuplicate();
+  assert.equal(published.length, 0);
+
+  select("veg-toppings");
+  assert.equal(menu().duplicateIssue, undefined);
+  menu().onDuplicate();
+  const duplicate = props.groups.at(-1);
+  assert.equal(props.groups.length, sizeGroupCount + 1);
+  assert.match(duplicate.name, /\(copy\)$/);
+  assert.equal(duplicate.visibility, undefined);
+  assert.equal(published[0][1], props.initialCanvas);
+  assert.equal(component(app, "BusinessMenuGroupFields").props.group.id, duplicate.id);
+  assert.match(app.snackbars.at(-1), /Rules stay with the original group/);
+
+  canvasHistoryButton(app, "Undo").onClick();
+  assert.equal(props.groups.length, sizeGroupCount);
+  canvasHistoryButton(app, "Redo").onClick();
+  assert.equal(props.groups.at(-1).id, duplicate.id);
+});
 
 test("canvas history restores a dropped card and a deleted diagram as separate edits", () => {
   const canvas = mountChoiceCanvas();

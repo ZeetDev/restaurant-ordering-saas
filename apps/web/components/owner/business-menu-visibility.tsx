@@ -79,6 +79,7 @@ export function BusinessMenuConditions({
           >
             <SelectTrigger
               id={field}
+              leadingIcon={<Icon name="checklist" fill={false} />}
               className="w-full"
               aria-invalid={!!error}
               aria-describedby={fieldDescription(field, error)}
@@ -130,6 +131,7 @@ export function BusinessMenuConditions({
                         <SelectTrigger
                           className="min-w-0 flex-1"
                           aria-label={`Condition for ${label}`}
+                          leadingIcon={<Icon name="tune" fill={false} />}
                         >
                           <SelectValue />
                         </SelectTrigger>
@@ -179,6 +181,7 @@ export function BusinessMenuConditions({
           >
             <SelectTrigger
               id={showMode ? undefined : field}
+              leadingIcon={<Icon name="link" fill={false} />}
               className="w-full"
               aria-label={canvas ? "Add a choice to this condition" : "Add a condition"}
               aria-invalid={!showMode && !!error}

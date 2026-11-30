@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { type ReactNode, useId, useState } from "react";
 
 import { DragDropProvider } from "@dnd-kit/react";
 import { isSortable } from "@dnd-kit/react/sortable";
@@ -27,7 +27,7 @@ import {
   ComboboxValue,
   useComboboxAnchor,
 } from "./combobox";
-import { Label } from "./label";
+import { FieldLabel } from "./field";
 import { MultiSelectOptionRow, tagColorProps } from "./multi-select-option";
 
 export type MultiSelectProps = {
@@ -46,6 +46,7 @@ export type MultiSelectProps = {
   id?: string;
   name?: string;
   placeholder?: string;
+  leadingIcon?: ReactNode;
   description?: string;
   error?: string;
   disabled?: boolean;
@@ -70,6 +71,7 @@ export function MultiSelect({
   id,
   name,
   placeholder = "Select or create tags",
+  leadingIcon,
   description,
   error,
   disabled = false,
@@ -165,7 +167,7 @@ export function MultiSelect({
           event.preventDefault();
       }}
     >
-      <Label htmlFor={inputId}>{label}</Label>
+      <FieldLabel htmlFor={inputId}>{label}</FieldLabel>
       <Combobox
         multiple
         grid
@@ -208,6 +210,15 @@ export function MultiSelect({
         }}
       >
         <ComboboxChips ref={anchor}>
+          {leadingIcon && (
+            <span
+              data-slot="combobox-leading-icon"
+              aria-hidden="true"
+              className="pointer-events-none inline-flex shrink-0 text-on-surface-variant"
+            >
+              {leadingIcon}
+            </span>
+          )}
           <ComboboxValue>
             {(values: MultiSelectOption[]) => (
               <>

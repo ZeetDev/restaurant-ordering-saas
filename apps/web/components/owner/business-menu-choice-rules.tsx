@@ -91,6 +91,7 @@ export function BusinessMenuActionChanges({
                     >
                       <SelectTrigger
                         id={id}
+                        leadingIcon={<Icon name="visibility" fill={false} />}
                         className="w-full"
                         aria-invalid={!!error}
                         aria-describedby={fieldDescription(id, error)}
@@ -110,7 +111,7 @@ export function BusinessMenuActionChanges({
                     <OwnerField
                       id={`setup-${changeField}-price`}
                       label={`Extra charge (${currency})`}
-                      leftIcon={<Icon name="payments" />}
+                      leftIcon={<Icon name="payments" fill={false} />}
                       value={change.price ?? ""}
                       placeholder={choice?.price || "0"}
                       hint={
@@ -140,7 +141,11 @@ export function BusinessMenuActionChanges({
             feedback("selection");
           }}
         >
-          <SelectTrigger className="w-full" aria-label="Choose a choice to change">
+          <SelectTrigger
+            className="w-full"
+            aria-label="Choose a choice to change"
+            leadingIcon={<Icon name="edit" fill={false} />}
+          >
             <SelectValue placeholder="Add a choice to change" />
           </SelectTrigger>
           <SelectContent>

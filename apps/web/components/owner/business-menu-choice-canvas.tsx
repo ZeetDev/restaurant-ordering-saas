@@ -76,8 +76,10 @@ import {
   type BusinessOptionGroup,
   businessOptionGroupOrderIssue,
   type BusinessOptionSelections,
+  duplicateBusinessChoiceGroup,
   matchesVisibility,
   maxBusinessChoiceRules,
+  maxBusinessOptionGroups,
   resolveBusinessMenuOptions,
 } from "@/lib/business-menu-options";
 import { currencyDigits, parseBusinessPrice } from "@/lib/business-money";
@@ -98,7 +100,7 @@ import { BusinessMenuGuestPreview } from "./business-menu-guest-preview";
 
 const nodeTypes = { menuStep: BusinessMenuCanvasNode };
 const dragData = "application/x-menu-step";
-const maxActions = 8 * (maxBusinessChoiceRules + 1);
+const maxActions = maxBusinessOptionGroups * (maxBusinessChoiceRules + 1);
 const historyLimit = 100;
 const canvasFeedback = { id: "menu-choice-canvas" };
 const desktopCanvasTop = 76;
@@ -634,7 +636,7 @@ function UiCanvas({
   function addStep(kind: CanvasStep, position?: XYPosition, conditionId?: string) {
     if (
       blocked ||
-      (kind === "group" && groups.length >= 8) ||
+      (kind === "group" && groups.length >= maxBusinessOptionGroups) ||
       (kind === "action" && graph.actions.length >= maxActions) ||
       (kind === "condition" && graph.conditions.length >= maxActions)
     )
@@ -855,6 +857,35 @@ function UiCanvas({
     feedback("selection");
   }
 
+  function duplicateGroup(source: BusinessOptionGroup) {
+    if (blocked || pendingDelete || draggingCards.current) return;
+    const duplicate = duplicateBusinessChoiceGroup(source, groups);
+    if (!duplicate) return;
+
+    const id = canvasGroupId(duplicate.id);
+    const bounds = flow.getNodesBounds(nodes.map((node) => node.id));
+    const position = {
+      x: columnStart.group,
+      y: Math.max(groupY(groups.length), bounds.y + bounds.height + 32),
+    };
+    publish(graph, [...groups, duplicate], { ...positions, [id]: position });
+    openStep(id);
+    requestAnimationFrame(() => reveal(position));
+
+    const usesRules =
+      source.follows ||
+      source.visibility ||
+      source.choiceRules?.length ||
+      groups.some(({ follows }) => follows?.groupId === source.id) ||
+      graph.actions.some(({ groupId }) => groupId === source.id) ||
+      graph.conditions.some(({ when }) =>
+        when.conditions.some(({ groupId }) => groupId === source.id),
+      );
+    if (usesRules)
+      toast.info("Choice group duplicated. Rules stay with the original group.", canvasFeedback);
+    else toast.success("Choice group duplicated.", canvasFeedback);
+  }
+
   function deleteSelection(target: ChoiceCanvasSelection, confirmed = false) {
     if (blocked || (!target.nodeIds.size && !target.edgeIds.size)) return;
     const next = removeChoiceCanvasSelection(groups, graph, target);
@@ -1010,6 +1041,14 @@ function UiCanvas({
   const issue = (editingId ? compiled.issueByNode.get(editingId) : undefined) ?? actionIssue;
   const selectedCount = selectedNodes.size + selectedEdges.size;
   const editSelectionId = selectedCount === 1 ? selectedNodes.values().next().value : undefined;
+  const selectedGroup =
+    editSelectionId && groups.find(({ id }) => canvasGroupId(id) === editSelectionId);
+  function duplicateIssue(group: BusinessOptionGroup) {
+    if (groups.length >= maxBusinessOptionGroups)
+      return `This item already has the maximum of ${maxBusinessOptionGroups} groups.`;
+    if (group.priceMode === "replace") return "Only one group can set the full item price.";
+  }
+  const editingDuplicateIssue = editingGroup && duplicateIssue(editingGroup);
   const pickedEdge = selectedCount === 1 ? selectedEdges.values().next().value : undefined;
   useEffect(() => {
     if (!showPreview && (desktop || !panel) && restorePreviewFocus.current) {
@@ -1127,23 +1166,40 @@ function UiCanvas({
                       </p>
                     )}
                     {editingGroup && (
-                      <BusinessMenuGroupFields
-                        group={editingGroup}
-                        index={editingGroupIndex}
-                        groups={groups}
-                        currency={currency}
-                        errors={errors}
-                        onUpdate={(patch) =>
-                          publish(
-                            graph,
-                            groups.map((group) =>
-                              group === editingGroup ? { ...group, ...patch } : group,
-                            ),
-                          )
-                        }
-                        onRemoveChoice={(id) => removeChoice(editingGroup, id)}
-                        onRemove={() => removeStep(editingId!)}
-                      />
+                      <>
+                        <BusinessMenuGroupFields
+                          group={editingGroup}
+                          index={editingGroupIndex}
+                          groups={groups}
+                          currency={currency}
+                          errors={errors}
+                          onUpdate={(patch) =>
+                            publish(
+                              graph,
+                              groups.map((group) =>
+                                group === editingGroup ? { ...group, ...patch } : group,
+                              ),
+                            )
+                          }
+                          onRemoveChoice={(id) => removeChoice(editingGroup, id)}
+                          onRemove={() => removeStep(editingId!)}
+                        />
+                        <div className="grid justify-items-start gap-1">
+                          <Button
+                            type="button"
+                            variant="text"
+                            disabled={blocked || !!editingDuplicateIssue}
+                            onClick={() => duplicateGroup(editingGroup)}
+                          >
+                            Duplicate choice group
+                          </Button>
+                          {editingDuplicateIssue && (
+                            <p className="text-body-small text-on-surface-variant">
+                              {editingDuplicateIssue}
+                            </p>
+                          )}
+                        </div>
+                      </>
                     )}
                     {editingCondition && (
                       <CanvasConditionFields
@@ -1225,6 +1281,7 @@ function UiCanvas({
                     count={selectedCount}
                     allSelected={selectedCount === nodes.length + edges.length}
                     canEdit={editSelectionId !== undefined}
+                    duplicateIssue={selectedGroup ? duplicateIssue(selectedGroup) : undefined}
                     picking={picking}
                     blocked={blocked}
                     onPick={(enabled) => {
@@ -1244,6 +1301,7 @@ function UiCanvas({
                     onEdit={() => {
                       if (editSelectionId) openStep(editSelectionId);
                     }}
+                    onDuplicate={selectedGroup ? () => duplicateGroup(selectedGroup) : undefined}
                     onFit={fitSelection}
                     onDelete={() =>
                       deleteSelection({ nodeIds: selectedNodes, edgeIds: selectedEdges })
@@ -1382,7 +1440,7 @@ function UiCanvas({
                 aria-label="Add to customer choices"
                 onDragOver={(event) => event.stopPropagation()}
               >
-                {toolbarButton("group", groups.length >= 8)}
+                {toolbarButton("group", groups.length >= maxBusinessOptionGroups)}
                 <Separator orientation="vertical" aria-hidden="true" />
                 {toolbarButton(
                   "condition",

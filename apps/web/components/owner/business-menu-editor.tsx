@@ -301,10 +301,12 @@ export function BusinessMenuEditor({
               className="col-span-2 row-start-2 justify-self-center md:col-span-1 md:col-start-2 md:row-start-1"
             >
               <TabsTrigger value="base" type="button" aria-label="Item details">
+                <Icon name="assignment" data-icon="inline-start" className="size-5" />
                 <span className="hidden min-[22rem]:inline">Item details</span>
                 <span className="min-[22rem]:hidden">Details</span>
               </TabsTrigger>
               <TabsTrigger value="advanced" type="button">
+                <Icon name="tune" data-icon="inline-start" className="size-5" />
                 Customer choices
               </TabsTrigger>
             </TabsList>
@@ -492,6 +494,7 @@ export function BusinessMenuEditor({
                             value={details.tags}
                             onValueChange={(labels) => detail("tags", labels)}
                             placeholder="Choose labels"
+                            leadingIcon={<Icon name="checklist" />}
                             description="Choose up to 2 labels."
                             error={errors.tags}
                             disabled={blocked}
@@ -548,6 +551,7 @@ export function BusinessMenuEditor({
                           id="setup-shortDescription"
                           label="Menu description (optional)"
                           multiline
+                          leftIcon={<Icon name="material-symbols:description-outline" />}
                           value={details.shortDescription}
                           maxLength={90}
                           error={errors.shortDescription}

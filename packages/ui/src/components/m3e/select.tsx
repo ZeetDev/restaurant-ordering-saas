@@ -64,6 +64,7 @@ function SelectTrigger({
   variant = "outlined",
   label,
   supporting,
+  leadingIcon,
   children,
   ...props
 }: SelectPrimitive.Trigger.Props & {
@@ -73,6 +74,7 @@ function SelectTrigger({
   label?: React.ReactNode;
   /** helper text under the field */
   supporting?: React.ReactNode;
+  leadingIcon?: React.ReactNode;
 }) {
   const filled = variant === "filled";
   const trigger = (
@@ -91,6 +93,7 @@ function SelectTrigger({
             : "px-4 pt-6 pb-2"
           : "px-4 py-2 data-[size=sm]:px-3",
         label && "relative",
+        leadingIcon && "*:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:flex-1",
         className,
       )}
       {...props}
@@ -107,6 +110,11 @@ function SelectTrigger({
           )}
         >
           {label}
+        </span>
+      )}
+      {leadingIcon && (
+        <span aria-hidden="true" className="inline-flex shrink-0 text-on-surface-variant">
+          {leadingIcon}
         </span>
       )}
       {children}

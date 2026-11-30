@@ -97,33 +97,41 @@ function ChoiceFields({
           <FieldLabel htmlFor={priceId} className="col-start-2 row-start-1 self-end">
             {setsItemPrice ? "Full price" : "Extra charge"} ({currency})
           </FieldLabel>
-          <Input
-            id={nameId}
-            className="col-start-1 row-start-2"
-            aria-invalid={!!nameError}
-            aria-describedby={fieldDescription(nameId, nameError, showNote)}
-            value={choice.label}
-            maxLength={60}
-            placeholder={setsItemPrice ? "Regular" : "Extra cheese"}
-            onChange={(event) => onUpdate({ label: event.target.value })}
-            onKeyDown={(event) => {
-              if (event.key !== "Enter" || event.nativeEvent.isComposing || event.defaultPrevented)
-                return;
-              event.preventDefault();
-              onEnter();
-            }}
-          />
-          <Input
-            id={priceId}
-            className="col-start-2 row-start-2"
-            aria-invalid={!!priceError}
-            aria-describedby={fieldDescription(priceId, priceError)}
-            value={choice.price}
-            inputMode="decimal"
-            maxLength={16}
-            placeholder={setsItemPrice ? "155" : "0"}
-            onChange={(event) => onUpdate({ price: event.target.value })}
-          />
+          <div className="col-start-1 row-start-2">
+            <Input
+              id={nameId}
+              leftIcon={<Icon name="edit" fill={false} />}
+              aria-invalid={!!nameError}
+              aria-describedby={fieldDescription(nameId, nameError, showNote)}
+              value={choice.label}
+              maxLength={60}
+              placeholder={setsItemPrice ? "Regular" : "Extra cheese"}
+              onChange={(event) => onUpdate({ label: event.target.value })}
+              onKeyDown={(event) => {
+                if (
+                  event.key !== "Enter" ||
+                  event.nativeEvent.isComposing ||
+                  event.defaultPrevented
+                )
+                  return;
+                event.preventDefault();
+                onEnter();
+              }}
+            />
+          </div>
+          <div className="col-start-2 row-start-2">
+            <Input
+              id={priceId}
+              leftIcon={<Icon name="payments" fill={false} />}
+              aria-invalid={!!priceError}
+              aria-describedby={fieldDescription(priceId, priceError)}
+              value={choice.price}
+              inputMode="decimal"
+              maxLength={16}
+              placeholder={setsItemPrice ? "155" : "0"}
+              onChange={(event) => onUpdate({ price: event.target.value })}
+            />
+          </div>
           <div className="col-span-full flex items-center justify-end @md:col-span-1 @md:col-start-3 @md:row-start-2 @md:self-center">
             <CollapsibleTrigger
               render={<Button variant="ghost" size="icon-md" type="button" />}
@@ -174,6 +182,7 @@ function ChoiceFields({
           <OwnerField
             id={`setup-${field}-description`}
             label="Guest note (optional)"
+            leftIcon={<Icon name="chat" fill={false} />}
             value={choice.description ?? ""}
             maxLength={80}
             placeholder="Serves 2"
@@ -284,6 +293,7 @@ export function BusinessMenuGroupFields({
         <OwnerField
           id={`setup-${key}-name`}
           label="Choice group name"
+          leftIcon={<Icon name="list" fill={false} />}
           placeholder="Spice level"
           value={group.name}
           maxLength={60}
@@ -327,6 +337,7 @@ export function BusinessMenuGroupFields({
             >
               <SelectTrigger
                 id={`setup-${key}-priceMode`}
+                leadingIcon={<Icon name="payments" fill={false} />}
                 className="w-full"
                 aria-invalid={!!priceModeError}
                 aria-describedby={fieldDescription(
@@ -366,6 +377,7 @@ export function BusinessMenuGroupFields({
               >
                 <SelectTrigger
                   id={selectionId}
+                  leadingIcon={<Icon name="checklist" fill={false} />}
                   className="w-full"
                   aria-invalid={!!selectionError}
                   aria-describedby={fieldDescription(selectionId, selectionError, restrictToOne)}
@@ -510,6 +522,7 @@ export function BusinessMenuGroupFields({
                       <OwnerField
                         id={`setup-${key}-min`}
                         label="Fewest choices allowed"
+                        leftIcon={<Icon name="arrow_downward" fill={false} />}
                         hint="Leave blank to require at least one choice."
                         type="number"
                         min={1}
@@ -521,6 +534,7 @@ export function BusinessMenuGroupFields({
                     <OwnerField
                       id={`setup-${key}-max`}
                       label="Most choices allowed"
+                      leftIcon={<Icon name="arrow_upward" fill={false} />}
                       hint="Leave blank to let guests choose as many as they want."
                       type="number"
                       min={1}
@@ -548,6 +562,7 @@ export function BusinessMenuGroupFields({
                     >
                       <SelectTrigger
                         id={`setup-${key}-default`}
+                        leadingIcon={<Icon name="check" fill={false} />}
                         className="w-full"
                         aria-invalid={!!defaultError}
                         aria-describedby={fieldDescription(

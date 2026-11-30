@@ -44,13 +44,15 @@ const choiceRuleSchema = z
   .strict();
 
 export const maxBusinessChoiceRules = 24;
+export const maxBusinessOptionGroups = 8;
+const maxChoiceGroupNameLength = 60;
 
 export const businessOptionGroupsSchema = z
   .array(
     z
       .object({
         id,
-        name: z.string().max(60),
+        name: z.string().max(maxChoiceGroupNameLength),
         required: z.boolean(),
         multiple: z.boolean(),
         choices: z.array(choiceSchema).max(12),
@@ -67,10 +69,41 @@ export const businessOptionGroupsSchema = z
       })
       .strict(),
   )
-  .max(8);
+  .max(maxBusinessOptionGroups);
 
 export type BusinessOptionGroup = z.infer<typeof businessOptionGroupsSchema>[number];
 export type BusinessOptionChoice = BusinessOptionGroup["choices"][number];
+
+export function duplicateBusinessChoiceGroup(
+  source: BusinessOptionGroup,
+  groups: BusinessOptionGroup[],
+): BusinessOptionGroup | undefined {
+  if (source.priceMode === "replace" || groups.length >= maxBusinessOptionGroups) return;
+
+  const baseName = source.name.trim() || "Choice group";
+  const existingNames = new Set(groups.map(({ name }) => name.trim().toLowerCase()));
+  let copy = 1;
+  let name: string;
+  do {
+    const suffix = copy === 1 ? " (copy)" : ` (copy ${copy})`;
+    name = `${baseName.slice(0, maxChoiceGroupNameLength - suffix.length).trimEnd()}${suffix}`;
+    copy++;
+  } while (existingNames.has(name.toLowerCase()));
+
+  const choices = source.choices.map((choice) => ({ ...choice, id: crypto.randomUUID() }));
+  const defaultIndex = source.choices.findIndex(({ id }) => id === source.defaultChoiceId);
+  return {
+    id: crypto.randomUUID(),
+    name,
+    choices,
+    required: source.required,
+    multiple: source.multiple,
+    min: source.min,
+    max: source.max,
+    defaultChoiceId: choices[defaultIndex]?.id,
+  };
+}
+
 export type BusinessFollowUpRule = NonNullable<BusinessOptionGroup["follows"]>["rules"][number];
 export type BusinessChoiceVisibility = NonNullable<BusinessOptionGroup["visibility"]>;
 export type BusinessChoiceRule = z.infer<typeof choiceRuleSchema>;

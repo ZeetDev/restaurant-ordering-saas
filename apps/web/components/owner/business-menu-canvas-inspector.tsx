@@ -36,6 +36,7 @@ function StepSelect({
   onChange,
   hint,
   placeholder,
+  icon,
 }: {
   id: string;
   label: string;
@@ -44,6 +45,7 @@ function StepSelect({
   onChange: (value: string) => void;
   hint?: string;
   placeholder?: string;
+  icon: string;
 }) {
   const { feedback } = useHaptics();
   return (
@@ -59,6 +61,7 @@ function StepSelect({
       >
         <SelectTrigger
           id={id}
+          leadingIcon={<Icon name={icon} fill={false} />}
           className="w-full"
           aria-describedby={fieldDescription(id, undefined, !!hint)}
         >
@@ -187,6 +190,7 @@ export function CanvasActionFields({
     <>
       <StepSelect
         id="canvas-action-when"
+        icon="link"
         label="When should this happen?"
         placeholder="Choose a condition"
         value={action.conditionId ?? null}
@@ -196,6 +200,7 @@ export function CanvasActionFields({
       />
       <StepSelect
         id="canvas-action-group"
+        icon="list"
         label="Which choice group changes?"
         placeholder="Choose a group"
         value={action.groupId ?? null}
@@ -213,6 +218,7 @@ export function CanvasActionFields({
         <>
           <StepSelect
             id="canvas-action-kind"
+            icon="tune"
             label="What should change?"
             value={action.kind}
             items={[

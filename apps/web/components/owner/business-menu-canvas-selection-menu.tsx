@@ -18,24 +18,28 @@ export function BusinessMenuCanvasSelectionMenu({
   count,
   allSelected,
   canEdit,
+  duplicateIssue,
   picking,
   blocked,
   onPick,
   onSelectAll,
   onClear,
   onEdit,
+  onDuplicate,
   onFit,
   onDelete,
 }: {
   count: number;
   allSelected: boolean;
   canEdit: boolean;
+  duplicateIssue?: string;
   picking: boolean;
   blocked?: boolean;
   onPick: (enabled: boolean) => void;
   onSelectAll: () => void;
   onClear: () => void;
   onEdit: () => void;
+  onDuplicate?: () => void;
   onFit: () => void;
   onDelete: () => void;
 }) {
@@ -55,12 +59,17 @@ export function BusinessMenuCanvasSelectionMenu({
           "Selection"
         )}
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" aria-label="Canvas selection actions">
+      <DropdownMenuContent
+        align="end"
+        aria-label="Canvas selection actions"
+        className="min-w-[min(17rem,calc(100vw-2rem))]"
+      >
         <DropdownMenuCheckboxItem checked={picking} onCheckedChange={onPick} closeOnClick>
           Select multiple items
         </DropdownMenuCheckboxItem>
         <DropdownMenuItem disabled={allSelected} onClick={onSelectAll}>
-          Select all <DropdownMenuShortcut>Ctrl/⌘ A</DropdownMenuShortcut>
+          Select all{" "}
+          <DropdownMenuShortcut className="whitespace-nowrap">Ctrl/⌘ A</DropdownMenuShortcut>
         </DropdownMenuItem>
         <DropdownMenuItem disabled={!count && !picking} onClick={onClear}>
           Clear selection <DropdownMenuShortcut>Esc</DropdownMenuShortcut>
@@ -69,6 +78,14 @@ export function BusinessMenuCanvasSelectionMenu({
         <DropdownMenuItem disabled={!canEdit} onClick={onEdit}>
           Edit card
         </DropdownMenuItem>
+        {onDuplicate && (
+          <DropdownMenuItem disabled={!!duplicateIssue} onClick={onDuplicate}>
+            <span className="grid gap-1">
+              Duplicate choice group
+              {duplicateIssue && <span className="text-body-small">{duplicateIssue}</span>}
+            </span>
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem disabled={!count} onClick={onFit}>
           Zoom to selection
         </DropdownMenuItem>

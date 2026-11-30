@@ -79,6 +79,8 @@ const scan = (inCore) => {
         continue;
       const file = relative(process.cwd(), p).replaceAll("\\", "/");
       for (const n of iconAttrs(src)) addTo(logical, n, file);
+      for (const m of src.matchAll(/<Icon\b[^>]*\bname="material-symbols:([a-z0-9-]+)"/g))
+        addTo(raw, m[1], file);
       for (const m of src.matchAll(/\bicon:\s*"([a-z0-9_]+)"/g)) addTo(logical, m[1], file);
       if (core)
         for (const m of src.matchAll(/\["([a-z0-9_]+)",\s*"[A-Z]/g)) addTo(logical, m[1], file);

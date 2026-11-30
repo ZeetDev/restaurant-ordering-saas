@@ -7,6 +7,8 @@ import {
   businessAnswerChanges,
   businessOptionGroupOrderIssue,
   businessStartingPrice,
+  duplicateBusinessChoiceGroup,
+  maxBusinessOptionGroups,
   resolveBusinessMenuOptions,
   updateBusinessAnswerChanges,
 } from "./business-menu-options.ts";
@@ -15,6 +17,44 @@ import { freshManualSetup, manualSetupSchema, saveSetupMenuItem } from "./manual
 
 const configure = (selections = {}) =>
   resolveBusinessMenuOptions(margheritaMenuExample.details.optionGroups, selections, "155", "INR");
+
+test("duplicating a choice group gives its choices new IDs and preserves the default and limits", () => {
+  const [size, ...otherGroups] = margheritaMenuExample.details.optionGroups;
+  const source = {
+    ...otherGroups[0],
+    name: "Extra toppings",
+    multiple: true,
+    required: true,
+    min: 1,
+    max: 2,
+    defaultChoiceId: otherGroups[0].choices[0].id,
+  };
+  const conflicts = [source, { ...source, name: "EXTRA TOPPINGS (COPY)" }];
+  const duplicate = duplicateBusinessChoiceGroup(source, conflicts);
+  assert.equal(duplicate.name, "Extra toppings (copy 2)");
+  assert.notEqual(duplicate.id, source.id);
+  assert.deepEqual(
+    duplicate.choices.map(({ id, ...choice }) => choice),
+    source.choices.map(({ id, ...choice }) => choice),
+  );
+  assert.ok(duplicate.choices.every((choice, index) => choice.id !== source.choices[index].id));
+  assert.equal(duplicate.defaultChoiceId, duplicate.choices[0].id);
+  assert.deepEqual(
+    [duplicate.required, duplicate.multiple, duplicate.min, duplicate.max],
+    [true, true, 1, 2],
+  );
+  assert.equal(duplicate.follows, undefined);
+  assert.equal(duplicate.choiceRules, undefined);
+  assert.equal(duplicate.visibility, undefined);
+  const longName = duplicateBusinessChoiceGroup({ ...source, name: "A".repeat(60) }, conflicts);
+  assert.equal(longName.name.length, 60);
+  assert.match(longName.name, / \(copy\)$/);
+  assert.equal(duplicateBusinessChoiceGroup(size, [size]), undefined);
+  assert.equal(
+    duplicateBusinessChoiceGroup(source, Array(maxBusinessOptionGroups).fill(source)),
+    undefined,
+  );
+});
 
 test("display conditions combine earlier single and multiple choices and survive saving", () => {
   const draft = structuredClone(margheritaMenuExample);

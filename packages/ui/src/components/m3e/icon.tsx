@@ -13,13 +13,15 @@ import { registerIcons, warnIfMissing } from "./icon-registry";
  */
 export function symbolName(name: string, filled: boolean) {
   const base = name.replaceAll("_", "-");
-  const icon = `material-symbols:${base}${filled ? "" : "-outline"}-rounded`;
+  const icon = base.startsWith("material-symbols:")
+    ? base
+    : `material-symbols:${base}${filled ? "" : "-outline"}-rounded`;
   warnIfMissing(icon);
   return icon;
 }
 
 type IconProps = Omit<IconifyIconProps, "icon" | "children" | "fill"> & {
-  /** Material Symbols name, e.g. "home", "arrow_back" */
+  /** Material Symbols name, or a full Iconify name for an exact glyph. */
   name: string;
   /**
    * true: filled glyph. "auto": outlined, filled while the surrounding control
@@ -39,7 +41,7 @@ function Icon({ name, fill = "auto", size, className, style, ...props }: IconPro
     height: size ?? 24,
     ...props,
   };
-  if (fill === "auto") {
+  if (fill === "auto" && !name.startsWith("material-symbols:")) {
     return (
       <span
         aria-hidden={common["aria-hidden"]}
@@ -69,7 +71,7 @@ function Icon({ name, fill = "auto", size, className, style, ...props }: IconPro
   }
   return (
     <Iconify
-      icon={symbolName(name, fill)}
+      icon={symbolName(name, fill === true)}
       {...common}
       style={style}
       className={cn("inline-block shrink-0 align-middle", className)}
