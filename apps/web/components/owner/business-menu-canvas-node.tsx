@@ -7,10 +7,9 @@ import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Handle, type Node, type NodeProps, Position, useUpdateNodeInternals } from "@xyflow/react";
 
 import { canvasAnswerHandle } from "@/lib/business-choice-canvas";
+import { formatBusinessMoney } from "@/lib/business-money";
 
 import styles from "./business-menu-choice-canvas.module.css";
-import { BusinessMoneyValue } from "./business-money-value";
-import { SetupValue } from "./owner-setup-fields";
 
 export const canvasStep = {
   group: { label: "Choice group", icon: "list" },
@@ -36,6 +35,7 @@ export type MenuCanvasNode = Node<
     order?: number;
     issue?: string;
     active?: boolean;
+    picking?: boolean;
     currency: string;
     onEdit: (id: string) => void;
     onRemove: (id: string) => void;
@@ -92,6 +92,7 @@ export function BusinessMenuCanvasNode({
       data-selected={selected || undefined}
       onClick={(event) => {
         if (
+          !data.picking &&
           event.target instanceof Element &&
           event.target.closest(`.${styles.nodeLines}, .${styles.nodeSubtitle}`) &&
           !event.target.closest(`.${styles.port}`)
@@ -111,7 +112,7 @@ export function BusinessMenuCanvasNode({
             {order && (
               <>
                 {" "}
-                <span aria-hidden="true">·</span> <SetupValue value={order} />
+                <span aria-hidden="true">·</span> {order}
               </>
             )}
           </span>
@@ -154,18 +155,15 @@ export function BusinessMenuCanvasNode({
               <span className={styles.lineLabel}>{line.text}</span>
               {line.detail && <span className={styles.lineDetail}>{line.detail}</span>}
               {line.price !== undefined && (
-                <span className={styles.linePrice}>
-                  {line.extra && "+"}
-                  <BusinessMoneyValue amount={line.price} currency={currency} />
+                <span className={`${styles.linePrice} tabular-nums`}>
+                  {`${line.extra ? "+" : ""}${formatBusinessMoney(line.price, currency)}`}
                 </span>
               )}
               {isGroup && <StepPort side="out" answer={line.id} connectable={isConnectable} />}
             </li>
           ))}
           {!isGroup && lines.length > 3 && (
-            <li className={styles.nodeSubtitle}>
-              <SetupValue value={lines.length - 3} /> more in settings
-            </li>
+            <li className={styles.nodeSubtitle}>{lines.length - 3} more in settings</li>
           )}
         </ul>
       )}

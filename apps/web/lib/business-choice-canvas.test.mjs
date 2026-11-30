@@ -3,7 +3,14 @@ import test from "node:test";
 
 import { margheritaMenuExample } from "../data/static/margherita-menu-example.ts";
 
-import { compileChoiceCanvas, readChoiceCanvas } from "./business-choice-canvas.ts";
+import {
+  canvasActionLinkId,
+  canvasAnswerLinkId,
+  canvasGroupId,
+  compileChoiceCanvas,
+  readChoiceCanvas,
+  removeChoiceCanvasSelection,
+} from "./business-choice-canvas.ts";
 import { maxBusinessChoiceRules, resolveBusinessMenuOptions } from "./business-menu-options.ts";
 
 const groupInputs = () =>
@@ -115,4 +122,73 @@ test("canvas compilation preserves older follow-up rules and their selection res
     assert.deepEqual(compiled.groups[index].follows, group.follows);
   const guest = { size: ["medium"], "veg-toppings": ["tomatoes"], "base-upgrades": ["burst"] };
   assert.equal(preview(compiled.groups, guest).totalMinor, preview(original, guest).totalMinor);
+});
+
+test("deleting a mixed canvas selection removes only selected cards and affected connections", () => {
+  const groups = groupInputs();
+  const graph = {
+    conditions: [
+      { id: "size-condition", when: { match: "all", conditions: [medium] } },
+      { id: "crust-condition", when: { match: "all", conditions: [thin] } },
+    ],
+    actions: [
+      {
+        id: "extra",
+        kind: "choices",
+        conditionId: "size-condition",
+        groupId: "base-upgrades",
+        changes: [],
+      },
+      {
+        id: "show",
+        kind: "showGroup",
+        conditionId: "crust-condition",
+        groupId: "veg-toppings",
+        changes: [],
+      },
+    ],
+  };
+  const result = removeChoiceCanvasSelection(groups, graph, {
+    nodeIds: new Set([canvasGroupId("size"), "size-condition"]),
+    edgeIds: new Set([canvasActionLinkId("show")]),
+  });
+  assert.deepEqual(
+    result.groups.map(({ id }) => id),
+    groups.slice(1).map(({ id }) => id),
+  );
+  assert.deepEqual(result.graph.conditions, [graph.conditions[1]]);
+  assert.deepEqual(
+    result.graph.actions.map(({ conditionId }) => conditionId),
+    [undefined, undefined],
+  );
+  assert.equal(graph.actions[0].conditionId, "size-condition");
+});
+
+test("group deletion protects surviving answer links and allows removing their selected connections", () => {
+  const groups = groupInputs();
+  const graph = {
+    conditions: [{ id: "when", when: { match: "all", conditions: [medium, thin] } }],
+    actions: [],
+  };
+  const nodeIds = new Set([canvasGroupId("size")]);
+  const blocked = removeChoiceCanvasSelection(groups, graph, { nodeIds, edgeIds: new Set() });
+  assert.match(blocked.issue, /conditions/);
+  const allowed = removeChoiceCanvasSelection(groups, graph, {
+    nodeIds,
+    edgeIds: new Set([canvasAnswerLinkId("size", "medium", "when")]),
+  });
+  assert.deepEqual(allowed.graph.conditions[0].when.conditions, [thin]);
+});
+
+test("legacy follow-up groups must stay with the group they follow or be selected for removal too", () => {
+  const [first, second, ...remaining] = groupInputs();
+  const groups = [first, { ...second, follows: { groupId: first.id, rules: [] } }, ...remaining];
+  const graph = { conditions: [], actions: [] };
+  const selection = { nodeIds: new Set([canvasGroupId(first.id)]), edgeIds: new Set() };
+  assert.match(
+    removeChoiceCanvasSelection(groups, graph, selection).issue,
+    /follows a selected group/,
+  );
+  selection.nodeIds.add(canvasGroupId(second.id));
+  assert.deepEqual(removeChoiceCanvasSelection(groups, graph, selection).groups, remaining);
 });

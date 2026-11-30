@@ -45,7 +45,6 @@ export function BusinessMenuGuestPreview({
   startingPrice,
   currency,
   result,
-  notice,
   resettable,
   onSelect,
   onReset,
@@ -55,7 +54,6 @@ export function BusinessMenuGuestPreview({
   startingPrice: string | null;
   currency: string;
   result: ReturnType<typeof resolveBusinessMenuOptions>;
-  notice: string;
   resettable: boolean;
   onSelect: (groupId: string, choiceIds: string[]) => void;
   onReset: () => void;
@@ -113,16 +111,6 @@ export function BusinessMenuGuestPreview({
                   : "Check the item and choice prices in the editor."}
           </p>
         )}
-        <div role="status" className="sr-only">
-          {notice}
-        </div>
-        <div className="empty:hidden">
-          {notice && (
-            <p className="rounded-md bg-tertiary-container p-3 text-body-small text-on-tertiary-container">
-              {notice}
-            </p>
-          )}
-        </div>
         {result.visible.map(({ group, choices, selected, min, max, priceRules }) => {
           const title = `${prefix}-${group.id}-title`;
           const hint = `${prefix}-${group.id}-hint`;

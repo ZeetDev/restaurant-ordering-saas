@@ -2,10 +2,29 @@
 
 import "@xyflow/react/base.css";
 
-import { type DragEvent, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import {
+  type DragEvent,
+  type KeyboardEvent,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
 import { useHaptics } from "@workspace/ui/behavior/haptics";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@workspace/ui/components/m3e/alert-dialog";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { ButtonGroup } from "@workspace/ui/components/m3e/button-group";
 import {
   Empty,
   EmptyDescription,
@@ -20,6 +39,7 @@ import {
   ResizablePanelGroup,
 } from "@workspace/ui/components/m3e/resizable";
 import { Separator } from "@workspace/ui/components/m3e/separator";
+import { toast } from "@workspace/ui/components/m3e/sonner";
 import { FloatingToolbar } from "@workspace/ui/components/m3e/toolbar";
 import {
   Background,
@@ -40,16 +60,19 @@ import {
 
 import {
   type CanvasAction,
+  canvasActionLinkId,
   canvasAnswerHandle,
+  canvasAnswerLinkId,
   type CanvasCondition,
   canvasGroupId,
   type ChoiceCanvas,
+  type ChoiceCanvasSelection,
   choiceCanvasTargetIssue,
   compileChoiceCanvas,
   readChoiceCanvas,
+  removeChoiceCanvasSelection,
 } from "@/lib/business-choice-canvas";
 import {
-  businessOptionDependencies,
   type BusinessOptionGroup,
   businessOptionGroupOrderIssue,
   type BusinessOptionSelections,
@@ -67,6 +90,7 @@ import {
   canvasStep,
   type MenuCanvasNode,
 } from "./business-menu-canvas-node";
+import { BusinessMenuCanvasSelectionMenu } from "./business-menu-canvas-selection-menu";
 import styles from "./business-menu-choice-canvas.module.css";
 import { BusinessMenuChoiceOrder } from "./business-menu-choice-order";
 import { BusinessMenuGroupFields, choiceName, groupName } from "./business-menu-group-fields";
@@ -75,6 +99,8 @@ import { BusinessMenuGuestPreview } from "./business-menu-guest-preview";
 const nodeTypes = { menuStep: BusinessMenuCanvasNode };
 const dragData = "application/x-menu-step";
 const maxActions = 8 * (maxBusinessChoiceRules + 1);
+const historyLimit = 100;
+const canvasFeedback = { id: "menu-choice-canvas" };
 const desktopCanvasTop = 76;
 const compactCanvasTop = 132;
 const canvasTop = () =>
@@ -89,6 +115,8 @@ const columnStart = { group: 0, condition: 414, action: 828 };
 const cardWidth = 336;
 const compactStepLabel = { group: "Group", condition: "When", action: "Then" };
 const panKey = "Space";
+const nodeKeyboardHelp =
+  "Press Enter to select a card. Use Control or Command plus A to select all. Use Delete to remove the selection. Use the arrow keys to move a selected card.";
 const marker = {
   type: MarkerType.ArrowClosed,
   color: "var(--md-sys-color-outline)",
@@ -97,8 +125,18 @@ const marker = {
 };
 const activeMarker = { ...marker, color: "var(--md-sys-color-primary)" };
 
-type CanvasLink = Edge<{ answer?: boolean }>;
+type CanvasLink = Edge;
 type CanvasPanel = { kind: "edit"; id: string } | { kind: "order" };
+type CanvasSnapshot = {
+  groups: BusinessOptionGroup[];
+  graph: ChoiceCanvas;
+  positions: ReturnType<typeof readCanvasLayout>;
+};
+type CanvasHistory = { undo: CanvasSnapshot[]; redo: CanvasSnapshot[] };
+
+const editableTarget =
+  "input, textarea, select, [contenteditable], [role='textbox'], [role='combobox']";
+const textField = "textarea, input:not([type='checkbox'], [type='radio']), [contenteditable]";
 
 function updateSelection(
   previous: ReadonlySet<string>,
@@ -128,6 +166,7 @@ type Props = {
   startingPrice: string | null;
   blocked?: boolean;
   reviewRequest: number;
+  hasDiscardAction?: boolean;
   initialCanvas?: ChoiceCanvas;
   onChange: (groups: BusinessOptionGroup[], graph: ChoiceCanvas, issue: string | undefined) => void;
 };
@@ -141,6 +180,7 @@ function UiCanvas({
   startingPrice,
   blocked,
   reviewRequest,
+  hasDiscardAction,
   initialCanvas,
   onChange,
 }: Props) {
@@ -153,6 +193,10 @@ function UiCanvas({
   );
   const layoutKey = canvasLayoutKey(groups);
   const [positions, setPositions] = useState(() => readCanvasLayout(layoutKey, graph));
+  const [history, setHistory] = useState<CanvasHistory>({ undo: [], redo: [] });
+  const changeField = useRef<Element | null>(null);
+  const historyField = useRef<Element | null>(null);
+  const draggingCards = useRef(false);
   const [openingViewport] = useState(() => {
     const anchor = groups[0] && positions[canvasGroupId(groups[0].id)];
     const zoom =
@@ -177,16 +221,17 @@ function UiCanvas({
   const [previewSize, setPreviewSize] = useState("30%");
   const [selectedNodes, setSelectedNodes] = useState<ReadonlySet<string>>(() => new Set());
   const [selectedEdges, setSelectedEdges] = useState<ReadonlySet<string>>(() => new Set());
+  const [picking, setPicking] = useState(false);
+  const [pendingDelete, setPendingDelete] = useState<ChoiceCanvasSelection>();
   const [connectingByTap, setConnectingByTap] = useState(false);
   const [selection, setSelection] = useState<BusinessOptionSelections>({});
-  const [notice, setNotice] = useState("");
-  const [message, setMessage] = useState("");
   const [previousErrors, setPreviousErrors] = useState<Record<string, string>>({});
   const [previousRequest, setPreviousRequest] = useState(0);
   const stage = useRef<HTMLDivElement>(null);
   const panelTitle = useRef<HTMLHeadingElement>(null);
   const previewTitle = useRef<HTMLHeadingElement>(null);
   const previewButton = useRef<HTMLButtonElement>(null);
+  const cancelDelete = useRef<HTMLButtonElement>(null);
   const restorePreviewFocus = useRef(false);
   const linkCompleted = useRef(false);
   const flow = useReactFlow<MenuCanvasNode, CanvasLink>();
@@ -218,7 +263,7 @@ function UiCanvas({
     groups.slice(0, index).reduce((sum, group) => sum + 156 + group.choices.length * 46, 0);
 
   useEffect(() => {
-    if (!layoutKey || !Object.keys(positions).length) return;
+    if (!layoutKey) return;
     const timer = window.setTimeout(() => saveCanvasLayout(layoutKey, graph, positions), 160);
     return () => window.clearTimeout(timer);
   }, [graph, layoutKey, positions]);
@@ -253,10 +298,10 @@ function UiCanvas({
 
   function openStep(id: string) {
     if (blocked) return;
+    setPicking(false);
     setPanel({ kind: "edit", id });
     setSelectedNodes(new Set([id]));
     setSelectedEdges(new Set());
-    setMessage("");
     requestAnimationFrame(() => panelTitle.current?.focus({ preventScroll: true }));
     feedback("selection");
   }
@@ -264,7 +309,10 @@ function UiCanvas({
   function placeNode(
     kind: CanvasStep,
     id: string,
-    data: Omit<MenuCanvasNode["data"], "kind" | "currency" | "onEdit" | "onRemove" | "issue">,
+    data: Omit<
+      MenuCanvasNode["data"],
+      "kind" | "currency" | "onEdit" | "onRemove" | "issue" | "picking"
+    >,
     y: number,
   ): MenuCanvasNode {
     const issue = compiled.issueByNode.get(id);
@@ -278,8 +326,8 @@ function UiCanvas({
       connectable: !blocked,
       deletable: false,
       dragHandle: `.${styles.nodeHeader}`,
-      ariaLabel: `${canvasStep[kind].label}, ${data.title}${issue ? `. ${issue}` : ""}`,
-      data: { ...data, kind, currency, onEdit: openStep, onRemove: removeStep, issue },
+      ariaLabel: `${canvasStep[kind].label}, ${data.title}${selectedNodes.has(id) ? ", selected" : ""}${issue ? `. ${issue}` : ""}`,
+      data: { ...data, kind, currency, picking, onEdit: openStep, onRemove: removeStep, issue },
     };
   }
 
@@ -385,6 +433,27 @@ function UiCanvas({
       );
     }),
   ];
+  const [initialNodes] = useState(nodes);
+
+  useEffect(() => {
+    if (nodes === initialNodes) return;
+    // React Flow owns live movement and measurements. Carry both forward when
+    // applying editor changes so cards and their connections stay initialized.
+    flow.setNodes((currentNodes) => {
+      const currentById = new Map(currentNodes.map((node) => [node.id, node]));
+      return nodes.map((node) => {
+        const current = currentById.get(node.id);
+        return current
+          ? {
+              ...node,
+              measured: current.measured,
+              dragging: current.dragging,
+              position: current.dragging ? current.position : node.position,
+            }
+          : node;
+      });
+    });
+  });
 
   function makeEdge(
     id: string,
@@ -401,10 +470,9 @@ function UiCanvas({
       target,
       targetHandle: "in",
       type: "smoothstep",
-      data: { answer },
-      ariaLabel: answer ? "Guest answer to condition" : "Condition to action",
+      ariaLabel: `${answer ? "Guest answer to condition" : "Condition to action"}${selectedEdges.has(id) ? ", selected" : ""}`,
       selected: selectedEdges.has(id),
-      deletable: !blocked,
+      deletable: false,
       reconnectable: false,
       interactionWidth: 24,
       className: active ? styles.activeEdge : undefined,
@@ -416,7 +484,7 @@ function UiCanvas({
     ...graph.conditions.flatMap(({ id, when }) =>
       when.conditions.map(({ groupId, choiceId }) =>
         makeEdge(
-          encodeURIComponent(JSON.stringify([groupId, choiceId, id])),
+          canvasAnswerLinkId(groupId, choiceId, id),
           canvasGroupId(groupId),
           id,
           canvasAnswerHandle(choiceId),
@@ -427,12 +495,31 @@ function UiCanvas({
     ),
     ...graph.actions.flatMap(({ id, conditionId }) =>
       conditionId
-        ? [makeEdge(`to:${id}`, conditionId, id, "out", false, matched.has(conditionId))]
+        ? [
+            makeEdge(
+              canvasActionLinkId(id),
+              conditionId,
+              id,
+              "out",
+              false,
+              matched.has(conditionId),
+            ),
+          ]
         : [],
     ),
   ];
 
-  function publish(next: ChoiceCanvas, source = groups) {
+  function recordHistory(field: Element | null = null) {
+    const coalesce = field !== null && field === historyField.current;
+    historyField.current = field;
+    if (coalesce) return;
+    setHistory(({ undo }) => ({
+      undo: [...undo.slice(1 - historyLimit), { groups, graph, positions }],
+      redo: [],
+    }));
+  }
+
+  function applyDraft(next: ChoiceCanvas, source: BusinessOptionGroup[]) {
     const { groups: nextGroups, issueByNode } = compileChoiceCanvas(
       source,
       next,
@@ -440,6 +527,51 @@ function UiCanvas({
     );
     setGraph(next);
     onChange(nextGroups, next, issueByNode.values().next().value);
+  }
+
+  function publish(next: ChoiceCanvas, source = groups, nextPositions = positions) {
+    const sameDraft =
+      (next === graph || JSON.stringify(next) === JSON.stringify(graph)) &&
+      (source === groups || JSON.stringify(source) === JSON.stringify(groups));
+    if (sameDraft && nextPositions === positions) return;
+    recordHistory(changeField.current);
+    if (!sameDraft) applyDraft(next, source);
+    if (nextPositions !== positions) setPositions(nextPositions);
+  }
+
+  function stepHistory(direction: "undo" | "redo") {
+    if (blocked || pendingDelete || draggingCards.current) return;
+    const snapshot = history[direction].at(-1);
+    if (!snapshot) return;
+    historyField.current = null;
+    const current = { groups, graph, positions };
+    setHistory(
+      direction === "undo"
+        ? { undo: history.undo.slice(0, -1), redo: [...history.redo, current] }
+        : { undo: [...history.undo, current], redo: history.redo.slice(0, -1) },
+    );
+
+    if (snapshot.graph !== graph || snapshot.groups !== groups) {
+      applyDraft(snapshot.graph, snapshot.groups);
+    }
+    setPositions(snapshot.positions);
+    const restoredKey = canvasLayoutKey(snapshot.groups);
+    if (restoredKey) saveCanvasLayout(restoredKey, snapshot.graph, snapshot.positions);
+
+    const keepInspector =
+      editingId &&
+      (snapshot.groups.some(({ id }) => canvasGroupId(id) === editingId) ||
+        snapshot.graph.conditions.some(({ id }) => id === editingId) ||
+        snapshot.graph.actions.some(({ id }) => id === editingId));
+    if ((editingId && !keepInspector) || (panel?.kind === "order" && snapshot.groups.length < 2)) {
+      setPanel(undefined);
+      requestAnimationFrame(() => stage.current?.focus({ preventScroll: true }));
+    }
+    setSelectedNodes(new Set(keepInspector ? [editingId] : []));
+    setSelectedEdges(new Set());
+    setPicking(false);
+    toast.info(direction === "undo" ? "Change undone." : "Change redone.", canvasFeedback);
+    feedback("selection");
   }
 
   function saveCondition(condition: CanvasCondition) {
@@ -474,7 +606,8 @@ function UiCanvas({
         .map(({ label }) => label.trim() || "an unnamed choice"),
     );
     setSelection(next.selections);
-    setNotice(removed.length ? `Removed ${removed.join(", ")} for this combination.` : "");
+    if (removed.length)
+      toast.info(`Removed ${removed.join(", ")} for this combination.`, canvasFeedback);
     feedback("selection");
   }
 
@@ -512,28 +645,43 @@ function UiCanvas({
       kind === "group"
         ? groupY(groups.length)
         : (kind === "condition" ? graph.conditions.length : graph.actions.length) * 330;
-    if (position) setPositions((previous) => ({ ...previous, [id]: position }));
+    const nextPositions = position ? { ...positions, [id]: position } : positions;
     if (kind === "group") {
-      publish(graph, [
-        ...groups,
-        {
-          id: key,
-          name: "",
-          required: false,
-          multiple: true,
-          choices: [{ id: crypto.randomUUID(), label: "", price: "0" }],
-        },
-      ]);
+      publish(
+        graph,
+        [
+          ...groups,
+          {
+            id: key,
+            name: "",
+            required: false,
+            multiple: true,
+            choices: [{ id: crypto.randomUUID(), label: "", price: "0" }],
+          },
+        ],
+        nextPositions,
+      );
     } else if (kind === "condition") {
-      publish({
-        ...graph,
-        conditions: [...graph.conditions, { id, when: { match: "all", conditions: [] } }],
-      });
+      publish(
+        {
+          ...graph,
+          conditions: [...graph.conditions, { id, when: { match: "all", conditions: [] } }],
+        },
+        groups,
+        nextPositions,
+      );
     } else {
-      publish({
-        ...graph,
-        actions: [...graph.actions, { id, ruleId: key, conditionId, kind: "choices", changes: [] }],
-      });
+      publish(
+        {
+          ...graph,
+          actions: [
+            ...graph.actions,
+            { id, ruleId: key, conditionId, kind: "choices", changes: [] },
+          ],
+        },
+        groups,
+        nextPositions,
+      );
     }
     openStep(id);
     if (!position) requestAnimationFrame(() => reveal({ x: columnStart[kind], y }));
@@ -604,56 +752,33 @@ function UiCanvas({
       });
     }
     linkCompleted.current = true;
-    setMessage("Connected.");
-    feedback("selection");
-  }
-
-  function disconnect(links: CanvasLink[]) {
-    if (blocked || !links.length) return;
-    publish({
-      conditions: graph.conditions.map((condition) => ({
-        ...condition,
-        when: {
-          ...condition.when,
-          conditions: condition.when.conditions.filter(
-            ({ groupId, choiceId }) =>
-              !links.some(
-                (link) =>
-                  link.data?.answer &&
-                  link.target === condition.id &&
-                  link.source === canvasGroupId(groupId) &&
-                  link.sourceHandle === canvasAnswerHandle(choiceId),
-              ),
-          ),
-        },
-      })),
-      actions: graph.actions.map((action) =>
-        links.some((link) => !link.data?.answer && link.target === action.id)
-          ? { ...action, conditionId: undefined }
-          : action,
-      ),
-    });
-    setSelectedEdges(new Set());
-    setMessage("Connection removed.");
+    toast.success("Connected.", canvasFeedback);
     feedback("selection");
   }
 
   function onNodesChange(changes: NodeChangeset<MenuCanvasNode>) {
     const selections = changes.getByType("select");
-    if (selections.length) setSelectedNodes((previous) => updateSelection(previous, selections));
-    const moved = changes
-      .getByType("position")
-      .flatMap(({ id, position }) => (position ? [[id, position] as const] : []));
-    if (moved.length && !blocked)
-      setPositions((previous) => ({ ...previous, ...Object.fromEntries(moved) }));
+    if (!picking && selections.length)
+      setSelectedNodes((previous) => updateSelection(previous, selections));
+    const movement = changes.getByType("position");
+    if (!movement.length) return;
+    draggingCards.current = movement.some(({ dragging }) => dragging === true);
+    if (blocked || draggingCards.current) return;
+    const moved = movement.flatMap(({ id, position }) => {
+      const previous = positions[id] ?? nodes.find((node) => node.id === id)?.position;
+      return position && previous && (position.x !== previous.x || position.y !== previous.y)
+        ? [[id, position] as const]
+        : [];
+    });
+    if (!moved.length) return;
+    recordHistory();
+    setPositions((previous) => ({ ...previous, ...Object.fromEntries(moved) }));
   }
 
   function onEdgesChange(changes: EdgeChangeset<CanvasLink>) {
-    const removed = changes.getByType("remove");
     const selected = changes.getByType("select");
-    if (removed.length)
-      disconnect(edges.filter((edge) => removed.some(({ id }) => id === edge.id)));
-    else if (selected.length) setSelectedEdges((previous) => updateSelection(previous, selected));
+    if (!picking && selected.length)
+      setSelectedEdges((previous) => updateSelection(previous, selected));
   }
 
   function removeChoice(group: BusinessOptionGroup, id: string) {
@@ -662,7 +787,7 @@ function UiCanvas({
         when.conditions.some((answer) => answer.groupId === group.id && answer.choiceId === id),
       )
     ) {
-      setMessage("Disconnect this answer before removing it.");
+      toast.error("Disconnect this answer before removing it.", canvasFeedback);
       feedback("error");
       return;
     }
@@ -702,39 +827,127 @@ function UiCanvas({
     );
   }
 
-  function removeStep(id: string) {
-    if (blocked) return;
-    const group = groups.find((entry) => canvasGroupId(entry.id) === id);
-    if (
-      group &&
-      (groups.some((entry) => businessOptionDependencies(entry).has(group.id)) ||
-        graph.conditions.some(({ when }) =>
-          when.conditions.some(({ groupId }) => groupId === group.id),
-        ))
-    ) {
-      setMessage("Disconnect the group's answers before removing it.");
+  function clearSelection() {
+    setSelectedNodes(new Set());
+    setSelectedEdges(new Set());
+    setPicking(false);
+  }
+
+  function selectAll() {
+    setSelectedNodes(new Set(nodes.map(({ id }) => id)));
+    setSelectedEdges(new Set(edges.map(({ id }) => id)));
+    feedback("selection");
+  }
+
+  function togglePicked(id: string, kind: "node" | "edge") {
+    const setSelected = kind === "node" ? setSelectedNodes : setSelectedEdges;
+    setSelected((previous) => updateSelection(previous, [{ id, selected: !previous.has(id) }]));
+    feedback("selection");
+  }
+
+  function fitSelection() {
+    const ids = new Set(selectedNodes);
+    for (const { id, source, target } of edges) {
+      if (!selectedEdges.has(id)) continue;
+      ids.add(source);
+      ids.add(target);
+    }
+    void flow.fitView({ ...canvasFit(canvasTop()), nodes: Array.from(ids, (id) => ({ id })) });
+    feedback("selection");
+  }
+
+  function deleteSelection(target: ChoiceCanvasSelection, confirmed = false) {
+    if (blocked || (!target.nodeIds.size && !target.edgeIds.size)) return;
+    const next = removeChoiceCanvasSelection(groups, graph, target);
+    if (next.issue !== undefined) {
+      toast.error(next.issue, canvasFeedback);
       feedback("error");
       return;
     }
-    publish(
-      {
-        conditions: graph.conditions.filter((condition) => condition.id !== id),
-        actions: graph.actions
-          .filter((action) => action.id !== id)
-          .map((action) => {
-            if (action.conditionId === id) return { ...action, conditionId: undefined };
-            if (group && action.groupId === group.id)
-              return { ...action, groupId: undefined, changes: [] };
-            return action;
-          }),
-      },
-      groups.filter((entry) => entry !== group),
+    if (!confirmed && (target.nodeIds.size || target.edgeIds.size > 1)) {
+      setPendingDelete(target);
+      feedback("tap");
+      return;
+    }
+    const nextPositions = target.nodeIds.size
+      ? Object.fromEntries(Object.entries(positions).filter(([id]) => !target.nodeIds.has(id)))
+      : positions;
+    publish(next.graph, next.groups, nextPositions);
+    if (editingId && target.nodeIds.has(editingId)) setPanel(undefined);
+    clearSelection();
+    toast.success(
+      target.nodeIds.size ? "Selected cards deleted." : "Selected connections removed.",
+      canvasFeedback,
     );
-    setPanel(undefined);
-    setSelectedNodes(new Set());
-    setSelectedEdges(new Set());
-    setMessage("Card deleted.");
-    feedback("selection");
+    feedback("success");
+  }
+
+  function removeStep(id: string) {
+    deleteSelection({ nodeIds: new Set([id]), edgeIds: new Set() });
+  }
+
+  function onCanvasKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    const target = event.target;
+    if (
+      blocked ||
+      pendingDelete ||
+      !(target instanceof Element) ||
+      !event.currentTarget.contains(target) ||
+      target.closest(editableTarget)
+    )
+      return;
+
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === "a") {
+      if (!nodes.length) return;
+      event.preventDefault();
+      if (!event.repeat) selectAll();
+    } else if (event.key === "Delete" && selectedCount) {
+      event.preventDefault();
+      if (!event.repeat) deleteSelection({ nodeIds: selectedNodes, edgeIds: selectedEdges });
+    } else if (event.key === "Escape" && (selectedCount || picking) && !connectingByTap) {
+      event.preventDefault();
+      event.stopPropagation();
+      clearSelection();
+    } else if (picking && (event.key === "Enter" || event.key === " ")) {
+      const id = target.getAttribute("data-id");
+      if (!id) return;
+      const kind = target.matches(".react-flow__node")
+        ? "node"
+        : target.matches(".react-flow__edge")
+          ? "edge"
+          : undefined;
+      if (!kind) return;
+      event.preventDefault();
+      if (!event.repeat) togglePicked(id, kind);
+    }
+  }
+
+  function onHistoryKeyDown(event: KeyboardEvent<HTMLElement>) {
+    if (
+      event.defaultPrevented ||
+      event.nativeEvent.isComposing ||
+      !(event.ctrlKey || event.metaKey) ||
+      event.altKey ||
+      blocked ||
+      pendingDelete ||
+      !(event.target instanceof Element) ||
+      !event.currentTarget.contains(event.target) ||
+      event.target.closest(editableTarget)
+    )
+      return;
+
+    const key = event.key.toLowerCase();
+    const direction =
+      key === "z"
+        ? event.shiftKey
+          ? "redo"
+          : "undo"
+        : key === "y" && !event.shiftKey
+          ? "redo"
+          : undefined;
+    if (!direction) return;
+    event.preventDefault();
+    if (!event.repeat) stepHistory(direction);
   }
 
   function moveAction(action: CanvasAction, direction: -1 | 1) {
@@ -796,8 +1009,9 @@ function UiCanvas({
       return errors[`group-${index}-rule-${at}`] ?? errors[`group-${index}-rule-${at}-when`];
     })();
   const issue = (editingId ? compiled.issueByNode.get(editingId) : undefined) ?? actionIssue;
-  const pickedEdge =
-    selectedEdges.size === 1 ? edges.find(({ id }) => selectedEdges.has(id)) : undefined;
+  const selectedCount = selectedNodes.size + selectedEdges.size;
+  const editSelectionId = selectedCount === 1 ? selectedNodes.values().next().value : undefined;
+  const pickedEdge = selectedCount === 1 ? selectedEdges.values().next().value : undefined;
   useEffect(() => {
     if (!showPreview && (desktop || !panel) && restorePreviewFocus.current) {
       restorePreviewFocus.current = false;
@@ -807,15 +1021,58 @@ function UiCanvas({
 
   const openOrder = () => {
     setPanel({ kind: "order" });
-    setSelectedNodes(new Set());
-    setSelectedEdges(new Set());
-    setMessage("");
+    clearSelection();
     requestAnimationFrame(() => panelTitle.current?.focus({ preventScroll: true }));
     feedback("selection");
   };
 
+  const historyControls = (
+    <ButtonGroup aria-label="Canvas edit history">
+      <Button
+        type="button"
+        size="icon"
+        variant="elevated"
+        aria-label="Undo canvas edit"
+        aria-keyshortcuts="Control+Z Meta+Z"
+        title="Undo (Ctrl/⌘+Z)"
+        disabled={blocked || !history.undo.length}
+        onClick={() => stepHistory("undo")}
+      >
+        <Icon name="undo" aria-hidden="true" />
+      </Button>
+      <Button
+        type="button"
+        size="icon"
+        variant="elevated"
+        aria-label="Redo canvas edit"
+        aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y Meta+Y"
+        title="Redo (Ctrl/⌘+Shift+Z or Ctrl/⌘+Y)"
+        disabled={blocked || !history.redo.length}
+        onClick={() => stepHistory("redo")}
+      >
+        <Icon name="undo" className="-scale-x-100" aria-hidden="true" />
+      </Button>
+    </ButtonGroup>
+  );
+
   return (
-    <section className={styles.workspace} aria-label="Customer choices canvas">
+    <section
+      className={styles.workspace}
+      aria-label="Customer choices canvas"
+      onKeyDown={onHistoryKeyDown}
+      onChangeCapture={(event) => {
+        const { target } = event;
+        changeField.current =
+          target instanceof Element && target.matches(textField) ? target : null;
+      }}
+      onChange={() => {
+        changeField.current = null;
+      }}
+      onBlurCapture={(event) => {
+        if (event.target === historyField.current) historyField.current = null;
+        changeField.current = null;
+      }}
+    >
       <div
         className={styles.body}
         data-panel={panel?.kind ?? (showPreview ? "preview" : undefined)}
@@ -847,6 +1104,7 @@ function UiCanvas({
                     <h2 ref={panelTitle} id="menu-canvas-inspector-title" tabIndex={-1}>
                       {panel.kind === "order" ? "Guest order" : (editTitle ?? "Node settings")}
                     </h2>
+                    {!desktop && historyControls}
                     <Button
                       type="button"
                       size="icon"
@@ -933,8 +1191,14 @@ function UiCanvas({
             <div
               ref={stage}
               className={styles.stage}
+              role="group"
+              tabIndex={0}
+              aria-label="Customer choices diagram"
+              aria-keyshortcuts="Control+A Meta+A Delete Escape"
               data-panning={panKeyHeld || undefined}
+              data-picking={picking || undefined}
               data-connecting={connectingByTap || undefined}
+              onKeyDown={onCanvasKeyDown}
               onDrop={onDrop}
               onDragOver={(event) => {
                 if (blocked || !event.dataTransfer.types.includes(dragData)) return;
@@ -943,11 +1207,48 @@ function UiCanvas({
               }}
             >
               <div
+                className={styles.historyTools}
+                data-with-discard={hasDiscardAction || undefined}
+                hidden={!!panel && !desktop}
+              >
+                {historyControls}
+              </div>
+              <div
                 className={styles.toolbar}
                 role="group"
                 aria-label="Canvas tools"
                 hidden={!!panel && !desktop}
               >
+                {nodes.length > 0 && (
+                  <BusinessMenuCanvasSelectionMenu
+                    count={selectedCount}
+                    allSelected={selectedCount === nodes.length + edges.length}
+                    canEdit={editSelectionId !== undefined}
+                    picking={picking}
+                    blocked={blocked}
+                    onPick={(enabled) => {
+                      setPicking(enabled);
+                      if (enabled)
+                        toast.info(
+                          "Tap cards or connections to add or remove them from the selection.",
+                          canvasFeedback,
+                        );
+                      feedback("selection");
+                    }}
+                    onSelectAll={selectAll}
+                    onClear={() => {
+                      clearSelection();
+                      feedback("selection");
+                    }}
+                    onEdit={() => {
+                      if (editSelectionId) openStep(editSelectionId);
+                    }}
+                    onFit={fitSelection}
+                    onDelete={() =>
+                      deleteSelection({ nodeIds: selectedNodes, edgeIds: selectedEdges })
+                    }
+                  />
+                )}
                 {groups.length > 1 && (
                   <Button
                     type="button"
@@ -983,7 +1284,7 @@ function UiCanvas({
                 )}
               </div>
               <ReactFlow<MenuCanvasNode, CanvasLink>
-                nodes={nodes}
+                defaultNodes={initialNodes}
                 edges={edges}
                 nodeTypes={nodeTypes}
                 defaultViewport={openingViewport}
@@ -993,6 +1294,10 @@ function UiCanvas({
                 fitViewOptions={canvasFit(desktopCanvasTop)}
                 onNodesChange={onNodesChange}
                 onEdgesChange={onEdgesChange}
+                deleteKeyCode={null}
+                elementsSelectable={!picking}
+                onNodeClick={picking ? (_, { id }) => togglePicked(id, "node") : undefined}
+                onEdgeClick={picking ? (_, { id }) => togglePicked(id, "edge") : undefined}
                 onNodeDragStop={(_, _node, draggedNodes) => {
                   if (layoutKey)
                     saveCanvasLayout(layoutKey, graph, {
@@ -1002,10 +1307,9 @@ function UiCanvas({
                   feedback("selection");
                 }}
                 onPaneClick={() => {
+                  stage.current?.focus({ preventScroll: true });
                   setConnectingByTap(false);
-                  setSelectedNodes(new Set());
-                  setSelectedEdges(new Set());
-                  setMessage("");
+                  if (!picking) clearSelection();
                 }}
                 onConnect={connect}
                 connectOnClick
@@ -1013,25 +1317,29 @@ function UiCanvas({
                 onClickConnectStart={() => {
                   linkCompleted.current = false;
                   setConnectingByTap(true);
-                  setMessage("Tap a node’s input to connect it.");
+                  toast.info("Tap a card’s input to connect it.", canvasFeedback);
                   feedback("selection");
                 }}
                 onClickConnectEnd={() => {
                   setConnectingByTap(false);
                   if (!linkCompleted.current) {
-                    setMessage("Connect an answer to a condition, or a condition to an action.");
+                    toast.error(
+                      "Connect an answer to a condition, or a condition to an action.",
+                      canvasFeedback,
+                    );
                     feedback("error");
                   }
                 }}
                 onConnectEnd={(_, state) => {
                   if (state.isValid === false && state.toHandle && state.fromHandle) {
-                    setMessage(
+                    toast.error(
                       connectionIssue({
                         source: state.fromHandle.nodeId,
                         sourceHandle: state.fromHandle.id ?? null,
                         target: state.toHandle.nodeId,
                         targetHandle: state.toHandle.id ?? null,
                       }) ?? "Use the input on the left side of a node.",
+                      canvasFeedback,
                     );
                     feedback("error");
                   }
@@ -1044,7 +1352,7 @@ function UiCanvas({
                 edgesReconnectable={false}
                 nodesConnectable={!blocked}
                 noDragClassName={styles.nodeEdit}
-                selectionOnDrag
+                selectionOnDrag={!picking}
                 selectionMode={SelectionMode.Partial}
                 panOnDrag={[1]}
                 panActivationKeyCode={panKey}
@@ -1055,10 +1363,10 @@ function UiCanvas({
                 attributionPosition="bottom-left"
                 aria-label="Menu choice diagram"
                 ariaLabelConfig={{
-                  "node.a11yDescription.default":
-                    "Open the edit button for settings and connections. To move a node, select it and use the arrow keys.",
-                  "node.a11yDescription.keyboardDisabled":
-                    "Open the edit button for settings and connections.",
+                  "node.a11yDescription.default": nodeKeyboardHelp,
+                  "node.a11yDescription.keyboardDisabled": nodeKeyboardHelp,
+                  "edge.a11yDescription.default":
+                    "Press Enter to select this connection. Use Delete to remove the selection.",
                 }}
               >
                 <Background
@@ -1082,6 +1390,19 @@ function UiCanvas({
                 <Separator orientation="vertical" aria-hidden="true" />
                 {toolbarButton("action", !groups.length || graph.actions.length >= maxActions)}
               </FloatingToolbar>
+              {pickedEdge && !blocked && !picking && (
+                <div className={styles.connectionAction}>
+                  <Button
+                    type="button"
+                    variant="tonal"
+                    onClick={() =>
+                      deleteSelection({ nodeIds: new Set(), edgeIds: new Set([pickedEdge]) })
+                    }
+                  >
+                    <Icon name="close" aria-hidden="true" /> Remove connection
+                  </Button>
+                </div>
+              )}
               {nodes.length === 0 ? (
                 <div className={styles.empty}>
                   <Empty className="p-4">
@@ -1101,56 +1422,38 @@ function UiCanvas({
                   </Empty>
                 </div>
               ) : (
-                <>
-                  <div className={styles.canvasHint}>
-                    {pickedEdge && !blocked ? (
-                      <Button
-                        type="button"
-                        variant="tonal"
-                        onClick={() => disconnect([pickedEdge])}
-                      >
-                        <Icon name="close" aria-hidden="true" /> Remove connection
-                      </Button>
-                    ) : (
-                      <p role="status">
-                        {message ||
-                          (firstIssue ? "Finish the highlighted steps before saving." : "")}
-                      </p>
-                    )}
-                  </div>
-                  <div className={styles.zoom} role="group" aria-label="Canvas view">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      aria-label="Zoom out"
-                      title="Zoom out"
-                      onClick={() => void flow.zoomOut()}
-                    >
-                      <Icon name="remove" aria-hidden="true" />
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      aria-label="Fit canvas"
-                      title="Fit canvas"
-                      onClick={() => void flow.fitView(canvasFit(canvasTop()))}
-                    >
-                      <Icon name="grid_view" aria-hidden="true" />
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      aria-label="Zoom in"
-                      title="Zoom in"
-                      onClick={() => void flow.zoomIn()}
-                    >
-                      <Icon name="add" aria-hidden="true" />
-                    </Button>
-                  </div>
-                </>
+                <div className={styles.zoom} role="group" aria-label="Canvas view">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Zoom out"
+                    title="Zoom out"
+                    onClick={() => void flow.zoomOut()}
+                  >
+                    <Icon name="remove" aria-hidden="true" />
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Fit canvas"
+                    title="Fit canvas"
+                    onClick={() => void flow.fitView(canvasFit(canvasTop()))}
+                  >
+                    <Icon name="grid_view" aria-hidden="true" />
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Zoom in"
+                    title="Zoom in"
+                    onClick={() => void flow.zoomIn()}
+                  >
+                    <Icon name="add" aria-hidden="true" />
+                  </Button>
+                </div>
               )}
             </div>
           </ResizablePanel>
@@ -1194,12 +1497,10 @@ function UiCanvas({
                       startingPrice={startingPrice}
                       currency={currency}
                       result={result}
-                      notice={notice}
                       resettable={Object.keys(selection).length > 0}
                       onSelect={selectPreview}
                       onReset={() => {
                         setSelection({});
-                        setNotice("");
                         feedback("selection");
                       }}
                     />
@@ -1210,6 +1511,43 @@ function UiCanvas({
           )}
         </ResizablePanelGroup>
       </div>
+      <AlertDialog
+        open={!!pendingDelete}
+        onOpenChange={(open) => {
+          if (!open) setPendingDelete(undefined);
+        }}
+      >
+        {pendingDelete && (
+          <AlertDialogContent initialFocus={cancelDelete} finalFocus={stage}>
+            <AlertDialogHeader>
+              <AlertDialogTitle>
+                {pendingDelete.nodeIds.size
+                  ? "Delete selected cards?"
+                  : "Remove selected connections?"}
+              </AlertDialogTitle>
+              <AlertDialogDescription>
+                {pendingDelete.nodeIds.size
+                  ? `This removes ${pendingDelete.nodeIds.size === 1 ? "one card" : `${pendingDelete.nodeIds.size} cards`} and any attached or selected connections. Review any remaining rules before saving.`
+                  : `This removes ${pendingDelete.edgeIds.size} connections from this item draft. Review any remaining rules before saving.`}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel ref={cancelDelete}>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                type="button"
+                variant="destructive"
+                disabled={blocked}
+                onClick={() => {
+                  deleteSelection(pendingDelete, true);
+                  setPendingDelete(undefined);
+                }}
+              >
+                {pendingDelete.nodeIds.size ? "Delete cards" : "Remove connections"}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        )}
+      </AlertDialog>
     </section>
   );
 }

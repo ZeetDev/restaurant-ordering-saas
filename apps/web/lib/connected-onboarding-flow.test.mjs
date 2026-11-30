@@ -4,11 +4,13 @@ import { createRequire } from "node:module";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
 
+import { NodeChangeset } from "@xyflow/react";
 import ts from "typescript";
 
 import * as locales from "../data/static/business-locales.ts";
 import * as businessFixtures from "../data/static/business-setup.ts";
 import * as manualFixtures from "../data/static/manual-setup.ts";
+import { margheritaMenuExample } from "../data/static/margherita-menu-example.ts";
 import {
   businessTypeIcons,
   emptyOnboardingBusinessDetails,
@@ -33,7 +35,7 @@ function content(node) {
   if (typeof node === "string" || typeof node === "number") return String(node);
   return node && typeof node === "object" ? content(node.props?.children) : "";
 }
-function mount(file, name, props = {}) {
+function mount(file, name, props = {}, modules = {}) {
   const slots = [],
     effects = [],
     routes = [],
@@ -52,8 +54,11 @@ function mount(file, name, props = {}) {
   runInNewContext(compiled, {
     exports,
     crypto,
+    Element: modules.Element,
+    window: modules.window,
     requestAnimationFrame: (fn) => fn(),
     require: function requireModule(specifier) {
+      if (specifier in modules) return modules[specifier];
       if (specifier === "./owner-onboarding-shell") {
         const shellExports = {};
         const shellCode = ts.transpileModule(
@@ -91,6 +96,7 @@ function mount(file, name, props = {}) {
             if (!(index in slots)) slots[index] = { current: initial };
             return slots[index];
           },
+          useMemo: (calculate) => calculate(),
           useEffect(fn) {
             effects.push(fn);
           },
@@ -105,8 +111,10 @@ function mount(file, name, props = {}) {
         };
       if (specifier.endsWith("/haptics"))
         return { hapticFeedback() {}, useHaptics: () => ({ feedback() {} }) };
-      if (specifier === "@workspace/ui/components/m3e/sonner")
-        return { toast: { info: (message) => snackbars.push(message) } };
+      if (specifier === "@workspace/ui/components/m3e/sonner") {
+        const notify = (message) => snackbars.push(message);
+        return { toast: { info: notify, success: notify, error: notify } };
+      }
       if (specifier === "@/lib/manual-setup-preview") return setup;
       if (specifier === "@/lib/business-setup") return businessSetup;
       if (specifier === "@/lib/business-choice-canvas") return businessCanvas;
@@ -163,6 +171,326 @@ function reset() {
   setup.writeBusinessDetailsDraft(structuredClone(emptyOnboardingBusinessDetails));
   setup.writeManualSetupDraft(setup.freshManualSetup());
 }
+
+function mountChoiceCanvas() {
+  let currentNodes;
+  let saved;
+  const published = [];
+  const fits = [];
+  class CanvasTarget {
+    constructor(editable = false) {
+      this.editable = editable;
+    }
+    closest() {
+      return this.editable ? this : null;
+    }
+    matches() {
+      return this.editable;
+    }
+  }
+  const props = {
+    groups: margheritaMenuExample.details.optionGroups,
+    currency: "INR",
+    errors: {},
+    itemName: "Margherita",
+    basePrice: "155",
+    startingPrice: null,
+    reviewRequest: 0,
+    onChange(...change) {
+      published.push(change);
+      props.groups = change[0];
+    },
+    initialCanvas: {
+      conditions: [
+        {
+          id: "condition",
+          when: {
+            match: "all",
+            conditions: [{ groupId: "size", choiceId: "medium", operator: "selected" }],
+          },
+        },
+      ],
+      actions: [
+        {
+          id: "action",
+          ruleId: "show-toppings",
+          kind: "showGroup",
+          groupId: "veg-toppings",
+          conditionId: "condition",
+          changes: [],
+        },
+      ],
+    },
+  };
+  const app = mount("business-menu-choice-canvas", "BusinessMenuChoiceCanvas", props, {
+    Element: CanvasTarget,
+    window: { matchMedia: () => ({ matches: true }), setTimeout() {} },
+    "@xyflow/react": {
+      ReactFlow: "ReactFlow",
+      ReactFlowProvider: ({ children }) => children,
+      BackgroundVariant: { Dots: "dots" },
+      MarkerType: { ArrowClosed: "arrowclosed" },
+      SelectionMode: { Partial: "partial" },
+      ConnectionLineType: { SmoothStep: "smoothstep" },
+      useKeyPress: () => false,
+      useReactFlow: () => ({
+        setNodes: (update) => (currentNodes = update(currentNodes)),
+        fitView: (options) => fits.push(options),
+      }),
+    },
+    "./business-menu-canvas-layout": {
+      canvasLayoutKey: () => "test-layout",
+      readCanvasLayout: () => ({}),
+      saveCanvasLayout: (_key, _graph, positions) => (saved = positions),
+    },
+    "./business-menu-canvas-node": {
+      canvasStep: {
+        group: { label: "Choice group" },
+        condition: { label: "Condition" },
+        action: { label: "Action" },
+      },
+    },
+    "./business-menu-group-fields": {
+      BusinessMenuGroupFields: "BusinessMenuGroupFields",
+      groupName: (group) => group.name,
+      choiceName: (choice) => choice.label,
+    },
+  });
+  const { defaultNodes, onNodesChange, onNodeDragStop } = component(app, "ReactFlow").props;
+  currentNodes = defaultNodes;
+  return {
+    app,
+    props,
+    published,
+    fits,
+    CanvasTarget,
+    onNodesChange,
+    onNodeDragStop,
+    get currentNodes() {
+      return currentNodes;
+    },
+    set currentNodes(next) {
+      currentNodes = next;
+    },
+    get saved() {
+      return saved;
+    },
+  };
+}
+
+test("choice canvas cards keep their measurements during drag and save the dropped positions", () => {
+  const canvas = mountChoiceCanvas();
+  const { app, props, onNodesChange, onNodeDragStop } = canvas;
+  const measured = { width: 336, height: 240 };
+  canvas.currentNodes = canvas.currentNodes.map((node) => ({ ...node, measured }));
+  const dragged = ["group", "condition", "action"].map((kind) => {
+    const node = canvas.currentNodes.find(({ data }) => data.kind === kind);
+    assert.ok(node, `Missing ${kind} card`);
+    return node;
+  });
+  const move = (dragging, distance) => {
+    const changes = new NodeChangeset(
+      dragged.map(({ id, position }) => ({
+        id,
+        type: "position",
+        position: { x: position.x + distance, y: position.y },
+        dragging,
+      })),
+    );
+    canvas.currentNodes = changes.applyTo(canvas.currentNodes);
+    onNodesChange(changes);
+  };
+
+  move(true, 30);
+  const duringDrag = canvas.currentNodes;
+  props.itemName = "Pizza Margherita";
+  component(app, "ReactFlow");
+  for (const before of duringDrag) {
+    const current = canvas.currentNodes.find(({ id }) => id === before.id);
+    assert.equal(current.measured, measured);
+    assert.equal(current.dragging, before.dragging);
+    assert.deepEqual(current.position, before.position);
+  }
+  assert.equal(canvas.saved, undefined);
+
+  move(false, 60);
+  const dropped = canvas.currentNodes.filter(({ dragging }) => dragging === false);
+  onNodeDragStop(null, dropped[0], dropped);
+  component(app, "ReactFlow");
+  for (const node of dropped) {
+    assert.deepEqual(canvas.saved[node.id], node.position);
+    assert.deepEqual(canvas.currentNodes.find(({ id }) => id === node.id).position, node.position);
+  }
+
+  move(undefined, 65);
+  component(app, "ReactFlow");
+  for (const { id, position } of dragged) {
+    assert.equal(canvas.currentNodes.find((node) => node.id === id).position.x, position.x + 65);
+  }
+});
+
+test("canvas shortcuts respect text editing and require confirmation before deleting all", () => {
+  const { app, published, CanvasTarget, props } = mountChoiceCanvas();
+  const selection = () => component(app, "BusinessMenuCanvasSelectionMenu")?.props;
+  const key = (event) => {
+    let handled = false;
+    const canvas = nodes(app.render(), (node) => node.props?.["aria-keyshortcuts"])[0];
+    canvas.props.onKeyDown({
+      currentTarget: { contains: () => true },
+      target: new CanvasTarget(),
+      preventDefault: () => (handled = true),
+      stopPropagation() {},
+      ...event,
+    });
+    return handled;
+  };
+  assert.equal(component(app, "ReactFlow").props.deleteKeyCode, null);
+  assert.equal(key({ key: "a", ctrlKey: true, target: new CanvasTarget(true) }), false);
+  assert.equal(selection().count, 0);
+  assert.equal(key({ key: "a", metaKey: true }), true);
+  assert.equal(selection().allSelected, true);
+  assert.equal(key({ key: "Delete", target: new CanvasTarget(true) }), false);
+  assert.equal(key({ key: "Delete" }), true);
+  assert.equal(component(app, "AlertDialog").props.open, true);
+  assert.equal(published.length, 0);
+  component(app, "AlertDialog").props.onOpenChange(false);
+  assert.equal(selection().allSelected, true);
+  assert.equal(key({ key: "Escape" }), true);
+  assert.equal(selection().count, 0);
+
+  selection().onSelectAll();
+  selection().onDelete();
+  component(app, "AlertDialogAction").props.onClick();
+  assert.equal(published.length, 1);
+  assert.equal(app.snackbars.at(-1), "Selected cards deleted.");
+  assert.equal(props.groups.length, 0);
+  assert.equal(published[0][1].conditions.length, 0);
+  assert.equal(published[0][1].actions.length, 0);
+  assert.equal(selection(), undefined);
+});
+
+test("pick multiple toggles cards and connections and fits the chosen items", () => {
+  const canvas = mountChoiceCanvas();
+  const { app, fits } = canvas;
+  const selection = () => component(app, "BusinessMenuCanvasSelectionMenu").props;
+  const flow = () => component(app, "ReactFlow").props;
+  selection().onPick(true);
+  assert.equal(flow().elementsSelectable, false);
+  flow().onNodeClick(null, { id: "action" });
+  assert.equal(selection().canEdit, true);
+  const [connection] = flow().edges;
+  flow().onEdgeClick(null, connection);
+  assert.equal(selection().count, 2);
+  assert.equal(selection().canEdit, false);
+  selection().onFit();
+  assert.deepEqual(
+    new Set(Array.from(fits[0].nodes, ({ id }) => id)),
+    new Set(["action", connection.source, connection.target]),
+  );
+  flow().onNodeClick(null, { id: "action" });
+  assert.equal(selection().count, 1);
+  selection().onClear();
+  assert.equal(selection().count, 0);
+  assert.equal(flow().elementsSelectable, true);
+});
+
+function canvasHistoryButton(app, direction) {
+  return nodes(app.render(), (node) => node.props?.["aria-label"] === `${direction} canvas edit`)[0]
+    .props;
+}
+
+test("canvas history restores a dropped card and a deleted diagram as separate edits", () => {
+  const canvas = mountChoiceCanvas();
+  const { app, props, published } = canvas;
+  const flow = () => component(app, "ReactFlow").props;
+  const menu = () => component(app, "BusinessMenuCanvasSelectionMenu").props;
+  const groupIds = props.groups.map(({ id }) => id);
+  const { id, position } = canvas.currentNodes[0];
+  assert.equal(canvasHistoryButton(app, "Undo").disabled, true);
+  const sendPosition = (x, dragging) => {
+    const change = new NodeChangeset([
+      { type: "position", id, position: { ...position, x }, dragging },
+    ]);
+    canvas.currentNodes = change.applyTo(canvas.currentNodes);
+    flow().onNodesChange(change);
+  };
+  sendPosition(position.x + 15, true);
+  sendPosition(position.x + 25, true);
+  assert.equal(canvasHistoryButton(app, "Undo").disabled, true);
+  sendPosition(position.x + 50, false);
+  assert.equal(canvasHistoryButton(app, "Undo").disabled, false);
+
+  menu().onSelectAll();
+  menu().onDelete();
+  component(app, "AlertDialogAction").props.onClick();
+  assert.equal(props.groups.length, 0);
+
+  canvasHistoryButton(app, "Undo").onClick();
+  flow();
+  assert.equal(app.snackbars.at(-1), "Change undone.");
+  assert.deepEqual(
+    Array.from(props.groups, ({ id }) => id),
+    groupIds,
+  );
+  assert.equal(flow().edges.length, 2);
+  assert.equal(canvas.currentNodes[0].position.x, position.x + 50);
+
+  canvasHistoryButton(app, "Undo").onClick();
+  flow();
+  assert.equal(canvas.currentNodes[0].position.x, position.x);
+  assert.equal(canvasHistoryButton(app, "Undo").disabled, true);
+
+  canvasHistoryButton(app, "Redo").onClick();
+  flow();
+  assert.equal(canvas.currentNodes[0].position.x, position.x + 50);
+  canvasHistoryButton(app, "Redo").onClick();
+  assert.equal(props.groups.length, 0);
+  assert.equal(published[0][1].conditions.length, 0);
+  assert.equal(canvasHistoryButton(app, "Redo").disabled, true);
+});
+
+test("canvas undo groups field changes, preserves text shortcuts and discards redo after a new edit", () => {
+  const { app, props, CanvasTarget, currentNodes } = mountChoiceCanvas();
+  const workspace = () =>
+    nodes(app.render(), (node) => node.props?.["aria-label"] === "Customer choices canvas")[0]
+      .props;
+  const target = new CanvasTarget(true);
+  function key(event) {
+    let handled = false;
+    workspace().onKeyDown({
+      currentTarget: { contains: () => true },
+      target: new CanvasTarget(),
+      nativeEvent: { isComposing: false },
+      preventDefault: () => (handled = true),
+      ...event,
+    });
+    return handled;
+  }
+  const firstName = props.groups[0].name;
+  currentNodes[0].data.onEdit(currentNodes[0].id);
+  const typeName = (name) => {
+    workspace().onChangeCapture({ target });
+    component(app, "BusinessMenuGroupFields").props.onUpdate({ name });
+    workspace().onChange();
+  };
+  typeName("S");
+  typeName("Sizes");
+  workspace().onBlurCapture({ target });
+  assert.equal(key({ key: "z", ctrlKey: true, target }), false);
+  assert.equal(props.groups[0].name, "Sizes");
+  assert.equal(key({ key: "z", ctrlKey: true }), true);
+  assert.equal(props.groups[0].name, firstName);
+  assert.equal(canvasHistoryButton(app, "Undo").disabled, true);
+  assert.equal(key({ key: "Z", metaKey: true, shiftKey: true }), true);
+  assert.equal(props.groups[0].name, "Sizes");
+  key({ key: "z", metaKey: true });
+  assert.equal(key({ key: "y", ctrlKey: true }), true);
+  assert.equal(props.groups[0].name, "Sizes");
+  key({ key: "z", ctrlKey: true });
+  typeName("Portions");
+  assert.equal(canvasHistoryButton(app, "Redo").disabled, true);
+  assert.equal(props.groups[0].name, "Portions");
+});
 
 test("a menu editor can add and edit conditions from different groups", () => {
   const props = {
@@ -355,6 +683,7 @@ test("unfinished canvas links prevent saving through the item details tab", () =
   assert.equal(saves, 0);
   assert.equal(component(app, "Tabs").props.value, "advanced");
   assert.equal(component(app, "BusinessMenuChoiceCanvas").props.reviewRequest, 1);
+  assert.equal(app.snackbars.at(-1), "Connect an answer to this condition.");
 });
 
 test("availability switches describe the resulting draft setting in a snackbar", () => {

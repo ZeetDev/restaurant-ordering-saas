@@ -207,6 +207,7 @@ export function BusinessMenuEditor({
       setCanvasVisited(true);
       setTab("advanced");
       setCanvasReview((previous) => previous + 1);
+      toast.error(canvasDraft.issue, { id: "menu-choice-canvas" });
       feedback("error");
       return;
     }
@@ -277,7 +278,7 @@ export function BusinessMenuEditor({
         >
           <DialogTopBar
             divider
-            className="grid h-auto min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center px-2 py-2 sm:px-6 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
+            className="grid h-auto min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center p-2 sm:px-6 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
           >
             <DialogTitle className="min-w-0 wrap-anywhere">
               {tab === "advanced" ? (
@@ -567,6 +568,7 @@ export function BusinessMenuEditor({
                           startingPrice={startingPrice}
                           blocked={blocked}
                           reviewRequest={canvasReview}
+                          hasDiscardAction={!!onCancel}
                           initialCanvas={canvasDraft?.graph}
                           onChange={(groups, graph, issue) => {
                             setWorkingCanvas({

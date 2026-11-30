@@ -15,10 +15,74 @@ export type CanvasAction = {
 };
 
 export type ChoiceCanvas = { conditions: CanvasCondition[]; actions: CanvasAction[] };
+export type ChoiceCanvasSelection = {
+  nodeIds: ReadonlySet<string>;
+  edgeIds: ReadonlySet<string>;
+};
 
 export const canvasGroupId = (id: string) => `group:${encodeURIComponent(JSON.stringify(id))}`;
 export const canvasAnswerHandle = (id: string) =>
   `answer:${encodeURIComponent(JSON.stringify(id))}`;
+export const canvasAnswerLinkId = (groupId: string, choiceId: string, conditionId: string) =>
+  encodeURIComponent(JSON.stringify([groupId, choiceId, conditionId]));
+export const canvasActionLinkId = (actionId: string) => `to:${actionId}`;
+
+export function removeChoiceCanvasSelection(
+  groups: BusinessOptionGroup[],
+  graph: ChoiceCanvas,
+  { nodeIds, edgeIds }: ChoiceCanvasSelection,
+) {
+  const removedGroups = new Set(
+    groups.filter(({ id }) => nodeIds.has(canvasGroupId(id))).map(({ id }) => id),
+  );
+  const remainingGroups = groups.filter(({ id }) => !removedGroups.has(id));
+  const dependent = remainingGroups.find(
+    ({ follows }) => follows && removedGroups.has(follows.groupId),
+  );
+  if (dependent) {
+    const label = dependent.name.trim() || "An unnamed choice group";
+    return {
+      issue: `“${label}” follows a selected group. Select it too or change which group it follows.`,
+    };
+  }
+
+  const conditions = graph.conditions
+    .filter(({ id }) => !nodeIds.has(id))
+    .map((condition) => ({
+      ...condition,
+      when: {
+        ...condition.when,
+        conditions: condition.when.conditions.filter(
+          ({ groupId, choiceId }) =>
+            !edgeIds.has(canvasAnswerLinkId(groupId, choiceId, condition.id)),
+        ),
+      },
+    }));
+  if (
+    conditions.some(({ when }) => when.conditions.some(({ groupId }) => removedGroups.has(groupId)))
+  ) {
+    return {
+      issue:
+        "Select the conditions that use these groups, or remove their answer connections first.",
+    };
+  }
+
+  const actions = graph.actions
+    .filter(({ id }) => !nodeIds.has(id))
+    .map((action) => ({
+      ...action,
+      conditionId:
+        edgeIds.has(canvasActionLinkId(action.id)) ||
+        (action.conditionId && nodeIds.has(action.conditionId))
+          ? undefined
+          : action.conditionId,
+      ...(action.groupId && removedGroups.has(action.groupId)
+        ? { groupId: undefined, changes: [] }
+        : {}),
+    }));
+
+  return { groups: remainingGroups, graph: { conditions, actions } };
+}
 
 export function canvasActionId(groupId: string, kind: CanvasAction["kind"], ruleId: string) {
   const key = kind === "showGroup" ? [groupId] : [groupId, ruleId];
