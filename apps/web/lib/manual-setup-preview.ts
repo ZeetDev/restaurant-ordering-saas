@@ -27,6 +27,10 @@ import {
 
 export const detailsDraftKey = "preview:onboarding:business-details:v1";
 export const manualDraftKey = "preview:onboarding:manual-setup:v1";
+export const minSetupMenuItems = 3;
+const maxSetupMenuItems = 200;
+const setupMenuLimitMessage = `Keep up to ${maxSetupMenuItems} items in this setup.`;
+const duplicateSetupMenuName = "An item with this name already exists.";
 const stepSchema = z.enum([
   "setup",
   "menu",
@@ -41,7 +45,7 @@ export const manualSetupSchema = z
   .object({
     onboardingCompleted: z.boolean().default(false),
     tableService: z.boolean().default(true),
-    menu: z.array(businessMenuItemSchema).max(200),
+    menu: z.array(businessMenuItemSchema).max(maxSetupMenuItems),
     menuCategoryOrder: z.array(z.string().min(1).max(60)).max(1200).default([]),
     tables: z.array(setupTableDraftSchema).max(100),
     menuDraft: businessMenuDraftSchema,
@@ -247,6 +251,19 @@ export function validateSetupTeam(value: ManualSetup["team"]) {
   });
   return errors;
 }
+const menuNameKey = (name: string) => name.trim().toLowerCase();
+
+function buildSetupMenuItem(draft: BusinessMenuDraft, currency: string, id: string) {
+  const price = businessStartingPrice(draft.details.optionGroups, currency) ?? draft.price;
+  return businessMenuItemSchema.parse({
+    ...draft,
+    id,
+    name: draft.name.trim(),
+    category: draft.category.trim(),
+    price: parseBusinessPrice(price, currency)! / 10 ** currencyDigits(currency),
+  });
+}
+
 export function saveSetupMenuItem(
   value: ManualSetup,
   draft: BusinessMenuDraft,
@@ -256,23 +273,14 @@ export function saveSetupMenuItem(
   const errors = validateBusinessMenu(draft, currency);
   if (
     value.menu.some(
-      (item) =>
-        item.id !== value.editingId &&
-        item.name.trim().toLowerCase() === draft.name.trim().toLowerCase(),
+      (item) => item.id !== value.editingId && menuNameKey(item.name) === menuNameKey(draft.name),
     )
   )
-    errors.name = "An item with this name already exists.";
-  if (!value.editingId && value.menu.length >= 200)
-    errors.name = "Keep up to 200 items in this setup.";
+    errors.name = duplicateSetupMenuName;
+  if (!value.editingId && value.menu.length >= maxSetupMenuItems)
+    errors.name = setupMenuLimitMessage;
   if (Object.keys(errors).length) return { errors, value };
-  const price = businessStartingPrice(draft.details.optionGroups, currency) ?? draft.price;
-  const item = businessMenuItemSchema.parse({
-    ...draft,
-    id: value.editingId ?? id,
-    name: draft.name.trim(),
-    category: draft.category.trim(),
-    price: parseBusinessPrice(price, currency)! / 10 ** currencyDigits(currency),
-  });
+  const item = buildSetupMenuItem(draft, currency, value.editingId ?? id);
   return {
     errors,
     value: {
@@ -289,6 +297,85 @@ export function saveSetupMenuItem(
     },
   };
 }
+
+const setupMenuImportSchema = z.strictObject({
+  items: z
+    .array(z.unknown())
+    .min(1, "Add at least one item to the items array.")
+    .max(maxSetupMenuItems, setupMenuLimitMessage),
+});
+const setupMenuImportItemSchema = businessMenuDraftSchema.extend({
+  name: businessMenuDraftSchema.shape.name.default(""),
+  category: businessMenuDraftSchema.shape.category.default(""),
+  price: z
+    .union([z.string(), z.number().transform(String)])
+    .pipe(businessMenuDraftSchema.shape.price)
+    .default(""),
+});
+
+export function importSetupMenu(
+  value: ManualSetup,
+  source: string,
+  currency: string,
+): { ok: true; value: ManualSetup; count: number } | { ok: false; errors: string[] } {
+  let input: unknown;
+  try {
+    input = JSON.parse(source);
+  } catch {
+    return { ok: false, errors: ["Enter valid JSON with double quotes and no trailing commas."] };
+  }
+
+  const parsed = setupMenuImportSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      errors: parsed.error.issues.map((issue) =>
+        issue.code === "invalid_type" ? 'Use a JSON object with an "items" array.' : issue.message,
+      ),
+    };
+  }
+
+  const { items } = parsed.data;
+  const errors =
+    value.menu.length + items.length > maxSetupMenuItems ? [setupMenuLimitMessage] : [];
+  const names = new Set(value.menu.map(({ name }) => menuNameKey(name)));
+  const drafts: BusinessMenuDraft[] = [];
+  for (const [index, item] of items.entries()) {
+    const row = `Item ${index + 1}`;
+    const parsedItem = setupMenuImportItemSchema.safeParse(item);
+    if (!parsedItem.success) {
+      for (const { path, message } of parsedItem.error.issues) {
+        errors.push(`${row}${path.length ? ` (${path.join(".")})` : ""}. ${message}`);
+      }
+      continue;
+    }
+
+    const draft = parsedItem.data;
+    const name = draft.name.trim();
+    const key = menuNameKey(name);
+    const itemErrors = validateBusinessMenu(draft, currency);
+    if (key && names.has(key)) itemErrors.name ??= duplicateSetupMenuName;
+    if (key) names.add(key);
+    const label = name ? `${row} (${name})` : row;
+    for (const [field, message] of Object.entries(itemErrors)) {
+      const location = [...field.matchAll(/(group|choice|rule|change)-(\d+)/g)].map(
+        ([, part, position]) =>
+          `${part === "group" ? "choice group" : part} ${Number(position) + 1}`,
+      );
+      errors.push(`${[label, ...location].join(", ")}. ${message}`);
+    }
+    drafts.push(draft);
+  }
+  if (errors.length) return { ok: false, errors };
+
+  const appended = drafts.map((draft) => buildSetupMenuItem(draft, currency, crypto.randomUUID()));
+  return {
+    ok: true,
+    count: appended.length,
+    value: { ...value, menu: [...value.menu, ...appended] },
+  };
+}
+
 export function setupSignature(value: ManualSetup, details: OnboardingBusinessDetails) {
   return JSON.stringify([
     details,
@@ -308,12 +395,17 @@ export function hasSetupMenuDraft(value: ManualSetup) {
     JSON.stringify(value.menuDraft.details) !== JSON.stringify(emptyBusinessMenuDetails)
   );
 }
+
+export function setupMenuRequirements({ menu }: ManualSetup) {
+  const itemsNeeded = Math.max(0, minSetupMenuItems - menu.length);
+  const hasOrderableItem = menu.some((item) => item.details.visible && item.details.available);
+  return { itemsNeeded, hasOrderableItem, met: itemsNeeded === 0 && hasOrderableItem };
+}
+
 export function setupReadiness(value: ManualSetup, details: OnboardingBusinessDetails) {
   const basic = Object.keys(validateOnboardingBusinessDetails(details)).length === 0;
   const valid = {
-    menu:
-      value.menu.some((item) => item.details.visible && item.details.available) &&
-      !hasSetupMenuDraft(value),
+    menu: setupMenuRequirements(value).met && !hasSetupMenuDraft(value),
     tables: value.tableService
       ? value.tables.length > 0 && !Object.keys(validateBusinessTables(value.tables)).length
       : value.reviewed.includes("tables"),

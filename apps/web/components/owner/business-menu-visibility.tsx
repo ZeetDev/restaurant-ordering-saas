@@ -84,7 +84,7 @@ export function BusinessMenuConditions({
               aria-invalid={!!error}
               aria-describedby={fieldDescription(field, error)}
             >
-              <SelectValue />
+              <SelectValue placeholder="Choose how conditions match" />
             </SelectTrigger>
             <SelectContent>
               {allowAlways && <SelectItem value="always">{visibilityModes.always}</SelectItem>}
@@ -133,7 +133,7 @@ export function BusinessMenuConditions({
                           aria-label={`Condition for ${label}`}
                           leadingIcon={<Icon name="tune" fill={false} />}
                         >
-                          <SelectValue />
+                          <SelectValue placeholder="Choose a condition" />
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="selected">{operators.selected}</SelectItem>

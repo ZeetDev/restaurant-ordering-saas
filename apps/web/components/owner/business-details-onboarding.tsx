@@ -17,6 +17,7 @@ import {
 import { Icon } from "@workspace/ui/components/m3e/icon";
 import { InputGroupAddon } from "@workspace/ui/components/m3e/input-group";
 import { Label } from "@workspace/ui/components/m3e/label";
+import { IconTooltip } from "@workspace/ui/components/m3e/tooltip";
 
 import {
   readBusinessDetailsDraft,
@@ -448,37 +449,42 @@ function BusinessDetailsForm({
                       />
                     </div>
                     <div className="col-start-2 row-span-2 row-start-1 pt-7 sm:col-start-3">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon-md"
-                        aria-label={`Delete contact ${i + 1}${contact.label ? `: ${contact.label}` : ""}`}
-                        title="Delete contact"
-                        onClick={() => {
-                          change(
-                            "additionalPhones",
-                            value.additionalPhones.filter((entry) => entry.id !== contact.id),
-                          );
-                          clearContactErrors();
-                          setContactNotice(`Contact ${i + 1} deleted.`);
-                          feedback("selection");
-                          requestAnimationFrame(() => {
-                            const remaining = value.additionalPhones.length - 1;
-                            document
-                              .getElementById(
-                                remaining >= 2 ? "details-contactLabel0" : "add-contact",
-                              )
-                              ?.focus();
-                          });
-                        }}
-                      >
-                        <Icon
-                          name="delete"
-                          fill={false}
-                          className="text-error"
-                          aria-hidden="true"
-                        />
-                      </Button>
+                      <IconTooltip
+                        icon="delete"
+                        label="Delete contact"
+                        render={
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-md"
+                            aria-label={`Delete contact ${i + 1}${contact.label ? `: ${contact.label}` : ""}`}
+                            onClick={() => {
+                              change(
+                                "additionalPhones",
+                                value.additionalPhones.filter((entry) => entry.id !== contact.id),
+                              );
+                              clearContactErrors();
+                              setContactNotice(`Contact ${i + 1} deleted.`);
+                              feedback("selection");
+                              requestAnimationFrame(() => {
+                                const remaining = value.additionalPhones.length - 1;
+                                document
+                                  .getElementById(
+                                    remaining >= 2 ? "details-contactLabel0" : "add-contact",
+                                  )
+                                  ?.focus();
+                              });
+                            }}
+                          >
+                            <Icon
+                              name="delete"
+                              fill={false}
+                              className="text-error"
+                              aria-hidden="true"
+                            />
+                          </Button>
+                        }
+                      />
                     </div>
                   </div>
                 ))}

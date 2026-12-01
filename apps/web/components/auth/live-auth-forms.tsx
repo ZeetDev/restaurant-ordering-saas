@@ -15,6 +15,7 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@workspace/ui/components/m3e/input-group";
+import { IconTooltip } from "@workspace/ui/components/m3e/tooltip";
 
 import {
   forgotPasswordAction,
@@ -395,23 +396,39 @@ export function LiveForgotPasswordForm({ configured = true, message }: LiveAuthP
             <InputGroupAddon align="inline-start">
               <Icon name="mail" />
             </InputGroupAddon>
-            <InputGroupInput id="live-recovery-sent-email" value={email} readOnly title={email} />
+            <IconTooltip
+              icon="mail"
+              label={email}
+              render={
+                <InputGroupInput
+                  id="live-recovery-sent-email"
+                  data-slot="input-group-control"
+                  value={email}
+                  readOnly
+                />
+              }
+            />
             <InputGroupAddon align="inline-end">
-              <InputGroupButton
-                size="icon-sm"
-                aria-label="Change email address"
-                title="Change email address"
-                disabled={pending}
-                onClick={() => {
-                  hapticFeedback("selection");
-                  setEditingSubmission(state.submission ?? 0);
-                  requestAnimationFrame(() =>
-                    document.getElementById("live-recovery-email")?.focus(),
-                  );
-                }}
-              >
-                <Icon name="edit" aria-hidden="true" />
-              </InputGroupButton>
+              <IconTooltip
+                icon="edit"
+                label="Change email address"
+                render={
+                  <InputGroupButton
+                    size="icon-sm"
+                    aria-label="Change email address"
+                    disabled={pending}
+                    onClick={() => {
+                      hapticFeedback("selection");
+                      setEditingSubmission(state.submission ?? 0);
+                      requestAnimationFrame(() =>
+                        document.getElementById("live-recovery-email")?.focus(),
+                      );
+                    }}
+                  >
+                    <Icon name="edit" aria-hidden="true" />
+                  </InputGroupButton>
+                }
+              />
             </InputGroupAddon>
           </InputGroup>
         </AuthField>

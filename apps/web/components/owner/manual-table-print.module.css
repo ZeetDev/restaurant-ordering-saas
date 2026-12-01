@@ -1,0 +1,35 @@
+.printSheet {
+  display: none;
+}
+
+@media print {
+  :global(body):has(> .printSheet) > :not(.printSheet) {
+    display: none !important;
+  }
+
+  :global(body):has(> .printSheet) {
+    background: white;
+    color-scheme: light;
+  }
+
+  .printSheet {
+    display: grid;
+    justify-items: center;
+    gap: 4mm;
+    padding: 12mm;
+    background: white;
+    color: black;
+    text-align: center;
+    break-inside: avoid;
+  }
+
+  .printSheet h1 {
+    font-size: 20pt;
+    font-weight: 600;
+  }
+
+  .printSheet img {
+    width: 48mm;
+    height: auto;
+  }
+}

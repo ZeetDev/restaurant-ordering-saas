@@ -45,6 +45,10 @@ function screen(initialStep, initial = setup.freshManualSetup(), requestedTable)
     lastKey;
   const effects = [];
   const routes = [];
+  function navigateTo(path) {
+    routes.push(path);
+    requestedStep = new URL(path, "https://example.test").searchParams.get("step") || "setup";
+  }
   const exports = {};
   const compiled = ts.transpileModule(
     readFileSync(
@@ -107,15 +111,7 @@ function screen(initialStep, initial = setup.freshManualSetup(), requestedTable)
           useSyncExternalStore: () => true,
         };
       if (name === "next/navigation")
-        return {
-          useRouter: () => ({
-            push(path) {
-              routes.push(path);
-              requestedStep =
-                new URL(path, "https://example.test").searchParams.get("step") || "setup";
-            },
-          }),
-        };
+        return { useRouter: () => ({ push: navigateTo, replace: navigateTo }) };
       if (name.endsWith("/haptics")) return { useHaptics: () => ({ feedback() {} }) };
       if (name === "@/lib/manual-setup-preview") return setup;
       if (name === "@/lib/onboarding-business-details")
@@ -153,15 +149,28 @@ const button = (tree, text) =>
   nodes(tree, (node) => node.type === "Button" && content(node) === text)[0];
 const component = (tree, name) => nodes(tree, (node) => node.type === name)[0];
 
+function setupWithThreeItems() {
+  return ["Tea", "Coffee", "Lemonade"].reduce(
+    (value, name) =>
+      setup.saveSetupMenuItem(
+        value,
+        { ...emptyBusinessMenuDraft, name, category: "Drinks", price: "3.50" },
+        "GBP",
+        crypto.randomUUID(),
+      ).value,
+    setup.freshManualSetup(),
+  );
+}
+
 test("saving a setup task persists its completion before the next screen mounts", () => {
-  const app = screen("team");
+  const app = screen("team", setupWithThreeItems());
   button(app.render(), "Next").props.onClick();
   assert.equal(app.routes.at(-1), "/onboarding?step=test");
   assert.ok(setup.readManualSetupDraft().value.reviewed.includes("team"));
   assert.match(content(app.render()), /Try your first order/);
 });
 test("navigation and browser back preserve unfinished menu data and display the requested screen", () => {
-  const app = screen("menu");
+  const app = screen("menu", setupWithThreeItems());
   component(app.render(), "ManualMenuSetup").props.update((value) => ({
     ...value,
     menuDraft: { ...value.menuDraft, name: "Unfinished tea" },
@@ -182,8 +191,39 @@ test("navigation and browser back preserve unfinished menu data and display the 
   app.navigate("menu");
   assert.ok(component(app.render(), "ManualMenuSetup"));
 });
+
+test("later step links return to Menu until three items and one orderable item are saved", () => {
+  const ready = setupWithThreeItems();
+  const twoItems = { ...ready, menu: ready.menu.slice(0, 2) };
+  for (const step of ["tables", "service", "billing", "team", "test", "review"]) {
+    const app = screen(step, twoItems);
+    assert.ok(component(app.render(), "ManualMenuSetup"));
+    assert.equal(app.routes.at(-1), "/onboarding?step=menu");
+    assert.equal(button(app.render(), "Next").props.disabled, true);
+  }
+
+  const app = screen("tables", {
+    ...ready,
+    menu: ready.menu.map((item, index) => ({
+      ...item,
+      details: { ...item.details, visible: index === 0, available: index !== 0 },
+    })),
+  });
+  assert.ok(component(app.render(), "ManualMenuSetup"));
+  assert.equal(app.routes.at(-1), "/onboarding?step=menu");
+  assert.equal(button(app.render(), "Next").props.disabled, true);
+  component(app.render(), "ManualMenuSetup").props.update((value) => ({
+    ...value,
+    menu: value.menu.map((item) => ({ ...item, details: { ...item.details, available: true } })),
+  }));
+  assert.equal(button(app.render(), "Next").props.disabled, false);
+  button(app.render(), "Next").props.onClick();
+  assert.equal(app.routes.at(-1), "/onboarding?step=tables");
+  assert.ok(component(app.render(), "ManualTablesSetup"));
+});
+
 test("invalid service settings keep the current screen and focusable field errors", () => {
-  const app = screen("service");
+  const app = screen("service", setupWithThreeItems());
   button(app.render(), "Next").props.onClick();
   assert.equal(app.routes.length, 0);
   assert.ok(component(app.render(), "AuthValidationSummary").props.errors.timezone);
@@ -191,12 +231,7 @@ test("invalid service settings keep the current screen and focusable field error
 });
 
 test("table-specific walkthrough uses the QR table and rejects a removed table", () => {
-  const initial = setup.saveSetupMenuItem(
-    setup.freshManualSetup(),
-    { ...emptyBusinessMenuDraft, name: "Tea", category: "Drinks", price: "3.50" },
-    "GBP",
-    crypto.randomUUID(),
-  ).value;
+  const initial = setupWithThreeItems();
   const table = { id: crypto.randomUUID(), number: "18", seats: "4" };
   initial.tables = [{ id: crypto.randomUUID(), number: "1", seats: "2" }, table];
   initial.billing.taxMode = "none";

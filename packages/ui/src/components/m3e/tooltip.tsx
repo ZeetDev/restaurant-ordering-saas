@@ -1,9 +1,11 @@
 "use client";
 
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
+import type { ReactElement, ReactNode } from "react";
 
 import { cn } from "../../lib/m3e/cn";
 
+import { Icon } from "./icon";
 import { usePortalContainer } from "./portal-container";
 
 function TooltipProvider({ delay = 500, ...props }: TooltipPrimitive.Provider.Props) {
@@ -53,4 +55,24 @@ function TooltipContent({
   );
 }
 
-export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger };
+function IconTooltip({
+  icon,
+  label,
+  render,
+}: {
+  icon: string;
+  label: ReactNode;
+  render: ReactElement;
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger render={render} />
+      <TooltipContent>
+        <Icon name={icon} aria-hidden="true" />
+        <span className="min-w-0 wrap-anywhere">{label}</span>
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
+export { IconTooltip, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger };

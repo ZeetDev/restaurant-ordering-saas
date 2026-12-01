@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 
 import { useHaptics } from "@workspace/ui/behavior/haptics";
@@ -16,22 +16,37 @@ import {
 } from "@workspace/ui/components/m3e/dialog";
 import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Label } from "@workspace/ui/components/m3e/label";
+import { createPortal } from "react-dom";
 
 import { currencyDigits } from "@/lib/business-money";
 import {
+  availableBusinessTableNumbers,
   businessMenuDraftSchema,
+  type BusinessMenuItem,
   type BusinessTableDraft,
   changeMenuCategory,
+  duplicateBusinessTableNumbers,
+  fixBusinessTableNumbers,
+  validateBusinessTables,
 } from "@/lib/business-setup";
-import { hasSetupMenuDraft, type ManualSetup, saveSetupMenuItem } from "@/lib/manual-setup-preview";
+import { manualMenuCategories } from "@/lib/manual-menu-list";
+import {
+  hasSetupMenuDraft,
+  importSetupMenu,
+  type ManualSetup,
+  saveSetupMenuItem,
+  setupMenuRequirements,
+} from "@/lib/manual-setup-preview";
 
 import { authSnackbar, AuthValidationSummary } from "@/components/auth/auth-snackbar";
 
 import { emptyBusinessMenuDraft } from "@/data/static/business-setup";
 
 import { BusinessMenuEditor } from "./business-menu-editor";
-import { BusinessMoneyValue } from "./business-money-value";
 import { BusinessTableEditor } from "./business-table-editor";
+import { ManualMenuList } from "./manual-menu-list";
+import styles from "./manual-table-print.module.css";
+import { MenuQuickAdd } from "./menu-quick-add";
 import { OwnerField, SetupValue } from "./owner-setup-fields";
 
 type Props = {
@@ -54,14 +69,39 @@ export function ManualMenuSetup({
 }: Props) {
   const [editorOpen, setEditorOpen] = useState(false);
   const [imageBusy, setImageBusy] = useState(false);
-  const [removing, setRemoving] = useState<string | null>(null);
+  const [removing, setRemoving] = useState<"draft" | string[] | null>(null);
   const { feedback } = useHaptics();
   const hasDraft = hasSetupMenuDraft(value);
+  const { itemsNeeded, hasOrderableItem } = setupMenuRequirements(value);
   function openEditor() {
     setErrors({});
     setEditorOpen(true);
     feedback("tap");
   }
+  function editItem(item: BusinessMenuItem) {
+    if (value.editingId === item.id) {
+      openEditor();
+      return;
+    }
+    if (hasDraft) {
+      authSnackbar("Save or discard your item draft before editing another item.", "warning");
+      return;
+    }
+    update((current) => ({
+      ...current,
+      editingId: item.id,
+      menuDraft: businessMenuDraftSchema.parse({
+        name: item.name,
+        category: item.category,
+        price: item.price.toFixed(currencyDigits(currency)),
+        details: item.details,
+      }),
+    }));
+    openEditor();
+  }
+  const removingItems = Array.isArray(removing)
+    ? value.menu.filter((item) => removing.includes(item.id))
+    : [];
   if (!currency)
     return (
       <p className="rounded-3xl bg-surface-container-low p-6 text-body-large">
@@ -86,12 +126,7 @@ export function ManualMenuSetup({
           <AuthValidationSummary errors={errors} prefix="setup" submission={submission} />
         }
         onBusyChange={setImageBusy}
-        categories={[
-          ...new Set([
-            ...value.menuCategoryOrder,
-            ...value.menu.flatMap((item) => [item.category, ...(item.details.categories ?? [])]),
-          ]),
-        ]}
+        categories={manualMenuCategories(value)}
         onCategoryChange={(change) => {
           update((current) => ({
             ...current,
@@ -134,6 +169,16 @@ export function ManualMenuSetup({
             <span className="text-label-large text-on-surface-variant">
               <SetupValue value={value.menu.length} /> {value.menu.length === 1 ? "item" : "items"}
             </span>
+            <p role="status" className="text-body-small text-on-surface-variant">
+              {itemsNeeded > 0 ? (
+                <>
+                  Add <SetupValue value={itemsNeeded} /> more {itemsNeeded === 1 ? "item" : "items"}{" "}
+                  to continue.
+                </>
+              ) : hasOrderableItem ? null : (
+                "Make at least one item visible and available to order to continue."
+              )}
+            </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {hasDraft && (
@@ -147,6 +192,22 @@ export function ManualMenuSetup({
                 Discard unsaved item
               </Button>
             )}
+            <MenuQuickAdd
+              disabled={imageBusy}
+              onImport={(source) => {
+                const result = importSetupMenu(value, source, currency);
+                if (result.ok) {
+                  update((current) => ({ ...current, menu: result.value.menu }));
+                  authSnackbar(
+                    result.count === 1
+                      ? "1 item added to your menu."
+                      : `${result.count} items added to your menu.`,
+                    "success",
+                  );
+                }
+                return result;
+              }}
+            />
             <Button id="setup-menuDraft" aria-haspopup="dialog" onClick={openEditor}>
               <Icon name="add" aria-hidden="true" />
               {hasDraft ? "Resume item draft" : "Create item"}
@@ -162,94 +223,16 @@ export function ManualMenuSetup({
             </p>
           </div>
         ) : (
-          <ul className="divide-y divide-outline-variant">
-            {value.menu
-              .slice()
-              .reverse()
-              .map((item) => (
-                <li key={item.id} className="grid gap-4 py-5">
-                  <div className="flex items-start gap-4">
-                    <div className="min-w-0 flex-1">
-                      <p className="text-label-medium text-on-surface-variant">{item.category}</p>
-                      <h3 className="mt-1 text-title-medium wrap-anywhere">{item.name}</h3>
-                      <p className="mt-2 text-body-medium">
-                        <BusinessMoneyValue amount={item.price} currency={currency} />
-                      </p>
-                      <p className="mt-2 text-body-small wrap-anywhere text-on-surface-variant">
-                        {[
-                          item.details.dietaryLabel,
-                          item.details.spiceLabel,
-                          item.details.customerLabel,
-                          ...(item.details.tags ?? []),
-                        ]
-                          .filter((tag) => tag && tag !== "Not specified")
-                          .join(" · ")}
-                      </p>
-                      <p className="mt-2 text-body-small text-on-surface-variant">
-                        {!item.details.visible
-                          ? "Hidden from guests"
-                          : !item.details.available
-                            ? "Sold out"
-                            : "Available to order"}
-                      </p>
-                    </div>
-                    {item.details.image && (
-                      <Image
-                        unoptimized
-                        src={item.details.image}
-                        alt=""
-                        width={64}
-                        height={64}
-                        className="size-16 shrink-0 rounded-xl object-cover"
-                      />
-                    )}
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    <Button
-                      variant="text"
-                      disabled={imageBusy}
-                      aria-haspopup="dialog"
-                      onClick={() => {
-                        if (value.editingId === item.id) {
-                          openEditor();
-                          return;
-                        }
-                        if (hasDraft) {
-                          authSnackbar(
-                            "Save or discard your item draft before editing another item.",
-                            "warning",
-                          );
-                          return;
-                        }
-                        update((current) => ({
-                          ...current,
-                          editingId: item.id,
-                          menuDraft: businessMenuDraftSchema.parse({
-                            name: item.name,
-                            category: item.category,
-                            price: item.price.toFixed(currencyDigits(currency)),
-                            details: item.details,
-                          }),
-                        }));
-                        openEditor();
-                      }}
-                    >
-                      Edit<span className="sr-only"> {item.name}</span>
-                    </Button>
-                    <Button
-                      variant="text"
-                      disabled={imageBusy}
-                      onClick={() => {
-                        setRemoving(item.id);
-                        feedback("tap");
-                      }}
-                    >
-                      Remove<span className="sr-only"> {item.name}</span>
-                    </Button>
-                  </div>
-                </li>
-              ))}
-          </ul>
+          <ManualMenuList
+            value={value}
+            currency={currency}
+            update={update}
+            onEdit={editItem}
+            onRemove={(ids) => {
+              setRemoving(ids);
+              feedback("tap");
+            }}
+          />
         )}
       </section>
       <Dialog
@@ -261,25 +244,37 @@ export function ManualMenuSetup({
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {removing === "draft" ? "Discard this unsaved item?" : "Remove this menu item?"}
+              {removing === "draft"
+                ? "Discard this unsaved item?"
+                : removingItems.length === 1
+                  ? "Remove this menu item?"
+                  : "Remove selected items?"}
             </DialogTitle>
             <DialogDescription>
-              {removing === "draft"
-                ? "The details in the item editor will be cleared. Your saved menu items will stay."
-                : `${value.menu.find((item) => item.id === removing)?.name} will be removed from your preview menu.`}
+              {removing === "draft" ? (
+                "The details in the item editor will be cleared. Your saved menu items will stay."
+              ) : removingItems.length === 1 ? (
+                `${removingItems[0]?.name} will be removed from your preview menu.`
+              ) : (
+                <>
+                  <SetupValue value={removingItems.length} /> items will be removed from your
+                  preview menu.
+                </>
+              )}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="text" onClick={() => setRemoving(null)}>
-              Keep item
+              Cancel
             </Button>
             <Button
               variant="destructive"
               onClick={() => {
+                const ids = new Set(removingItems.map(({ id }) => id));
                 update((current) => ({
                   ...current,
-                  menu: current.menu.filter((item) => item.id !== removing),
-                  ...(current.editingId === removing || removing === "draft"
+                  menu: current.menu.filter((item) => !ids.has(item.id)),
+                  ...(removing === "draft" || (current.editingId && ids.has(current.editingId))
                     ? {
                         editingId: null,
                         menuDraft: businessMenuDraftSchema.parse(emptyBusinessMenuDraft),
@@ -287,16 +282,22 @@ export function ManualMenuSetup({
                     : {}),
                 }));
                 setRemoving(null);
-                feedback("selection");
+                feedback("success");
                 authSnackbar(
                   removing === "draft"
                     ? "Unsaved item cleared."
-                    : "Item removed from the preview menu.",
+                    : removingItems.length === 1
+                      ? "Item removed from the preview menu."
+                      : "Selected items removed from the preview menu.",
                   "success",
                 );
               }}
             >
-              {removing === "draft" ? "Discard item" : "Remove item"}
+              {removing === "draft"
+                ? "Discard item"
+                : removingItems.length === 1
+                  ? "Remove item"
+                  : "Remove items"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -310,14 +311,18 @@ export function ManualTablesSetup({
   update,
   errors,
   setErrors,
-}: Pick<Props, "value" | "update" | "errors" | "setErrors">) {
+  submission,
+}: Pick<Props, "value" | "update" | "errors" | "setErrors" | "submission">) {
   const [count, setCount] = useState("5");
   const [capacity, setCapacity] = useState("2");
   const [qrTable, setQrTable] = useState<string | null>(null);
   const [qr, setQr] = useState("");
   const [qrError, setQrError] = useState("");
+  const qrTrigger = useRef<HTMLButtonElement>(null);
   const { feedback } = useHaptics();
-  const selected = value.tables.find((table) => table.id === qrTable);
+  const selected = value.tableService
+    ? value.tables.find((table) => table.id === qrTable)
+    : undefined;
   useEffect(() => {
     if (!qrTable) return;
     let active = true;
@@ -326,7 +331,7 @@ export function ManualTablesSetup({
     url.searchParams.set("table", qrTable);
     import("qrcode")
       .then((module) =>
-        module.default.toDataURL(url.href, { width: 256, margin: 4, errorCorrectionLevel: "M" }),
+        module.default.toDataURL(url.href, { width: 512, margin: 4, errorCorrectionLevel: "M" }),
       )
       .then((data) => {
         if (active) setQr(data);
@@ -338,9 +343,56 @@ export function ManualTablesSetup({
       active = false;
     };
   }, [qrTable]);
+
+  function previewQr(table: BusinessTableDraft, trigger: HTMLButtonElement) {
+    const index = value.tables.findIndex((row) => row.id === table.id);
+    if (index < 0) return;
+    const field = `table-${index}-number`;
+    const duplicate = Array.from(duplicateBusinessTableNumbers(value.tables).values()).includes(
+      Number(table.number),
+    );
+    const error =
+      validateBusinessTables(value.tables)[field] ??
+      (duplicate ? "This table number is already in use." : undefined);
+    if (error) {
+      setErrors({ ...errors, [field]: error });
+      document.getElementById(`setup-${field}`)?.focus();
+      feedback("error");
+      return;
+    }
+    qrTrigger.current = trigger;
+    setQr("");
+    setQrError("");
+    setQrTable(table.id);
+    feedback("tap");
+  }
+
+  function addTables() {
+    const next: Record<string, string> = {};
+    const remaining = 100 - value.tables.length;
+    if (!remaining) return;
+    if (!/^\d+$/.test(count) || Number(count) < 1 || Number(count) > remaining)
+      next.bulkCount = `Add 1–${remaining} tables.`;
+    if (!/^\d+$/.test(capacity) || Number(capacity) < 1 || Number(capacity) > 100)
+      next.bulkCapacity = "Use 1–100 seats.";
+    setErrors(next);
+    if (Object.keys(next).length) {
+      feedback("error");
+      return;
+    }
+    const ids = Array.from({ length: Number(count) }, () => crypto.randomUUID());
+    update((current) => {
+      if (current.tables.length + ids.length > 100) return current;
+      const numbers = availableBusinessTableNumbers(current.tables, ids.length);
+      const added = ids.map((id, index) => ({ id, number: numbers[index]!, seats: capacity }));
+      return { ...current, tables: [...current.tables, ...added] };
+    });
+    feedback("success");
+  }
+
   return (
     <div className="space-y-8">
-      <div className="flex items-start gap-4">
+      <div className="flex items-center gap-4">
         <Checkbox
           id="table-service"
           checked={value.tableService}
@@ -349,33 +401,33 @@ export function ManualTablesSetup({
             feedback("selection");
           }}
         />
-        <div>
-          <Label htmlFor="table-service">I use table service</Label>
-          <p className="mt-2 text-body-medium text-on-surface-variant">
-            Turn off for a counter, stall or takeaway window. Your table drafts are kept.
-          </p>
-        </div>
+        <Label htmlFor="table-service">I use table service</Label>
       </div>
       {!value.tableService ? (
-        <p className="rounded-3xl bg-surface-container-low p-6 text-body-large">
-          No tables needed. Your test walkthrough will use counter service.
+        <p className="text-body-medium text-on-surface-variant">
+          Counter service selected. Your table drafts are kept.
         </p>
       ) : (
         <>
           <section
             aria-labelledby="bulk-tables-title"
-            className="space-y-5 rounded-3xl bg-surface-container-low p-6"
+            className="space-y-4 rounded-3xl bg-surface-container-low p-4 sm:p-6"
           >
             <h2 id="bulk-tables-title" className="text-title-large">
-              Add tables in one go
+              Add multiple tables
             </h2>
-            <p className="text-body-medium text-on-surface-variant">
-              We’ll use the next available numbers. Edit individual tables below.
-            </p>
-            <div className="grid gap-5 sm:grid-cols-2">
+            <form
+              className="grid grid-cols-2 gap-3"
+              onSubmit={(event) => {
+                event.preventDefault();
+                addTables();
+              }}
+            >
               <OwnerField
                 id="setup-bulkCount"
                 label="Number of tables"
+                placeholder="5"
+                leftIcon={<Icon name="table_restaurant" />}
                 inputMode="numeric"
                 value={count}
                 maxLength={3}
@@ -384,47 +436,25 @@ export function ManualTablesSetup({
               />
               <OwnerField
                 id="setup-bulkCapacity"
-                label="Seats at each table"
+                label="Seats per table"
+                placeholder="4"
+                leftIcon={<Icon name="group" />}
                 inputMode="numeric"
                 value={capacity}
                 maxLength={3}
                 error={errors.bulkCapacity}
                 onChange={(event) => setCapacity(event.target.value)}
               />
-            </div>
-            <Button
-              variant="tonal"
-              disabled={value.tables.length >= 100}
-              onClick={() => {
-                const next: Record<string, string> = {};
-                if (
-                  !/^\d+$/.test(count) ||
-                  Number(count) < 1 ||
-                  Number(count) + value.tables.length > 100
-                )
-                  next.bulkCount = `Add 1–${100 - value.tables.length} tables.`;
-                if (!/^\d+$/.test(capacity) || Number(capacity) < 1 || Number(capacity) > 100)
-                  next.bulkCapacity = "Use 1–100 seats.";
-                setErrors(next);
-                if (Object.keys(next).length) {
-                  feedback("error");
-                  return;
-                }
-                const used = new Set(value.tables.map((table) => Number(table.number)));
-                const added: BusinessTableDraft[] = [];
-                let number = 1;
-                for (let i = 0; i < Number(count); i++) {
-                  while (used.has(number)) number++;
-                  used.add(number);
-                  added.push({ id: crypto.randomUUID(), number: String(number), seats: capacity });
-                }
-                update((current) => ({ ...current, tables: [...current.tables, ...added] }));
-                feedback("selection");
-              }}
-            >
-              <Icon name="add" aria-hidden="true" />
-              Add tables
-            </Button>
+              <Button
+                type="submit"
+                variant="tonal"
+                className="col-span-2 justify-self-start"
+                disabled={value.tables.length >= 100}
+              >
+                <Icon name="add" aria-hidden="true" />
+                Add tables
+              </Button>
+            </form>
           </section>
           <BusinessTableEditor
             rows={value.tables}
@@ -434,35 +464,20 @@ export function ManualTablesSetup({
             }}
             errors={errors}
             disabled={false}
+            viewRevision={submission}
+            onBulkChange={(change) =>
+              update((current) => ({ ...current, tables: change(current.tables) }))
+            }
+            onFixNumbers={() => {
+              update((current) => ({
+                ...current,
+                tables: fixBusinessTableNumbers(current.tables),
+              }));
+              feedback("success");
+              authSnackbar("Duplicate table numbers fixed.", "success");
+            }}
+            onPreviewQr={previewQr}
           />
-          {value.tables.length > 0 && (
-            <section aria-labelledby="qr-title" className="space-y-4">
-              <h2 id="qr-title" className="text-title-large">
-                Table QR previews
-              </h2>
-              <p className="text-body-medium text-on-surface-variant">
-                These codes open the test walkthrough. Live guest QR codes become available after
-                activation.
-              </p>
-              <div className="flex flex-wrap gap-3">
-                {value.tables.map((table) => (
-                  <Button
-                    key={table.id}
-                    variant="outlined"
-                    onClick={() => {
-                      setQr("");
-                      setQrError("");
-                      setQrTable(table.id);
-                      feedback("tap");
-                    }}
-                  >
-                    <Icon name="qr_code" aria-hidden="true" />
-                    Table {table.number || "—"}
-                  </Button>
-                ))}
-              </div>
-            </section>
-          )}
         </>
       )}
       <Dialog
@@ -471,12 +486,11 @@ export function ManualTablesSetup({
           if (!open) setQrTable(null);
         }}
       >
-        <DialogContent>
+        <DialogContent finalFocus={qrTrigger} showCloseButton={false}>
           <DialogHeader>
             <DialogTitle>Table {selected?.number} · Test QR</DialogTitle>
             <DialogDescription>
-              Preview only. This code opens your test walkthrough; it cannot accept live orders.
-              Your draft stays in this browser tab and is not shared with another device.
+              Preview only. Use this code to test your setup in this browser tab.
             </DialogDescription>
           </DialogHeader>
           <div className="flex justify-center">
@@ -489,7 +503,7 @@ export function ManualTablesSetup({
                 alt={`Preview QR code for table ${selected?.number}`}
               />
             ) : (
-              <p role="status" className="text-body-medium">
+              <p role={qrError ? "alert" : "status"} className="text-body-medium">
                 {qrError || "Creating QR preview…"}
               </p>
             )}
@@ -499,7 +513,8 @@ export function ManualTablesSetup({
               Close
             </Button>
             <Button
-              disabled={!qr}
+              variant="outlined"
+              disabled={!selected || !qr}
               onClick={() => {
                 const link = document.createElement("a");
                 link.href = qr;
@@ -510,9 +525,36 @@ export function ManualTablesSetup({
             >
               Download preview
             </Button>
+            <Button
+              disabled={!selected || !qr}
+              onClick={() => {
+                feedback("tap");
+                window.print();
+              }}
+            >
+              <Icon name="print" aria-hidden="true" />
+              Print QR
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      {selected &&
+        qr &&
+        createPortal(
+          <section className={styles.printSheet} aria-hidden="true">
+            <h1>Table {selected.number}</h1>
+            <Image
+              unoptimized
+              src={qr}
+              width={256}
+              height={256}
+              loading="eager"
+              alt={`Preview QR code for table ${selected.number}`}
+            />
+            <p>Test QR · Preview only</p>
+          </section>,
+          document.body,
+        )}
     </div>
   );
 }

@@ -41,6 +41,7 @@ import {
 import { Separator } from "@workspace/ui/components/m3e/separator";
 import { toast } from "@workspace/ui/components/m3e/sonner";
 import { FloatingToolbar } from "@workspace/ui/components/m3e/toolbar";
+import { IconTooltip } from "@workspace/ui/components/m3e/tooltip";
 import {
   Background,
   BackgroundVariant,
@@ -1066,30 +1067,40 @@ function UiCanvas({
 
   const historyControls = (
     <ButtonGroup aria-label="Canvas edit history">
-      <Button
-        type="button"
-        size="icon"
-        variant="elevated"
-        aria-label="Undo canvas edit"
-        aria-keyshortcuts="Control+Z Meta+Z"
-        title="Undo (Ctrl/⌘+Z)"
-        disabled={blocked || !history.undo.length}
-        onClick={() => stepHistory("undo")}
-      >
-        <Icon name="undo" aria-hidden="true" />
-      </Button>
-      <Button
-        type="button"
-        size="icon"
-        variant="elevated"
-        aria-label="Redo canvas edit"
-        aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y Meta+Y"
-        title="Redo (Ctrl/⌘+Shift+Z or Ctrl/⌘+Y)"
-        disabled={blocked || !history.redo.length}
-        onClick={() => stepHistory("redo")}
-      >
-        <Icon name="undo" className="-scale-x-100" aria-hidden="true" />
-      </Button>
+      <IconTooltip
+        icon="undo"
+        label="Undo (Ctrl/⌘+Z)"
+        render={
+          <Button
+            type="button"
+            size="icon"
+            variant="elevated"
+            aria-label="Undo canvas edit"
+            aria-keyshortcuts="Control+Z Meta+Z"
+            disabled={blocked || !history.undo.length}
+            onClick={() => stepHistory("undo")}
+          >
+            <Icon name="undo" aria-hidden="true" />
+          </Button>
+        }
+      />
+      <IconTooltip
+        icon="rotate_right"
+        label="Redo (Ctrl/⌘+Shift+Z or Ctrl/⌘+Y)"
+        render={
+          <Button
+            type="button"
+            size="icon"
+            variant="elevated"
+            aria-label="Redo canvas edit"
+            aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y Meta+Y"
+            disabled={blocked || !history.redo.length}
+            onClick={() => stepHistory("redo")}
+          >
+            <Icon name="undo" className="-scale-x-100" aria-hidden="true" />
+          </Button>
+        }
+      />
     </ButtonGroup>
   );
 
@@ -1145,19 +1156,24 @@ function UiCanvas({
                         : (editTitle ?? "Card settings")}
                     </h2>
                     {!desktop && historyControls}
-                    <Button
-                      type="button"
-                      size="icon"
-                      variant="ghost"
-                      aria-label="Close settings"
-                      title="Close settings"
-                      onClick={() => {
-                        setPanel(undefined);
-                        setSelectedNodes(new Set());
-                      }}
-                    >
-                      <Icon name="left_panel_close" aria-hidden="true" />
-                    </Button>
+                    <IconTooltip
+                      icon="close"
+                      label="Close settings"
+                      render={
+                        <Button
+                          type="button"
+                          size="icon"
+                          variant="ghost"
+                          aria-label="Close settings"
+                          onClick={() => {
+                            setPanel(undefined);
+                            setSelectedNodes(new Set());
+                          }}
+                        >
+                          <Icon name="left_panel_close" aria-hidden="true" />
+                        </Button>
+                      }
+                    />
                   </header>
                   <div className={styles.inspectorBody}>
                     {issue && (
@@ -1309,37 +1325,47 @@ function UiCanvas({
                   />
                 )}
                 {groups.length > 1 && (
-                  <Button
-                    type="button"
-                    variant="elevated"
-                    size="icon"
-                    aria-label="Choice group order"
-                    title="Change the order guests see choice groups"
-                    aria-expanded={panel?.kind === "order"}
-                    onClick={openOrder}
-                  >
-                    <Icon name="sort" aria-hidden="true" />
-                  </Button>
+                  <IconTooltip
+                    icon="sort"
+                    label="Change the order guests see choice groups"
+                    render={
+                      <Button
+                        type="button"
+                        variant="elevated"
+                        size="icon"
+                        aria-label="Choice group order"
+                        aria-expanded={panel?.kind === "order"}
+                        onClick={openOrder}
+                      >
+                        <Icon name="sort" aria-hidden="true" />
+                      </Button>
+                    }
+                  />
                 )}
                 {!showPreview && (
-                  <Button
-                    ref={previewButton}
-                    type="button"
-                    size="icon"
-                    variant="elevated"
-                    aria-label="Guest preview"
-                    title="Guest preview"
-                    aria-expanded={false}
-                    onClick={() => {
-                      setPreviewOpen(true);
-                      feedback("selection");
-                      requestAnimationFrame(() =>
-                        previewTitle.current?.focus({ preventScroll: true }),
-                      );
-                    }}
-                  >
-                    <Icon name="visibility" aria-hidden="true" />
-                  </Button>
+                  <IconTooltip
+                    icon="visibility"
+                    label="Guest preview"
+                    render={
+                      <Button
+                        ref={previewButton}
+                        type="button"
+                        size="icon"
+                        variant="elevated"
+                        aria-label="Guest preview"
+                        aria-expanded={false}
+                        onClick={() => {
+                          setPreviewOpen(true);
+                          feedback("selection");
+                          requestAnimationFrame(() =>
+                            previewTitle.current?.focus({ preventScroll: true }),
+                          );
+                        }}
+                      >
+                        <Icon name="visibility" aria-hidden="true" />
+                      </Button>
+                    }
+                  />
                 )}
               </div>
               <ReactFlow<MenuCanvasNode, CanvasLink>
@@ -1481,36 +1507,51 @@ function UiCanvas({
                 </div>
               ) : (
                 <div className={styles.zoom} role="group" aria-label="Canvas view">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label="Zoom out"
-                    title="Zoom out"
-                    onClick={() => void flow.zoomOut()}
-                  >
-                    <Icon name="remove" aria-hidden="true" />
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label="Show all cards"
-                    title="Show all cards"
-                    onClick={() => void flow.fitView(canvasFit(canvasTop()))}
-                  >
-                    <Icon name="grid_view" aria-hidden="true" />
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label="Zoom in"
-                    title="Zoom in"
-                    onClick={() => void flow.zoomIn()}
-                  >
-                    <Icon name="add" aria-hidden="true" />
-                  </Button>
+                  <IconTooltip
+                    icon="remove"
+                    label="Zoom out"
+                    render={
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Zoom out"
+                        onClick={() => void flow.zoomOut()}
+                      >
+                        <Icon name="remove" aria-hidden="true" />
+                      </Button>
+                    }
+                  />
+                  <IconTooltip
+                    icon="grid_view"
+                    label="Show all cards"
+                    render={
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Show all cards"
+                        onClick={() => void flow.fitView(canvasFit(canvasTop()))}
+                      >
+                        <Icon name="grid_view" aria-hidden="true" />
+                      </Button>
+                    }
+                  />
+                  <IconTooltip
+                    icon="add"
+                    label="Zoom in"
+                    render={
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Zoom in"
+                        onClick={() => void flow.zoomIn()}
+                      >
+                        <Icon name="add" aria-hidden="true" />
+                      </Button>
+                    }
+                  />
                 </div>
               )}
             </div>
@@ -1534,19 +1575,28 @@ function UiCanvas({
                     <h2 ref={previewTitle} id="menu-canvas-preview-title" tabIndex={-1}>
                       Guest preview
                     </h2>
-                    <Button
-                      type="button"
-                      size="icon"
-                      variant="ghost"
-                      aria-label="Close guest preview"
-                      title="Close guest preview"
-                      onClick={() => {
-                        restorePreviewFocus.current = true;
-                        setPreviewOpen(false);
-                      }}
-                    >
-                      <Icon name="left_panel_close" aria-hidden="true" className="-scale-x-100" />
-                    </Button>
+                    <IconTooltip
+                      icon="close"
+                      label="Close guest preview"
+                      render={
+                        <Button
+                          type="button"
+                          size="icon"
+                          variant="ghost"
+                          aria-label="Close guest preview"
+                          onClick={() => {
+                            restorePreviewFocus.current = true;
+                            setPreviewOpen(false);
+                          }}
+                        >
+                          <Icon
+                            name="left_panel_close"
+                            aria-hidden="true"
+                            className="-scale-x-100"
+                          />
+                        </Button>
+                      }
+                    />
                   </header>
                   <div className={styles.inspectorBody}>
                     <BusinessMenuGuestPreview

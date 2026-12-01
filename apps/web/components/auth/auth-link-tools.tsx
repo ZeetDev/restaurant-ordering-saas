@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import { hapticFeedback } from "@workspace/ui/behavior/haptics";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
 
 import { authSnackbar } from "./auth-snackbar";
@@ -25,6 +26,8 @@ export function AuthLinkTools({ path, label = "Setup link" }: { path: string; la
       <Input
         ref={input}
         id={inputId}
+        leftIcon={<Icon name="link" />}
+        placeholder="https://example.com/accept-invite"
         readOnly
         value={fallback || path}
         aria-describedby={helpId}

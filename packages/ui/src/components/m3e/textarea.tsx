@@ -13,6 +13,7 @@ function Textarea({
   className,
   variant,
   leftIcon,
+  fillHeight = false,
   value,
   defaultValue,
   maxLength,
@@ -21,7 +22,11 @@ function Textarea({
   "aria-describedby": describedBy,
   ...props
 }: React.ComponentProps<"textarea"> &
-  Pick<VariantProps<typeof inputVariants>, "variant"> & { leftIcon?: React.ReactNode }) {
+  Pick<VariantProps<typeof inputVariants>, "variant"> & {
+    leftIcon?: React.ReactNode;
+    /** Fill the remaining space in a column and scroll long content inside the field. */
+    fillHeight?: boolean;
+  }) {
   const hasLeftIcon = leftIcon != null && leftIcon !== false;
   const countId = React.useId();
   const container = React.useRef<HTMLDivElement>(null);
@@ -50,12 +55,19 @@ function Textarea({
   }, [controlled, form]);
 
   return (
-    <div ref={container} data-slot="textarea-container" className="relative w-full min-w-0">
+    <div
+      ref={container}
+      data-slot="textarea-container"
+      className={cn("relative w-full min-w-0", fillHeight && "flex min-h-24 flex-1 flex-col")}
+    >
       <textarea
         data-slot="textarea"
         className={cn(
           inputVariants({ variant }),
-          "flex field-sizing-content h-auto min-h-24 resize-none p-4",
+          "flex resize-none p-4",
+          fillHeight
+            ? "field-sizing-fixed min-h-0 flex-1 overflow-x-hidden overflow-y-auto wrap-anywhere"
+            : "field-sizing-content h-auto min-h-24",
           hasLeftIcon && "pl-12",
           className,
           "pb-9",
@@ -85,7 +97,7 @@ function Textarea({
       )}
       <span
         data-slot="textarea-counter"
-        className="pointer-events-none absolute end-4 bottom-2 text-label-medium tabular-nums text-on-surface-variant"
+        className="pointer-events-none absolute inset-e-4 bottom-2 text-label-medium text-on-surface-variant tabular-nums"
       >
         <span id={countId} className="sr-only">
           {limit === undefined ? `${count} characters` : `${count} of ${limit} characters`}

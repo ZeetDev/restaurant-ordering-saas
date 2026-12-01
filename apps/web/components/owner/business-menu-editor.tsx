@@ -134,6 +134,7 @@ export function BusinessMenuEditor({
       : undefined;
   const selectedCategory = draft.category || details.categories[0] || defaultCategory;
   const hasVariantPrice = details.optionGroups.some((group) => group.priceMode === "replace");
+  const priceDecimalPlaces = currencyDigits(currency);
   const startingPrice = businessStartingPrice(details.optionGroups, currency);
   const blocked = disabled || preparingPhotos;
   const photos = menuItemPhotos(details);
@@ -533,18 +534,22 @@ export function BusinessMenuEditor({
                           <OwnerField
                             id="setup-price"
                             label={`Price (${currency})`}
-                            leftIcon={<Icon name="payments" />}
-                            inputMode="decimal"
+                            variant="price"
+                            priceDisplay="decimal"
+                            placeholder={(150).toFixed(priceDecimalPlaces)}
                             value={draft.price}
                             maxLength={16}
                             required
                             error={errors.price}
                             hint={
-                              currencyDigits(currency)
-                                ? `Up to ${currencyDigits(currency)} decimal places.`
+                              priceDecimalPlaces
+                                ? `Up to ${priceDecimalPlaces} decimal places.`
                                 : "Enter a whole number."
                             }
                             onChange={(event) => onChange({ ...draft, price: event.target.value })}
+                            onPriceCommit={({ amount }) => {
+                              if (amount !== draft.price) onChange({ ...draft, price: amount });
+                            }}
                           />
                         )}
                         <OwnerField
@@ -620,6 +625,7 @@ export function BusinessMenuEditor({
                           </div>
                           <Switch
                             id={`setup-${key}`}
+                            icons
                             checked={details[key]}
                             disabled={blocked}
                             onCheckedChange={(checked) => {

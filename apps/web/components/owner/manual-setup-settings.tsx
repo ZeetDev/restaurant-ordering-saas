@@ -12,6 +12,7 @@ import {
   ComboboxList,
 } from "@workspace/ui/components/m3e/combobox";
 import { Icon } from "@workspace/ui/components/m3e/icon";
+import { InputGroupAddon } from "@workspace/ui/components/m3e/input-group";
 import { Label } from "@workspace/ui/components/m3e/label";
 import { RadioGroup, RadioGroupItem } from "@workspace/ui/components/m3e/radio-group";
 import {
@@ -62,7 +63,11 @@ export function ManualServiceSettings({ value, update, errors }: Props) {
             showClear
             aria-invalid={!!errors.timezone}
             aria-describedby={fieldDescription("setup-timezone", errors.timezone)}
-          />
+          >
+            <InputGroupAddon align="inline-start">
+              <Icon name="schedule" />
+            </InputGroupAddon>
+          </ComboboxInput>
           <ComboboxContent>
             <ComboboxEmpty>No timezones found.</ComboboxEmpty>
             <ComboboxList>
@@ -98,6 +103,7 @@ export function ManualServiceSettings({ value, update, errors }: Props) {
               <div className="flex items-center gap-4 sm:pt-8">
                 <Switch
                   id={`day-${index}`}
+                  icons
                   checked={day.open}
                   onCheckedChange={(open) => {
                     change({
@@ -118,6 +124,7 @@ export function ManualServiceSettings({ value, update, errors }: Props) {
                       id={`setup-day-${index}-${key}`}
                       label={`${key === "from" ? "Opens" : "Closes"}${key === "to" && day.to < day.from ? " next day" : ""}`}
                       type="time"
+                      leftIcon={<Icon name="schedule" />}
                       value={day[key]}
                       error={errors[`day-${index}-${key}`]}
                       onChange={(event) =>
@@ -262,7 +269,8 @@ export function ManualBillingSettings({
             <OwnerField
               id="setup-taxName"
               label="Tax label"
-              placeholder="Tax"
+              leftIcon={<Icon name="receipt_long" />}
+              placeholder="GST"
               value={billing.taxName}
               maxLength={40}
               error={errors.taxName}
@@ -271,6 +279,7 @@ export function ManualBillingSettings({
             <OwnerField
               id="setup-taxRate"
               label="Tax rate (%)"
+              leftIcon={<Icon name="receipt_long" />}
               placeholder="5"
               inputMode="decimal"
               value={billing.taxRate}
@@ -283,13 +292,17 @@ export function ManualBillingSettings({
         <OwnerField
           id="setup-serviceCharge"
           label={`Fixed service charge (${currency || "menu currency"}, optional)`}
-          inputMode="decimal"
+          variant="price"
+          priceDisplay="decimal"
           placeholder="0"
           value={billing.serviceCharge}
           maxLength={16}
           error={errors.serviceCharge}
           hint="Applied once per bill. Leave blank if you do not charge one."
           onChange={(event) => change({ serviceCharge: event.target.value })}
+          onPriceCommit={({ amount }) => {
+            if (amount !== billing.serviceCharge) change({ serviceCharge: amount });
+          }}
         />
       </section>
       <section
@@ -410,6 +423,7 @@ export function ManualTeamSettings({ value, update, errors }: Props) {
                   key={key}
                   id={`setup-member-${index}-${key}`}
                   label={key === "name" ? "Full name" : "Email address"}
+                  leftIcon={<Icon name={key === "name" ? "person" : "mail"} />}
                   type={key === "email" ? "email" : "text"}
                   placeholder={key === "name" ? "Alex Morgan" : "alex@example.com"}
                   value={member[key]}
@@ -442,8 +456,8 @@ export function ManualTeamSettings({ value, update, errors }: Props) {
                   feedback("selection");
                 }}
               >
-                <SelectTrigger id={`role-${member.id}`}>
-                  <SelectValue>
+                <SelectTrigger id={`role-${member.id}`} leadingIcon={<Icon name="group" />}>
+                  <SelectValue placeholder="Choose a role">
                     {setupTeamRoles.find((role) => role.value === member.role)?.label}
                   </SelectValue>
                 </SelectTrigger>

@@ -35,6 +35,7 @@ export function OwnerOnboardingShell({
   headingRef,
   children,
   restaurantName,
+  showStepDescription = true,
   completedSteps = [],
   onStepChange,
   onSaveExit,
@@ -48,6 +49,7 @@ export function OwnerOnboardingShell({
   headingRef: RefObject<HTMLHeadingElement | null>;
   children: ReactNode;
   restaurantName?: string;
+  showStepDescription?: boolean;
   completedSteps?: readonly string[];
   onStepChange?: (step: OwnerOnboardingStep) => void;
   onSaveExit: () => void;
@@ -182,7 +184,9 @@ export function OwnerOnboardingShell({
             >
               {current.title}
             </h1>
-            <p className="mt-3 text-body-large text-on-surface-variant">{current.description}</p>
+            {showStepDescription && (
+              <p className="mt-3 text-body-large text-on-surface-variant">{current.description}</p>
+            )}
           </div>
           <div className="mt-8">{children}</div>
           <footer className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-outline-variant/60 pt-6">

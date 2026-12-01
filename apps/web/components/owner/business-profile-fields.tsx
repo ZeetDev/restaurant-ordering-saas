@@ -1,13 +1,25 @@
 "use client";
 
+import { useHaptics } from "@workspace/ui/behavior/haptics";
+import { Icon } from "@workspace/ui/components/m3e/icon";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@workspace/ui/components/m3e/select";
+
 import { type BusinessProfile } from "@/lib/business-setup";
 
-import { AdminSelect } from "@/components/admin/admin-ui";
+import { AuthField, fieldDescription } from "@/components/auth/auth-field";
 
 import { businessTypes } from "@/data/static/business-locales";
 
 import { OwnerField } from "./owner-setup-fields";
 import { SignupLocationFields } from "./signup-location-fields";
+
+const businessTypeOptions = [{ value: "", label: "Choose a business type" }, ...businessTypes];
 
 export function BusinessProfileFields({
   value,
@@ -22,6 +34,7 @@ export function BusinessProfileFields({
   currencyLocked?: boolean;
   section?: "restaurant" | "contact" | "all";
 }) {
+  const { feedback } = useHaptics();
   const change = (key: keyof BusinessProfile, text: string) => onChange({ ...value, [key]: text });
   return (
     <div className="grid gap-8">
@@ -53,25 +66,37 @@ export function BusinessProfileFields({
             <h2 id="business-identity-title" className="text-title-large font-bold">
               Your business
             </h2>
-            <div>
-              <AdminSelect
-                id="setup-businessType"
-                label="Type of food business"
-                value={value.businessType}
-                options={[{ value: "", label: "Choose a business type" }, ...businessTypes]}
-                onChange={(next) => change("businessType", next)}
-                invalid={!!errors.businessType}
-                describedBy={errors.businessType ? "setup-businessType-error" : undefined}
-              />
-              {errors.businessType && (
-                <p
-                  id="setup-businessType-error"
-                  className="mt-2 text-body-small text-on-error-container"
+            <AuthField
+              id="setup-businessType"
+              label="Type of food business"
+              error={errors.businessType}
+            >
+              <Select
+                items={businessTypeOptions}
+                value={value.businessType || null}
+                onValueChange={(next) => {
+                  if ((next ?? "") === value.businessType) return;
+                  change("businessType", next ?? "");
+                  feedback("selection");
+                }}
+              >
+                <SelectTrigger
+                  id="setup-businessType"
+                  leadingIcon={<Icon name="storefront" />}
+                  aria-invalid={!!errors.businessType}
+                  aria-describedby={fieldDescription("setup-businessType", errors.businessType)}
                 >
-                  {errors.businessType}
-                </p>
-              )}
-            </div>
+                  <SelectValue placeholder="Choose a business type" />
+                </SelectTrigger>
+                <SelectContent>
+                  {businessTypeOptions.map(({ value, label }) => (
+                    <SelectItem key={value} value={value}>
+                      {label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </AuthField>
             <OwnerField
               id="setup-name"
               label="Business name"
@@ -81,11 +106,14 @@ export function BusinessProfileFields({
               value={value.name}
               error={errors.name}
               onChange={(event) => change("name", event.target.value)}
-              placeholder="The name your guests know"
+              placeholder="The Green Table"
+              leftIcon={<Icon name="storefront" />}
             />
             <OwnerField
               id="setup-outlet"
               label="Outlet name"
+              placeholder="Market Square"
+              leftIcon={<Icon name="location_on" />}
               required
               maxLength={80}
               value={value.outlet}
@@ -96,6 +124,8 @@ export function BusinessProfileFields({
             <OwnerField
               id="setup-address"
               label="Address or usual location"
+              placeholder="12 Market Road, Ahmedabad 380001"
+              leftIcon={<Icon name="location_on" />}
               multiline
               required
               maxLength={240}
@@ -116,6 +146,8 @@ export function BusinessProfileFields({
           <OwnerField
             id="setup-ownerName"
             label="Owner full name"
+            placeholder="Alex Morgan"
+            leftIcon={<Icon name="person" />}
             required
             maxLength={80}
             autoComplete="name"
@@ -127,6 +159,8 @@ export function BusinessProfileFields({
             <OwnerField
               id="setup-phone"
               label="Business phone"
+              placeholder="+91 98765 43210"
+              leftIcon={<Icon name="call" />}
               type="tel"
               inputMode="tel"
               autoComplete="tel"
@@ -140,6 +174,8 @@ export function BusinessProfileFields({
             <OwnerField
               id="setup-email"
               label="Business contact email"
+              placeholder="hello@example.com"
+              leftIcon={<Icon name="mail" />}
               type="email"
               autoComplete="email"
               autoCapitalize="none"

@@ -14,6 +14,7 @@ import {
 } from "@workspace/ui/components/m3e/combobox";
 import { Icon } from "@workspace/ui/components/m3e/icon";
 import { InputGroupAddon } from "@workspace/ui/components/m3e/input-group";
+import { IconTooltip } from "@workspace/ui/components/m3e/tooltip";
 import * as CountryFlags from "country-flag-icons/react/3x2";
 
 import { AuthField, fieldDescription } from "@/components/auth/auth-field";
@@ -165,21 +166,26 @@ export function SignupLocationFields({
               </p>
             </div>
             {country && !currencyLocked && (
-              <Button
-                size="icon"
-                aria-label="Change currency"
-                title="Change currency"
-                type="button"
-                variant="ghost"
-                disabled={disabled}
-                onClick={() => {
-                  feedback("tap");
-                  setEditingCurrency(true);
-                  requestAnimationFrame(() => document.getElementById(currencyId)?.focus());
-                }}
-              >
-                <Icon name="edit" aria-hidden="true" />
-              </Button>
+              <IconTooltip
+                icon="edit"
+                label="Change currency"
+                render={
+                  <Button
+                    size="icon"
+                    aria-label="Change currency"
+                    type="button"
+                    variant="ghost"
+                    disabled={disabled}
+                    onClick={() => {
+                      feedback("tap");
+                      setEditingCurrency(true);
+                      requestAnimationFrame(() => document.getElementById(currencyId)?.focus());
+                    }}
+                  >
+                    <Icon name="edit" aria-hidden="true" />
+                  </Button>
+                }
+              />
             )}
           </div>
           {currencyLocked && (

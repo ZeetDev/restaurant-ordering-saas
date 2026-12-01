@@ -13,11 +13,13 @@ import {
   completeManualOnboarding,
   hasSetupMenuDraft,
   type ManualSetup,
+  minSetupMenuItems,
   previewBill,
   readBusinessDetailsDraft,
   readManualSetupDraft,
   type SetupLocation,
   setupLocation,
+  setupMenuRequirements,
   setupReadiness,
   setupSignature,
   setupStepErrors,
@@ -138,8 +140,8 @@ function TestWalkthrough({
       <div className="space-y-5 rounded-3xl bg-surface-container-low p-6">
         <h2 className="text-title-large">Give your test order a starting point</h2>
         <p className="text-body-medium text-on-surface-variant">
-          Add an available menu item, confirm your table or counter setup, and choose billing
-          settings before trying the walkthrough.
+          Save at least {minSetupMenuItems} menu items with one available to order, confirm your
+          table or counter setup, and choose billing settings before trying the walkthrough.
         </p>
         <div className="flex flex-wrap gap-3">
           {missing.map((step) => (
@@ -287,10 +289,13 @@ function ManualSetupForm({
   const [restored] = useState(readManualSetupDraft);
   const [value, setValue] = useState(restored.value);
   const [details] = useState(readBusinessDetailsDraft);
+  const requestedLocation = setupLocation(requestedStep || restored.value.step);
+  const redirectToMenu =
+    requestedLocation !== "menu" &&
+    requestedLocation !== "setup" &&
+    !setupMenuRequirements(restored.value).met;
   const [step, setStep] = useState<SetupLocation>(
-    setupLocation(requestedStep || restored.value.step) === "setup"
-      ? "menu"
-      : setupLocation(requestedStep || restored.value.step),
+    requestedLocation === "setup" || redirectToMenu ? "menu" : requestedLocation,
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submission, setSubmission] = useState(0);
@@ -299,6 +304,7 @@ function ManualSetupForm({
   const router = useRouter();
   const { feedback } = useHaptics();
   const readiness = setupReadiness(value, details);
+  const menuBlocked = step === "menu" && !setupMenuRequirements(value).met;
   const currency = !Object.keys(validateBusinessLocale(details.country, details.currency)).length
     ? details.currency
     : "";
@@ -314,12 +320,15 @@ function ManualSetupForm({
       }
     }
   }, [value, step]);
+  useEffect(() => {
+    if (redirectToMenu) router.replace(pathFor("menu"), { scroll: false });
+  }, [redirectToMenu, router]);
   const update = (change: (value: ManualSetup) => ManualSetup) => {
     setValue(change);
     setErrors({});
   };
   function open(next: SetupLocation, snapshot = value) {
-    if (step === next) return;
+    if (step === next || menuBlocked) return;
     // Commit before navigation, including in the storage-blocked, tab-only fallback.
     writeManualSetupDraft({ ...snapshot, step: next });
     setStep(next);
@@ -328,6 +337,7 @@ function ManualSetupForm({
     router.push(pathFor(next), { scroll: false });
   }
   function continueSetup() {
+    if (menuBlocked) return;
     const nextErrors = setupStepErrors(step as ManualSetupStep, value, currency);
     if (step === "menu" && hasSetupMenuDraft(value))
       nextErrors.menuDraft =
@@ -373,14 +383,15 @@ function ManualSetupForm({
       step={step as ManualSetupStep}
       headingRef={heading}
       restaurantName={details.name}
+      showStepDescription={step !== "tables"}
       completedSteps={[
         ...(["restaurant", "contact"] as const).filter(
           (entry) => !Object.keys(validateOnboardingBusinessDetails(details, entry)).length,
         ),
         ...Object.entries(readiness.valid)
-          .filter(([, valid]) => valid)
+          .filter(([, valid]) => valid && !menuBlocked)
           .map(([entry]) => entry),
-        ...(value.onboardingCompleted ? ["review"] : []),
+        ...(value.onboardingCompleted && !menuBlocked ? ["review"] : []),
       ]}
       onStepChange={(next) => {
         if (next === "restaurant" || next === "contact") {
@@ -399,7 +410,9 @@ function ManualSetupForm({
       continueLabel={
         step === "review" ? (value.onboardingCompleted ? "Back to panel" : "Finish setup") : "Next"
       }
-      continueDisabled={step === "review" && !value.onboardingCompleted && !readiness.ready}
+      continueDisabled={
+        menuBlocked || (step === "review" && !value.onboardingCompleted && !readiness.ready)
+      }
     >
       {storageIssue && (
         <p
@@ -443,7 +456,9 @@ function ManualSetupForm({
             )}
           </>
         )}
-        {step === "tables" && <ManualTablesSetup {...sectionProps} setErrors={setErrors} />}
+        {step === "tables" && (
+          <ManualTablesSetup {...sectionProps} setErrors={setErrors} submission={submission} />
+        )}
         {step === "service" && <ManualServiceSettings {...sectionProps} />}
         {step === "billing" && <ManualBillingSettings {...sectionProps} currency={currency} />}
         {step === "team" && <ManualTeamSettings {...sectionProps} />}

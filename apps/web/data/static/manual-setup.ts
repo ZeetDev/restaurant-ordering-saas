@@ -1,3 +1,27 @@
+export const quickAddMenuExample = {
+  items: [
+    {
+      name: "Falafel wrap",
+      category: "Wraps",
+      price: "8",
+      details: {
+        shortDescription: "Crispy falafel, hummus and fresh salad",
+        dietaryLabel: "Vegan",
+        optionGroups: [
+          {
+            id: "extras",
+            name: "Extras",
+            required: false,
+            multiple: true,
+            choices: [{ id: "extra-hummus", label: "Extra hummus", price: "1" }],
+          },
+        ],
+      },
+    },
+    { name: "Mint lemonade", category: "Drinks", price: "4" },
+  ],
+};
+
 export const manualSetupSteps = [
   {
     id: "menu",

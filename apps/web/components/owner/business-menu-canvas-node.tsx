@@ -4,6 +4,7 @@ import { useEffect } from "react";
 
 import { Button } from "@workspace/ui/components/m3e/button";
 import { Icon } from "@workspace/ui/components/m3e/icon";
+import { IconTooltip } from "@workspace/ui/components/m3e/tooltip";
 import { Handle, type Node, type NodeProps, Position, useUpdateNodeInternals } from "@xyflow/react";
 
 import { canvasAnswerHandle } from "@/lib/business-choice-canvas";
@@ -118,35 +119,45 @@ export function BusinessMenuCanvasNode({
           </span>
           <strong className={styles.stepTitle}>{title}</strong>
         </div>
-        <Button
-          type="button"
-          size="icon"
-          variant="ghost"
-          className={styles.nodeEdit}
-          aria-label={`Delete ${label.toLowerCase()} ${title}`}
-          title={`Delete ${label.toLowerCase()}`}
-          disabled={!isConnectable}
-          onClick={(event) => {
-            event.stopPropagation();
-            data.onRemove(id);
-          }}
-        >
-          <Icon name="delete" aria-hidden="true" />
-        </Button>
-        <Button
-          type="button"
-          size="icon"
-          variant="ghost"
-          className={styles.nodeEdit}
-          aria-label={`Edit ${label.toLowerCase()} ${title}`}
-          title={`Edit ${label.toLowerCase()}`}
-          onClick={(event) => {
-            event.stopPropagation();
-            data.onEdit(id);
-          }}
-        >
-          <Icon name="edit" aria-hidden="true" />
-        </Button>
+        <IconTooltip
+          icon="delete"
+          label={`Delete ${label.toLowerCase()}`}
+          render={
+            <Button
+              type="button"
+              size="icon"
+              variant="ghost"
+              className={styles.nodeEdit}
+              aria-label={`Delete ${label.toLowerCase()} ${title}`}
+              disabled={!isConnectable}
+              onClick={(event) => {
+                event.stopPropagation();
+                data.onRemove(id);
+              }}
+            >
+              <Icon name="delete" aria-hidden="true" />
+            </Button>
+          }
+        />
+        <IconTooltip
+          icon="edit"
+          label={`Edit ${label.toLowerCase()}`}
+          render={
+            <Button
+              type="button"
+              size="icon"
+              variant="ghost"
+              className={styles.nodeEdit}
+              aria-label={`Edit ${label.toLowerCase()} ${title}`}
+              onClick={(event) => {
+                event.stopPropagation();
+                data.onEdit(id);
+              }}
+            >
+              <Icon name="edit" aria-hidden="true" />
+            </Button>
+          }
+        />
       </header>
       {subtitle && <p className={styles.nodeSubtitle}>{subtitle}</p>}
       {lines.length > 0 && (

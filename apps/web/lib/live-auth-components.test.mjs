@@ -25,7 +25,6 @@ function renderForm(
     pending = [],
     configured = true,
     sessionReady = true,
-    signupStage = "account",
     editingSubmission,
     props = {},
   } = {},
@@ -51,12 +50,10 @@ function renderForm(
       if (specifier === "react/jsx-runtime") return require(specifier);
       if (specifier === "react")
         return {
+          useEffect() {},
+          useRef: (initial) => ({ current: initial }),
           useState: (initial) => [
-            initial === "location"
-              ? signupStage
-              : initial === null && editingSubmission !== undefined
-                ? editingSubmission
-                : initial,
+            initial === null && editingSubmission !== undefined ? editingSubmission : initial,
             () => {},
           ],
           useActionState(action, initial) {
@@ -66,6 +63,8 @@ function renderForm(
           },
         };
       if (specifier === "@/lib/auth/actions") return actions;
+      if (specifier === "@/components/auth/auth-snackbar")
+        return { AuthValidationSummary: "FormValidationSummary" };
       if (specifier === "@/data/static/business-locales")
         return { businessCountries, businessCurrencies };
       if (specifier === "./auth-field")
@@ -305,14 +304,10 @@ test("email and Google sign-in preserve the same approved return destination", (
   assert.ok(destinations.every((node) => node.props.value === "/workspace/team"));
 });
 
-test("first-time signup collects location before showing owner credentials", () => {
-  const { tree } = renderForm("LiveSignUpForm", { signupStage: "location" });
-  assert.equal(elements(tree, (node) => node.type === "form").length, 1);
-  assert.equal(elements(tree, (node) => ["Input", "PasswordInput"].includes(node.type)).length, 0);
-  assert.equal(elements(tree, (node) => node.type === "SignupLocationFields").length, 1);
-  const button = elements(
-    tree,
-    (node) => node.type === "Button" && node.props.type === "submit",
-  )[0];
-  assert.ok(button);
+test("first-time signup shows account fields with placeholders and leading icons", () => {
+  const { tree } = renderForm("LiveSignUpForm");
+  const fields = elements(tree, (node) => ["Input", "PasswordInput"].includes(node.type));
+  assert.equal(fields.length, 4);
+  assert.ok(fields.every((field) => field.props.placeholder && field.props.leftIcon));
+  assert.equal(elements(tree, (node) => node.type === "SignupLocationFields").length, 0);
 });

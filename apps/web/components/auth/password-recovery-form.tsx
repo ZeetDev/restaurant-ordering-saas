@@ -12,6 +12,7 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@workspace/ui/components/m3e/input-group";
+import { IconTooltip } from "@workspace/ui/components/m3e/tooltip";
 
 import { validateLiveCredentials } from "@/lib/auth/validation";
 
@@ -78,27 +79,38 @@ export function PasswordRecoveryForm({
             <InputGroupAddon align="inline-start">
               <Icon name="mail" />
             </InputGroupAddon>
-            <InputGroupInput
-              id="recovery-sent-email"
-              value={contact.trim()}
-              readOnly
-              title={contact.trim()}
+            <IconTooltip
+              icon="mail"
+              label={contact.trim()}
+              render={
+                <InputGroupInput
+                  id="recovery-sent-email"
+                  data-slot="input-group-control"
+                  value={contact.trim()}
+                  readOnly
+                />
+              }
             />
             <InputGroupAddon align="inline-end">
-              <InputGroupButton
-                size="icon-sm"
-                aria-label="Change email address"
-                title="Change email address"
-                onClick={() => {
-                  hapticFeedback("selection");
-                  setSent(false);
-                  setValidation(undefined);
-                  setError("");
-                  requestAnimationFrame(() => field.current?.focus());
-                }}
-              >
-                <Icon name="edit" aria-hidden="true" />
-              </InputGroupButton>
+              <IconTooltip
+                icon="edit"
+                label="Change email address"
+                render={
+                  <InputGroupButton
+                    size="icon-sm"
+                    aria-label="Change email address"
+                    onClick={() => {
+                      hapticFeedback("selection");
+                      setSent(false);
+                      setValidation(undefined);
+                      setError("");
+                      requestAnimationFrame(() => field.current?.focus());
+                    }}
+                  >
+                    <Icon name="edit" aria-hidden="true" />
+                  </InputGroupButton>
+                }
+              />
             </InputGroupAddon>
           </InputGroup>
         </AuthField>

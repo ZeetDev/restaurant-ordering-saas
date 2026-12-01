@@ -21,14 +21,21 @@ import * as businessCanvas from "./business-choice-canvas.ts";
 import * as businessMenuOptions from "./business-menu-options.ts";
 import * as businessMoney from "./business-money.ts";
 import * as businessSetup from "./business-setup.ts";
+import * as manualMenu from "./manual-menu-list.ts";
 import * as setup from "./manual-setup-preview.ts";
+import * as tableList from "./manual-table-list.ts";
+import { formatMenuJson } from "./menu-json-format.ts";
 import * as detailsValidation from "./onboarding-business-details.ts";
 const require = createRequire(import.meta.url);
 const { emptyBusinessMenuDraft } = businessFixtures;
 function nodes(node, predicate) {
   if (Array.isArray(node)) return node.flatMap((child) => nodes(child, predicate));
   if (!node || typeof node !== "object") return [];
-  return [...(predicate(node) ? [node] : []), ...nodes(node.props?.children, predicate)];
+  return [
+    ...(predicate(node) ? [node] : []),
+    ...nodes(node.props?.children, predicate),
+    ...nodes(node.props?.render, predicate),
+  ];
 }
 function content(node) {
   if (Array.isArray(node)) return node.map(content).join("");
@@ -54,6 +61,8 @@ function mount(file, name, props = {}, modules = {}) {
   runInNewContext(compiled, {
     exports,
     crypto,
+    URL,
+    document: modules.document,
     Element: modules.Element,
     window: modules.window,
     requestAnimationFrame: (fn) => fn(),
@@ -96,6 +105,8 @@ function mount(file, name, props = {}, modules = {}) {
             if (!(index in slots)) slots[index] = { current: initial };
             return slots[index];
           },
+          useId: () => "test-id",
+          useCallback: (callback) => callback,
           useMemo: (calculate) => calculate(),
           useEffect(fn) {
             effects.push(fn);
@@ -116,6 +127,8 @@ function mount(file, name, props = {}, modules = {}) {
         return { toast: { info: notify, success: notify, error: notify } };
       }
       if (specifier === "@/lib/manual-setup-preview") return setup;
+      if (specifier === "@/lib/manual-menu-list") return manualMenu;
+      if (specifier === "@/lib/manual-table-list") return tableList;
       if (specifier === "@/lib/business-setup") return businessSetup;
       if (specifier === "@/lib/business-choice-canvas") return businessCanvas;
       if (specifier === "@/lib/business-menu-options") return businessMenuOptions;
@@ -631,7 +644,523 @@ test("invalid item submission keeps the editor open and a valid item appears in 
   assert.equal(editor().props.open, false);
   assert.equal(props.value.menu.length, 1);
   assert.equal(props.value.menu[0].price, 4.5);
-  assert.match(content(app.render()), /Iced tea/);
+  assert.equal(component(app, "ManualMenuList").props.value.menu[0].name, "Iced tea");
+});
+
+test("menu filters scope bulk selection and category changes to the shown items", () => {
+  const imported = setup.importSetupMenu(
+    setup.freshManualSetup(),
+    JSON.stringify({
+      items: [
+        { name: "Mint tea", category: "Drinks", price: "3", details: { tags: ["Herbal"] } },
+        { name: "Lemonade", category: "Drinks", price: "5" },
+        { name: "Mint cake", category: "Desserts", price: "7" },
+      ],
+    }),
+    "GBP",
+  );
+  assert.equal(imported.ok, true);
+  const props = {
+    value: imported.value,
+    currency: "GBP",
+    update(change) {
+      props.value = change(props.value);
+    },
+    onEdit() {},
+    onRemove() {},
+  };
+  const app = mount("manual-menu-list", "ManualMenuList", props);
+  const search = component(app, "Input");
+  search.props.onChange({ currentTarget: { value: "mint herbal" } });
+  const rows = () => nodes(app.render(), (node) => node.type === "ManualMenuListRows");
+  assert.equal(rows()[0].props.items.length, 1);
+  assert.equal(rows()[0].props.items[0].name, "Mint tea");
+  component(app, "Checkbox").props.onCheckedChange(true);
+  const action = (label) =>
+    nodes(app.render(), (node) => node.type === "DropdownMenuItem" && content(node) === label)[0];
+  action("Mark sold out").props.onClick();
+  assert.equal(props.value.menu[0].details.available, false);
+  assert.equal(props.value.menu[1].details.available, true);
+  assert.equal(props.value.menu[2].details.available, true);
+  const selects = () => nodes(app.render(), (node) => node.type === "Select");
+  selects()[1].props.onValueChange("available");
+  assert.equal(rows().length, 0);
+  selects()[1].props.onValueChange("sold-out");
+  assert.equal(rows()[0].props.items[0].name, "Mint tea");
+  component(app, "Checkbox").props.onCheckedChange(true);
+  action("Change category").props.onClick();
+  selects().at(-1).props.onValueChange("Desserts");
+  button(app, "Move items").props.onClick();
+  assert.equal(props.value.menu[0].category, "Desserts");
+  assert.deepEqual(props.value.menu[0].details.categories, ["Desserts"]);
+  assert.equal(props.value.menu[1].category, "Drinks");
+  button(app, "Clear filters").props.onClick();
+  component(app, "FilterChip").props.onPressedChange(true);
+  selects()[2].props.onValueChange("price-desc");
+  assert.deepEqual(
+    rows().map(({ props }) => [
+      props.category,
+      props.items.map(({ name }) => name),
+      props.canReorder,
+    ]),
+    [
+      ["Desserts", ["Mint cake", "Mint tea"], false],
+      ["Drinks", ["Lemonade"], false],
+    ],
+  );
+  selects()[2].props.onValueChange("menu");
+  assert.equal(rows()[0].props.canReorder, true);
+  rows()[0].props.onReorder(
+    rows()[0]
+      .props.items.map(({ id }) => id)
+      .reverse(),
+  );
+  const saved = setup.manualSetupSchema.parse(JSON.parse(JSON.stringify(props.value)));
+  assert.deepEqual(
+    saved.menu.map(({ name }) => name),
+    ["Mint cake", "Lemonade", "Mint tea"],
+  );
+  assert.equal(saved.menu[2].category, "Desserts");
+  assert.equal(saved.menu[2].details.available, false);
+});
+
+test("bulk removal only commits after confirmation and clears the removed item's edit draft", () => {
+  const imported = setup.importSetupMenu(
+    setup.freshManualSetup(),
+    JSON.stringify({
+      items: [
+        { name: "Tea", category: "Drinks", price: "3" },
+        { name: "Coffee", category: "Drinks", price: "4" },
+        { name: "Lemonade", category: "Drinks", price: "5" },
+      ],
+    }),
+    "GBP",
+  );
+  assert.equal(imported.ok, true);
+  const [tea, coffee] = imported.value.menu;
+  const props = {
+    value: {
+      ...imported.value,
+      editingId: tea.id,
+      menuDraft: { ...emptyBusinessMenuDraft, name: "Tea" },
+    },
+    currency: "GBP",
+    errors: {},
+    update(change) {
+      props.value = change(props.value);
+    },
+  };
+  const app = mount("manual-setup-inventory", "ManualMenuSetup", props);
+  component(app, "ManualMenuList").props.onRemove([tea.id, coffee.id]);
+  assert.equal(props.value.menu.length, 3);
+  button(app, "Cancel").props.onClick();
+  assert.equal(props.value.menu.length, 3);
+  component(app, "ManualMenuList").props.onRemove([tea.id, coffee.id]);
+  button(app, "Remove items").props.onClick();
+  assert.deepEqual(
+    props.value.menu.map(({ name }) => name),
+    ["Lemonade"],
+  );
+  assert.equal(props.value.editingId, null);
+  assert.equal(props.value.menuDraft.name, "");
+});
+
+test("table editor keeps both fields and row actions together while preserving table identity", () => {
+  const row = { id: crypto.randomUUID(), number: "12", seats: "4" };
+  const trigger = {};
+  const previews = [];
+  const props = {
+    rows: [row],
+    errors: {},
+    disabled: false,
+    onChange(rows) {
+      props.rows = rows;
+    },
+    onPreviewQr(...args) {
+      previews.push(args);
+    },
+  };
+  const app = mount("business-table-editor", "BusinessTableEditor", props);
+  const tableRow = component(app, "li");
+  const controls = nodes(tableRow, (node) => node.type === "Input" || node.type === "Button");
+  assert.deepEqual(
+    controls.map(({ props }) => props["aria-label"]),
+    ["Table number, row 1", "Capacity, row 1", "QR code for table 12", "Remove table 12"],
+  );
+  controls[0].props.onChange({ currentTarget: { value: "18" } });
+  const updatedRow = component(app, "li");
+  const [qr, remove] = nodes(updatedRow, (node) => node.type === "Button");
+  qr.props.onClick({ currentTarget: trigger });
+  assert.equal(previews[0][0].id, row.id);
+  assert.equal(previews[0][0].number, "18");
+  assert.equal(previews[0][1], trigger);
+  remove.props.onClick();
+  assert.equal(props.rows.length, 0);
+  button(app, "Add a table").props.onClick();
+  assert.equal(props.rows[0].number, "1");
+});
+
+test("table setup prints QR codes, adds unused numbers in bulk, and fixes duplicates", async () => {
+  const existing = { id: crypto.randomUUID(), number: "2", seats: "4" };
+  const props = {
+    value: { ...setup.freshManualSetup(), tables: [existing] },
+    errors: {},
+    update(change) {
+      props.value = change(props.value);
+    },
+    setErrors(errors) {
+      props.errors = errors;
+    },
+  };
+  const prints = [];
+  const downloads = [];
+  const encoded = [];
+  const focused = [];
+  const body = {};
+  const qrImage = "data:image/png;base64,cXI=";
+  const app = mount("manual-setup-inventory", "ManualTablesSetup", props, {
+    window: { location: { origin: "https://example.test" }, print: () => prints.push("print") },
+    document: {
+      body,
+      getElementById: (id) => ({ focus: () => focused.push(id) }),
+      createElement: () => ({
+        click() {
+          downloads.push({ href: this.href, name: this.download });
+        },
+      }),
+    },
+    "react-dom": {
+      createPortal(sheet, target) {
+        assert.equal(target, body);
+        return sheet;
+      },
+    },
+    "./manual-table-print.module.css": { __esModule: true, default: { printSheet: "print-sheet" } },
+    qrcode: {
+      __esModule: true,
+      default: {
+        async toDataURL(url) {
+          encoded.push(url);
+          return qrImage;
+        },
+      },
+    },
+  });
+  assert.equal(button(app, "Add tables").props.type, "submit");
+  fill(app, "OwnerField", "setup-bulkCount", "3");
+  fill(app, "OwnerField", "setup-bulkCapacity", "6");
+  submit(app);
+  assert.deepEqual(
+    Array.from(props.value.tables, ({ number, seats }) => [number, seats]),
+    [
+      ["2", "4"],
+      ["1", "6"],
+      ["3", "6"],
+      ["4", "6"],
+    ],
+  );
+  assert.doesNotMatch(content(app.render()), /Table QR previews/);
+  const rows = () => component(app, "BusinessTableEditor").props;
+  const editorProps = { ...rows() };
+  const tableEditor = mount("business-table-editor", "BusinessTableEditor", editorProps);
+  assert.equal(button(tableEditor, "Fix table numbers"), undefined);
+  const trigger = {};
+  rows().onPreviewQr(existing, trigger);
+  assert.equal(component(app, "Dialog").props.open, true);
+  assert.equal(button(app, "Print QR").props.disabled, true);
+  await new Promise(setImmediate);
+  assert.equal(new URL(encoded[0]).searchParams.get("table"), existing.id);
+  assert.equal(new URL(encoded[0]).searchParams.get("step"), "test");
+  assert.equal(component(app, "DialogContent").props.finalFocus.current, trigger);
+  const sheet = nodes(app.render(), ({ props }) => props?.className === "print-sheet")[0];
+  assert.match(content(sheet), /Table 2.*Preview only/);
+  assert.equal(nodes(sheet, (node) => node.props?.src === qrImage).length, 1);
+  assert.equal(button(app, "Print QR").props.disabled, false);
+  button(app, "Print QR").props.onClick();
+  button(app, "Download preview").props.onClick();
+  assert.equal(prints.length, 1);
+  assert.deepEqual(downloads, [{ href: qrImage, name: "preview-table-2.png" }]);
+  button(app, "Close").props.onClick();
+  assert.equal(component(app, "Dialog").props.open, false);
+
+  rows().onChange([
+    ...props.value.tables,
+    { id: crypto.randomUUID(), number: "02", seats: "8" },
+    { id: crypto.randomUUID(), number: "3", seats: "10" },
+  ]);
+  Object.assign(editorProps, rows());
+  assert.ok(button(tableEditor, "Fix table numbers"));
+  rows().onPreviewQr(existing, trigger);
+  assert.equal(props.errors["table-0-number"], "This table number is already in use.");
+  assert.equal(focused.at(-1), "setup-table-0-number");
+  assert.equal(component(app, "Dialog").props.open, false);
+
+  fill(app, "OwnerField", "setup-bulkCount", "2");
+  submit(app);
+  assert.deepEqual(
+    Array.from(props.value.tables.slice(-2), ({ number }) => number),
+    ["5", "6"],
+  );
+
+  Object.assign(editorProps, rows());
+  const previousRows = props.value.tables;
+  button(tableEditor, "Fix table numbers").props.onClick();
+  Object.assign(editorProps, rows());
+  assert.equal(button(tableEditor, "Fix table numbers"), undefined);
+  assert.deepEqual(
+    Array.from(props.value.tables, ({ number }) => number),
+    ["2", "1", "3", "4", "7", "8", "5", "6"],
+  );
+  assert.deepEqual(
+    Array.from(props.value.tables, ({ id, seats }) => [id, seats]),
+    Array.from(previousRows, ({ id, seats }) => [id, seats]),
+  );
+  assert.deepEqual(businessSetup.validateBusinessTables(props.value.tables), {});
+});
+
+test("table management sorts and groups without losing row identity and scopes bulk edits to visible selections", () => {
+  const tables = [
+    ["12", "4"],
+    ["2", "8"],
+    ["3", "4"],
+    ["7", "0"],
+  ].map(([number, seats]) => ({
+    id: crypto.randomUUID(),
+    number,
+    seats,
+  }));
+  const props = {
+    value: { ...setup.freshManualSetup(), tables },
+    errors: {},
+    update(change) {
+      props.value = change(props.value);
+    },
+    setErrors() {},
+  };
+  const inventory = mount("manual-setup-inventory", "ManualTablesSetup", props);
+  const editorProps = { ...component(inventory, "BusinessTableEditor").props };
+  const editor = mount("business-table-editor", "BusinessTableEditor", editorProps);
+  const controlsProps = { ...component(editor, "ManualTableList").props };
+  const app = mount("manual-table-list", "ManualTableList", controlsProps);
+  function refresh() {
+    Object.assign(editorProps, component(inventory, "BusinessTableEditor").props);
+    Object.assign(controlsProps, component(editor, "ManualTableList").props);
+  }
+  const inputs = () => nodes(app.render(), (node) => node.type === "Input");
+  const selects = () => nodes(app.render(), (node) => node.type === "Select");
+  const visibleNumbers = () =>
+    inputs()
+      .filter(({ props }) => /-number$/.test(props.id ?? ""))
+      .map(({ props }) => props.value);
+  const groupNames = () => nodes(app.render(), (node) => node.type === "h3").map(content);
+  const chip = (text) =>
+    nodes(app.render(), (node) => node.type === "FilterChip" && content(node) === text)[0];
+  const action = (text) =>
+    nodes(app.render(), (node) => node.type === "DropdownMenuItem" && content(node) === text)[0];
+
+  selects()[1].props.onValueChange("number-asc");
+  assert.deepEqual(visibleNumbers(), ["2", "3", "7", "12"]);
+  assert.equal(inputs().find(({ props }) => props.id === "setup-table-0-number").props.value, "12");
+  chip("Group by capacity").props.onPressedChange(true);
+  assert.deepEqual(groupNames(), ["4 seats", "8 seats", "Invalid capacity"]);
+
+  const capacityField = () =>
+    inputs().find(({ props }) => props.id === "setup-table-0-seats").props;
+  capacityField().onFocus();
+  capacityField().onChange({ currentTarget: { value: "6" } });
+  refresh();
+  assert.equal(capacityField().value, "6");
+  assert.deepEqual(groupNames(), ["4 seats", "8 seats", "Invalid capacity"]);
+  capacityField().onBlur();
+  assert.deepEqual(groupNames(), ["4 seats", "6 seats", "8 seats", "Invalid capacity"]);
+
+  selects()[0].props.onValueChange("4");
+  assert.deepEqual(visibleNumbers(), ["3"]);
+  button(app, "Select tables").props.onClick();
+  component(app, "Checkbox").props.onCheckedChange(true);
+  action("Change capacity").props.onClick();
+  const bulkField = () => component(app, "OwnerField").props;
+  bulkField().onChange({ currentTarget: { value: "0" } });
+  submit(app);
+  assert.match(bulkField().error, /1–100/);
+  bulkField().onChange({ currentTarget: { value: "10" } });
+  submit(app);
+  refresh();
+  assert.deepEqual(
+    props.value.tables.map(({ id }) => id),
+    tables.map(({ id }) => id),
+  );
+  assert.deepEqual(
+    props.value.tables.map(({ seats }) => seats),
+    ["6", "8", "10", "0"],
+  );
+  assert.match(content(app.render()), /No matching tables/);
+
+  button(app, "Clear filters").props.onClick();
+  inputs()[0].props.onChange({ currentTarget: { value: "12" } });
+  assert.deepEqual(visibleNumbers(), ["12"]);
+  button(app, "Clear filters").props.onClick();
+  chip("Needs attention").props.onPressedChange(true);
+  assert.deepEqual(visibleNumbers(), ["7"]);
+  button(app, "Select tables").props.onClick();
+  component(app, "Checkbox").props.onCheckedChange(true);
+  action("Remove selected").props.onClick();
+  component(app, "Dialog").props.onOpenChange(false);
+  assert.equal(props.value.tables.length, 4);
+  action("Remove selected").props.onClick();
+  button(app, "Remove tables").props.onClick();
+  refresh();
+  assert.deepEqual(
+    props.value.tables.map(({ id }) => id),
+    tables.slice(0, 3).map(({ id }) => id),
+  );
+});
+
+test("Quick add formatting preserves JSON tokens and leaves broken syntax for correction", () => {
+  const source = '{"price":1e1,"description":"A\\u0020B"}';
+  assert.equal(formatMenuJson(source), '{\n  "price": 1e1,\n  "description": "A\\u0020B"\n}');
+  assert.equal(formatMenuJson('{"items": [}'), '{"items": [}');
+});
+
+test("the JSON editor lints entered text and loads dropped or pasted files for review", async () => {
+  const { EditorState } = require("@uiw/react-codemirror");
+  const lint = require("@codemirror/lint");
+  let lintSource;
+  const props = {
+    id: "json",
+    value: '{"items":[}',
+    importErrors: [],
+    onChange() {},
+  };
+  const app = mount("menu-json-editor", "MenuJsonEditor", props, {
+    ...Object.fromEntries(
+      [
+        "@codemirror/lang-json",
+        "@codemirror/language",
+        "@codemirror/view",
+        "@lezer/highlight",
+        "@replit/codemirror-indentation-markers",
+      ].map((name) => [name, require(name)]),
+    ),
+    "@codemirror/lint": {
+      ...lint,
+      linter(source) {
+        lintSource = source;
+        return [];
+      },
+    },
+    "@uiw/react-codemirror": { __esModule: true, default: "CodeMirror" },
+  });
+  const editor = component(app, "CodeMirror").props;
+  assert.equal(editor.placeholder, "Drop a JSON file or paste your menu JSON here");
+  assert.equal(editor.indentWithTab, false);
+  assert.equal(editor.autoFocus, true);
+  assert.equal(button(app, "Paste"), undefined);
+  assert.equal(lintSource({ state: EditorState.create({ doc: " " }) }).length, 0);
+  const state = EditorState.create({ doc: editor.value });
+  editor.onUpdate({ state: state.update(lint.setDiagnostics(state, lintSource({ state }))).state });
+  assert.match(content(component(app, "TooltipContent")), /Line 1\./);
+  assert.equal(component(app, "Tooltip").props.open, true);
+
+  const view = {
+    state,
+    dispatch(change) {
+      view.state = view.state.update(change).state;
+    },
+    focus() {},
+  };
+  editor.ref.current = { view };
+  const target = nodes(app.render(), (node) => node.props?.onDropCapture)[0].props;
+  const event = {
+    prevented: false,
+    preventDefault() {
+      event.prevented = true;
+    },
+    stopPropagation() {},
+  };
+  target.onPasteCapture({ ...event, clipboardData: { files: [] } });
+  assert.equal(event.prevented, false);
+
+  const dropped = '{"items":[{"name":"Tea"}]}';
+  target.onDropCapture({ ...event, dataTransfer: { files: [new File([dropped], "tea.json")] } });
+  await new Promise(setImmediate);
+  assert.equal(event.prevented, true);
+  assert.equal(view.state.doc.toString(), dropped);
+
+  const pasted = '{"items":[{"name":"Coffee"}]}';
+  target.onPasteCapture({
+    ...event,
+    clipboardData: { files: [new File([pasted], "coffee.json")] },
+  });
+  await new Promise(setImmediate);
+  assert.equal(view.state.doc.toString(), pasted);
+
+  target.onDropCapture({ ...event, dataTransfer: { files: [new File(["image"], "menu.png")] } });
+  assert.match(content(component(app, "TooltipContent")), /one JSON file at a time/);
+  assert.equal(view.state.doc.toString(), pasted);
+
+  props.importErrors = ["Item 1. Enter an item name.", "Item 2. Enter a price."];
+  const tooltip = component(app, "TooltipContent");
+  const list = nodes(tooltip, (node) => node.type === "ul")[0];
+  assert.ok(list.props.children.some((item) => content(item) === props.importErrors[0]));
+  assert.ok(list.props.children.some((item) => content(item) === props.importErrors[1]));
+  list.props.ref.current = { scrollHeight: 500, clientHeight: 150, scrollTop: 0 };
+  component(app, "TooltipTrigger").props.onKeyDown({ key: "PageDown", preventDefault() {} });
+  assert.equal(list.props.ref.current.scrollTop, 150);
+});
+
+test("Quick add keeps invalid JSON open for correction and adds valid items to the menu list", () => {
+  const props = {
+    value: setup.freshManualSetup(),
+    currency: "GBP",
+    errors: {},
+    update(change) {
+      props.value = change(props.value);
+    },
+  };
+  const inventory = mount("manual-setup-inventory", "ManualMenuSetup", props);
+  const quickAdd = component(inventory, "MenuQuickAdd").props;
+  const app = mount("menu-quick-add", "MenuQuickAdd", quickAdd, {
+    "next/dynamic": { __esModule: true, default: () => "MenuJsonEditor" },
+    "@/lib/menu-json-format": { formatMenuJson },
+  });
+  const dialog = () => component(app, "Dialog");
+  const input = () => component(app, "MenuJsonEditor").props;
+  dialog().props.onOpenChange(true);
+  assert.equal(component(app, "DialogContent").props.variant, "fullscreen");
+  assert.equal(content(component(app, "DialogTopBar")), "Quick add menu items");
+  assert.equal(button(app, "Add items").props.disabled, true);
+  assert.equal(button(app, "Add items").props.form, component(app, "form").props.id);
+  input().onChange('{"items":[}');
+  submit(app);
+  assert.equal(dialog().props.open, true);
+  assert.equal(input().value, '{"items":[}');
+  assert.match(input().importErrors[0], /Enter valid JSON/);
+  assert.equal(props.value.menu.length, 0);
+
+  input().onChange(
+    '{"items":[{"name":"Missing price","category":"Drinks"},{"name":"Missing category","price":2}]}',
+  );
+  submit(app);
+  assert.equal(dialog().props.open, true);
+  assert.match(input().value, /\n {4}\{\n {6}"name": "Missing price"/);
+  assert.match(input().importErrors[0], /Item 1 .*Enter a price/);
+  assert.match(input().importErrors[1], /Item 2 .*Enter a category/);
+  assert.equal(props.value.menu.length, 0);
+
+  const example = JSON.stringify(manualFixtures.quickAddMenuExample);
+  input().onChange(example);
+  assert.equal(input().importErrors.length, 0);
+  submit(app);
+  assert.equal(dialog().props.open, false);
+  dialog().props.onOpenChange(true);
+  assert.equal(input().value, "");
+  assert.equal(props.value.menu.length, 2);
+  assert.ok(
+    component(inventory, "ManualMenuList").props.value.menu.some(
+      ({ name }) => name === "Falafel wrap",
+    ),
+  );
 });
 
 test("menu editor selects the tab containing the first invalid field", () => {
@@ -842,15 +1371,21 @@ test("registration, both detail forms and every setup step connect to the owner 
   assert.equal(contact.routes.at(-1), "/onboarding?step=menu");
 
   const menu = manual("menu");
-  component(menu, "ManualMenuSetup").props.update(
-    (value) =>
-      setup.saveSetupMenuItem(
-        value,
-        { ...emptyBusinessMenuDraft, name: "Tea", category: "Drinks", price: "3.50" },
-        "GBP",
-        crypto.randomUUID(),
-      ).value,
-  );
+  for (const [index, name] of ["Tea", "Coffee", "Lemonade"].entries()) {
+    assert.equal(button(menu, "Next").props.disabled, true);
+    button(menu, "Next").props.onClick();
+    assert.equal(menu.routes.length, 0);
+    component(menu, "ManualMenuSetup").props.update(
+      (value) =>
+        setup.saveSetupMenuItem(
+          value,
+          { ...emptyBusinessMenuDraft, name, category: "Drinks", price: "3.50" },
+          "GBP",
+          crypto.randomUUID(),
+        ).value,
+    );
+    assert.equal(button(menu, "Next").props.disabled, index < 2);
+  }
   button(menu, "Next").props.onClick();
   assert.equal(menu.routes.at(-1), "/onboarding?step=tables");
 
@@ -910,13 +1445,22 @@ test("panel entry resumes incomplete onboarding and Save & exit never marks it c
   assert.equal(menu.routes.at(-1), "/");
   assert.equal(setup.readManualSetupDraft().value.onboardingCompleted, false);
   const review = manual("review");
-  button(review, "Finish setup").props.onClick();
-  assert.notEqual(review.routes.at(-1), "/workspace?setup=manual");
+  assert.ok(component(review, "ManualMenuSetup"));
+  assert.equal(review.routes.at(-1), "/onboarding?step=menu");
   assert.equal(setup.readManualSetupDraft().value.onboardingCompleted, false);
 });
 
 test("all nine steps share progress, a step sheet and inline navigation", () => {
   reset();
+  const imported = setup.importSetupMenu(
+    setup.freshManualSetup(),
+    JSON.stringify({
+      items: ["Tea", "Coffee", "Lemonade"].map((name) => ({ name, category: "Drinks", price: 3 })),
+    }),
+    "GBP",
+  );
+  assert.equal(imported.ok, true);
+  setup.writeManualSetupDraft(imported.value);
   assert.deepEqual(
     manualFixtures.ownerOnboardingSteps.map((entry) => entry.id),
     ["restaurant", "contact", "menu", "tables", "service", "billing", "team", "test", "review"],
@@ -930,7 +1474,7 @@ test("all nine steps share progress, a step sheet and inline navigation", () => 
         : manual(entry.id);
     const tree = app.render();
     const progress = nodes(tree, (node) => node.type === "Progress")[0];
-    assert.equal(progress.props.value, 0);
+    assert.equal(progress.props.value, 1);
     assert.equal(progress.props.max, 9);
     const steps = nodes(tree, (node) => node.type === "SidebarMenuButton");
     assert.equal(steps.length, 9);

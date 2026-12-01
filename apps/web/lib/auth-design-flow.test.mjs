@@ -90,7 +90,11 @@ function load(file, name, props = {}, preview = true) {
 function find(node, type) {
   if (Array.isArray(node)) return node.flatMap((child) => find(child, type));
   if (!node || typeof node !== "object") return [];
-  return [...(node.type === type ? [node] : []), ...find(node.props?.children, type)];
+  return [
+    ...(node.type === type ? [node] : []),
+    ...find(node.props?.children, type),
+    ...find(node.props?.render, type),
+  ];
 }
 function setField(screen, type, id, value) {
   find(screen.render(), type)

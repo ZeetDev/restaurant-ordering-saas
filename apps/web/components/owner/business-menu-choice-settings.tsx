@@ -113,7 +113,7 @@ export function BusinessMenuChoiceSettings({
                 aria-invalid={!!visibilityError}
                 aria-describedby={fieldDescription(`${prefix}-follows`, visibilityError, true)}
               >
-                <SelectValue />
+                <SelectValue placeholder="Choose when to show this group" />
               </SelectTrigger>
               <SelectContent>
                 {visibilityChoices.map(({ value, label, disabled }) => (
@@ -169,7 +169,7 @@ export function BusinessMenuChoiceSettings({
                   className="w-full"
                   leadingIcon={<Icon name="edit" fill={false} />}
                 >
-                  <SelectValue />
+                  <SelectValue placeholder="Choose an earlier choice" />
                 </SelectTrigger>
                 <SelectContent>
                   {branchChoices.map(({ value, label }) => (
@@ -207,14 +207,17 @@ export function BusinessMenuChoiceSettings({
                       <OwnerField
                         id={`${prefix}-override-${index}`}
                         label={`Extra charge for ${label} (${currency})`}
-                        leftIcon={<Icon name="payments" fill={false} />}
+                        variant="price"
+                        priceDisplay="decimal"
                         value={override?.price ?? ""}
                         placeholder={choice.price || "0"}
                         maxLength={16}
-                        inputMode="decimal"
                         onChange={(event) =>
                           updateOverride(choice.id, event.target.value || undefined)
                         }
+                        onPriceCommit={({ amount }) => {
+                          if (amount !== override?.price) updateOverride(choice.id, amount);
+                        }}
                       />
                     )}
                   </div>

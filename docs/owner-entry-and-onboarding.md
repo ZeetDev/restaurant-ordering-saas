@@ -76,6 +76,49 @@ selector. Earlier checks also covered bulk table creation. Full mobile,
 light/dark, keyboard, screen-reader and real-phone haptics verification remains
 outstanding; the native mobile capture was obscured by an undocked DevTools window.
 
+## Quick add menu JSON
+
+In step 3 of the onboarding preview, open **Quick add**, paste a JSON object with
+an `items` array, and choose **Add items**. A batch appends to the saved menu after every item
+passes validation. Names must be unique within the batch and the existing menu,
+ignoring case and surrounding spaces. The menu can hold up to 200 items.
+
+```json
+{
+  "items": [
+    {
+      "name": "Falafel wrap",
+      "category": "Wraps",
+      "price": "8.50",
+      "details": {
+        "dietaryLabel": "Vegan",
+        "tags": ["House favourite"]
+      }
+    },
+    { "name": "Mint lemonade", "category": "Drinks", "price": "4" }
+  ]
+}
+```
+
+- Each item needs a `name`, a primary `category`, and a positive `price` in the
+  restaurant’s currency. Use a decimal string or JSON number with the currency’s
+  allowed precision. Omit `price` when a choice group supplies the item price.
+- Optional `details` fields include `shortDescription`, `fullDescription`,
+  `customerLabel`, `dietaryLabel`, `spiceLabel`, `categories` and `tags`. Dietary
+  labels are `Vegetarian`, `Vegan`, `Non-vegetarian`, and `Not specified`. Spice
+  labels are `Mild`, `Medium`, `Hot`, and `Not specified`.
+- `available`, `visible`, and `allowInstructions` are booleans that default to
+  `true`. `image` is the main photo, and `galleryImages` holds up to three more.
+  Photos use existing `/images/` paths or inline PNG, JPEG, or WebP data URLs.
+- Each `optionGroups` entry needs `id`, `name`, `required`, `multiple`, and
+  `choices`. Each choice needs `id`, `label`, and a decimal-string `price`.
+  Use `"0"` for a free add-on. A group with `"priceMode": "replace"` supplies
+  the item price and requires one choice. Groups can also use `min`, `max`,
+  `defaultChoiceId`, `visibility`, `choiceRules`, and `follows`. Use group and
+  choice IDs for references, and place dependencies before the groups that use
+  them. The [choice schema](../apps/web/lib/business-menu-options.ts) defines
+  the accepted fields for those rules.
+
 ## Retained earlier owner-flow implementation
 
 The public entry now introduces Table Service and guides a first-time owner into their own restaurant setup. The original role directory is at `/demo`.

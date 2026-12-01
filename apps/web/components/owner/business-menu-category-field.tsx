@@ -26,6 +26,7 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@workspace/ui/components/m3e/popover";
+import { IconTooltip } from "@workspace/ui/components/m3e/tooltip";
 
 import { type MenuCategoryChange } from "@/lib/business-setup";
 
@@ -80,19 +81,24 @@ function CustomCategoryRow({
   return (
     <ComboboxRow ref={ref} data-dragging={isDragSource || undefined}>
       <div role="gridcell" onKeyDown={(event) => event.stopPropagation()}>
-        <Button
-          ref={handleRef}
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="touch-none"
-          disabled={sortingDisabled || open}
-          aria-label={`Reorder ${category}`}
-          aria-describedby={`${id}-drag-help`}
-          title="Drag to reorder"
-        >
-          <Icon name="drag_indicator" aria-hidden="true" />
-        </Button>
+        <IconTooltip
+          icon="drag_indicator"
+          label="Drag to reorder"
+          render={
+            <Button
+              ref={handleRef}
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="touch-none"
+              disabled={sortingDisabled || open}
+              aria-label={`Reorder ${category}`}
+              aria-describedby={`${id}-drag-help`}
+            >
+              <Icon name="drag_indicator" aria-hidden="true" />
+            </Button>
+          }
+        />
         <span id={`${id}-drag-help`} className="sr-only">
           Press Space to pick up, use the arrow keys to move, and press Space to drop.
         </span>
@@ -102,24 +108,31 @@ function CustomCategoryRow({
       </ComboboxItem>
       <div role="gridcell" onKeyDown={(event) => event.stopPropagation()}>
         <Popover open={open} onOpenChange={toggle}>
-          <PopoverTrigger
+          <IconTooltip
+            icon="edit"
+            label={`Edit ${category}`}
             render={
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                aria-label={`Edit ${category}`}
-                title={`Edit ${category}`}
-              />
+              <PopoverTrigger
+                render={
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`Edit ${category}`}
+                  />
+                }
+              >
+                <Icon name="more_horiz" aria-hidden="true" />
+              </PopoverTrigger>
             }
-          >
-            <Icon name="more_horiz" aria-hidden="true" />
-          </PopoverTrigger>
+          />
           <PopoverContent side="right" align="start" onKeyDown={(event) => event.stopPropagation()}>
             <PopoverTitle>Edit category</PopoverTitle>
             <OwnerField
               id={`${id}-name`}
               label="Category name"
+              placeholder="Lunch specials"
+              leftIcon={<Icon name="grid_view" />}
               value={name}
               maxLength={60}
               disabled={saving}

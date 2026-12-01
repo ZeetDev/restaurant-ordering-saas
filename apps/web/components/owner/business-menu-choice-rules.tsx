@@ -96,7 +96,7 @@ export function BusinessMenuActionChanges({
                         aria-invalid={!!error}
                         aria-describedby={fieldDescription(id, error)}
                       >
-                        <SelectValue />
+                        <SelectValue placeholder="Choose a visibility action" />
                       </SelectTrigger>
                       <SelectContent>
                         {Object.entries(availability).map(([value, label]) => (
@@ -111,7 +111,8 @@ export function BusinessMenuActionChanges({
                     <OwnerField
                       id={`setup-${changeField}-price`}
                       label={`Extra charge (${currency})`}
-                      leftIcon={<Icon name="payments" fill={false} />}
+                      variant="price"
+                      priceDisplay="decimal"
                       value={change.price ?? ""}
                       placeholder={choice?.price || "0"}
                       hint={
@@ -121,8 +122,10 @@ export function BusinessMenuActionChanges({
                       }
                       error={errors[`${changeField}-price`]}
                       maxLength={16}
-                      inputMode="decimal"
                       onChange={(event) => update({ price: event.target.value || undefined })}
+                      onPriceCommit={({ amount }) => {
+                        if (amount !== change.price) update({ price: amount });
+                      }}
                     />
                   )}
                 </div>

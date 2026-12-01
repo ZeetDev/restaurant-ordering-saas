@@ -268,19 +268,59 @@ export function validateBusinessMenu(draft: BusinessMenuDraft, currency: string)
   return errors;
 }
 
+export function parseBusinessTableNumber(value: string) {
+  const number = Number(value);
+  return /^\d+$/.test(value) && number >= 1 && number <= 9999 ? number : null;
+}
+
+export function parseBusinessTableCapacity(value: string) {
+  const capacity = Number(value);
+  return /^\d+$/.test(value) && capacity >= 1 && capacity <= 100 ? capacity : null;
+}
+
+/** Maps each repeated row index to its number, keeping the first occurrence. */
+export function duplicateBusinessTableNumbers(rows: readonly BusinessTableDraft[]) {
+  const numbers = new Set<number>();
+  const duplicates = new Map<number, number>();
+  for (const [index, row] of rows.entries()) {
+    const number = parseBusinessTableNumber(row.number);
+    if (number === null) continue;
+    if (numbers.has(number)) duplicates.set(index, number);
+    numbers.add(number);
+  }
+  return duplicates;
+}
+
+export function availableBusinessTableNumbers(rows: readonly BusinessTableDraft[], count: number) {
+  const used = new Set(rows.map((row) => Number(row.number)));
+  let number = 1;
+  return Array.from({ length: count }, () => {
+    while (used.has(number)) number++;
+    return String(number++);
+  });
+}
+
+export function fixBusinessTableNumbers(rows: BusinessTableDraft[]) {
+  const duplicates = duplicateBusinessTableNumbers(rows);
+  if (!duplicates.size) return rows;
+  const replacements = availableBusinessTableNumbers(rows, duplicates.size);
+  let replacement = 0;
+  return rows.map((row, index) =>
+    duplicates.has(index) ? { ...row, number: replacements[replacement++]! } : row,
+  );
+}
+
 export function validateBusinessTables(rows: BusinessTableDraft[]) {
   const errors: Record<string, string> = {};
-  const numbers = new Set<number>();
+  const duplicates = duplicateBusinessTableNumbers(rows);
   const ids = new Set<string>();
   if (rows.length > 100) errors.tables = "Add up to 100 tables.";
   for (const [index, row] of rows.entries()) {
-    const number = Number(row.number);
-    if (!/^\d+$/.test(row.number) || number < 1 || number > 9999)
+    if (parseBusinessTableNumber(row.number) === null)
       errors[`table-${index}-number`] = "Use a table number from 1–9999.";
-    else if (numbers.has(number))
+    else if (duplicates.has(index))
       errors[`table-${index}-number`] = "This table number is already in use.";
-    numbers.add(number);
-    if (!/^\d+$/.test(row.seats) || Number(row.seats) < 1 || Number(row.seats) > 100)
+    if (parseBusinessTableCapacity(row.seats) === null)
       errors[`table-${index}-seats`] = "Use a capacity from 1–100 guests.";
     if (!row.id || ids.has(row.id))
       errors[`table-${index}-number`] =

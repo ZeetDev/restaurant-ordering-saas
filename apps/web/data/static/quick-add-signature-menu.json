@@ -1,0 +1,1141 @@
+{
+  "items": [
+    {
+      "name": "Paneer Tikka Platter",
+      "category": "Tandoor",
+      "details": {
+        "shortDescription": "Charred paneer, peppers and red onion with a tangy yogurt marinade.",
+        "fullDescription": "Thick paneer cubes are marinated with hung curd, Kashmiri chilli and toasted spices, then grilled with peppers and red onions. Choose mint or tamarind chutney to finish.",
+        "image": "/images/menu/paneer-tikka.png",
+        "dietaryLabel": "Vegetarian",
+        "spiceLabel": "Medium",
+        "customerLabel": "House favourite",
+        "categories": [
+          "Tandoor"
+        ],
+        "tags": [
+          "Tandoor grilled",
+          "Shareable"
+        ],
+        "available": true,
+        "visible": true,
+        "allowInstructions": true,
+        "galleryImages": [
+          "/images/menu/paneer-tikka-sharing-platter.png"
+        ],
+        "optionGroups": [
+          {
+            "id": "size",
+            "name": "Portion size",
+            "required": true,
+            "multiple": false,
+            "choices": [
+              {
+                "id": "starter",
+                "label": "Starter",
+                "price": "245",
+                "description": "Six pieces"
+              },
+              {
+                "id": "platter",
+                "label": "Sharing platter",
+                "price": "455",
+                "description": "Twelve pieces"
+              }
+            ],
+            "priceMode": "replace",
+            "defaultChoiceId": "starter"
+          },
+          {
+            "id": "chutneys",
+            "name": "Choose chutneys",
+            "required": true,
+            "multiple": true,
+            "choices": [
+              {
+                "id": "mint",
+                "label": "Mint-coriander chutney",
+                "price": "0"
+              },
+              {
+                "id": "tamarind",
+                "label": "Tamarind-date chutney",
+                "price": "0"
+              },
+              {
+                "id": "garlic",
+                "label": "Smoked garlic chutney",
+                "price": "0"
+              }
+            ],
+            "min": 1,
+            "max": 2,
+            "defaultChoiceId": "mint"
+          },
+          {
+            "id": "extras",
+            "name": "Platter extras",
+            "required": false,
+            "multiple": true,
+            "choices": [
+              {
+                "id": "salad",
+                "label": "Kachumber salad",
+                "price": "55"
+              },
+              {
+                "id": "dip",
+                "label": "Extra hung-curd dip",
+                "price": "45"
+              }
+            ],
+            "max": 2,
+            "visibility": {
+              "match": "all",
+              "conditions": [
+                {
+                  "groupId": "size",
+                  "choiceId": "platter",
+                  "operator": "selected"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Achari Paneer Tikka",
+      "category": "Tandoor",
+      "price": "275",
+      "details": {
+        "shortDescription": "Paneer kebabs with mustard oil, fennel and a punchy pickle masala.",
+        "fullDescription": "The paneer picks up the tang of mango pickle and the warmth of fennel and nigella before it hits the grill. Lemon and sliced onions balance the sharp, smoky marinade.",
+        "image": "/images/menu/achari-paneer-tikka.png",
+        "dietaryLabel": "Vegetarian",
+        "spiceLabel": "Hot",
+        "customerLabel": "",
+        "categories": [
+          "Tandoor"
+        ],
+        "tags": [
+          "Pickle masala",
+          "Smoky"
+        ],
+        "available": true,
+        "visible": true,
+        "allowInstructions": true,
+        "optionGroups": [
+          {
+            "id": "spice",
+            "name": "Pick a spice level",
+            "required": true,
+            "multiple": false,
+            "choices": [
+              {
+                "id": "balanced",
+                "label": "Balanced achari",
+                "price": "0"
+              },
+              {
+                "id": "fiery",
+                "label": "Extra achari heat",
+                "price": "0"
+              }
+            ],
+            "defaultChoiceId": "balanced"
+          },
+          {
+            "id": "dips",
+            "name": "Cool it down",
+            "required": false,
+            "multiple": false,
+            "choices": [
+              {
+                "id": "raita",
+                "label": "Cucumber raita",
+                "price": "55"
+              },
+              {
+                "id": "cream",
+                "label": "Whipped yogurt",
+                "price": "45"
+              }
+            ],
+            "visibility": {
+              "match": "all",
+              "conditions": [
+                {
+                  "groupId": "spice",
+                  "choiceId": "fiery",
+                  "operator": "selected"
+                }
+              ]
+            }
+          },
+          {
+            "id": "finish",
+            "name": "Finish the platter",
+            "required": false,
+            "multiple": true,
+            "choices": [
+              {
+                "id": "lemon",
+                "label": "Extra Charred lemon",
+                "price": "15"
+              },
+              {
+                "id": "onions",
+                "label": "Pickled onions",
+                "price": "30"
+              }
+            ],
+            "max": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "Slow-Simmered Butter Chicken",
+      "category": "Chicken mains",
+      "details": {
+        "shortDescription": "Tandoori chicken in a smooth tomato, butter and fenugreek gravy.",
+        "fullDescription": "Chicken thighs are grilled until lightly charred and folded into a slow-cooked makhani sauce. Dried fenugreek and a little cream round out the tomatoes.",
+        "image": "/images/menu/butter-chicken.png",
+        "dietaryLabel": "Non-vegetarian",
+        "spiceLabel": "Mild",
+        "customerLabel": "Bestseller",
+        "categories": [
+          "Chicken mains"
+        ],
+        "tags": [
+          "Makhani gravy",
+          "Shareable"
+        ],
+        "available": true,
+        "visible": true,
+        "allowInstructions": true,
+        "galleryImages": [
+          "/images/menu/butter-chicken-sharing-bowl.png"
+        ],
+        "optionGroups": [
+          {
+            "id": "size",
+            "name": "Portion size",
+            "required": true,
+            "multiple": false,
+            "choices": [
+              {
+                "id": "bowl",
+                "label": "Individual bowl",
+                "price": "325"
+              },
+              {
+                "id": "table",
+                "label": "Table bowl",
+                "price": "595",
+                "description": "Serves two to three"
+              }
+            ],
+            "priceMode": "replace",
+            "defaultChoiceId": "bowl"
+          },
+          {
+            "id": "sides",
+            "name": "Add a side",
+            "required": false,
+            "multiple": true,
+            "choices": [
+              {
+                "id": "rice",
+                "label": "Jeera rice",
+                "price": "95"
+              },
+              {
+                "id": "naan",
+                "label": "Butter naan",
+                "price": "65"
+              },
+              {
+                "id": "salad",
+                "label": "Kachumber salad",
+                "price": "55"
+              }
+            ],
+            "max": 2,
+            "follows": {
+              "groupId": "size",
+              "rules": [
+                {
+                  "choiceId": "bowl",
+                  "enabled": true,
+                  "overrides": []
+                },
+                {
+                  "choiceId": "table",
+                  "enabled": true,
+                  "overrides": [
+                    {
+                      "choiceId": "rice",
+                      "price": "155"
+                    },
+                    {
+                      "choiceId": "naan",
+                      "price": "115"
+                    },
+                    {
+                      "choiceId": "salad",
+                      "price": "75"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": "garnish",
+            "name": "Extra garnish",
+            "required": false,
+            "multiple": true,
+            "choices": [
+              {
+                "id": "kasuri",
+                "label": "Extra dried fenugreek",
+                "price": "0"
+              },
+              {
+                "id": "swirl",
+                "label": "Cream swirl",
+                "price": "0"
+              }
+            ],
+            "max": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "Charred Chicken Tikka Masala",
+      "category": "Chicken mains",
+      "price": "345",
+      "details": {
+        "shortDescription": "Smoky chicken tikka folded into a chunky tomato and onion masala.",
+        "fullDescription": "Tandoori chicken is tossed in a tomato and onion masala with roasted cumin, ginger and peppers. Finish with sliced green chilli or keep the heat gentle.",
+        "image": "/images/menu/chicken-tikka-masala.png",
+        "dietaryLabel": "Non-vegetarian",
+        "spiceLabel": "Medium",
+        "customerLabel": "",
+        "categories": [
+          "Chicken mains"
+        ],
+        "tags": [
+          "Tandoor grilled",
+          "Tomato masala"
+        ],
+        "available": true,
+        "visible": true,
+        "allowInstructions": true,
+        "optionGroups": [
+          {
+            "id": "heat",
+            "name": "Choose your heat",
+            "required": true,
+            "multiple": false,
+            "choices": [
+              {
+                "id": "gentle",
+                "label": "Gentle heat",
+                "price": "0"
+              },
+              {
+                "id": "smoky",
+                "label": "Smoky medium",
+                "price": "0"
+              },
+              {
+                "id": "hot",
+                "label": "Green chilli hot",
+                "price": "0"
+              }
+            ],
+            "defaultChoiceId": "smoky"
+          },
+          {
+            "id": "pairings",
+            "name": "Choose pairings",
+            "required": false,
+            "multiple": true,
+            "choices": [
+              {
+                "id": "naan",
+                "label": "Garlic naan",
+                "price": "75"
+              },
+              {
+                "id": "rice",
+                "label": "Jeera rice",
+                "price": "95"
+              },
+              {
+                "id": "plain-yogurt",
+                "label": "Cooling plain yogurt",
+                "price": "40"
+              }
+            ],
+            "max": 2,
+            "choiceRules": [
+              {
+                "id": "hot-yogurt",
+                "when": {
+                  "match": "all",
+                  "conditions": [
+                    {
+                      "groupId": "heat",
+                      "choiceId": "hot",
+                      "operator": "selected"
+                    }
+                  ]
+                },
+                "changes": [
+                  {
+                    "choiceId": "plain-yogurt",
+                    "price": "0"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "finish",
+            "name": "Fresh finish",
+            "required": false,
+            "multiple": true,
+            "choices": [
+              {
+                "id": "ginger",
+                "label": "Ginger julienne",
+                "price": "0"
+              },
+              {
+                "id": "coriander",
+                "label": "Fresh coriander",
+                "price": "0"
+              },
+              {
+                "id": "lime",
+                "label": "Lime wedge",
+                "price": "0"
+              }
+            ],
+            "max": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "Overnight Dal Makhani",
+      "category": "Lentils and beans",
+      "details": {
+        "shortDescription": "Slow-cooked black lentils and kidney beans finished with butter.",
+        "fullDescription": "Whole black lentils and kidney beans cook slowly with tomato, ginger and garlic until naturally creamy. A little butter and cream give the dal its rich finish.",
+        "image": "/images/menu/dal-makhani.png",
+        "dietaryLabel": "Vegetarian",
+        "spiceLabel": "Mild",
+        "customerLabel": "",
+        "categories": [
+          "Lentils and beans"
+        ],
+        "tags": [
+          "Slow cooked",
+          "Black lentils"
+        ],
+        "available": true,
+        "visible": true,
+        "allowInstructions": true,
+        "galleryImages": [
+          "/images/menu/dal-makhani-sharing-bowl.png"
+        ],
+        "optionGroups": [
+          {
+            "id": "size",
+            "name": "Portion size",
+            "required": true,
+            "multiple": false,
+            "choices": [
+              {
+                "id": "cup",
+                "label": "Small bowl",
+                "price": "195",
+                "description": "A side for one"
+              },
+              {
+                "id": "sharing",
+                "label": "Sharing bowl",
+                "price": "325",
+                "description": "Serves two"
+              }
+            ],
+            "priceMode": "replace",
+            "defaultChoiceId": "cup"
+          },
+          {
+            "id": "richness",
+            "name": "Choose your finish",
+            "required": true,
+            "multiple": false,
+            "choices": [
+              {
+                "id": "classic",
+                "label": "Classic butter finish",
+                "price": "0"
+              },
+              {
+                "id": "lighter",
+                "label": "Lighter finish",
+                "price": "0"
+              }
+            ],
+            "defaultChoiceId": "classic"
+          },
+          {
+            "id": "tadka",
+            "name": "Add a tadka",
+            "required": false,
+            "multiple": false,
+            "choices": [
+              {
+                "id": "garlic",
+                "label": "Garlic and cumin tadka",
+                "price": "25"
+              },
+              {
+                "id": "smoked",
+                "label": "Smoked chilli butter",
+                "price": "35"
+              }
+            ],
+            "visibility": {
+              "match": "all",
+              "conditions": [
+                {
+                  "groupId": "richness",
+                  "choiceId": "classic",
+                  "operator": "selected"
+                }
+              ]
+            },
+            "choiceRules": [
+              {
+                "id": "sharing-tadka",
+                "when": {
+                  "match": "all",
+                  "conditions": [
+                    {
+                      "groupId": "size",
+                      "choiceId": "sharing",
+                      "operator": "selected"
+                    }
+                  ]
+                },
+                "changes": [
+                  {
+                    "choiceId": "garlic",
+                    "price": "35"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Dhaba-Style Dal Tadka",
+      "category": "Lentils and beans",
+      "price": "195",
+      "details": {
+        "shortDescription": "Yellow lentils with sizzling cumin, browned garlic and whole red chilli.",
+        "fullDescription": "Toor and moong dal are simmered with turmeric and tomatoes, then tempered with cumin and browned garlic. Choose a ghee or oil tadka.",
+        "image": "/images/menu/dhaba-style-dal.png",
+        "dietaryLabel": "Vegetarian",
+        "spiceLabel": "Medium",
+        "customerLabel": "",
+        "categories": [
+          "Lentils and beans"
+        ],
+        "tags": [
+          "Roadside style",
+          "Comfort food"
+        ],
+        "available": true,
+        "visible": true,
+        "allowInstructions": true,
+        "optionGroups": [
+          {
+            "id": "tadka-base",
+            "name": "Choose a tadka base",
+            "required": true,
+            "multiple": false,
+            "choices": [
+              {
+                "id": "ghee",
+                "label": "Traditional ghee",
+                "price": "0"
+              },
+              {
+                "id": "oil",
+                "label": "Cumin oil",
+                "price": "0"
+              }
+            ],
+            "defaultChoiceId": "ghee"
+          },
+          {
+            "id": "extras",
+            "name": "Tadka extras",
+            "required": false,
+            "multiple": true,
+            "choices": [
+              {
+                "id": "garlic",
+                "label": "Extra garlic",
+                "price": "20"
+              },
+              {
+                "id": "chilli",
+                "label": "Whole red chilli",
+                "price": "15"
+              },
+              {
+                "id": "butter",
+                "label": "Butter finish",
+                "price": "25"
+              }
+            ],
+            "max": 2,
+            "choiceRules": [
+              {
+                "id": "no-butter-on-oil",
+                "when": {
+                  "match": "all",
+                  "conditions": [
+                    {
+                      "groupId": "tadka-base",
+                      "choiceId": "oil",
+                      "operator": "selected"
+                    }
+                  ]
+                },
+                "changes": [
+                  {
+                    "choiceId": "butter",
+                    "visible": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "rice",
+            "name": "Add rice",
+            "required": false,
+            "multiple": false,
+            "choices": [
+              {
+                "id": "plain",
+                "label": "Steamed basmati",
+                "price": "75"
+              },
+              {
+                "id": "cumin",
+                "label": "Jeera rice",
+                "price": "95"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Hyderabadi Vegetable Dum Biryani",
+      "category": "Rice and biryani",
+      "details": {
+        "shortDescription": "Dum-cooked saffron basmati with vegetables, fried onions and mint.",
+        "fullDescription": "Basmati and spiced vegetables are layered with mint, saffron milk and fried onions, then sealed to steam. Choose raita for cooling contrast or mirchi ka salan for extra heat.",
+        "image": "/images/menu/hyderabadi-vegetable-biryani.png",
+        "dietaryLabel": "Vegetarian",
+        "spiceLabel": "Medium",
+        "customerLabel": "Chef’s pick",
+        "categories": [
+          "Rice and biryani"
+        ],
+        "tags": [
+          "Dum cooked",
+          "Saffron basmati"
+        ],
+        "available": true,
+        "visible": true,
+        "allowInstructions": true,
+        "galleryImages": [
+          "/images/menu/vegetable-biryani-sharing-pot.png"
+        ],
+        "optionGroups": [
+          {
+            "id": "size",
+            "name": "Choose a portion",
+            "required": true,
+            "multiple": false,
+            "choices": [
+              {
+                "id": "handi",
+                "label": "Personal handi",
+                "price": "265"
+              },
+              {
+                "id": "pot",
+                "label": "Sharing pot",
+                "price": "475",
+                "description": "Serves two"
+              }
+            ],
+            "priceMode": "replace",
+            "defaultChoiceId": "handi"
+          },
+          {
+            "id": "accompaniment",
+            "name": "Choose a side",
+            "required": true,
+            "multiple": false,
+            "choices": [
+              {
+                "id": "raita",
+                "label": "Cucumber raita",
+                "price": "0"
+              },
+              {
+                "id": "salan",
+                "label": "Mirchi ka salan",
+                "price": "0"
+              }
+            ],
+            "defaultChoiceId": "raita"
+          },
+          {
+            "id": "extras",
+            "name": "Extras for the table",
+            "required": false,
+            "multiple": true,
+            "choices": [
+              {
+                "id": "onions",
+                "label": "Crisp fried onions",
+                "price": "30"
+              },
+              {
+                "id": "chaas",
+                "label": "Masala chaas",
+                "price": "70"
+              },
+              {
+                "id": "raita-extra",
+                "label": "Extra raita",
+                "price": "55"
+              }
+            ],
+            "max": 2,
+            "visibility": {
+              "match": "any",
+              "conditions": [
+                {
+                  "groupId": "size",
+                  "choiceId": "pot",
+                  "operator": "selected"
+                },
+                {
+                  "groupId": "accompaniment",
+                  "choiceId": "salan",
+                  "operator": "selected"
+                }
+              ]
+            },
+            "choiceRules": [
+              {
+                "id": "always-cool-salan",
+                "when": {
+                  "match": "all",
+                  "conditions": [
+                    {
+                      "groupId": "accompaniment",
+                      "choiceId": "salan",
+                      "operator": "selected"
+                    }
+                  ]
+                },
+                "changes": [
+                  {
+                    "choiceId": "raita-extra",
+                    "price": "35"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Rose Gulab Jamun",
+      "category": "Desserts",
+      "details": {
+        "shortDescription": "Soft milk dumplings soaked in warm rose and cardamom syrup.",
+        "fullDescription": "Golden milk dumplings are steeped in rose and cardamom syrup. Serve them warm for a soft centre or add a scoop of vanilla ice cream on the side.",
+        "image": "/images/menu/rose-gulab-jamun.png",
+        "dietaryLabel": "Vegetarian",
+        "spiceLabel": "Not specified",
+        "customerLabel": "House dessert",
+        "categories": [
+          "Desserts"
+        ],
+        "tags": [
+          "Rose syrup",
+          "Served warm"
+        ],
+        "available": true,
+        "visible": true,
+        "allowInstructions": true,
+        "optionGroups": [
+          {
+            "id": "size",
+            "name": "Number of pieces",
+            "required": true,
+            "multiple": false,
+            "choices": [
+              {
+                "id": "two",
+                "label": "Two pieces",
+                "price": "125"
+              },
+              {
+                "id": "four",
+                "label": "Four pieces",
+                "price": "225"
+              }
+            ],
+            "priceMode": "replace",
+            "defaultChoiceId": "two"
+          },
+          {
+            "id": "temperature",
+            "name": "Serve it",
+            "required": true,
+            "multiple": false,
+            "choices": [
+              {
+                "id": "warm",
+                "label": "Warm",
+                "price": "0"
+              },
+              {
+                "id": "chilled",
+                "label": "Chilled",
+                "price": "0"
+              }
+            ],
+            "defaultChoiceId": "warm"
+          },
+          {
+            "id": "finish",
+            "name": "Add a dessert finish",
+            "required": false,
+            "multiple": true,
+            "choices": [
+              {
+                "id": "vanilla",
+                "label": "Vanilla ice cream",
+                "price": "75"
+              },
+              {
+                "id": "pistachios",
+                "label": "Toasted pistachios",
+                "price": "30"
+              }
+            ],
+            "max": 2,
+            "visibility": {
+              "match": "all",
+              "conditions": [
+                {
+                  "groupId": "temperature",
+                  "choiceId": "chilled",
+                  "operator": "notSelected"
+                }
+              ]
+            },
+            "choiceRules": [
+              {
+                "id": "double-ice-cream",
+                "when": {
+                  "match": "all",
+                  "conditions": [
+                    {
+                      "groupId": "size",
+                      "choiceId": "four",
+                      "operator": "selected"
+                    }
+                  ]
+                },
+                "changes": [
+                  {
+                    "choiceId": "vanilla",
+                    "price": "125"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Masala Nimbu Soda",
+      "category": "Coolers",
+      "details": {
+        "shortDescription": "Fresh lime and sparkling water with roasted cumin and black salt.",
+        "fullDescription": "Freshly squeezed lime meets chilled sparkling water and a pinch of roasted cumin and black salt. Choose your sweet-salt balance and customise the finish.",
+        "image": "/images/menu/masala-nimbu-soda.png",
+        "dietaryLabel": "Vegan",
+        "spiceLabel": "Mild",
+        "customerLabel": "Freshly made",
+        "categories": [
+          "Coolers"
+        ],
+        "tags": [
+          "Fresh lime",
+          "Sparkling"
+        ],
+        "available": true,
+        "visible": true,
+        "allowInstructions": true,
+        "optionGroups": [
+          {
+            "id": "size",
+            "name": "Glass size",
+            "required": true,
+            "multiple": false,
+            "choices": [
+              {
+                "id": "regular",
+                "label": "Regular glass",
+                "price": "95",
+                "description": "250 ml"
+              },
+              {
+                "id": "tall",
+                "label": "Tall glass",
+                "price": "135",
+                "description": "400 ml"
+              }
+            ],
+            "priceMode": "replace",
+            "defaultChoiceId": "regular"
+          },
+          {
+            "id": "balance",
+            "name": "Make it your way",
+            "required": true,
+            "multiple": false,
+            "choices": [
+              {
+                "id": "sweet",
+                "label": "Sweet",
+                "price": "0"
+              },
+              {
+                "id": "salted",
+                "label": "Salted",
+                "price": "0"
+              },
+              {
+                "id": "mixed",
+                "label": "Sweet and salted",
+                "price": "0"
+              },
+              {
+                "id": "plain",
+                "label": "No added sugar or salt",
+                "price": "0"
+              }
+            ],
+            "defaultChoiceId": "mixed"
+          },
+          {
+            "id": "finish",
+            "name": "Extra flavour",
+            "required": false,
+            "multiple": true,
+            "choices": [
+              {
+                "id": "mint",
+                "label": "Fresh mint",
+                "price": "15"
+              },
+              {
+                "id": "ginger",
+                "label": "Pressed ginger",
+                "price": "20"
+              },
+              {
+                "id": "masala",
+                "label": "Extra masala rim",
+                "price": "15"
+              }
+            ],
+            "max": 2,
+            "choiceRules": [
+              {
+                "id": "plain-rim",
+                "when": {
+                  "match": "all",
+                  "conditions": [
+                    {
+                      "groupId": "balance",
+                      "choiceId": "plain",
+                      "operator": "selected"
+                    }
+                  ]
+                },
+                "changes": [
+                  {
+                    "choiceId": "masala",
+                    "visible": false
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Jaljeera Soda",
+      "category": "Coolers",
+      "details": {
+        "shortDescription": "Sparkling cumin, mint and tamarind cooler with a tangy finish.",
+        "fullDescription": "Roasted cumin, mint and tamarind make a bright, savoury base for chilled soda. Add crunchy boondi for texture or keep it clear over ice.",
+        "image": "/images/menu/jaljeera-soda.png",
+        "dietaryLabel": "Vegan",
+        "spiceLabel": "Medium",
+        "customerLabel": "Tangy cooler",
+        "categories": [
+          "Coolers"
+        ],
+        "tags": [
+          "Tamarind",
+          "Roasted cumin"
+        ],
+        "available": true,
+        "visible": true,
+        "allowInstructions": true,
+        "optionGroups": [
+          {
+            "id": "size",
+            "name": "Glass size",
+            "required": true,
+            "multiple": false,
+            "choices": [
+              {
+                "id": "regular",
+                "label": "Regular glass",
+                "price": "105"
+              },
+              {
+                "id": "carafe",
+                "label": "Sharing carafe",
+                "price": "295"
+              }
+            ],
+            "priceMode": "replace",
+            "defaultChoiceId": "regular"
+          },
+          {
+            "id": "texture",
+            "name": "Choose a finish",
+            "required": true,
+            "multiple": false,
+            "choices": [
+              {
+                "id": "clear",
+                "label": "Clear soda",
+                "price": "0"
+              },
+              {
+                "id": "boondi",
+                "label": "Add crunchy boondi",
+                "price": "15"
+              }
+            ],
+            "defaultChoiceId": "clear"
+          },
+          {
+            "id": "presentation",
+            "name": "Serve the boondi",
+            "required": true,
+            "multiple": false,
+            "choices": [
+              {
+                "id": "mixed-in",
+                "label": "Stirred into the drink",
+                "price": "0"
+              },
+              {
+                "id": "side",
+                "label": "Served on the side",
+                "price": "0"
+              }
+            ],
+            "defaultChoiceId": "side",
+            "visibility": {
+              "match": "all",
+              "conditions": [
+                {
+                  "groupId": "texture",
+                  "choiceId": "boondi",
+                  "operator": "selected"
+                }
+              ]
+            }
+          },
+          {
+            "id": "extras",
+            "name": "Carafe extras",
+            "required": false,
+            "multiple": true,
+            "choices": [
+              {
+                "id": "lime",
+                "label": "Fresh lime wedges",
+                "price": "20"
+              },
+              {
+                "id": "mint",
+                "label": "Extra mint sprigs",
+                "price": "25"
+              }
+            ],
+            "max": 2,
+            "visibility": {
+              "match": "all",
+              "conditions": [
+                {
+                  "groupId": "size",
+                  "choiceId": "carafe",
+                  "operator": "selected"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

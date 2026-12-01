@@ -1,0 +1,1767 @@
+{
+  "items": [
+    {
+      "name": "Pani Puri",
+      "category": "Street snacks",
+      "price": "65",
+      "details": {
+        "dietaryLabel": "Vegetarian",
+        "tags": [
+          "House favourite"
+        ],
+        "shortDescription": "Crisp shells with potato, chickpeas, tamarind and spiced mint water.",
+        "spiceLabel": "Medium",
+        "optionGroups": [
+          {
+            "id": "pani-spice",
+            "name": "Pani spice",
+            "required": true,
+            "multiple": false,
+            "defaultChoiceId": "classic",
+            "choices": [
+              {
+                "id": "classic",
+                "label": "Classic mint",
+                "price": "0"
+              },
+              {
+                "id": "hot",
+                "label": "Extra spicy",
+                "price": "0"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Sev Puri",
+      "category": "Street snacks",
+      "price": "70",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Dahi Puri",
+      "category": "Street snacks",
+      "price": "75",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Bhel Puri",
+      "category": "Street snacks",
+      "price": "80",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Samosa Chaat",
+      "category": "Street snacks",
+      "price": "85",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Aloo Tikki Chaat",
+      "category": "Street snacks",
+      "price": "90",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Raj Kachori",
+      "category": "Street snacks",
+      "price": "95",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Papdi Chaat",
+      "category": "Street snacks",
+      "price": "100",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Vada Pav",
+      "category": "Street snacks",
+      "price": "105",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Dabeli",
+      "category": "Street snacks",
+      "price": "110",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Kanda Poha",
+      "category": "Breakfast",
+      "price": "90",
+      "details": {
+        "dietaryLabel": "Vegetarian",
+        "tags": [
+          "House favourite"
+        ]
+      }
+    },
+    {
+      "name": "Vegetable Upma",
+      "category": "Breakfast",
+      "price": "95",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Masala Oats",
+      "category": "Breakfast",
+      "price": "100",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Aloo Paratha",
+      "category": "Breakfast",
+      "price": "105",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Paneer Paratha",
+      "category": "Breakfast",
+      "price": "110",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Methi Thepla",
+      "category": "Breakfast",
+      "price": "115",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Besan Chilla",
+      "category": "Breakfast",
+      "price": "120",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Moong Dal Chilla",
+      "category": "Breakfast",
+      "price": "125",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Cheese Toast",
+      "category": "Breakfast",
+      "price": "130",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Vegetable Sandwich",
+      "category": "Breakfast",
+      "price": "135",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Steamed Idli",
+      "category": "Idli and dosa",
+      "price": "110",
+      "details": {
+        "dietaryLabel": "Vegetarian",
+        "tags": [
+          "House favourite"
+        ]
+      }
+    },
+    {
+      "name": "Ghee Podi Idli",
+      "category": "Idli and dosa",
+      "price": "120",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Rava Idli",
+      "category": "Idli and dosa",
+      "price": "130",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Medu Vada",
+      "category": "Idli and dosa",
+      "price": "140",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Plain Dosa",
+      "category": "Idli and dosa",
+      "price": "150",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Mysore Masala Dosa",
+      "category": "Idli and dosa",
+      "price": "160",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Onion Rava Dosa",
+      "category": "Idli and dosa",
+      "price": "170",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Set Dosa",
+      "category": "Idli and dosa",
+      "price": "180",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Tomato Uttapam",
+      "category": "Idli and dosa",
+      "price": "190",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Pesarattu",
+      "category": "Idli and dosa",
+      "price": "200",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Classic Paneer Tikka",
+      "category": "Tandoor",
+      "price": "180",
+      "details": {
+        "dietaryLabel": "Vegetarian",
+        "tags": [
+          "House favourite"
+        ]
+      }
+    },
+    {
+      "name": "Malai Paneer Tikka",
+      "category": "Tandoor",
+      "price": "190",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Achari Paneer Tikka",
+      "category": "Tandoor",
+      "price": "200",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Tandoori Mushroom",
+      "category": "Tandoor",
+      "price": "210",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Tandoori Broccoli",
+      "category": "Tandoor",
+      "price": "220",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Tandoori Aloo",
+      "category": "Tandoor",
+      "price": "230",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Bharwan Shimla Mirch",
+      "category": "Tandoor",
+      "price": "240",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Hara Bhara Kebab",
+      "category": "Tandoor",
+      "price": "250",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Dahi Ke Kebab",
+      "category": "Tandoor",
+      "price": "260",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Vegetable Seekh Kebab",
+      "category": "Tandoor",
+      "price": "270",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Chicken 65",
+      "category": "Chicken starters",
+      "price": "220",
+      "details": {
+        "dietaryLabel": "Non-vegetarian",
+        "tags": [
+          "House favourite"
+        ]
+      }
+    },
+    {
+      "name": "Chicken Lollipop",
+      "category": "Chicken starters",
+      "price": "230",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Murgh Malai Tikka",
+      "category": "Chicken starters",
+      "price": "240",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Hariyali Chicken Tikka",
+      "category": "Chicken starters",
+      "price": "250",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Chicken Seekh Kebab",
+      "category": "Chicken starters",
+      "price": "260",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Tandoori Chicken",
+      "category": "Chicken starters",
+      "price": "270",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Chicken Pepper Fry",
+      "category": "Chicken starters",
+      "price": "280",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Lasooni Chicken Tikka",
+      "category": "Chicken starters",
+      "price": "290",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Chicken Reshmi Kebab",
+      "category": "Chicken starters",
+      "price": "300",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Peri Peri Chicken Wings",
+      "category": "Chicken starters",
+      "price": "310",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Amritsari Fish",
+      "category": "Seafood starters",
+      "price": "275",
+      "details": {
+        "dietaryLabel": "Non-vegetarian",
+        "tags": [
+          "House favourite"
+        ]
+      }
+    },
+    {
+      "name": "Fish Tikka",
+      "category": "Seafood starters",
+      "price": "285",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Rava Fried Fish",
+      "category": "Seafood starters",
+      "price": "295",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Prawn Koliwada",
+      "category": "Seafood starters",
+      "price": "305",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Chilli Garlic Prawns",
+      "category": "Seafood starters",
+      "price": "315",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Tandoori Prawns",
+      "category": "Seafood starters",
+      "price": "325",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Squid Pepper Fry",
+      "category": "Seafood starters",
+      "price": "335",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Crispy Calamari",
+      "category": "Seafood starters",
+      "price": "345",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Fish Fingers",
+      "category": "Seafood starters",
+      "price": "355",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Crab Cutlets",
+      "category": "Seafood starters",
+      "price": "365",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Aloo Gobi",
+      "category": "Vegetable curries",
+      "price": "175",
+      "details": {
+        "dietaryLabel": "Vegetarian",
+        "tags": [
+          "House favourite"
+        ]
+      }
+    },
+    {
+      "name": "Bhindi Masala",
+      "category": "Vegetable curries",
+      "price": "185",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Baingan Bharta",
+      "category": "Vegetable curries",
+      "price": "195",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Chana Masala",
+      "category": "Vegetable curries",
+      "price": "205",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Rajma Masala",
+      "category": "Vegetable curries",
+      "price": "215",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Dum Aloo",
+      "category": "Vegetable curries",
+      "price": "225",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Kadai Mushroom",
+      "category": "Vegetable curries",
+      "price": "235",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Methi Malai Matar",
+      "category": "Vegetable curries",
+      "price": "245",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Mixed Vegetable Jalfrezi",
+      "category": "Vegetable curries",
+      "price": "255",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Vegetable Korma",
+      "category": "Vegetable curries",
+      "price": "265",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Palak Paneer",
+      "category": "Paneer mains",
+      "price": "215",
+      "details": {
+        "dietaryLabel": "Vegetarian",
+        "tags": [
+          "House favourite"
+        ]
+      }
+    },
+    {
+      "name": "Shahi Paneer",
+      "category": "Paneer mains",
+      "price": "225",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Kadai Paneer",
+      "category": "Paneer mains",
+      "price": "235",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Paneer Butter Masala",
+      "category": "Paneer mains",
+      "price": "245",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Paneer Lababdar",
+      "category": "Paneer mains",
+      "price": "255",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Matar Paneer",
+      "category": "Paneer mains",
+      "price": "265",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Paneer Do Pyaza",
+      "category": "Paneer mains",
+      "price": "275",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Paneer Bhurji",
+      "category": "Paneer mains",
+      "price": "285",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Paneer Pasanda",
+      "category": "Paneer mains",
+      "price": "295",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Paneer Tikka Masala",
+      "category": "Paneer mains",
+      "price": "305",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Dal Tadka",
+      "category": "Lentils and beans",
+      "price": "145",
+      "details": {
+        "dietaryLabel": "Vegetarian",
+        "tags": [
+          "House favourite"
+        ]
+      }
+    },
+    {
+      "name": "Dal Makhani",
+      "category": "Lentils and beans",
+      "price": "155",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Gujarati Dal",
+      "category": "Lentils and beans",
+      "price": "165",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Palak Dal",
+      "category": "Lentils and beans",
+      "price": "175",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Dhaba Dal",
+      "category": "Lentils and beans",
+      "price": "185",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Masoor Dal",
+      "category": "Lentils and beans",
+      "price": "195",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Panchmel Dal",
+      "category": "Lentils and beans",
+      "price": "205",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Kumaoni Bhatt Ki Dal",
+      "category": "Lentils and beans",
+      "price": "215",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Sambar",
+      "category": "Lentils and beans",
+      "price": "225",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Kollu Rasam",
+      "category": "Lentils and beans",
+      "price": "235",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Butter Chicken",
+      "category": "Chicken mains",
+      "price": "240",
+      "details": {
+        "dietaryLabel": "Non-vegetarian",
+        "tags": [
+          "House favourite"
+        ],
+        "shortDescription": "Tandoor-grilled chicken in a silky tomato and butter gravy.",
+        "spiceLabel": "Mild",
+        "optionGroups": [
+          {
+            "id": "bread",
+            "name": "Add bread",
+            "required": false,
+            "multiple": true,
+            "max": 2,
+            "choices": [
+              {
+                "id": "naan",
+                "label": "Butter naan",
+                "price": "55"
+              },
+              {
+                "id": "roti",
+                "label": "Tandoori roti",
+                "price": "35"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Kadai Chicken",
+      "category": "Chicken mains",
+      "price": "250",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Chicken Tikka Curry",
+      "category": "Chicken mains",
+      "price": "260",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Chicken Chettinad",
+      "category": "Chicken mains",
+      "price": "270",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Chicken Saagwala",
+      "category": "Chicken mains",
+      "price": "280",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Chicken Korma",
+      "category": "Chicken mains",
+      "price": "290",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Chicken Kolhapuri",
+      "category": "Chicken mains",
+      "price": "300",
+      "details": {
+        "dietaryLabel": "Non-vegetarian",
+        "spiceLabel": "Hot"
+      }
+    },
+    {
+      "name": "Chicken Vindaloo",
+      "category": "Chicken mains",
+      "price": "310",
+      "details": {
+        "dietaryLabel": "Non-vegetarian",
+        "spiceLabel": "Hot"
+      }
+    },
+    {
+      "name": "Dhaba Chicken Curry",
+      "category": "Chicken mains",
+      "price": "320",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Chicken Cafreal",
+      "category": "Chicken mains",
+      "price": "330",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Mutton Rogan Josh",
+      "category": "Mutton mains",
+      "price": "295",
+      "details": {
+        "dietaryLabel": "Non-vegetarian",
+        "tags": [
+          "House favourite"
+        ]
+      }
+    },
+    {
+      "name": "Laal Maas",
+      "category": "Mutton mains",
+      "price": "305",
+      "details": {
+        "dietaryLabel": "Non-vegetarian",
+        "spiceLabel": "Hot"
+      }
+    },
+    {
+      "name": "Mutton Sukka",
+      "category": "Mutton mains",
+      "price": "315",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Mutton Korma",
+      "category": "Mutton mains",
+      "price": "325",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Keema Matar",
+      "category": "Mutton mains",
+      "price": "335",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Mutton Do Pyaza",
+      "category": "Mutton mains",
+      "price": "345",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Mutton Saag",
+      "category": "Mutton mains",
+      "price": "355",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Mutton Rara",
+      "category": "Mutton mains",
+      "price": "365",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Mutton Nihari",
+      "category": "Mutton mains",
+      "price": "375",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Railway Mutton Curry",
+      "category": "Mutton mains",
+      "price": "385",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Goan Fish Curry",
+      "category": "Coastal curries",
+      "price": "260",
+      "details": {
+        "dietaryLabel": "Non-vegetarian",
+        "tags": [
+          "House favourite"
+        ]
+      }
+    },
+    {
+      "name": "Kerala Fish Moilee",
+      "category": "Coastal curries",
+      "price": "270",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Bengali Mustard Fish",
+      "category": "Coastal curries",
+      "price": "280",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Mangalorean Fish Curry",
+      "category": "Coastal curries",
+      "price": "290",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Malabar Prawn Curry",
+      "category": "Coastal curries",
+      "price": "300",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Prawn Malai Curry",
+      "category": "Coastal curries",
+      "price": "310",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Crab Masala",
+      "category": "Coastal curries",
+      "price": "320",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Squid Gassi",
+      "category": "Coastal curries",
+      "price": "330",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Prawn Balchao",
+      "category": "Coastal curries",
+      "price": "340",
+      "details": {
+        "dietaryLabel": "Non-vegetarian",
+        "shortDescription": "Prawns in a tangy Goan chilli and vinegar sauce.",
+        "spiceLabel": "Hot"
+      }
+    },
+    {
+      "name": "Meen Kuzhambu",
+      "category": "Coastal curries",
+      "price": "350",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Jeera Rice",
+      "category": "Rice and biryani",
+      "price": "155",
+      "details": {
+        "dietaryLabel": "Vegetarian",
+        "tags": [
+          "House favourite"
+        ]
+      }
+    },
+    {
+      "name": "Peas Pulao",
+      "category": "Rice and biryani",
+      "price": "165",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Lemon Rice",
+      "category": "Rice and biryani",
+      "price": "175",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Tamarind Rice",
+      "category": "Rice and biryani",
+      "price": "185",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Curd Rice",
+      "category": "Rice and biryani",
+      "price": "195",
+      "details": {
+        "dietaryLabel": "Vegetarian",
+        "shortDescription": "Cooling yogurt rice finished with mustard seeds and curry leaves."
+      }
+    },
+    {
+      "name": "Vegetable Dum Biryani",
+      "category": "Rice and biryani",
+      "price": "205",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Kashmiri Pulao",
+      "category": "Rice and biryani",
+      "price": "215",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Hyderabadi Chicken Biryani",
+      "category": "Rice and biryani",
+      "price": "225",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Kolkata Mutton Biryani",
+      "category": "Rice and biryani",
+      "price": "235",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Malabar Prawn Biryani",
+      "category": "Rice and biryani",
+      "price": "245",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Tandoori Roti",
+      "category": "Breads",
+      "price": "35",
+      "details": {
+        "dietaryLabel": "Vegetarian",
+        "tags": [
+          "House favourite"
+        ]
+      }
+    },
+    {
+      "name": "Butter Roti",
+      "category": "Breads",
+      "price": "40",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Plain Naan",
+      "category": "Breads",
+      "price": "45",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Butter Naan",
+      "category": "Breads",
+      "price": "50",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Garlic Naan",
+      "category": "Breads",
+      "price": "55",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Cheese Naan",
+      "category": "Breads",
+      "price": "60",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Lachha Paratha",
+      "category": "Breads",
+      "price": "65",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Pudina Paratha",
+      "category": "Breads",
+      "price": "70",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Missi Roti",
+      "category": "Breads",
+      "price": "75",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Amritsari Kulcha",
+      "category": "Breads",
+      "price": "80",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Vegetable Hakka Noodles",
+      "category": "Indo-Chinese",
+      "price": "150",
+      "details": {
+        "dietaryLabel": "Vegetarian",
+        "tags": [
+          "House favourite"
+        ]
+      }
+    },
+    {
+      "name": "Schezwan Fried Rice",
+      "category": "Indo-Chinese",
+      "price": "160",
+      "details": {
+        "dietaryLabel": "Vegetarian",
+        "spiceLabel": "Hot"
+      }
+    },
+    {
+      "name": "Gobi Manchurian",
+      "category": "Indo-Chinese",
+      "price": "170",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Chilli Paneer",
+      "category": "Indo-Chinese",
+      "price": "180",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Honey Chilli Potato",
+      "category": "Indo-Chinese",
+      "price": "190",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Crispy Corn",
+      "category": "Indo-Chinese",
+      "price": "200",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Veg Spring Rolls",
+      "category": "Indo-Chinese",
+      "price": "210",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Chilli Chicken",
+      "category": "Indo-Chinese",
+      "price": "220",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Chicken Hakka Noodles",
+      "category": "Indo-Chinese",
+      "price": "230",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Egg Fried Rice",
+      "category": "Indo-Chinese",
+      "price": "240",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Kachumber Salad",
+      "category": "Bowls and salads",
+      "price": "140",
+      "details": {
+        "dietaryLabel": "Vegetarian",
+        "tags": [
+          "House favourite"
+        ]
+      }
+    },
+    {
+      "name": "Sprouted Moong Salad",
+      "category": "Bowls and salads",
+      "price": "150",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Chickpea Tabbouleh",
+      "category": "Bowls and salads",
+      "price": "160",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Corn and Avocado Bowl",
+      "category": "Bowls and salads",
+      "price": "170",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Roasted Beetroot Salad",
+      "category": "Bowls and salads",
+      "price": "180",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Millet and Bean Bowl",
+      "category": "Bowls and salads",
+      "price": "190",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Tandoori Paneer Bowl",
+      "category": "Bowls and salads",
+      "price": "200",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Chicken Tikka Bowl",
+      "category": "Bowls and salads",
+      "price": "210",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Prawn and Mango Salad",
+      "category": "Bowls and salads",
+      "price": "220",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Egg and Grain Bowl",
+      "category": "Bowls and salads",
+      "price": "230",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Aloo Masala Wrap",
+      "category": "Sandwiches and wraps",
+      "price": "125",
+      "details": {
+        "dietaryLabel": "Vegetarian",
+        "tags": [
+          "House favourite"
+        ]
+      }
+    },
+    {
+      "name": "Paneer Kathi Roll",
+      "category": "Sandwiches and wraps",
+      "price": "135",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Falafel Wrap",
+      "category": "Sandwiches and wraps",
+      "price": "145",
+      "details": {
+        "dietaryLabel": "Vegan",
+        "shortDescription": "Crisp chickpea falafel, tahini, cabbage and pickled onions.",
+        "spiceLabel": "Mild"
+      }
+    },
+    {
+      "name": "Chilli Cheese Toastie",
+      "category": "Sandwiches and wraps",
+      "price": "155",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Bombay Club Sandwich",
+      "category": "Sandwiches and wraps",
+      "price": "165",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Grilled Mushroom Sandwich",
+      "category": "Sandwiches and wraps",
+      "price": "175",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Achari Chicken Wrap",
+      "category": "Sandwiches and wraps",
+      "price": "185",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Chicken Kathi Roll",
+      "category": "Sandwiches and wraps",
+      "price": "195",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Egg Frankie",
+      "category": "Sandwiches and wraps",
+      "price": "205",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Tandoori Fish Wrap",
+      "category": "Sandwiches and wraps",
+      "price": "215",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Gujarati Thali",
+      "category": "Thalis and combos",
+      "price": "210",
+      "details": {
+        "dietaryLabel": "Vegetarian",
+        "tags": [
+          "House favourite"
+        ]
+      }
+    },
+    {
+      "name": "Punjabi Vegetarian Thali",
+      "category": "Thalis and combos",
+      "price": "220",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Rajasthani Thali",
+      "category": "Thalis and combos",
+      "price": "230",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "South Indian Meals",
+      "category": "Thalis and combos",
+      "price": "240",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Maharashtrian Thali",
+      "category": "Thalis and combos",
+      "price": "250",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Chole Bhature Combo",
+      "category": "Thalis and combos",
+      "price": "260",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Rajma Chawal Combo",
+      "category": "Thalis and combos",
+      "price": "270",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Chicken Curry Thali",
+      "category": "Thalis and combos",
+      "price": "280",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Bengali Fish Thali",
+      "category": "Thalis and combos",
+      "price": "290",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Mutton Curry Combo",
+      "category": "Thalis and combos",
+      "price": "300",
+      "details": {
+        "dietaryLabel": "Non-vegetarian"
+      }
+    },
+    {
+      "name": "Gulab Jamun",
+      "category": "Desserts",
+      "price": "75",
+      "details": {
+        "dietaryLabel": "Vegetarian",
+        "tags": [
+          "House favourite"
+        ]
+      }
+    },
+    {
+      "name": "Rasgulla",
+      "category": "Desserts",
+      "price": "80",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Rasmalai",
+      "category": "Desserts",
+      "price": "85",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Kesar Phirni",
+      "category": "Desserts",
+      "price": "90",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Gajar Halwa",
+      "category": "Desserts",
+      "price": "95",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Moong Dal Halwa",
+      "category": "Desserts",
+      "price": "100",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Shahi Tukda",
+      "category": "Desserts",
+      "price": "105",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Malai Kulfi",
+      "category": "Desserts",
+      "price": "110",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Mango Shrikhand",
+      "category": "Desserts",
+      "price": "115",
+      "details": {
+        "dietaryLabel": "Vegetarian",
+        "shortDescription": "Chilled strained yogurt whipped with mango and cardamom.",
+        "customerLabel": "Seasonal"
+      }
+    },
+    {
+      "name": "Coconut Ladoo",
+      "category": "Desserts",
+      "price": "120",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Masala Chai",
+      "category": "Beverages",
+      "price": "55",
+      "details": {
+        "dietaryLabel": "Vegetarian",
+        "tags": [
+          "House favourite"
+        ]
+      }
+    },
+    {
+      "name": "Ginger Chai",
+      "category": "Beverages",
+      "price": "60",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Filter Coffee",
+      "category": "Beverages",
+      "price": "65",
+      "details": {
+        "dietaryLabel": "Vegetarian",
+        "shortDescription": "South Indian coffee decoction with hot milk.",
+        "optionGroups": [
+          {
+            "id": "size",
+            "name": "Cup size",
+            "required": true,
+            "multiple": false,
+            "priceMode": "replace",
+            "defaultChoiceId": "regular",
+            "choices": [
+              {
+                "id": "regular",
+                "label": "Regular",
+                "price": "65"
+              },
+              {
+                "id": "large",
+                "label": "Large",
+                "price": "95"
+              }
+            ]
+          },
+          {
+            "id": "extra",
+            "name": "Add an extra shot",
+            "required": false,
+            "multiple": false,
+            "visibility": {
+              "match": "all",
+              "conditions": [
+                {
+                  "groupId": "size",
+                  "choiceId": "large",
+                  "operator": "selected"
+                }
+              ]
+            },
+            "choices": [
+              {
+                "id": "shot",
+                "label": "Extra coffee shot",
+                "price": "25"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Cold Coffee",
+      "category": "Beverages",
+      "price": "70",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Sweet Lassi",
+      "category": "Beverages",
+      "price": "75",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Salted Lassi",
+      "category": "Beverages",
+      "price": "80",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Mango Lassi",
+      "category": "Beverages",
+      "price": "85",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Masala Chaas",
+      "category": "Beverages",
+      "price": "90",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Mint Nimbu Pani",
+      "category": "Beverages",
+      "price": "95",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    },
+    {
+      "name": "Kala Khatta Cooler",
+      "category": "Beverages",
+      "price": "100",
+      "details": {
+        "dietaryLabel": "Vegetarian"
+      }
+    }
+  ]
+}

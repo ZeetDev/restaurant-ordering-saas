@@ -22,6 +22,12 @@ expressive type hierarchy, rounded native shapes, clear grouping, prominent prim
 actions, and responsive Material interaction feedback. A screen assembled from
 default components still needs deliberate composition and hierarchy.
 
+**Keep UI copy minimal and purposeful.** Use short, specific text that helps
+users understand the screen, make a decision, take action, or recover from an
+error. Remove filler, decorative labels, redundant headings, and paragraphs
+that repeat what the interface already shows. Preserve accessible labels,
+essential instructions, and meaningful feedback.
+
 `DESIGN.md` owns the visual direction and official reference links. Older surface
 briefs, screenshots, or generated design metadata must not restore a conflicting
 visual system. Preserve their product content and workflows. Match the expression
@@ -61,6 +67,20 @@ routine component choices independently using design judgment. Use only options
 the installed source actually supports, preserve native defaults, and import
 directly from `@workspace/ui/components/m3e/*`. Follow the selection workflow in
 `DESIGN.md`; do not invent substitute primitives or add a second UI library.
+
+When you use a tooltip on any app surface, include a relevant Material Symbols
+Rounded icon alongside its text inside `TooltipContent` using the native M3E `Icon`.
+
+Whenever you create a text input, number input, textarea, select, combobox, or
+similar data-entry field on any app surface, add a concise, field-specific
+placeholder for the empty state and a relevant leading (left-side) Material
+Symbols Rounded icon using the native M3E `Icon`. Keep the field's accessible label.
+
+Whenever you build a price input on any app surface, import `Input` directly from
+`@workspace/ui/components/m3e/input` and use `<Input variant="price" />`.
+
+Whenever you use the native M3E `Switch` on any app surface, pass the `icons` prop
+(`<Switch icons />`) to show icons on the thumb in both checked and unchecked states.
 
 ## Haptics (all interactive UI)
 

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import { emptyBusinessMenuDraft } from "../data/static/business-setup.ts";
-import { manualSetupSteps } from "../data/static/manual-setup.ts";
+import { manualSetupSteps, quickAddMenuExample } from "../data/static/manual-setup.ts";
 import { emptyOnboardingBusinessDetails } from "../data/static/onboarding-business-details.ts";
 
 import {
@@ -17,6 +17,7 @@ import {
   detailsDraftKey,
   freshManualSetup,
   hasSetupMenuDraft,
+  importSetupMenu,
   manualDraftKey,
   manualOnboardingDestination,
   manualSetupSchema,
@@ -27,12 +28,12 @@ import {
   setupLocation,
   setupReadiness,
   setupSignature,
+  timezoneForCountry,
   validateBilling,
   validateService,
   validateSetupTeam,
   writeBusinessDetailsDraft,
   writeManualSetupDraft,
-  timezoneForCountry,
 } from "./manual-setup-preview.ts";
 
 const details = {
@@ -82,7 +83,10 @@ const draft = businessMenuDraftSchema.parse({
   price: "3.50",
 });
 function configured() {
-  const state = saveSetupMenuItem(freshManualSetup(), draft, "GBP", crypto.randomUUID()).value;
+  const state = ["Tea", "Coffee", "Lemonade"].reduce(
+    (value, name) => saveSetupMenuItem(value, { ...draft, name }, "GBP", crypto.randomUUID()).value,
+    freshManualSetup(),
+  );
   state.tables = [{ id: crypto.randomUUID(), number: "7", seats: "4" }];
   state.service.timezone = "Europe/London";
   state.billing.taxMode = "none";
@@ -236,6 +240,165 @@ test("menu save supports currency precision, edits in place and rejects duplicat
   assert.equal(state.editingId, null);
   assert.equal(state.menuDraft.name, "");
 });
+
+test("Quick add creates editable items from the example and preserves a manual edit in progress", () => {
+  const saved = saveSetupMenuItem(freshManualSetup(), draft, "GBP", crypto.randomUUID()).value;
+  const current = { ...saved, editingId: saved.menu[0].id, menuDraft: draft };
+  const imported = importSetupMenu(current, JSON.stringify(quickAddMenuExample), "GBP");
+  assert.equal(imported.ok, true);
+  assert.equal(imported.count, 2);
+  assert.deepEqual(
+    imported.value.menu.map(({ name, price }) => [name, price]),
+    [
+      ["Tea", 3.5],
+      ["Falafel wrap", 8],
+      ["Mint lemonade", 4],
+    ],
+  );
+  assert.equal(imported.value.menu[1].details.optionGroups[0].choices[0].label, "Extra hummus");
+  assert.equal(imported.value.menu[2].details.visible, true);
+  assert.equal(imported.value.editingId, current.editingId);
+  assert.equal(imported.value.menuDraft, current.menuDraft);
+  assert.equal(current.menu.length, 1);
+  assert.deepEqual(
+    manualSetupSchema.parse(JSON.parse(JSON.stringify(imported.value))),
+    imported.value,
+  );
+});
+
+test("Quick add derives variant prices and validates conditional choices with the editor rules", () => {
+  const item = {
+    name: "Coffee",
+    category: "Drinks",
+    details: {
+      visible: false,
+      tags: ["Seasonal"],
+      image: "/images/menu/tea.webp",
+      optionGroups: [
+        {
+          id: "size",
+          name: "Size",
+          required: true,
+          multiple: false,
+          priceMode: "replace",
+          choices: [
+            { id: "small", label: "Small", price: "2.25" },
+            { id: "large", label: "Large", price: "3.75" },
+          ],
+        },
+        {
+          id: "extras",
+          name: "Extras",
+          required: false,
+          multiple: true,
+          choices: [{ id: "shot", label: "Extra shot", price: "0.50" }],
+          visibility: {
+            match: "all",
+            conditions: [{ groupId: "size", choiceId: "large", operator: "selected" }],
+          },
+        },
+      ],
+    },
+  };
+  const value = freshManualSetup();
+  const imported = importSetupMenu(value, JSON.stringify({ items: [item] }), "GBP");
+  assert.equal(imported.ok, true);
+  assert.equal(imported.value.menu[0].price, 2.25);
+  assert.equal(imported.value.menu[0].details.visible, false);
+  assert.deepEqual(imported.value.menu[0].details.optionGroups, item.details.optionGroups);
+  item.details.optionGroups.reverse();
+  assert.match(
+    importSetupMenu(value, JSON.stringify({ items: [item] }), "GBP").errors[0],
+    /Item 1 .*earlier group/,
+  );
+});
+
+test("Quick add rejects invalid batches without adding valid rows or replacing existing items", () => {
+  const existing = saveSetupMenuItem(freshManualSetup(), draft, "GBP", crypto.randomUUID()).value;
+  const coffee = { name: "Coffee", category: "Drinks", price: 2.5 };
+  for (const [source, expected] of [
+    ['{"items": [}', /Enter valid JSON/],
+    [JSON.stringify([coffee]), /object with an "items" array/],
+    [JSON.stringify({ items: [] }), /at least one item/],
+    [JSON.stringify({ items: [coffee, { ...coffee, price: 3.495 }] }), /Item 2 .*price/],
+    [
+      JSON.stringify({ items: [coffee, { ...coffee, name: " coffee " }] }),
+      /Item 2 .*already exists/,
+    ],
+    [JSON.stringify({ items: [coffee, { ...coffee, name: " tea " }] }), /Item 2 .*already exists/],
+    [
+      JSON.stringify({ items: [coffee, { ...coffee, details: { visible: "false" } }] }),
+      /Item 2 \(details\.visible\)/,
+    ],
+  ]) {
+    const rejected = importSetupMenu(existing, source, "GBP");
+    assert.equal(rejected.ok, false);
+    assert.match(rejected.errors[0], expected);
+    assert.deepEqual(
+      existing.menu.map(({ name }) => name),
+      ["Tea"],
+    );
+  }
+  const accepted = importSetupMenu(existing, JSON.stringify({ items: [coffee] }), "GBP");
+  assert.equal(accepted.value.menu[1].price, 2.5);
+  const full = { ...existing, menu: Array(200).fill(existing.menu[0]) };
+  assert.match(
+    importSetupMenu(full, JSON.stringify({ items: [coffee] }), "GBP").errors[0],
+    /200 items/,
+  );
+});
+
+test("Quick add returns validation errors across rows, including individual choice locations", () => {
+  const value = saveSetupMenuItem(freshManualSetup(), draft, "GBP", crypto.randomUUID()).value;
+  const source = JSON.stringify({
+    items: [
+      { name: "", category: "", price: "-3" },
+      { name: " tea ", category: "Drinks", price: "2.50" },
+      {
+        name: "Milkshake",
+        category: "Drinks",
+        price: "4",
+        details: { visible: "yes", available: "no" },
+      },
+      {
+        name: "Coffee",
+        category: "Drinks",
+        price: "3",
+        details: {
+          optionGroups: [
+            {
+              id: "extras",
+              name: "Extras",
+              required: false,
+              multiple: true,
+              choices: [
+                { id: "shot", label: "Extra shot", price: "-0.50" },
+                { id: "foam", label: "Foam", price: "-0.75" },
+              ],
+            },
+          ],
+        },
+      },
+    ],
+  });
+
+  const result = importSetupMenu(value, source, "GBP");
+  assert.equal(result.ok, false);
+  assert.equal(result.errors.length, 8);
+  assert.match(result.errors[0], /Item 1\. Enter an item name/);
+  assert.match(result.errors[1], /Item 1\. Enter a category/);
+  assert.match(result.errors[2], /Item 1\. Enter a price/);
+  assert.match(result.errors[3], /Item 2 \(tea\).*already exists/);
+  assert.match(result.errors[4], /Item 3 \(details\.(visible|available)\)/);
+  assert.match(result.errors[5], /Item 3 \(details\.(visible|available)\)/);
+  assert.match(result.errors[6], /Item 4 \(Coffee\), choice group 1, choice 1.*price/);
+  assert.match(result.errors[7], /Item 4 \(Coffee\), choice group 1, choice 2.*price/);
+  assert.deepEqual(
+    value.menu.map(({ name }) => name),
+    ["Tea"],
+  );
+});
+
 test("service requires an explicit timezone, ordering day and usable hours while allowing overnight service", () => {
   const state = freshManualSetup();
   assert.ok(validateService(state.service).timezone);

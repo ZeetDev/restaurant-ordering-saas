@@ -19,6 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/m3e/select";
+import { IconTooltip } from "@workspace/ui/components/m3e/tooltip";
 
 import {
   type BusinessOptionChoice,
@@ -122,40 +123,53 @@ function ChoiceFields({
           <div className="col-start-2 row-start-2">
             <Input
               id={priceId}
-              leftIcon={<Icon name="payments" fill={false} />}
+              variant="price"
+              priceDisplay="decimal"
               aria-invalid={!!priceError}
               aria-describedby={fieldDescription(priceId, priceError)}
               value={choice.price}
-              inputMode="decimal"
               maxLength={16}
               placeholder={setsItemPrice ? "155" : "0"}
               onChange={(event) => onUpdate({ price: event.target.value })}
+              onPriceCommit={({ amount }) => {
+                if (amount !== choice.price) onUpdate({ price: amount });
+              }}
             />
           </div>
           <div className="col-span-full flex items-center justify-end @md:col-span-1 @md:col-start-3 @md:row-start-2 @md:self-center">
-            <CollapsibleTrigger
-              render={<Button variant="ghost" size="icon-md" type="button" />}
-              aria-label={`Guest note for ${title}`}
-              title={detailsOpen ? "Close guest note" : "Edit guest note"}
-            >
-              <Icon name="chat" aria-hidden="true" />
-            </CollapsibleTrigger>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-md"
-              disabled={usedInCondition}
-              aria-label={`Remove ${title}`}
-              aria-describedby={usedInCondition ? removalHelpId : undefined}
-              title={`Remove ${title}`}
-              onClick={onRemove}
-            >
-              <Icon
-                name="delete"
-                className={usedInCondition ? undefined : "text-error"}
-                aria-hidden="true"
-              />
-            </Button>
+            <IconTooltip
+              icon="chat"
+              label={detailsOpen ? "Close guest note" : "Edit guest note"}
+              render={
+                <CollapsibleTrigger
+                  render={<Button variant="ghost" size="icon-md" type="button" />}
+                  aria-label={`Guest note for ${title}`}
+                >
+                  <Icon name="chat" aria-hidden="true" />
+                </CollapsibleTrigger>
+              }
+            />
+            <IconTooltip
+              icon="delete"
+              label={`Remove ${title}`}
+              render={
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-md"
+                  disabled={usedInCondition}
+                  aria-label={`Remove ${title}`}
+                  aria-describedby={usedInCondition ? removalHelpId : undefined}
+                  onClick={onRemove}
+                >
+                  <Icon
+                    name="delete"
+                    className={usedInCondition ? undefined : "text-error"}
+                    aria-hidden="true"
+                  />
+                </Button>
+              }
+            />
           </div>
           {nameError && (
             <FieldError id={`${nameId}-error`} className="col-start-1">
@@ -346,7 +360,7 @@ export function BusinessMenuGroupFields({
                   !setsItemPrice && !!priceModeRestriction,
                 )}
               >
-                <SelectValue />
+                <SelectValue placeholder="Choose how prices apply" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="add">{priceModes.add}</SelectItem>
@@ -382,7 +396,7 @@ export function BusinessMenuGroupFields({
                   aria-invalid={!!selectionError}
                   aria-describedby={fieldDescription(selectionId, selectionError, restrictToOne)}
                 >
-                  <SelectValue />
+                  <SelectValue placeholder="Choose a selection rule" />
                 </SelectTrigger>
                 <SelectContent>
                   {guestChoiceModes.map(({ value, label, multiple }) => (
@@ -525,6 +539,7 @@ export function BusinessMenuGroupFields({
                         leftIcon={<Icon name="arrow_downward" fill={false} />}
                         hint="Leave blank to require at least one choice."
                         type="number"
+                        placeholder="1"
                         min={1}
                         max={12}
                         value={group.min ?? ""}
@@ -537,6 +552,7 @@ export function BusinessMenuGroupFields({
                       leftIcon={<Icon name="arrow_upward" fill={false} />}
                       hint="Leave blank to let guests choose as many as they want."
                       type="number"
+                      placeholder="3"
                       min={1}
                       max={12}
                       value={group.max ?? ""}
@@ -571,7 +587,7 @@ export function BusinessMenuGroupFields({
                           true,
                         )}
                       >
-                        <SelectValue />
+                        <SelectValue placeholder="Choose a default" />
                       </SelectTrigger>
                       <SelectContent>
                         {defaults.map(({ value, label }) => (

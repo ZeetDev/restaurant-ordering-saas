@@ -6,6 +6,9 @@ import { Input as InputPrimitive } from "@base-ui/react/input";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "../../lib/m3e/cn";
+import { parsePriceInput } from "../../lib/price-input";
+
+import { Icon } from "./icon";
 
 /*
  * M3 text field container.
@@ -13,13 +16,16 @@ import { cn } from "../../lib/m3e/cn";
  *  filled:   surface-container-highest with an active-indicator underline
  * The 2dp focus stroke is an inset shadow, so nothing shifts on focus.
  */
+const outlinedInput =
+  "rounded-xs border border-outline bg-transparent hover:border-on-surface focus-visible:border-primary focus-visible:shadow-[inset_0_0_0_1px_var(--md-sys-color-primary)] disabled:border-on-surface/12 aria-invalid:border-error aria-invalid:focus-visible:shadow-[inset_0_0_0_1px_var(--md-sys-color-error)]";
+
 const inputVariants = cva(
   "w-full min-w-0 text-body-large text-on-surface caret-primary transition-shape outline-none file:inline-flex file:h-8 file:border-0 file:bg-transparent file:text-label-large file:text-on-surface placeholder:text-on-surface-variant disabled:pointer-events-none disabled:cursor-not-allowed disabled:text-on-surface/38",
   {
     variants: {
       variant: {
-        outlined:
-          "rounded-xs border border-outline bg-transparent hover:border-on-surface focus-visible:border-primary focus-visible:shadow-[inset_0_0_0_1px_var(--md-sys-color-primary)] disabled:border-on-surface/12 aria-invalid:border-error aria-invalid:focus-visible:shadow-[inset_0_0_0_1px_var(--md-sys-color-error)]",
+        outlined: outlinedInput,
+        price: outlinedInput,
         filled:
           "rounded-t-xs border-0 border-b border-on-surface-variant bg-surface-container-highest hover:bg-[color-mix(in_srgb,var(--md-sys-color-on-surface)_8%,var(--md-sys-color-surface-container-highest))] focus-visible:border-primary focus-visible:shadow-[inset_0_-1px_0_0_var(--md-sys-color-primary)] disabled:border-on-surface/38 disabled:bg-on-surface/4 aria-invalid:border-error",
       },
@@ -51,9 +57,95 @@ type InputProps = Omit<React.ComponentProps<"input">, "size"> &
     leftIcon?: React.ReactNode;
     /** Decorative icon after the text. Use InputGroup for interactive actions. */
     rightIcon?: React.ReactNode;
+    /** Number-entry locale for the price variant. Defaults to en-US. */
+    priceLocale?: string;
+    /** Keep committed text ungrouped for forms that store decimal strings. */
+    priceDisplay?: "localized" | "decimal";
+    /** Receives the decimal amount and localized display text on price commit. */
+    onPriceCommit?: (price: { amount: string; formatted: string }) => void;
   };
 
-function Input({ className, type, variant, size, leftIcon, rightIcon, ...props }: InputProps) {
+function Input({ variant, priceLocale, priceDisplay, onPriceCommit, ...props }: InputProps) {
+  if (variant === "price") {
+    return (
+      <PriceInput
+        {...props}
+        priceLocale={priceLocale}
+        priceDisplay={priceDisplay}
+        onPriceCommit={onPriceCommit}
+      />
+    );
+  }
+  return <StyledInput {...props} variant={variant} />;
+}
+
+function PriceInput({
+  priceLocale = "en-US",
+  priceDisplay = "localized",
+  onPriceCommit,
+  value,
+  defaultValue,
+  onChange,
+  onBlur,
+  onKeyDown,
+  leftIcon = <Icon name="payments" />,
+  placeholder = "1k",
+  inputMode = "text",
+  ...props
+}: InputProps) {
+  const [draft, setDraft] = React.useState(defaultValue ?? "");
+
+  function commitPrice(input: HTMLInputElement, onNormalize?: () => void) {
+    if (input.readOnly || input.disabled) return;
+    const result = parsePriceInput(input.value, priceLocale);
+    if (!result) return;
+    const display = priceDisplay === "decimal" ? result.amount : result.formatted;
+    if (display !== input.value) onNormalize?.();
+    setDraft(display);
+    onPriceCommit?.(result);
+  }
+
+  return (
+    <StyledInput
+      {...props}
+      variant="price"
+      type="text"
+      inputMode={inputMode}
+      placeholder={placeholder}
+      leftIcon={leftIcon}
+      value={value ?? draft}
+      onChange={(event) => {
+        setDraft(event.currentTarget.value);
+        onChange?.(event);
+      }}
+      onKeyDown={(event) => {
+        onKeyDown?.(event);
+        if (event.key !== "Enter" || event.defaultPrevented || event.nativeEvent.isComposing)
+          return;
+        if (event.repeat) {
+          event.preventDefault();
+          return;
+        }
+        // A changed amount consumes Enter. A subsequent Enter can submit the form.
+        commitPrice(event.currentTarget, () => event.preventDefault());
+      }}
+      onBlur={(event) => {
+        commitPrice(event.currentTarget);
+        onBlur?.(event);
+      }}
+    />
+  );
+}
+
+function StyledInput({
+  className,
+  type,
+  variant,
+  size,
+  leftIcon,
+  rightIcon,
+  ...props
+}: InputProps) {
   const hasLeftIcon = leftIcon != null && leftIcon !== false;
   const hasRightIcon = rightIcon != null && rightIcon !== false;
   const input = (

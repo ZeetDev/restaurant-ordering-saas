@@ -1,0 +1,56 @@
+export const priceInputLocales = [
+  {
+    value: "en-US",
+    label: "English · US",
+    examples: [
+      "1",
+      "10,000",
+      "1k",
+      "1th",
+      "1.5 thousand",
+      "1.25m",
+      ".5m",
+      "0.125",
+      "1,23",
+      "1k + 250",
+      "(2.5k - 500) / 2",
+      "3 × 4.25",
+    ],
+  },
+  { value: "en-GB", label: "English · UK", examples: ["1.25mn", "2.5bn", "1 tn"] },
+  {
+    value: "en-IN",
+    label: "English · India",
+    examples: ["1 lakh", "2.5L", "1.25 crore", "12,34,567.89"],
+  },
+  { value: "hi-IN-u-nu-deva", label: "Hindi · India", examples: ["१.५ लाख", "२ करोड़"] },
+  {
+    value: "fr-FR",
+    label: "French · France",
+    examples: ["12 345,67", "1,25 million", "2 Md", "1 billion"],
+  },
+  {
+    value: "de-DE",
+    label: "German · Germany",
+    examples: ["1.234,56", "2,5 Mio.", "1 Mrd.", "1,5k + 250,75"],
+  },
+  { value: "es-ES", label: "Spanish · Spain", examples: ["1,5 mil", "2 mil millones", "1 billón"] },
+  { value: "pt-BR", label: "Portuguese · Brazil", examples: ["1,25 mi", "2 bi"] },
+  { value: "ru-RU", label: "Russian · Russia", examples: ["1,5 тыс.", "2 миллиона"] },
+  { value: "ar-EG", label: "Arabic · Egypt", examples: ["١٫٥ ألف", "٢ مليون"] },
+  { value: "ja-JP", label: "Japanese · Japan", examples: ["1.25万", "2億"] },
+  { value: "zh-CN", label: "Chinese · China", examples: ["1.25万", "2亿"] },
+  { value: "ko-KR", label: "Korean · Korea", examples: ["1.25만", "2억"] },
+  { value: "sw-KE", label: "Swahili · Kenya", examples: ["elfu 1.5", "M2"] },
+] as const;
+
+export const priceScaleExamples = {
+  2: "2 hundred",
+  3: "1th",
+  5: "1 lakh",
+  6: "1.25m",
+  7: "2cr",
+  9: "2.5bn",
+  12: "1tn",
+  15: "1 quadrillion",
+} as const;

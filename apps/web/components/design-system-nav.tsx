@@ -2,7 +2,11 @@ import Link from "next/link";
 
 import { Button } from "@workspace/ui/components/m3e/button";
 
-export function DesignSystemNav({ current }: { current: "m3e" | "colors" | "snackbar" }) {
+export function DesignSystemNav({
+  current,
+}: {
+  current: "m3e" | "colors" | "snackbar" | "price-input";
+}) {
   return (
     <nav aria-label="Design system">
       <div className="flex flex-wrap gap-3">
@@ -29,6 +33,14 @@ export function DesignSystemNav({ current }: { current: "m3e" | "colors" | "snac
           nativeButton={false}
         >
           Snackbar statuses
+        </Button>
+        <Button
+          variant={current === "price-input" ? "filled" : "tonal"}
+          aria-current={current === "price-input" ? "page" : undefined}
+          render={<Link href="/design-system/price-input" />}
+          nativeButton={false}
+        >
+          Price input
         </Button>
         <Button
           variant="tonal"
