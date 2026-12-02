@@ -51,6 +51,21 @@ multi-sticker sheet layout. Do not deliver a collage, collection, JPG, or an ima
 with a baked-in rectangular background. Preserve the full white edge and enough
 transparent padding. Interface icons still use native Material Symbols.
 
+## Shared typography (all app surfaces)
+
+Use `Typography` for app-owned headings, descriptions, paragraphs, captions,
+inline text, and text links whenever building or updating UI. Import it directly
+from `@workspace/ui/components/m3e/typography`. Choose the visual role with
+`variant` (such as `H1`, `S2`, `S3`, or `B1`) and the semantic HTML element
+with `as` (such as `h1`, `h2`, `p`, or `span`). Follow the page’s heading
+hierarchy. See `DESIGN.md` for the available roles and their intended uses.
+
+For text links, use `as={Link}` with Next.js `Link`, a real `href`, and
+`tone="link"` for internal navigation. Use `as="a"` with a real `href` for
+external links and same-page anchors. Keep native M3E controls’ built-in
+typography and accessible labels, and use the shared font stacks with their
+natural letter and word spacing.
+
 ## M3E component selection before building
 
 For every UI implementation task, including in a new chat, inspect the available
@@ -78,6 +93,14 @@ Symbols Rounded icon using the native M3E `Icon`. Keep the field's accessible la
 
 Whenever you build a price input on any app surface, import `Input` directly from
 `@workspace/ui/components/m3e/input` and use `<Input variant="price" />`.
+
+Whenever you use a date picker on any app surface, use the shared M3E component in
+[date-picker.tsx](packages/ui/src/components/m3e/date-picker.tsx). Import `DatePicker`
+or `DatePickerModal` directly from `@workspace/ui/components/m3e/date-picker`.
+
+Use 12-hour time with AM/PM for user-facing clock times on all app surfaces.
+For time selection, import `TimePicker` or `TimePickerModal` directly from
+`@workspace/ui/components/m3e/time-picker` and use its default 12-hour mode.
 
 Whenever you use the native M3E `Switch` on any app surface, pass the `icons` prop
 (`<Switch icons />`) to show icons on the thumb in both checked and unchecked states.

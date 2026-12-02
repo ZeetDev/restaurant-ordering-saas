@@ -1,15 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-/* Maple Mono everywhere — latin subset, only UI weights + italic. */
-@import "@fontsource/maple-mono/latin-400.css";
-@import "@fontsource/maple-mono/latin-400-italic.css";
-@import "@fontsource/maple-mono/latin-500.css";
-@import "@fontsource/maple-mono/latin-500-italic.css";
-@import "@fontsource/maple-mono/latin-600.css";
-@import "@fontsource/maple-mono/latin-600-italic.css";
-@import "@fontsource/maple-mono/latin-700.css";
-@import "@fontsource/maple-mono/latin-700-italic.css";
 @import "../lib/m3e/m3e.css";
 
 @custom-variant dark (&:is(.dark *));
@@ -17,42 +8,25 @@
 @source "../../../apps/**/*.{ts,tsx}";
 @source "../**/*.{ts,tsx}";
 
+/* Use Fraunces digits within the sans stack without changing surrounding text. */
+@font-face {
+  font-family: "Fraunces Numerals";
+  src: url("./fonts/fraunces-digits.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0030-0039;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
   body {
     @apply bg-surface text-on-surface font-sans;
-    letter-spacing: -0.02em;
   }
-  :where(
-    p,
-    span,
-    a,
-    button,
-    label,
-    li,
-    td,
-    th,
-    strong,
-    em,
-    small,
-    code,
-    pre,
-    input,
-    textarea,
-    select,
-    option
-  ) {
-    letter-spacing: -0.02em;
-  }
-  :where(h1, h2, h3, h4, h5, h6) {
-    letter-spacing: -0.04em;
-    word-spacing: -0.2em;
-  }
-  :where(h1, h2, h3, h4, h5, h6) :where(span, a, p) {
-    letter-spacing: -0.04em;
-    word-spacing: -0.2em;
+  :where(h1, h2, h3, h4, h5, h6, [role="heading"]) {
+    @apply font-heading;
   }
 }
 

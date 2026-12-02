@@ -6,6 +6,7 @@ import { useCountdown } from "@workspace/ui/behavior/countdown";
 import { SlidingNumber } from "@workspace/ui/behavior/sliding-number";
 import { Button } from "@workspace/ui/components/m3e/button";
 import { Spinner } from "@workspace/ui/components/m3e/spinner";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 
 export function AuthResendButton({
   retryAt = 0,
@@ -18,24 +19,32 @@ export function AuthResendButton({
   return (
     <div className="flex min-h-14 items-center justify-center">
       {pending ? (
-        <div
+        <Typography
+          as="div"
+          variant="B2"
+          tone="muted"
           role="status"
-          className="flex items-center gap-2 text-body-medium text-on-surface-variant"
+          className="flex items-center gap-2"
         >
           <Spinner aria-hidden="true" />
           Sending link…
-        </div>
+        </Typography>
       ) : waiting ? (
-        <div className="text-body-medium text-on-surface-variant">
-          <span aria-hidden="true" className="inline-flex items-center gap-2">
+        <Typography as="div" variant="B2" tone="muted">
+          <Typography
+            as="span"
+            variant="B2"
+            aria-hidden="true"
+            className="inline-flex items-center gap-2"
+          >
             Resend link in
             <span className="inline-flex tabular-nums">
               <SlidingNumber value={Math.floor(remaining / 60)} />:
               <SlidingNumber value={remaining % 60} padStart />
             </span>
-          </span>
+          </Typography>
           <span className="sr-only">You can resend the link in {remaining} seconds.</span>
-        </div>
+        </Typography>
       ) : (
         <Button size="md" variant="text" disabled={disabled} {...props}>
           Resend link

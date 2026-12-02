@@ -7,6 +7,7 @@ import { hapticFeedback } from "@workspace/ui/behavior/haptics";
 import { Button } from "@workspace/ui/components/m3e/button";
 import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 
 import { authSnackbar } from "./auth-snackbar";
 
@@ -20,9 +21,9 @@ export function AuthLinkTools({ path, label = "Setup link" }: { path: string; la
   const helpId = `${id}-help`;
   return (
     <div className="grid min-w-0 gap-3">
-      <label className="text-label-large font-semibold" htmlFor={inputId}>
+      <Typography as="label" variant="S3" htmlFor={inputId}>
         {label}
-      </label>
+      </Typography>
       <Input
         ref={input}
         id={inputId}
@@ -33,9 +34,9 @@ export function AuthLinkTools({ path, label = "Setup link" }: { path: string; la
         aria-describedby={helpId}
         onClick={(event) => event.currentTarget.select()}
       ></Input>
-      <p id={helpId} className="text-body-small text-muted-foreground">
+      <Typography variant="Caption" tone="muted" id={helpId}>
         Use the latest link.
-      </p>
+      </Typography>
       <div className="flex flex-wrap gap-3">
         <Button
           size="md"

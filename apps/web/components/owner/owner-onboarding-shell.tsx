@@ -20,6 +20,7 @@ import {
   SidebarMenuItem,
   SidebarProvider,
 } from "@workspace/ui/components/m3e/sidebar";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 
 import { AuthPreferences } from "@/components/auth/auth-interactions";
 import { PageContainer } from "@/components/layout/page-container";
@@ -114,12 +115,15 @@ export function OwnerOnboardingShell({
   return (
     <SidebarProvider>
       <div className="flex min-h-dvh min-w-0 flex-1 flex-col bg-surface text-on-surface">
-        <a
+        <Typography
+          as="a"
+          variant="S3"
+          tone="default"
           href="#onboarding-content"
           className="sr-only fixed top-3 left-3 z-50 rounded-full bg-primary px-5 py-3 text-on-primary focus:not-sr-only"
         >
           Skip to onboarding
-        </a>
+        </Typography>
         <header>
           <PageContainer className="flex flex-wrap items-center justify-between gap-3 py-5 sm:py-6">
             <ProductBrand />
@@ -133,15 +137,16 @@ export function OwnerOnboardingShell({
           as="main"
           size="md"
           id="onboarding-content"
+          tabIndex={-1}
           className="flex-1 pt-6 pb-10 sm:pt-10 sm:pb-16"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0 flex-1">
-              <p className="text-title-small">Restaurant setup</p>
+              <Typography variant="S3">Restaurant setup</Typography>
               {restaurantName && (
-                <p className="mt-1 truncate text-body-small text-on-surface-variant">
+                <Typography variant="Caption" tone="muted" className="mt-1 truncate">
                   {restaurantName}
-                </p>
+                </Typography>
               )}
             </div>
             <Sheet
@@ -172,20 +177,24 @@ export function OwnerOnboardingShell({
               max={ownerOnboardingSteps.length}
               aria-label={`${completedCount} of ${ownerOnboardingSteps.length} steps complete`}
             />
-            <p className="text-label-medium text-on-surface-variant">
+            <Typography variant="Caption" tone="muted">
               Step <SetupValue value={index + 1} /> of {ownerOnboardingSteps.length}
-            </p>
+            </Typography>
           </div>
           <div className="mt-8 sm:mt-10">
-            <h1
+            <Typography
+              as="h1"
+              variant="H1"
               ref={headingRef}
               tabIndex={-1}
-              className="text-headline-large-emphasized text-balance outline-none"
+              className="text-balance outline-none"
             >
               {current.title}
-            </h1>
+            </Typography>
             {showStepDescription && (
-              <p className="mt-3 text-body-large text-on-surface-variant">{current.description}</p>
+              <Typography tone="muted" className="mt-3">
+                {current.description}
+              </Typography>
             )}
           </div>
           <div className="mt-8">{children}</div>

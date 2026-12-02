@@ -42,6 +42,7 @@ import { Separator } from "@workspace/ui/components/m3e/separator";
 import { toast } from "@workspace/ui/components/m3e/sonner";
 import { FloatingToolbar } from "@workspace/ui/components/m3e/toolbar";
 import { IconTooltip } from "@workspace/ui/components/m3e/tooltip";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 import {
   Background,
   BackgroundVariant,
@@ -1150,11 +1151,17 @@ function UiCanvas({
                   key={editingId ?? panel.kind}
                 >
                   <header className={styles.inspectorHeader}>
-                    <h2 ref={panelTitle} id="menu-canvas-inspector-title" tabIndex={-1}>
+                    <Typography
+                      as="h2"
+                      variant="S1"
+                      ref={panelTitle}
+                      id="menu-canvas-inspector-title"
+                      tabIndex={-1}
+                    >
                       {panel.kind === "order"
                         ? "Choice group order"
                         : (editTitle ?? "Card settings")}
-                    </h2>
+                    </Typography>
                     {!desktop && historyControls}
                     <IconTooltip
                       icon="close"
@@ -1177,9 +1184,9 @@ function UiCanvas({
                   </header>
                   <div className={styles.inspectorBody}>
                     {issue && (
-                      <p className={styles.inspectorIssue} role="status">
+                      <Typography className={styles.inspectorIssue} role="status">
                         {issue}
-                      </p>
+                      </Typography>
                     )}
                     {editingGroup && (
                       <>
@@ -1210,9 +1217,9 @@ function UiCanvas({
                             Duplicate choice group
                           </Button>
                           {editingDuplicateIssue && (
-                            <p className="text-body-small text-on-surface-variant">
+                            <Typography variant="Caption" tone="muted">
                               {editingDuplicateIssue}
-                            </p>
+                            </Typography>
                           )}
                         </div>
                       </>
@@ -1572,9 +1579,15 @@ function UiCanvas({
               >
                 <aside className={styles.inspector} aria-labelledby="menu-canvas-preview-title">
                   <header className={styles.inspectorHeader}>
-                    <h2 ref={previewTitle} id="menu-canvas-preview-title" tabIndex={-1}>
+                    <Typography
+                      as="h2"
+                      variant="S1"
+                      ref={previewTitle}
+                      id="menu-canvas-preview-title"
+                      tabIndex={-1}
+                    >
                       Guest preview
-                    </h2>
+                    </Typography>
                     <IconTooltip
                       icon="close"
                       label="Close guest preview"

@@ -34,6 +34,7 @@ export const m3eComponents = [
   "fab",
   "field",
   "hover-card",
+  "icon-picker",
   "icon",
   "input-group",
   "input-otp",

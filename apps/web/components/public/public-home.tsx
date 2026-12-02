@@ -15,6 +15,7 @@ import { Badge } from "@workspace/ui/components/m3e/badge";
 import { Button } from "@workspace/ui/components/m3e/button";
 /* import { Card, CardHeader } from "@workspace/ui/components/m3e/card"; */
 import { Icon } from "@workspace/ui/components/m3e/icon";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 
 /* import { publicFaqs, publicPanels, publicSetupSteps } from "@/data/static/public-site"; */
 import { PageContainer } from "@/components/layout/page-container";
@@ -86,13 +87,16 @@ export function PublicHome() {
 
   return (
     <div className="min-h-dvh overflow-x-clip bg-surface text-on-surface selection:bg-primary-container selection:text-on-primary-container">
-      <a
+      <Typography
+        as="a"
+        variant="S3"
+        tone="default"
         href="#main-content"
         className="sr-only fixed top-3 left-3 z-50 rounded-full bg-primary px-5 py-3 text-on-primary focus-ring focus:not-sr-only"
       >
         Skip to content
-      </a>
-      <div className="flex h-svh max-h-svh flex-col overflow-hidden">
+      </Typography>
+      <div className="flex min-h-svh flex-col">
         <PageContainer
           as="header"
           className="flex shrink-0 flex-wrap items-center justify-between gap-3 py-5"
@@ -138,18 +142,17 @@ export function PublicHome() {
             nativeButton={false}
             render={<Link href="/sign-in" />}
             variant="filled"
-            className="font-semibold"
             onClick={() => haptics.feedback("tap")}
           >
             Sign in
           </Button>
         </PageContainer>
 
-        <section
+        <main
           id="main-content"
           tabIndex={-1}
           aria-labelledby="hero-title"
-          className="flex min-h-0 flex-1 flex-col items-center justify-center gap-8 px-0 py-4 sm:gap-10 sm:py-6"
+          className="flex flex-1 flex-col items-center justify-center gap-8 pt-6 pb-8 sm:gap-10 sm:pt-10 sm:pb-12"
         >
           <PageContainer size="md" className="text-center">
             <div className="mb-4 flex justify-center">
@@ -158,13 +161,10 @@ export function PublicHome() {
                 QR ordering for food businesses
               </Badge>
             </div>
-            <h1
-              id="hero-title"
-              className="text-display-small-emphasized text-balance sm:text-display-large-emphasized"
-            >
+            <Typography as="h1" id="hero-title" variant="Display" className="text-balance">
               You make the food.
               <br />
-              <span className="text-primary">
+              <span className="text-primary" aria-hidden="true">
                 We connect the{" "}
                 {prefersReducedMotion ? (
                   <span>rest.</span>
@@ -190,18 +190,21 @@ export function PublicHome() {
                   </TextLoop>
                 )}
               </span>
-            </h1>
-            <p className="mx-auto mt-5 max-w-xl text-body-large text-on-surface-variant">
-              QR table ordering, kitchen tickets, and billing — one workspace for your café,
-              restaurant or food stall.
-            </p>
+              <Typography as="span" variant="Display" className="sr-only">
+                We connect the rest.
+              </Typography>
+            </Typography>
+            <Typography tone="muted" className="mx-auto mt-3 max-w-xl text-pretty">
+              QR table ordering, kitchen tickets, and billing in one workspace for your café,
+              restaurant, or food stall.
+            </Typography>
             <div className="mx-auto mt-7 grid w-full max-w-md grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5">
               <Button
                 nativeButton={false}
                 render={<Link href="/sign-up" />}
                 size="md"
                 variant="filled"
-                className="w-full min-w-0 font-semibold"
+                className="w-full min-w-0"
                 onClick={() => haptics.feedback("tap")}
               >
                 Create account
@@ -211,23 +214,32 @@ export function PublicHome() {
                 render={<Link href="#setup" />}
                 size="md"
                 variant="outlined"
-                className="w-full min-w-0 font-semibold"
+                className="w-full min-w-0"
                 onClick={() => haptics.feedback("tap")}
               >
                 <Icon
-                  name="play_circle"
+                  name="arrow_downward"
                   aria-hidden="true"
                   className="transition-transform motion-spatial-fast motion-safe:group-hover/button:scale-110 motion-safe:group-focus-visible/button:scale-110 motion-safe:group-active/button:scale-95"
                 />
-                Watch setup
+                See how it works
               </Button>
             </div>
           </PageContainer>
 
-          <PageContainer className="shrink-0">
-            <ServiceExample className="mt-0 w-full shrink-0 sm:mt-0" />
+          <PageContainer
+            as="section"
+            id="setup"
+            aria-labelledby="setup-heading"
+            tabIndex={-1}
+            className="shrink-0 scroll-mt-4"
+          >
+            <Typography as="h2" variant="S1" id="setup-heading" className="mb-4">
+              How it works
+            </Typography>
+            <ServiceExample />
           </PageContainer>
-        </section>
+        </main>
       </div>
 
       {/* Additional landing sections and footer temporarily hidden.

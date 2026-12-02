@@ -9,6 +9,7 @@ import { PasswordInput } from "@workspace/ui/behavior/password-input";
 import { Button } from "@workspace/ui/components/m3e/button";
 import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 
 import { validateLiveCredentials } from "@/lib/auth/validation";
 import { previewMode } from "@/lib/deployment-mode";
@@ -112,26 +113,32 @@ export function SignInForm() {
         </AuthField>
         {caps && <AuthNotice type="warning" message="Caps Lock is on." />}
         <div className="-mt-2 flex justify-end">
-          <Link
+          <Typography
+            as={Link}
+            variant="S3"
+            tone="link"
             href="/forgot-password"
-            className="inline-flex min-h-11 items-center rounded-full px-2 text-label-large font-semibold text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex min-h-11 items-center rounded-full px-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             Forgot password?
-          </Link>
+          </Typography>
         </div>
         <Button size="md" type="submit">
           Sign in
         </Button>
       </form>
-      <p className="mt-6 text-body-medium text-muted-foreground">
+      <Typography variant="B2" tone="muted" className="mt-6">
         New here?{" "}
-        <Link
+        <Typography
+          as={Link}
+          variant="S3"
+          tone="link"
           href="/sign-up"
-          className="inline-flex min-h-11 items-center rounded-full px-2 font-semibold text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex min-h-11 items-center rounded-full px-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           Create account
-        </Link>
-      </p>
+        </Typography>
+      </Typography>
     </>
   );
 }

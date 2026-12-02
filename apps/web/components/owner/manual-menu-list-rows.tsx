@@ -14,6 +14,7 @@ import {
   DropdownMenuTrigger,
 } from "@workspace/ui/components/m3e/dropdown-menu";
 import { Icon } from "@workspace/ui/components/m3e/icon";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 
 import type { BusinessMenuItem } from "@/lib/business-setup";
 import { manualMenuItemStatus, manualMenuStatusLabels } from "@/lib/manual-menu-list";
@@ -83,19 +84,23 @@ function MenuRow({
       )}
       <div className="min-w-0 flex-1 space-y-1">
         {!grouped && (
-          <p className="text-label-medium wrap-anywhere text-on-surface-variant">{item.category}</p>
+          <Typography variant="Caption" tone="muted" className="wrap-anywhere">
+            {item.category}
+          </Typography>
         )}
-        <p className="text-title-medium wrap-anywhere text-on-surface">{item.name}</p>
+        <Typography variant="S2" className="wrap-anywhere text-on-surface">
+          {item.name}
+        </Typography>
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-body-medium">
           <BusinessMoneyValue amount={item.price} currency={currency} />
-          <span className="text-label-medium text-on-surface-variant">
+          <Typography as="span" variant="Caption" tone="muted">
             {manualMenuStatusLabels[manualMenuItemStatus(item)]}
-          </span>
+          </Typography>
         </div>
         {labels.length > 0 && (
-          <p className="text-body-small wrap-anywhere text-on-surface-variant">
+          <Typography variant="Caption" tone="muted" className="wrap-anywhere">
             {labels.join(" · ")}
-          </p>
+          </Typography>
         )}
       </div>
       <DropdownMenu>
@@ -254,23 +259,28 @@ export function ManualMenuListRows({
             indeterminate={selected > 0 && selected < ids.length}
             onCheckedChange={(next) => onSelect(ids, next)}
           />
-          <h3 className="min-w-0 flex-1 text-title-medium wrap-anywhere">{category}</h3>
-          <span
+          <Typography as="h3" variant="S2" className="min-w-0 flex-1 wrap-anywhere">
+            {category}
+          </Typography>
+          <Typography
+            as="span"
+            variant="Caption"
+            tone="muted"
             aria-label={`${items.length} items`}
-            className="shrink-0 text-label-medium text-on-surface-variant"
+            className="shrink-0"
           >
             <SetupValue value={items.length} />
-          </span>
+          </Typography>
         </div>
       )}
       {sortable ? <SortableList onMove={move}>{list}</SortableList> : list}
-      <p id={instruction} className="sr-only">
+      <Typography id={instruction} className="sr-only">
         Press Space to pick up, use the arrow keys to move, and press Space to drop. Press Escape to
         cancel.
-      </p>
-      <p role="status" className="sr-only">
+      </Typography>
+      <Typography role="status" className="sr-only">
         {announcement}
-      </p>
+      </Typography>
     </div>
   );
 }

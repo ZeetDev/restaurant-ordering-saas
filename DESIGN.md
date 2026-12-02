@@ -14,22 +14,22 @@ colors:
   error: "#b3261e"
 typography:
   headline-large:
-    fontFamily: "Maple Mono"
+    fontFamily: "Fraunces"
     fontSize: "32px"
     lineHeight: "40px"
     fontWeight: 400
   title-large:
-    fontFamily: "Maple Mono"
+    fontFamily: "Fraunces"
     fontSize: "22px"
     lineHeight: "28px"
     fontWeight: 400
   body-large:
-    fontFamily: "Maple Mono"
+    fontFamily: "DM Sans"
     fontSize: "16px"
     lineHeight: "24px"
     fontWeight: 400
   label-large:
-    fontFamily: "Maple Mono"
+    fontFamily: "DM Sans"
     fontSize: "14px"
     lineHeight: "20px"
     fontWeight: 500
@@ -129,13 +129,60 @@ All interface icons use the bundled Material Symbols Rounded through the native 
 
 ## Typography
 
-Use the native M3 type utilities (`text-headline-small`, `text-title-large`, `text-body-medium`, `text-label-large`, and related roles). Maple Mono (including its cursive italic) is the single type family for UI, headings, body, labels, and mono/code. Do not add a product font-size/weight scale or restore the removed Text/Description components. Semantic HTML headings and labels remain required.
+Use the shared `Typography` component for app-owned headings, prose, and inline
+text. Import it directly from `@workspace/ui/components/m3e/typography`. Its
+variants compose native M3 type utilities. Keep the built-in typography and labels
+of native controls.
+Live specimens are available at `/design-system/typography`. The measurements below
+are font size and line height in CSS pixels at the default browser text size.
 
-Use the native emphasized type roles where a headline or key value deserves
-attention. Display typography belongs in short marketing statements or meaningful
-hero moments; menu descriptions, forms, and work queues stay comfortably readable.
-Use sentence case and tabular numerals for prices, counts, times, and totals. Do not
-shrink text to fit a crowded layout or import unlicensed Google brand fonts.
+- **Marketing hero:** Fraunces using emphasized display small (36/44), display
+  medium from 40rem (45/52), and display large from 64rem (57/64).
+- **Major page heading:** Fraunces using headline medium (28/36), rising to headline
+  large (32/40) from 64rem. Use headline small (24/32) for routine page titles.
+- **Section heading:** title large (22/28). Use Fraunces for public sections and
+  DM Sans for repeated staff sections.
+- **Dish names and primary prices:** title medium (16/24). Use emphasized headline
+  small (24/32) for the final checkout or settlement total.
+- **Reading text and form values:** DM Sans using body large (16/24) at every width.
+  Use body medium (14/20) for short descriptions and compact staff rows. Use native
+  control variants for labels. Keep errors, allergen information, and payment states
+  at 14/20 or larger.
+- **Secondary metadata:** body small (12/16). Use JetBrains Mono for code and technical
+  identifiers at body medium (14/20).
+
+Fraunces renders digits 0–9 in the shared sans stack, including in mixed text and
+native controls. DM Sans renders the surrounding text. Code uses JetBrains Mono.
+Fraunces digits are proportional. Align comparable values with the layout.
+Use natural letter and word spacing, native M3E weights and line heights, and sentence
+case. Aim for 4–8 px between
+related text blocks, 8–12 px between a heading and its copy, and 24–32 px between content
+groups. Keep longer desktop prose near 55–65 characters per line. Let content wrap and
+verify reflow, 200% text resize, and user-adjusted spacing without losing content or actions.
+
+Choose the semantic element with `as` and the appearance with `variant`.
+The default is a paragraph with the body-large (`B1`) style. Use `H1` for a major
+page-heading style, `H2` for routine page headings, `S1` for section headings,
+`S2` for item titles, and `S3` for standalone labels. The remaining options are
+`Display`, `B2`, `Caption`, `Total`, and `Code`. Use `tone` for muted or error
+text and `tabular` to request equal-width digits from fonts that support them. For
+internal navigation, use `as={Link}`
+with a real `href` and `tone="link"`. Use `as="a"` with an `href` for external
+links and same-page anchors.
+
+```tsx
+import Link from "next/link";
+import { Typography } from "@workspace/ui/components/m3e/typography";
+
+<Typography as="h1" variant="H1">Your restaurant</Typography>
+<Typography as="h2" variant="S2">Menu items</Typography>
+<Typography>Choose a dish to see its available options.</Typography>
+<Typography as="span" variant="S3" tone="muted">Sold out</Typography>
+<Typography as={Link} href="/design-system/m3e" variant="B2" tone="link">
+  Browse Material components
+</Typography>
+<Typography as="a" href="#menu" variant="B2">View the menu</Typography>
+```
 
 ## Layout
 
@@ -338,7 +385,10 @@ use an entry instruction as the placeholder. Examples are never prefilled values
 
 Only behavior without a separate design system is shared under `@workspace/ui/behavior/*`: activity acknowledgements, animated numeric values, password visibility, quantity updates, character counters, form-validation focus, local time, and payment-data presentation. These compose native M3E controls. They must not add alternative control sizes, padding scales, colors, or typography systems.
 
-The native gallery is `/design-system/m3e`; the previous product-style component galleries redirect there. `/design-system/checkout` remains the functional feedback-state preview. The static prototype flag, sample-data boundaries, staff roles, visit privacy, and feedback/recovery screens remain required.
+The native gallery is `/design-system/m3e`, and typography specimens are at
+`/design-system/typography`. `/design-system/checkout` remains the functional
+feedback-state preview. The static prototype flag, sample-data boundaries, staff
+roles, visit privacy, and feedback/recovery screens remain required.
 
 ## Review standard
 
@@ -372,6 +422,6 @@ M3E API and choose a supported equivalent when needed; explain material gaps.
 - Do preserve accessible names, keyboard behavior, reduced motion, submission locks, and explicit status labels.
 - Do keep activity state isolated by audience and acknowledge only on explicit activation/opening.
 - Do keep restaurant fixtures under `apps/web/data/static/` and never send real operations from previews.
-- Don't reintroduce generic Button/Badge/Tabs/Text/Surface wrappers or custom product spacing and size tokens.
+- Don't reintroduce generic Button/Badge/Tabs/Surface wrappers or custom product spacing and size tokens.
 - Don't confuse business behavior and responsive route composition with another component library.
 - Don't claim viewport or rendered accessibility verification from passing source checks alone.

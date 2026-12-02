@@ -16,6 +16,7 @@ import {
 import { Card, CardContent, CardDescription, CardHeader } from "@workspace/ui/components/m3e/card";
 import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 
 import { maxMenuPhotos } from "@/lib/business-setup";
 
@@ -163,7 +164,9 @@ export function BusinessMenuPhotos({
   return (
     <Card variant="outlined" className="min-w-0">
       <CardHeader>
-        <h3 className="text-title-medium">Item photos</h3>
+        <Typography as="h3" variant="S2">
+          Item photos
+        </Typography>
         <CardDescription id="setup-photo-order">
           Add up to {maxMenuPhotos} photos. Guests see the first photo as the cover.
         </CardDescription>
@@ -238,9 +241,9 @@ export function BusinessMenuPhotos({
             </AttachmentContent>
           </Attachment>
         ) : (
-          <p id="setup-photo-formats" className="text-body-small text-on-surface-variant">
+          <Typography variant="Caption" tone="muted" id="setup-photo-formats">
             Optional. PNG, JPEG or WebP, up to 5 MB each. A 4:3 photo fits best.
-          </p>
+          </Typography>
         )}
       </CardContent>
     </Card>

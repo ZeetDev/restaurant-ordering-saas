@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { Button } from "@workspace/ui/components/m3e/button";
 import { Icon } from "@workspace/ui/components/m3e/icon";
 import { IconTooltip } from "@workspace/ui/components/m3e/tooltip";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 import { Handle, type Node, type NodeProps, Position, useUpdateNodeInternals } from "@xyflow/react";
 
 import { canvasAnswerHandle } from "@/lib/business-choice-canvas";
@@ -108,7 +109,7 @@ export function BusinessMenuCanvasNode({
           <Icon name={icon} aria-hidden="true" />
         </span>
         <div className={styles.nodeHeadings}>
-          <span className={styles.stepType}>
+          <Typography as="span" variant="Caption">
             {label}
             {order && (
               <>
@@ -116,8 +117,10 @@ export function BusinessMenuCanvasNode({
                 <span aria-hidden="true">·</span> {order}
               </>
             )}
-          </span>
-          <strong className={styles.stepTitle}>{title}</strong>
+          </Typography>
+          <Typography as="strong" variant="S2" className={styles.stepTitle}>
+            {title}
+          </Typography>
         </div>
         <IconTooltip
           icon="delete"
@@ -159,35 +162,47 @@ export function BusinessMenuCanvasNode({
           }
         />
       </header>
-      {subtitle && <p className={styles.nodeSubtitle}>{subtitle}</p>}
+      {subtitle && (
+        <Typography variant="B2" className={styles.nodeSubtitle}>
+          {subtitle}
+        </Typography>
+      )}
       {lines.length > 0 && (
         <ul className={styles.nodeLines}>
           {(isGroup ? lines : lines.slice(0, 3)).map((line) => (
             <li key={line.id} className={styles.nodeLine}>
-              <span className={styles.lineLabel}>{line.text}</span>
-              {line.detail && <span className={styles.lineDetail}>{line.detail}</span>}
+              <Typography as="span" variant="B2" className={styles.lineLabel}>
+                {line.text}
+              </Typography>
+              {line.detail && (
+                <Typography as="span" variant="Caption">
+                  {line.detail}
+                </Typography>
+              )}
               {line.price !== undefined && (
-                <span className={`${styles.linePrice} tabular-nums`}>
+                <Typography as="span" variant="B2" className={`${styles.linePrice} tabular-nums`}>
                   {`${line.extra ? "+" : ""}${formatBusinessMoney(line.price, currency)}`}
-                </span>
+                </Typography>
               )}
               {isGroup && <StepPort side="out" answer={line.id} connectable={isConnectable} />}
             </li>
           ))}
           {!isGroup && lines.length > 3 && (
-            <li className={styles.nodeSubtitle}>{lines.length - 3} more in settings</li>
+            <Typography as="li" variant="B2" className={styles.nodeSubtitle}>
+              {lines.length - 3} more in settings
+            </Typography>
           )}
         </ul>
       )}
       {issue && (
-        <p className={styles.nodeIssue}>
+        <Typography variant="B2" className={styles.nodeIssue}>
           <Icon name="error" aria-hidden="true" /> {issue}
-        </p>
+        </Typography>
       )}
       {active && (
-        <p className={styles.nodeActive}>
+        <Typography variant="B2" className={styles.nodeActive}>
           <Icon name="check" aria-hidden="true" /> Applies in this preview
-        </p>
+        </Typography>
       )}
     </article>
   );

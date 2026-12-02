@@ -31,6 +31,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/m3e/select";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 
 import { type BusinessTableDraft, parseBusinessTableCapacity } from "@/lib/business-setup";
 import {
@@ -274,10 +275,10 @@ export function ManualTableList({
 
           <div className="flex flex-wrap items-center justify-between gap-2">
             {filtered && (
-              <p role="status" className="text-body-small text-on-surface-variant">
+              <Typography variant="Caption" tone="muted" role="status">
                 <SetupValue value={visibleRows.length} /> of <SetupValue value={rows.length} />{" "}
                 shown
-              </p>
+              </Typography>
             )}
             {(visibleRows.length > 0 || selecting) && (
               <Button
@@ -298,7 +299,7 @@ export function ManualTableList({
 
           {selecting && visibleRows.length > 0 && (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-surface-container px-4 py-2">
-              <label className="inline-flex items-center gap-3 text-body-medium">
+              <Typography as="label" variant="B2" className="inline-flex items-center gap-3">
                 <Checkbox
                   checked={checked.size === visibleRows.length}
                   indeterminate={checked.size > 0 && checked.size < visibleRows.length}
@@ -306,11 +307,11 @@ export function ManualTableList({
                   onCheckedChange={(next) => select(visibleIds, next)}
                 />
                 Select all shown
-              </label>
+              </Typography>
               <div className="flex flex-wrap items-center gap-2">
-                <span role="status" className="text-label-large text-on-surface-variant">
+                <Typography as="span" variant="S3" tone="muted" role="status">
                   <SetupValue value={checked.size} /> selected
-                </span>
+                </Typography>
                 <DropdownMenu>
                   <DropdownMenuTrigger
                     disabled={!checked.size || disabled}
@@ -342,9 +343,13 @@ export function ManualTableList({
               setEditingRow,
             )
           ) : (
-            <p className="rounded-xl bg-surface-container-low p-4 text-body-medium text-on-surface-variant">
+            <Typography
+              variant="B2"
+              tone="muted"
+              className="rounded-xl bg-surface-container-low p-4"
+            >
               No matching tables.
-            </p>
+            </Typography>
           )}
         </>
       )}

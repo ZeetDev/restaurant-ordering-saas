@@ -952,7 +952,8 @@ test("table management sorts and groups without losing row identity and scopes b
     inputs()
       .filter(({ props }) => /-number$/.test(props.id ?? ""))
       .map(({ props }) => props.value);
-  const groupNames = () => nodes(app.render(), (node) => node.type === "h3").map(content);
+  const groupNames = () =>
+    nodes(app.render(), (node) => node.type === "h3" || node.props?.as === "h3").map(content);
   const chip = (text) =>
     nodes(app.render(), (node) => node.type === "FilterChip" && content(node) === text)[0];
   const action = (text) =>
@@ -1395,13 +1396,18 @@ test("registration, both detail forms and every setup step connect to the owner 
     tableService: false,
   }));
   button(tables, "Next").props.onClick();
-  assert.equal(tables.routes.at(-1), "/onboarding?step=service");
+  assert.equal(tables.routes.at(-1), "/onboarding?step=services");
+
+  const services = manual("services");
+  assert.ok(component(services, "ManualGuestServices"));
+  button(services, "Next").props.onClick();
+  assert.equal(services.routes.at(-1), "/onboarding?step=service");
 
   const service = manual("service");
-  component(service, "ManualServiceSettings").props.update((value) => ({
-    ...value,
-    service: { ...value.service, timezone: "Europe/London" },
-  }));
+  assert.equal(
+    component(service, "ManualServiceSettings").props.value.service.timezone,
+    "Europe/London",
+  );
   button(service, "Next").props.onClick();
   assert.equal(service.routes.at(-1), "/onboarding?step=billing");
 
@@ -1450,7 +1456,7 @@ test("panel entry resumes incomplete onboarding and Save & exit never marks it c
   assert.equal(setup.readManualSetupDraft().value.onboardingCompleted, false);
 });
 
-test("all nine steps share progress, a step sheet and inline navigation", () => {
+test("all ten steps share progress, a step sheet and inline navigation", () => {
   reset();
   const imported = setup.importSetupMenu(
     setup.freshManualSetup(),
@@ -1460,10 +1466,24 @@ test("all nine steps share progress, a step sheet and inline navigation", () => 
     "GBP",
   );
   assert.equal(imported.ok, true);
-  setup.writeManualSetupDraft(imported.value);
+  setup.writeManualSetupDraft({
+    ...imported.value,
+    tables: ["1", "2"].map((number) => ({ id: crypto.randomUUID(), number, seats: "2" })),
+  });
   assert.deepEqual(
     manualFixtures.ownerOnboardingSteps.map((entry) => entry.id),
-    ["restaurant", "contact", "menu", "tables", "service", "billing", "team", "test", "review"],
+    [
+      "restaurant",
+      "contact",
+      "menu",
+      "tables",
+      "services",
+      "service",
+      "billing",
+      "team",
+      "test",
+      "review",
+    ],
   );
   manualFixtures.ownerOnboardingSteps.forEach((entry, index) => {
     const app =
@@ -1474,10 +1494,10 @@ test("all nine steps share progress, a step sheet and inline navigation", () => 
         : manual(entry.id);
     const tree = app.render();
     const progress = nodes(tree, (node) => node.type === "Progress")[0];
-    assert.equal(progress.props.value, 1);
-    assert.equal(progress.props.max, 9);
+    assert.equal(progress.props.value, 2);
+    assert.equal(progress.props.max, 10);
     const steps = nodes(tree, (node) => node.type === "SidebarMenuButton");
-    assert.equal(steps.length, 9);
+    assert.equal(steps.length, 10);
     assert.equal(steps.filter((node) => node.props["aria-current"] === "step").length, 1);
     assert.equal(steps[index].props.isActive, true);
     assert.ok(component(app, "Sheet"), "steps remain accessible on mobile");
@@ -1490,7 +1510,9 @@ test("all nine steps share progress, a step sheet and inline navigation", () => 
     assert.ok(
       nodes(
         footer,
-        (node) => node.type === "Button" && content(node) === (index < 8 ? "Next" : "Finish setup"),
+        (node) =>
+          node.type === "Button" &&
+          content(node) === (entry.id === "review" ? "Finish setup" : "Next"),
       ).length,
     );
     assert.ok(
@@ -1502,7 +1524,7 @@ test("all nine steps share progress, a step sheet and inline navigation", () => 
     assert.equal(nodes(tree, (node) => node.type === "Select").length, 0);
     assert.doesNotMatch(content(tree), /Next: Menu|Setup overview|Finish later/);
     assert.ok(button(app, "Save & exit"));
-    if (index < 8) assert.ok(button(app, "Next"));
+    if (entry.id !== "review") assert.ok(button(app, "Next"));
     if (index > 0) assert.ok(button(app, "Previous"));
     if (index < 2) {
       const form = component(app, "form");

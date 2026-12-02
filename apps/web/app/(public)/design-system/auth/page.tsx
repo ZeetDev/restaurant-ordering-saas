@@ -18,9 +18,7 @@ export default function AuthPreviewPage() {
         Demo workspaces
       </Button>
       <div className="mt-8 flex flex-wrap items-center gap-3">
-        <h1 className="text-headline-large font-bold tracking-tight">
-          Authentication & team access
-        </h1>
+        <h1 className="text-headline-large font-bold">Authentication & team access</h1>
         <Badge variant={"outline"}>Design preview</Badge>
       </div>
       <p className="mt-4 max-w-prose text-sm/6 text-muted-foreground">

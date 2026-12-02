@@ -11,6 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/m3e/select";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 
 import type { BusinessChoiceVisibility, BusinessOptionGroup } from "@/lib/business-menu-options";
 
@@ -98,7 +99,9 @@ export function BusinessMenuConditions({
           </Select>
         </AuthField>
       ) : !canvas ? (
-        <h5 className="text-title-small text-on-surface">When to apply</h5>
+        <Typography as="h5" variant="S3" className="text-on-surface">
+          When to apply
+        </Typography>
       ) : null}
       {visibility && (
         <>
@@ -110,7 +113,9 @@ export function BusinessMenuConditions({
                   "Choice unavailable";
                 return (
                   <li key={condition.choiceId} className="grid min-w-0 gap-1 py-3">
-                    <span className="text-label-large wrap-anywhere">{label}</span>
+                    <Typography as="span" variant="S3" className="wrap-anywhere">
+                      {label}
+                    </Typography>
                     <div className="flex items-center gap-2">
                       <Select
                         items={operators}
@@ -199,9 +204,9 @@ export function BusinessMenuConditions({
           </Select>
           {!showMode && error && <FieldError id={`${field}-error`}>{error}</FieldError>}
           {visibility.conditions.length >= 12 && (
-            <p className="text-body-small">
+            <Typography variant="Caption">
               {canvas ? "Use up to 12 choices per condition." : "You can add up to 12 conditions."}
-            </p>
+            </Typography>
           )}
         </>
       )}

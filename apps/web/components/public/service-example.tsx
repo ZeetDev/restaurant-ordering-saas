@@ -25,6 +25,7 @@ import {
 } from "@workspace/ui/components/m3e/dialog";
 import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Shape, type ShapeName } from "@workspace/ui/components/m3e/shape";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 import { cn } from "@workspace/ui/lib/m3e/cn";
 
 import { publicFlowSteps } from "@/data/static/public-site";
@@ -123,7 +124,7 @@ function FlowFinalePanel({
 
       <div
         className={cn(
-          "flex min-h-0 flex-1 flex-col items-center justify-start gap-3 overflow-hidden pt-1 text-center",
+          "flex min-h-0 flex-1 flex-col items-center justify-start gap-3 overflow-y-auto pt-1 text-center",
           "transition-[opacity,transform] motion-spatial-default",
           shapeReady ? "translate-y-0 scale-100 opacity-100" : "translate-y-3 scale-95 opacity-0",
           "motion-reduce:translate-y-0 motion-reduce:scale-100 motion-reduce:opacity-100",
@@ -342,9 +343,13 @@ export function ServiceExample({ className }: { className?: string }) {
                             loading="eager"
                             className="size-44 place-self-center object-contain sm:size-48"
                           />
-                          <h2 className="max-w-[18ch] justify-self-center text-center text-title-large text-balance whitespace-pre-line">
+                          <Typography
+                            as="h2"
+                            variant="S1"
+                            className="max-w-[18ch] justify-self-center text-center text-balance whitespace-pre-line"
+                          >
                             {step.title}
-                          </h2>
+                          </Typography>
                         </div>
 
                         {/*
@@ -480,7 +485,7 @@ export function ServiceExample({ className }: { className?: string }) {
                     </Badge>
                   </div>
 
-                  <div className="flex min-h-0 flex-1 flex-col items-center justify-start gap-3 overflow-hidden pt-1 text-center">
+                  <div className="flex min-h-0 flex-1 flex-col items-center justify-start gap-3 overflow-y-auto pt-1 text-center">
                     <div className="relative aspect-square w-44 shrink-0 sm:w-48">
                       <Image
                         src={activeStep.image}

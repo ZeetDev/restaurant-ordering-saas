@@ -40,6 +40,8 @@ export type FloorOrder = {
 
 export type FloorRequest = {
   source?: "Customer QR" | "Floor staff";
+  optionId?: string;
+  sentAt?: number;
   visitId?: string;
   id: string;
   table: number;

@@ -222,7 +222,9 @@ function WorkspaceContent({ section, allowLegacy }: { section: string; allowLega
                 [
                   "Payments",
                   value.billing.online
-                    ? "Online payment planned · Provider not connected"
+                    ? value.billing.counter
+                      ? "Counter payment · Razorpay planned"
+                      : "Razorpay planned · Not connected"
                     : "Pay at the counter",
                 ],
               ].map(([label, text]) => (
@@ -236,9 +238,16 @@ function WorkspaceContent({ section, allowLegacy }: { section: string; allowLega
               <Button
                 variant="tonal"
                 nativeButton={false}
+                render={<Link href="/onboarding?step=services" />}
+              >
+                Guest services
+              </Button>
+              <Button
+                variant="tonal"
+                nativeButton={false}
                 render={<Link href="/onboarding?step=service" />}
               >
-                Service settings
+                Service hours
               </Button>
               <Button
                 variant="tonal"

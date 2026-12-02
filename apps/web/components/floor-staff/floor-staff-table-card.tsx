@@ -42,7 +42,7 @@ export function FloorStaffTableCard({
     <>
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4 sm:px-5 sm:pt-5">
         <div className="min-w-0">
-          <h3 className="flex flex-wrap items-center gap-2 text-lg font-bold tracking-tight">
+          <h3 className="flex flex-wrap items-center gap-2 text-lg font-bold">
             Table {table.number}
             <FloorActivityBadge group={`table:${table.number}`}></FloorActivityBadge>
           </h3>
@@ -110,9 +110,7 @@ export function FloorStaffTableCard({
         {table.visitId ? (
           <div className="flex flex-col">
             <span className="text-xs/5 text-muted-foreground">Running bill</span>
-            <span className="text-xl font-bold tracking-tight tabular-nums">
-              {formatFloorMoney(total)}
-            </span>
+            <span className="text-xl font-bold tabular-nums">{formatFloorMoney(total)}</span>
           </div>
         ) : (
           <span className="text-sm text-muted-foreground">Ready for guests</span>

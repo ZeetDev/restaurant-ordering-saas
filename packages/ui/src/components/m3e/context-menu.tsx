@@ -232,7 +232,7 @@ function ContextMenuShortcut({ className, ...props }: React.ComponentProps<"span
   return (
     <span
       data-slot="context-menu-shortcut"
-      className={cn("ml-auto text-label-medium tracking-wider text-on-surface-variant", className)}
+      className={cn("ml-auto text-label-medium text-on-surface-variant", className)}
       {...props}
     />
   );

@@ -125,7 +125,7 @@ export function CashierDashboard() {
         >
           <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4 sm:px-5 sm:pt-5">
             <div className="min-w-0">
-              <h3 className="flex flex-wrap items-center gap-2 text-lg font-bold tracking-tight">
+              <h3 className="flex flex-wrap items-center gap-2 text-lg font-bold">
                 Table {bill.table}
                 <CashierActivityBadge id={bill.id} />
               </h3>
@@ -203,7 +203,7 @@ export function CashierDashboard() {
       >
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4 sm:px-5 sm:pt-5">
           <div className="min-w-0">
-            <h3 className="flex flex-wrap items-center gap-2 text-lg font-bold tracking-tight">
+            <h3 className="flex flex-wrap items-center gap-2 text-lg font-bold">
               Table {visit.table}
               <CashierActivityBadge id={visit.id} />
             </h3>

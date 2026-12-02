@@ -10,6 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/m3e/select";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 
 import type { BusinessChoiceChange, BusinessOptionGroup } from "@/lib/business-menu-options";
 
@@ -42,10 +43,12 @@ export function BusinessMenuActionChanges({
   return (
     <div className="grid min-w-0 gap-3">
       <div className="grid gap-1">
-        <h5 className="text-title-small text-on-surface">Choices to change</h5>
-        <p className="text-body-small text-on-surface-variant">
+        <Typography as="h5" variant="S3" className="text-on-surface">
+          Choices to change
+        </Typography>
+        <Typography variant="Caption" tone="muted">
           Show or hide a choice, change its extra charge, or do both.
-        </p>
+        </Typography>
       </div>
       {changes.length > 0 && (
         <ul className="grid min-w-0 gap-4">
@@ -65,7 +68,9 @@ export function BusinessMenuActionChanges({
                 className="grid min-w-0 gap-3 rounded-lg bg-surface-container-low p-3"
               >
                 <div className="flex min-w-0 items-center justify-between gap-2">
-                  <span className="text-label-large wrap-anywhere text-on-surface">{label}</span>
+                  <Typography as="span" variant="S3" className="wrap-anywhere text-on-surface">
+                    {label}
+                  </Typography>
                   <Button
                     type="button"
                     variant="ghost"

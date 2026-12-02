@@ -16,15 +16,16 @@ import {
   DialogTrigger,
 } from "@workspace/ui/components/m3e/dialog";
 import { Icon } from "@workspace/ui/components/m3e/icon";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 
 import { formatMenuJson } from "@/lib/menu-json-format";
 
 const MenuJsonEditor = dynamic(() => import("./menu-json-editor").then((m) => m.MenuJsonEditor), {
   ssr: false,
   loading: () => (
-    <p role="status" className="p-6">
+    <Typography role="status" className="p-6">
       Loading JSON editor…
-    </p>
+    </Typography>
   ),
 });
 

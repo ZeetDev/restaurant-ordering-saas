@@ -1,8 +1,9 @@
 import { customerDesignPreview } from "@/data/static/customer-design-preview";
-import { customerServiceOptions } from "@/data/static/customer-service";
+import { guestServiceTemplates } from "@/data/static/guest-services";
 
 import { customerPreviewContext, isConnectedCustomerPreview } from "./customer-cart";
 import type { CustomerServiceRequest, CustomerVisit } from "./customer-visit";
+import { serviceArtworkPath } from "./guest-services";
 import { restaurantPreview } from "./restaurant-preview";
 
 /** Local interaction preview. Replace these methods with visit-scoped server
@@ -46,18 +47,38 @@ export const customerVisitAdapter = {
     };
     if (input.restaurantSlug && isConnectedCustomerPreview(input.restaurantSlug)) {
       const { visitId, tableNumber } = customerPreviewContext(input.restaurantSlug);
+      const existing = restaurantPreview
+        .getSnapshot()
+        .requests.find(
+          (entry) =>
+            entry.source === "Customer QR" &&
+            entry.visitId === visitId &&
+            !entry.completed &&
+            entry.optionId === input.optionId &&
+            entry.message === request.message,
+        );
+      if (existing)
+        return {
+          ...request,
+          id: existing.id,
+          label: existing.label,
+          sentAt: existing.sentAt ?? request.sentAt,
+        };
+      const artwork = guestServiceTemplates.find(
+        (service) => service.id === input.optionId,
+      )?.artwork;
       restaurantPreview.dispatch({
         type: "request",
         request: {
           source: "Customer QR",
           id: request.id,
+          optionId: request.optionId,
+          sentAt: request.sentAt,
           visitId,
           table: tableNumber,
           label: request.label,
           message: request.message,
-          image:
-            customerServiceOptions.find((option) => option.id === input.optionId)?.image ??
-            "/images/service/staff.png",
+          image: serviceArtworkPath(artwork ?? "staff"),
           minutes: 0,
           completed: false,
         },

@@ -31,6 +31,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/m3e/select";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 
 import type { BusinessMenuItem } from "@/lib/business-setup";
 import {
@@ -230,37 +231,39 @@ export function ManualMenuList({
             )}
           </div>
           {filtered && (
-            <p role="status" className="text-body-small text-on-surface-variant">
+            <Typography variant="Caption" tone="muted" role="status">
               <SetupValue value={visible.length} /> of <SetupValue value={value.menu.length} />{" "}
               shown
-            </p>
+            </Typography>
           )}
         </div>
       </div>
 
       {visible.length === 0 ? (
         <div className="rounded-xl bg-surface-container-low p-5">
-          <h3 className="text-title-medium">No matching items</h3>
-          <p className="mt-1 text-body-medium text-on-surface-variant">
+          <Typography as="h3" variant="S2">
+            No matching items
+          </Typography>
+          <Typography variant="B2" tone="muted" className="mt-1">
             Try a different search or clear your filters.
-          </p>
+          </Typography>
         </div>
       ) : (
         <>
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-surface-container px-3 py-2">
-            <label className="inline-flex min-w-0 items-center gap-2 text-body-medium">
+            <Typography as="label" variant="B2" className="inline-flex min-w-0 items-center gap-2">
               <Checkbox
                 checked={checked.size === visible.length}
                 indeterminate={checked.size > 0 && checked.size < visible.length}
                 onCheckedChange={(next) => select(visibleIds, next)}
               />
               Select all shown
-            </label>
+            </Typography>
             {checked.size > 0 ? (
               <div className="flex flex-wrap items-center gap-2">
-                <span role="status" className="text-label-large text-on-surface-variant">
+                <Typography as="span" variant="S3" tone="muted" role="status">
                   <SetupValue value={checked.size} /> selected
-                </span>
+                </Typography>
                 <DropdownMenu>
                   <DropdownMenuTrigger render={<Button type="button" variant="tonal" />}>
                     Bulk actions
@@ -312,13 +315,13 @@ export function ManualMenuList({
                 </DropdownMenu>
               </div>
             ) : (
-              <p className="text-body-small text-on-surface-variant">
+              <Typography variant="Caption" tone="muted">
                 {sort !== "menu"
                   ? "Choose Menu order to rearrange items."
                   : grouped
                     ? "Drag within a category to reorder."
                     : "Drag rows to set the menu order."}
-              </p>
+              </Typography>
             )}
           </div>
 

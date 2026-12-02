@@ -16,6 +16,7 @@ import {
   InputGroupInput,
 } from "@workspace/ui/components/m3e/input-group";
 import { IconTooltip } from "@workspace/ui/components/m3e/tooltip";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 
 import {
   forgotPasswordAction,
@@ -39,8 +40,7 @@ import { AuthNotice } from "./auth-snackbar";
 type LiveAuthProps = { configured?: boolean; message?: string };
 type AuthAction = (state: AuthActionState, data: FormData) => Promise<AuthActionState>;
 const initialState: AuthActionState = { submission: 0 };
-const authLinkClass =
-  "inline-flex min-h-11 items-center rounded-full px-2 font-semibold text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring";
+const authLinkClass = "inline-flex min-h-11 items-center rounded-full px-2";
 
 /** Only a successful server action can confirm an outcome. */
 function useAuthSuccess(state: AuthActionState) {
@@ -116,9 +116,11 @@ function GoogleButtonForm({
 
 function EmailDivider() {
   return (
-    <div className="my-6 flex items-center gap-4 text-body-small text-muted-foreground">
+    <div className="my-6 flex items-center gap-4">
       <span aria-hidden="true" className="h-px flex-1 bg-border" />
-      <span>or use email</span>
+      <Typography as="span" variant="Caption" tone="muted">
+        or use email
+      </Typography>
       <span aria-hidden="true" className="h-px flex-1 bg-border" />
     </div>
   );
@@ -214,9 +216,15 @@ export function LiveSignInForm({
         </AuthField>
         {caps && <AuthNotice type="warning" message="Caps Lock is on." />}
         <div className="-mt-2 flex justify-end">
-          <Link className={authLinkClass} href="/forgot-password">
+          <Typography
+            as={Link}
+            variant="S3"
+            tone="link"
+            className={authLinkClass}
+            href="/forgot-password"
+          >
             Forgot password?
-          </Link>
+          </Typography>
         </div>
         <Button
           size="md"
@@ -227,18 +235,24 @@ export function LiveSignInForm({
           {auth.pending ? "Signing in" : <>Sign in</>}
         </Button>
       </form>
-      <p className="mt-6 text-body-medium text-muted-foreground">
+      <Typography variant="B2" tone="muted" className="mt-6">
         New here?{" "}
-        <Link href="/sign-up" className={authLinkClass}>
+        <Typography as={Link} variant="S3" tone="link" href="/sign-up" className={authLinkClass}>
           Create account
-        </Link>
-      </p>
-      <div className="text-body-small text-on-surface-variant">
+        </Typography>
+      </Typography>
+      <Typography variant="B2" tone="muted">
         Email not verified?{" "}
-        <Link href="/verify-email" className={authLinkClass}>
+        <Typography
+          as={Link}
+          variant="S3"
+          tone="link"
+          href="/verify-email"
+          className={authLinkClass}
+        >
           Send a new link
-        </Link>
-      </div>
+        </Typography>
+      </Typography>
     </>
   );
 }
@@ -367,12 +381,12 @@ export function LiveSignUpForm({ configured = true, message }: LiveAuthProps) {
           {auth.pending ? "Creating account" : <>Create account</>}
         </Button>
       </form>
-      <p className="mt-6 text-body-medium text-muted-foreground">
+      <Typography variant="B2" tone="muted" className="mt-6">
         Already registered?{" "}
-        <Link href="/sign-in" className={authLinkClass}>
+        <Typography as={Link} variant="S3" tone="link" href="/sign-in" className={authLinkClass}>
           Sign in
-        </Link>
-      </p>
+        </Typography>
+      </Typography>
     </>
   );
 }
@@ -617,7 +631,7 @@ export function LiveVerifyEmailForm({
         }
       />
       {!configured && <LiveAuthUnavailable />}
-      {sent && <p className="text-body-large wrap-anywhere">{email}</p>}
+      {sent && <Typography className="wrap-anywhere">{email}</Typography>}
       <ActionFeedback state={state} message={message} />
       <form
         action={submit}
@@ -663,9 +677,9 @@ export function LiveVerifyEmailForm({
           {pending ? "Sending link…" : sent ? "Send link again" : "Send verification link"}
         </Button>
       </form>
-      <p className="text-body-small text-on-surface-variant">
+      <Typography variant="Caption" tone="muted">
         {sent ? "No email? Check spam or resend." : "Already verified? You can sign in."}
-      </p>
+      </Typography>
       <div className="grid gap-2">
         <Button
           size="md"

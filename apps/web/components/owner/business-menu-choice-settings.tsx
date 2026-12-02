@@ -13,6 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/m3e/select";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 
 import { type BusinessFollowUpRule, type BusinessOptionGroup } from "@/lib/business-menu-options";
 
@@ -126,13 +127,13 @@ export function BusinessMenuChoiceSettings({
           </AuthField>
           {parent && (
             <fieldset className="grid gap-2">
-              <legend className="mb-2 text-label-large text-on-surface">
+              <Typography as="legend" variant="S3" className="mb-2 text-on-surface">
                 Show for these choices
-              </legend>
+              </Typography>
               {!parent.choices.length && (
-                <p className="text-body-small">
+                <Typography variant="Caption">
                   Add choices to {parent.name || "the earlier group"} first.
-                </p>
+                </Typography>
               )}
               {parent.choices.map((choice, index) => {
                 const checkbox = `${prefix}-show-${index}`;
@@ -183,9 +184,9 @@ export function BusinessMenuChoiceSettings({
           )}
           {branchRule && (
             <div className="grid gap-4">
-              <p className="text-body-small text-on-surface-variant">
+              <Typography variant="Caption" tone="muted">
                 Leave the extra charge blank to keep the usual price. Uncheck a choice to hide it.
-              </p>
+              </Typography>
               {group.choices.map((choice, index) => {
                 const override = branchRule.overrides.find((entry) => entry.choiceId === choice.id);
                 const label = choice.label.trim() || `Choice ${index + 1}`;

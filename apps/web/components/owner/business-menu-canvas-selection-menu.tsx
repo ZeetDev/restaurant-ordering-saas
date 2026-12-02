@@ -11,6 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@workspace/ui/components/m3e/dropdown-menu";
 import { Icon } from "@workspace/ui/components/m3e/icon";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 
 import { SetupValue } from "./owner-setup-fields";
 
@@ -82,7 +83,11 @@ export function BusinessMenuCanvasSelectionMenu({
           <DropdownMenuItem disabled={!!duplicateIssue} onClick={onDuplicate}>
             <span className="grid gap-1">
               Duplicate choice group
-              {duplicateIssue && <span className="text-body-small">{duplicateIssue}</span>}
+              {duplicateIssue && (
+                <Typography as="span" variant="Caption">
+                  {duplicateIssue}
+                </Typography>
+              )}
             </span>
           </DropdownMenuItem>
         )}

@@ -70,7 +70,7 @@ export function CustomerStateScreen({
               {icon}
             </span>
             {statusLabel ? (
-              <p className="mt-6 text-body-small font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+              <p className="mt-6 text-body-small font-semibold text-muted-foreground uppercase">
                 {statusLabel}
               </p>
             ) : null}
@@ -78,7 +78,7 @@ export function CustomerStateScreen({
               id="customer-state-heading"
               ref={headingRef}
               tabIndex={-1}
-              className="mt-3 text-headline-small font-bold tracking-tight text-balance outline-none"
+              className="mt-3 text-headline-small font-bold text-balance outline-none"
             >
               {title}
             </h1>

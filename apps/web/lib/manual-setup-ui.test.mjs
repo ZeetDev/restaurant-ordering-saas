@@ -28,7 +28,12 @@ function content(node) {
   if (typeof node === "string" || typeof node === "number") return String(node);
   return node && typeof node === "object" ? content(node.props?.children) : "";
 }
-function screen(initialStep, initial = setup.freshManualSetup(), requestedTable) {
+function screen(
+  initialStep,
+  initial = setup.freshManualSetup(),
+  requestedTable,
+  renderSettings = false,
+) {
   setup.writeManualSetupDraft(initial);
   setup.writeBusinessDetailsDraft({
     ...emptyOnboardingBusinessDetails,
@@ -68,11 +73,14 @@ function screen(initialStep, initial = setup.freshManualSetup(), requestedTable)
     exports,
     requestAnimationFrame: (fn) => fn(),
     require: function requireModule(name) {
-      if (name === "./owner-onboarding-shell") {
-        const shellExports = {};
-        const shellCode = ts.transpileModule(
+      if (
+        name === "./owner-onboarding-shell" ||
+        (renderSettings && name === "./manual-setup-settings")
+      ) {
+        const componentExports = {};
+        const componentCode = ts.transpileModule(
           readFileSync(
-            new URL("../components/owner/owner-onboarding-shell.tsx", import.meta.url),
+            new URL(`../components/owner/${name.slice(2)}.tsx`, import.meta.url),
             "utf8",
           ),
           {
@@ -83,8 +91,8 @@ function screen(initialStep, initial = setup.freshManualSetup(), requestedTable)
             },
           },
         ).outputText;
-        runInNewContext(shellCode, { exports: shellExports, require: requireModule });
-        return shellExports;
+        runInNewContext(componentCode, { exports: componentExports, require: requireModule });
+        return componentExports;
       }
       if (name === "react/jsx-runtime") return require(name);
       if (name === "react")
@@ -121,6 +129,7 @@ function screen(initialStep, initial = setup.freshManualSetup(), requestedTable)
         return { manualSetupSteps, walkthroughStages, ownerOnboardingSteps };
       if (name.endsWith("auth-snackbar"))
         return { AuthValidationSummary: "AuthValidationSummary", authSnackbar() {} };
+      if (name.endsWith("/auth-field")) return { AuthField: "AuthField", fieldDescription() {} };
       if (name === "next/link") return { __esModule: true, default: "Link" };
       return new Proxy({}, { get: (_target, key) => String(key) });
     },
@@ -140,6 +149,12 @@ function screen(initialStep, initial = setup.freshManualSetup(), requestedTable)
       }
       let tree = root;
       while (typeof tree?.type === "function") tree = tree.type(tree.props);
+      if (renderSettings) {
+        const name =
+          requestedStep === "billing" ? "ManualBillingSettings" : "ManualServiceSettings";
+        const section = nodes(tree, (node) => node.type?.name === name)[0];
+        tree = section.type(section.props);
+      }
       effects.splice(0).forEach((fn) => fn());
       return tree;
     },
@@ -150,7 +165,7 @@ const button = (tree, text) =>
 const component = (tree, name) => nodes(tree, (node) => node.type === name)[0];
 
 function setupWithThreeItems() {
-  return ["Tea", "Coffee", "Lemonade"].reduce(
+  const value = ["Tea", "Coffee", "Lemonade"].reduce(
     (value, name) =>
       setup.saveSetupMenuItem(
         value,
@@ -160,6 +175,8 @@ function setupWithThreeItems() {
       ).value,
     setup.freshManualSetup(),
   );
+  value.tables = ["1", "2"].map((number) => ({ id: crypto.randomUUID(), number, seats: "2" }));
+  return value;
 }
 
 test("saving a setup task persists its completion before the next screen mounts", () => {
@@ -195,7 +212,7 @@ test("navigation and browser back preserve unfinished menu data and display the 
 test("later step links return to Menu until three items and one orderable item are saved", () => {
   const ready = setupWithThreeItems();
   const twoItems = { ...ready, menu: ready.menu.slice(0, 2) };
-  for (const step of ["tables", "service", "billing", "team", "test", "review"]) {
+  for (const step of ["tables", "services", "service", "billing", "team", "test", "review"]) {
     const app = screen(step, twoItems);
     assert.ok(component(app.render(), "ManualMenuSetup"));
     assert.equal(app.routes.at(-1), "/onboarding?step=menu");
@@ -223,11 +240,66 @@ test("later step links return to Menu until three items and one orderable item a
 });
 
 test("invalid service settings keep the current screen and focusable field errors", () => {
-  const app = screen("service", setupWithThreeItems());
+  const initial = setupWithThreeItems();
+  initial.service.days[0].to = initial.service.days[0].from;
+  const app = screen("service", initial);
   button(app.render(), "Next").props.onClick();
   assert.equal(app.routes.length, 0);
-  assert.ok(component(app.render(), "AuthValidationSummary").props.errors.timezone);
+  assert.ok(component(app.render(), "AuthValidationSummary").props.errors["day-0-to"]);
   assert.ok(component(app.render(), "ManualServiceSettings"));
+});
+
+test("same hours copies the first open day and syncs edits until switched off", () => {
+  const initial = setupWithThreeItems();
+  initial.service.days[0].open = false;
+  initial.service.days[1].from = "11:00";
+  initial.service.days[1].to = "01:00";
+  const app = screen("service", initial, undefined, true);
+  const toggle = () => nodes(app.render(), (node) => node.props?.id === "setup-same-hours")[0];
+  const picker = () =>
+    nodes(app.render(), (node) => node.props?.title === "Wednesday opening time")[0];
+
+  assert.equal(toggle().props.checked, false);
+  toggle().props.onCheckedChange(true);
+  assert.equal(toggle().props.checked, true);
+  const days = () => setup.readManualSetupDraft().value.service.days;
+  assert.ok(days().every((day) => day.from === "11:00" && day.to === "01:00"));
+  assert.equal(days()[0].open, false);
+
+  picker().props.onConfirm({ hours: 12, minutes: 30 });
+  app.render();
+  assert.ok(days().every((day) => day.from === "12:30"));
+  toggle().props.onCheckedChange(false);
+  picker().props.onConfirm({ hours: 13, minutes: 0 });
+  app.render();
+  assert.equal(days()[2].from, "13:00");
+  assert.equal(days()[1].from, "12:30");
+});
+
+test("tables step requires two tables only when table service is enabled", () => {
+  const initial = setupWithThreeItems();
+  const app = screen("tables", { ...initial, tables: [] });
+  const next = () => button(app.render(), "Next");
+  const change = (patch) =>
+    component(app.render(), "ManualTablesSetup").props.update((value) => ({ ...value, ...patch }));
+
+  assert.equal(next().props.disabled, true);
+  change({ tables: initial.tables.slice(0, 1) });
+  assert.equal(next().props.disabled, true);
+  next().props.onClick();
+  assert.equal(app.routes.length, 0);
+  change({ tables: initial.tables });
+  assert.equal(next().props.disabled, false);
+  change({ tables: initial.tables.slice(0, 1) });
+  assert.equal(next().props.disabled, true);
+  change({ tableService: false, tables: [] });
+  assert.equal(next().props.disabled, false);
+  next().props.onClick();
+  assert.equal(app.routes.at(-1), "/onboarding?step=services");
+
+  const incomplete = screen("service", { ...initial, tables: initial.tables.slice(0, 1) });
+  assert.ok(component(incomplete.render(), "ManualTablesSetup"));
+  assert.equal(incomplete.routes.at(-1), "/onboarding?step=tables");
 });
 
 test("table-specific walkthrough uses the QR table and rejects a removed table", () => {
@@ -245,4 +317,35 @@ test("table-specific walkthrough uses the QR table and rejects a removed table",
     assert.equal(child.props.tableId, id);
     assert.match(content(child.type(child.props)), expected);
   }
+});
+
+test("planning Razorpay saves only payment intent and reveals blank, disabled credentials", () => {
+  const app = screen("billing", setupWithThreeItems(), undefined, true);
+  const byId = (tree, id) => nodes(tree, (node) => node.props?.id === id)[0];
+  const initial = app.render();
+  assert.equal(byId(initial, "setup-payment").props.checked, true);
+  assert.equal(byId(initial, "setup-razorpay-key-id"), undefined);
+
+  byId(initial, "setup-online").props.onCheckedChange(true);
+  const planned = app.render();
+  assert.equal(byId(planned, "setup-online").props.checked, true);
+  assert.equal(content(byId(planned, "setup-razorpay-status")), "Not connected");
+  for (const id of ["setup-razorpay-key-id", "setup-razorpay-key-secret"]) {
+    const { value, disabled } = byId(planned, id).props;
+    assert.equal(value, "");
+    assert.equal(disabled, true);
+  }
+  assert.deepEqual(Object.keys(setup.readManualSetupDraft().value.billing), [
+    "counter",
+    "online",
+    "taxMode",
+    "taxName",
+    "taxRate",
+    "serviceCharge",
+  ]);
+  assert.equal(setup.readManualSetupDraft().value.billing.online, true);
+
+  byId(planned, "setup-online").props.onCheckedChange(false);
+  assert.equal(byId(app.render(), "setup-razorpay-key-id"), undefined);
+  assert.equal(setup.readManualSetupDraft().value.billing.online, false);
 });

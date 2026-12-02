@@ -12,6 +12,7 @@ import {
 import { Badge } from "@workspace/ui/components/m3e/badge";
 import { Button } from "@workspace/ui/components/m3e/button";
 import { Icon } from "@workspace/ui/components/m3e/icon";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 
 import { signOutAction } from "@/lib/auth/actions";
 import { type LiveWorkspace } from "@/lib/live/workspace-model";
@@ -53,7 +54,9 @@ export function LiveWorkspaceLoadError() {
   const [pending, startTransition] = useTransition();
   return (
     <main className="mx-auto max-w-2xl space-y-6 p-5 py-12 sm:p-8">
-      <h1 className="text-headline-small font-bold">We couldn’t load your business</h1>
+      <Typography as="h1" variant="H2">
+        We couldn’t load your business
+      </Typography>
       <NativeM3Alert variant={"destructive"} role={"status"}>
         <NativeM3AlertDescription>
           Your saved setup is still in your account. Reconnect, then try again.

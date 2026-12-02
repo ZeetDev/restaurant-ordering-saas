@@ -33,12 +33,12 @@ The steps retain their existing functionality:
 - `service`: choose a timezone, weekly ordering hours (including overnight service)
   and supported guest service requests. Kitchen, floor and cashier responsibilities
   retain their existing boundaries.
-- `billing`: plan counter/online payment options, explicitly select tax handling,
+- `billing`: choose counter payment or plan online payment with Razorpay, explicitly select tax handling,
   and optionally add a fixed service charge. A sample bill uses an available menu
   item and currency precision. The preview calculation taxes the menu subtotal
   and adds the fixed charge separately; it is not regional tax determination.
-  Planned online payments remain inactive until a provider is connected; planning
-  this option does not prevent completing the design onboarding.
+  Planning Razorpay reveals blank, locked Key ID and Key secret fields. The draft
+  stores the payment choice and owners can continue without provider credentials.
 - `team`: save names, email addresses and roles as a team plan, or continue alone.
   No invitation is sent and no access is granted.
 - `test`: a clearly labeled, button-driven local walkthrough of guest selection,

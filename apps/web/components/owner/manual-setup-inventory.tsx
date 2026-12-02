@@ -16,6 +16,7 @@ import {
 } from "@workspace/ui/components/m3e/dialog";
 import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Label } from "@workspace/ui/components/m3e/label";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 import { createPortal } from "react-dom";
 
 import { currencyDigits } from "@/lib/business-money";
@@ -36,6 +37,7 @@ import {
   type ManualSetup,
   saveSetupMenuItem,
   setupMenuRequirements,
+  setupTablesNeeded,
 } from "@/lib/manual-setup-preview";
 
 import { authSnackbar, AuthValidationSummary } from "@/components/auth/auth-snackbar";
@@ -104,9 +106,9 @@ export function ManualMenuSetup({
     : [];
   if (!currency)
     return (
-      <p className="rounded-3xl bg-surface-container-low p-6 text-body-large">
+      <Typography className="rounded-3xl bg-surface-container-low p-6">
         Choose a menu currency in Restaurant info before adding priced items.
-      </p>
+      </Typography>
     );
   return (
     <>
@@ -163,13 +165,13 @@ export function ManualMenuSetup({
       <section aria-labelledby="saved-menu-title" className="min-w-0 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 id="saved-menu-title" className="text-title-large">
+            <Typography as="h2" variant="S1" id="saved-menu-title">
               Your menu
-            </h2>
-            <span className="text-label-large text-on-surface-variant">
+            </Typography>
+            <Typography as="span" variant="S3" tone="muted">
               <SetupValue value={value.menu.length} /> {value.menu.length === 1 ? "item" : "items"}
-            </span>
-            <p role="status" className="text-body-small text-on-surface-variant">
+            </Typography>
+            <Typography variant="Caption" tone="muted" role="status">
               {itemsNeeded > 0 ? (
                 <>
                   Add <SetupValue value={itemsNeeded} /> more {itemsNeeded === 1 ? "item" : "items"}{" "}
@@ -178,7 +180,7 @@ export function ManualMenuSetup({
               ) : hasOrderableItem ? null : (
                 "Make at least one item visible and available to order to continue."
               )}
-            </p>
+            </Typography>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {hasDraft && (
@@ -217,10 +219,12 @@ export function ManualMenuSetup({
         {!value.menu.length ? (
           <div className="rounded-3xl bg-surface-container-low p-6">
             <Icon name="restaurant" aria-hidden="true" className="mb-5 text-primary" />
-            <h3 className="text-title-medium">Your first item starts here</h3>
-            <p className="mt-3 text-body-medium text-on-surface-variant">
+            <Typography as="h3" variant="S2">
+              Your first item starts here
+            </Typography>
+            <Typography variant="B2" tone="muted" className="mt-3">
               Add a name, category and price. Photos and extras can come later.
-            </p>
+            </Typography>
           </div>
         ) : (
           <ManualMenuList
@@ -320,6 +324,7 @@ export function ManualTablesSetup({
   const [qrError, setQrError] = useState("");
   const qrTrigger = useRef<HTMLButtonElement>(null);
   const { feedback } = useHaptics();
+  const tablesNeeded = setupTablesNeeded(value);
   const selected = value.tableService
     ? value.tables.find((table) => table.id === qrTable)
     : undefined;
@@ -404,18 +409,18 @@ export function ManualTablesSetup({
         <Label htmlFor="table-service">I use table service</Label>
       </div>
       {!value.tableService ? (
-        <p className="text-body-medium text-on-surface-variant">
+        <Typography variant="B2" tone="muted">
           Counter service selected. Your table drafts are kept.
-        </p>
+        </Typography>
       ) : (
         <>
           <section
             aria-labelledby="bulk-tables-title"
             className="space-y-4 rounded-3xl bg-surface-container-low p-4 sm:p-6"
           >
-            <h2 id="bulk-tables-title" className="text-title-large">
+            <Typography as="h2" variant="S1" id="bulk-tables-title">
               Add multiple tables
-            </h2>
+            </Typography>
             <form
               className="grid grid-cols-2 gap-3"
               onSubmit={(event) => {
@@ -478,6 +483,14 @@ export function ManualTablesSetup({
             }}
             onPreviewQr={previewQr}
           />
+          <Typography variant="B2" tone="muted" role="status">
+            {tablesNeeded > 0 && (
+              <>
+                Add <SetupValue value={tablesNeeded} /> more{" "}
+                {tablesNeeded === 1 ? "table" : "tables"} to continue.
+              </>
+            )}
+          </Typography>
         </>
       )}
       <Dialog
@@ -503,9 +516,9 @@ export function ManualTablesSetup({
                 alt={`Preview QR code for table ${selected?.number}`}
               />
             ) : (
-              <p role={qrError ? "alert" : "status"} className="text-body-medium">
+              <Typography variant="B2" role={qrError ? "alert" : "status"}>
                 {qrError || "Creating QR preview…"}
-              </p>
+              </Typography>
             )}
           </div>
           <DialogFooter>
@@ -542,7 +555,9 @@ export function ManualTablesSetup({
         qr &&
         createPortal(
           <section className={styles.printSheet} aria-hidden="true">
-            <h1>Table {selected.number}</h1>
+            <Typography as="h1" variant="H1">
+              Table {selected.number}
+            </Typography>
             <Image
               unoptimized
               src={qr}
@@ -551,7 +566,7 @@ export function ManualTablesSetup({
               loading="eager"
               alt={`Preview QR code for table ${selected.number}`}
             />
-            <p>Test QR · Preview only</p>
+            <Typography>Test QR · Preview only</Typography>
           </section>,
           document.body,
         )}

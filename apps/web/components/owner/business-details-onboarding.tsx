@@ -18,6 +18,7 @@ import { Icon } from "@workspace/ui/components/m3e/icon";
 import { InputGroupAddon } from "@workspace/ui/components/m3e/input-group";
 import { Label } from "@workspace/ui/components/m3e/label";
 import { IconTooltip } from "@workspace/ui/components/m3e/tooltip";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 
 import {
   readBusinessDetailsDraft,
@@ -362,12 +363,12 @@ function BusinessDetailsForm({
             <section className="space-y-5" aria-labelledby="contact-options-title">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="space-y-1">
-                  <h2 id="contact-options-title" className="text-title-medium">
+                  <Typography as="h2" variant="S2" id="contact-options-title">
                     Other phone numbers
-                  </h2>
-                  <p id="contact-limit" className="text-body-small text-on-surface-variant">
+                  </Typography>
+                  <Typography variant="Caption" tone="muted" id="contact-limit">
                     Up to 2 extra numbers.
-                  </p>
+                  </Typography>
                 </div>
                 <Button
                   id="add-contact"
@@ -392,9 +393,9 @@ function BusinessDetailsForm({
                   Add number
                 </Button>
               </div>
-              <p role="status" className="sr-only">
+              <Typography role="status" className="sr-only">
                 {contactNotice}
-              </p>
+              </Typography>
               <div className="space-y-6">
                 {value.additionalPhones.map((contact, i) => (
                   <div

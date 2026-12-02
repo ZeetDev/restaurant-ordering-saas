@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
+import { businessCountries } from "../data/static/business-locales.ts";
 import { emptyBusinessMenuDraft } from "../data/static/business-setup.ts";
+import { guestServiceDefaults } from "../data/static/guest-services.ts";
 import { manualSetupSteps, quickAddMenuExample } from "../data/static/manual-setup.ts";
 import { emptyOnboardingBusinessDetails } from "../data/static/onboarding-business-details.ts";
 
@@ -12,6 +14,7 @@ import {
   validateBusinessMenu,
   validateBusinessTables,
 } from "./business-setup.ts";
+import { describeServiceRequest, guestServiceSchema, serviceNoteLimit } from "./guest-services.ts";
 import {
   completeManualOnboarding,
   detailsDraftKey,
@@ -28,6 +31,7 @@ import {
   setupLocation,
   setupReadiness,
   setupSignature,
+  setupStepErrors,
   timezoneForCountry,
   validateBilling,
   validateService,
@@ -46,7 +50,7 @@ const details = {
   phone: "+44 2079460958",
 };
 
-test("country timezone suggestions match the country and support browser aliases", () => {
+test("every supported country has an automatic timezone and browser aliases match", () => {
   const canonical = (zone) =>
     new Intl.DateTimeFormat("en", { timeZone: zone }).resolvedOptions().timeZone;
   assert.equal(timezoneForCountry("IN", "Europe/London"), canonical("Asia/Kolkata"));
@@ -56,9 +60,10 @@ test("country timezone suggestions match the country and support browser aliases
   assert.equal(timezoneForCountry("IN", "Asia/Calcutta"), canonical("Asia/Kolkata"));
   assert.equal(timezoneForCountry("", "Asia/Kolkata"), "");
   assert.equal(timezoneForCountry("XX"), "");
+  for (const { value } of businessCountries) assert.ok(timezoneForCountry(value), value);
 });
 
-test("country changes persist timezone without losing service work or manual corrections", () => {
+test("country changes persist timezone without losing service work or a saved timezone alias", () => {
   writeBusinessDetailsDraft({ ...details, country: "GB" });
   const initial = freshManualSetup();
   initial.service.timezone = "Europe/London";
@@ -76,6 +81,21 @@ test("country changes persist timezone without losing service work or manual cor
   writeBusinessDetailsDraft({ ...details, country: "" });
   assert.equal(readManualSetupDraft().value.service.timezone, "");
 });
+
+test("older drafts recover a missing or mismatched timezone without losing their hours", () => {
+  writeBusinessDetailsDraft(details);
+  const initial = freshManualSetup();
+  initial.service.days[0].from = "11:00";
+  const { timezone, ...legacyService } = initial.service;
+  assert.equal(timezone, "");
+  const legacy = manualSetupSchema.parse({ ...initial, service: legacyService });
+  for (const savedTimezone of [legacy.service.timezone, "invalid/zone", "Asia/Kolkata"]) {
+    writeManualSetupDraft({ ...legacy, service: { ...legacy.service, timezone: savedTimezone } });
+    const { value } = readManualSetupDraft();
+    assert.equal(value.service.timezone, "Europe/London");
+    assert.equal(value.service.days[0].from, "11:00");
+  }
+});
 const draft = businessMenuDraftSchema.parse({
   ...emptyBusinessMenuDraft,
   name: "Tea",
@@ -87,10 +107,11 @@ function configured() {
     (value, name) => saveSetupMenuItem(value, { ...draft, name }, "GBP", crypto.randomUUID()).value,
     freshManualSetup(),
   );
-  state.tables = [{ id: crypto.randomUUID(), number: "7", seats: "4" }];
+  state.tables = ["7", "8"].map((number) => ({ id: crypto.randomUUID(), number, seats: "4" }));
+  state.guestServices = guestServiceDefaults(["staff", "water"]);
   state.service.timezone = "Europe/London";
   state.billing.taxMode = "none";
-  state.reviewed = ["service", "billing", "team"];
+  state.reviewed = ["services", "service", "billing", "team"];
   return state;
 }
 
@@ -185,7 +206,7 @@ test("manual setup begins empty and never inherits restaurant operations or live
   assert.equal(setupReadiness(state, details).ready, false);
   assert.deepEqual(
     manualSetupSteps.map((entry) => entry.id),
-    ["menu", "tables", "service", "billing", "team", "test", "review"],
+    ["menu", "tables", "services", "service", "billing", "team", "test", "review"],
   );
   assert.equal(setupLocation("paid"), "setup");
   assert.equal(setupLocation("menu"), "menu");
@@ -488,6 +509,10 @@ test("readiness requires a current walkthrough and changes to configuration inva
   assert.equal(setupReadiness(state, details).ready, false);
   state.testSignature = setupSignature(state, details);
   assert.equal(setupReadiness(state, details).ready, true);
+  assert.equal(
+    setupReadiness({ ...state, tables: state.tables.slice(0, 1) }, details).valid.tables,
+    false,
+  );
   for (const changed of [
     { ...state, menu: state.menu.map((item) => ({ ...item, price: 9 })) },
     { ...state, tables: [] },
@@ -507,6 +532,82 @@ test("counter-only setup completes without tables after an explicit table task r
   state.reviewed.push("tables");
   state.testSignature = setupSignature(state, details);
   assert.equal(setupReadiness(state, details).ready, true);
+});
+test("guest services keep legacy names and artwork in a flat saved list", () => {
+  const state = configured();
+  const { guestServices: _, ...oldDraft } = state;
+  const restored = manualSetupSchema.parse({
+    ...oldDraft,
+    service: { ...state.service, requests: ["help", "water"] },
+  });
+  assert.deepEqual(
+    restored.guestServices.services.map((service) => service.id),
+    ["staff", "water"],
+  );
+  const category = { id: "family", name: "Family dining", icon: "group", artwork: "staff" };
+  const custom = {
+    id: "highchair",
+    name: "High chair",
+    icon: "group",
+    categoryId: category.id,
+    tableIds: [state.tables[0].id],
+    format: { kind: "quantity", unit: "high chair", limit: 3 },
+  };
+  const saved = manualSetupSchema.parse(
+    JSON.parse(
+      JSON.stringify({
+        ...state,
+        guestServices: { enabled: true, categories: [category], services: [custom] },
+      }),
+    ),
+  );
+  assert.deepEqual(saved.guestServices.services, [
+    {
+      id: "highchair",
+      name: "High chair",
+      icon: "group",
+      artwork: "staff",
+      placeholder: "Could someone come by our table?",
+    },
+  ]);
+  assert.deepEqual(manualSetupSchema.parse(JSON.parse(JSON.stringify(saved))), saved);
+  assert.ok(setupStepErrors("services", saved, "GBP").guestServices);
+  saved.guestServices.services.push(restored.guestServices.services[0]);
+  assert.deepEqual(setupStepErrors("services", saved, "GBP"), {});
+  saved.guestServices.services = Array.from({ length: 21 }, (_, index) => ({
+    ...custom,
+    id: String(index),
+    name: `Service ${index}`,
+    artwork: null,
+    placeholder: "Please help.",
+  }));
+  assert.ok(setupStepErrors("services", manualSetupSchema.parse(saved), "GBP").guestServices);
+  saved.guestServices.services.pop();
+  assert.deepEqual(setupStepErrors("services", saved, "GBP"), {});
+  saved.guestServices.services = [];
+  assert.ok(setupStepErrors("services", saved, "GBP").guestServices);
+  saved.tableService = false;
+  assert.deepEqual(setupStepErrors("services", saved, "GBP"), {});
+});
+
+test("requests use the service name and optional guest text without submitting the placeholder", () => {
+  const [staff, cutlery] = guestServiceDefaults(["staff", "cutlery"]).services;
+  assert.deepEqual(describeServiceRequest(staff, "  "), { label: "Call waiter", message: "" });
+  assert.deepEqual(describeServiceRequest(cutlery, "  2 spoons\n1 fork  "), {
+    label: "Cutlery",
+    message: "2 spoons\n1 fork",
+  });
+  assert.equal(describeServiceRequest(cutlery, "x".repeat(serviceNoteLimit + 1)), null);
+  assert.equal(guestServiceSchema.safeParse({ ...cutlery, placeholder: " " }).success, false);
+  const image = "data:image/webp;base64,UklGRg==";
+  assert.deepEqual(
+    guestServiceSchema.parse({ ...cutlery, image, placeholder: "A spoon\nA fork" }),
+    { ...cutlery, image, placeholder: "A spoon\nA fork" },
+  );
+  assert.equal(
+    guestServiceSchema.safeParse({ ...cutlery, image: "data:image/svg+xml;base64,AAAA" }).success,
+    false,
+  );
 });
 test("optional-only menu drafts remain protected while a retained category is not an unfinished item", () => {
   const state = configured();

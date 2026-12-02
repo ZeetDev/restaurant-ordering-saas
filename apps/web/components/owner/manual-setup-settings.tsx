@@ -1,18 +1,15 @@
 "use client";
 
+import { useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+
 import { useHaptics } from "@workspace/ui/behavior/haptics";
+import { Badge } from "@workspace/ui/components/m3e/badge";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { Card, CardContent, CardHeader } from "@workspace/ui/components/m3e/card";
 import { Checkbox } from "@workspace/ui/components/m3e/checkbox";
-import {
-  Combobox,
-  ComboboxContent,
-  ComboboxEmpty,
-  ComboboxInput,
-  ComboboxItem,
-  ComboboxList,
-} from "@workspace/ui/components/m3e/combobox";
 import { Icon } from "@workspace/ui/components/m3e/icon";
-import { InputGroupAddon } from "@workspace/ui/components/m3e/input-group";
 import { Label } from "@workspace/ui/components/m3e/label";
 import { RadioGroup, RadioGroupItem } from "@workspace/ui/components/m3e/radio-group";
 import {
@@ -23,13 +20,15 @@ import {
   SelectValue,
 } from "@workspace/ui/components/m3e/select";
 import { Switch } from "@workspace/ui/components/m3e/switch";
+import { TimePickerModal } from "@workspace/ui/components/m3e/time-picker";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 
 import type { ManualSetup } from "@/lib/manual-setup-preview";
 import { previewBill } from "@/lib/manual-setup-preview";
 
 import { AuthField, fieldDescription } from "@/components/auth/auth-field";
 
-import { requestChoices, setupTeamRoles } from "@/data/static/manual-setup";
+import { setupTeamRoles } from "@/data/static/manual-setup";
 
 import { BusinessMoneyValue } from "./business-money-value";
 import { OwnerField, SetupValue } from "./owner-setup-fields";
@@ -39,61 +38,68 @@ type Props = {
   update: (change: (value: ManualSetup) => ManualSetup) => void;
   errors: Record<string, string>;
 };
-const timezones = ["UTC", ...Intl.supportedValuesOf("timeZone")];
-
 export function ManualServiceSettings({ value, update, errors }: Props) {
   const { feedback } = useHaptics();
+  const [sameHours, setSameHours] = useState(false);
   const service = value.service;
-  const change = (patch: Partial<typeof service>) =>
-    update((current) => ({ ...current, service: { ...current.service, ...patch } }));
+  const sourceDay = service.days.find((day) => day.open) ?? service.days[0];
+  const changeDays = (change: (days: typeof service.days) => typeof service.days) =>
+    update((current) => ({
+      ...current,
+      service: { ...current.service, days: change(current.service.days) },
+    }));
   return (
     <div className="space-y-8">
-      <AuthField id="setup-timezone" label="Restaurant timezone" error={errors.timezone}>
-        <Combobox
-          items={timezones}
-          value={service.timezone || null}
-          onValueChange={(next) => {
-            change({ timezone: next ?? "" });
-            feedback("selection");
-          }}
-        >
-          <ComboboxInput
-            id="setup-timezone"
-            placeholder="Asia/Calcutta"
-            showClear
-            aria-invalid={!!errors.timezone}
-            aria-describedby={fieldDescription("setup-timezone", errors.timezone)}
-          >
-            <InputGroupAddon align="inline-start">
-              <Icon name="schedule" />
-            </InputGroupAddon>
-          </ComboboxInput>
-          <ComboboxContent>
-            <ComboboxEmpty>No timezones found.</ComboboxEmpty>
-            <ComboboxList>
-              {(zone: string) => (
-                <ComboboxItem key={zone} value={zone}>
-                  {zone.replaceAll("_", " ")}
-                </ComboboxItem>
-              )}
-            </ComboboxList>
-          </ComboboxContent>
-        </Combobox>
-      </AuthField>
       <section aria-labelledby="hours-title" className="space-y-4">
         <div>
-          <h2 id="hours-title" className="text-title-large">
+          <Typography as="h2" variant="S1" id="hours-title">
             Ordering hours
-          </h2>
-          <p className="mt-2 text-body-medium text-on-surface-variant">
+          </Typography>
+          <Typography variant="B2" tone="muted" className="mt-2">
             Guests can order during these hours. A closing time before opening means the next day.
-          </p>
+          </Typography>
         </div>
-        {errors.hours && (
-          <p id="setup-hours" role="alert" className="text-body-medium text-error">
-            {errors.hours}
-          </p>
+        {errors.timezone && (
+          <Typography
+            as={Link}
+            href="/onboarding"
+            id="setup-timezone"
+            variant="B2"
+            tone="link"
+            onClick={() => feedback("selection")}
+          >
+            {errors.timezone}
+          </Typography>
         )}
+        {errors.hours && (
+          <Typography variant="B2" tone="error" id="setup-hours" role="alert">
+            {errors.hours}
+          </Typography>
+        )}
+        <div className="flex items-start gap-4 rounded-2xl bg-surface-container-low p-4">
+          <Switch
+            id="setup-same-hours"
+            icons
+            checked={sameHours}
+            aria-describedby="setup-same-hours-help"
+            onCheckedChange={(checked) => {
+              setSameHours(checked);
+              if (checked && sourceDay) {
+                const { from, to } = sourceDay;
+                changeDays((days) => days.map((day) => ({ ...day, from, to })));
+              }
+              feedback("selection");
+            }}
+          />
+          <div>
+            <Label htmlFor="setup-same-hours">Same hours for all days</Label>
+            <Typography id="setup-same-hours-help" variant="B2" tone="muted">
+              {sameHours
+                ? "Time changes apply to every day. Closed days stay closed."
+                : `Copies ${sourceDay?.day ?? "the first day"}’s hours. Closed days stay closed.`}
+            </Typography>
+          </div>
+        </div>
         <div className="divide-y divide-outline-variant">
           {service.days.map((day, index) => (
             <div
@@ -106,11 +112,9 @@ export function ManualServiceSettings({ value, update, errors }: Props) {
                   icons
                   checked={day.open}
                   onCheckedChange={(open) => {
-                    change({
-                      days: service.days.map((entry, i) =>
-                        i === index ? { ...entry, open } : entry,
-                      ),
-                    });
+                    changeDays((days) =>
+                      days.map((entry, i) => (i === index ? { ...entry, open } : entry)),
+                    );
                     feedback("selection");
                   }}
                 />
@@ -118,62 +122,61 @@ export function ManualServiceSettings({ value, update, errors }: Props) {
               </div>
               {day.open ? (
                 <div className="grid grid-cols-2 gap-3">
-                  {(["from", "to"] as const).map((key) => (
-                    <OwnerField
-                      key={key}
-                      id={`setup-day-${index}-${key}`}
-                      label={`${key === "from" ? "Opens" : "Closes"}${key === "to" && day.to < day.from ? " next day" : ""}`}
-                      type="time"
-                      leftIcon={<Icon name="schedule" />}
-                      value={day[key]}
-                      error={errors[`day-${index}-${key}`]}
-                      onChange={(event) =>
-                        change({
-                          days: service.days.map((entry, i) =>
-                            i === index ? { ...entry, [key]: event.target.value } : entry,
-                          ),
-                        })
-                      }
-                    />
-                  ))}
+                  {(["from", "to"] as const).map((key) => {
+                    const field = `day-${index}-${key}`;
+                    const id = `setup-${field}`;
+                    const error = errors[field];
+                    const label =
+                      key === "from" ? "Opens" : day.to < day.from ? "Closes next day" : "Closes";
+                    const title = `${day.day} ${key === "from" ? "opening" : "closing"} time`;
+                    const time = day[key];
+                    const valid = /^([01]\d|2[0-3]):[0-5]\d$/.test(time);
+                    const hours = Number(time.slice(0, 2));
+                    const minutes = time.slice(3);
+                    const displayTime = valid
+                      ? `${hours % 12 || 12}:${minutes} ${hours < 12 ? "AM" : "PM"}`
+                      : "Set time";
+                    return (
+                      <AuthField key={key} id={id} label={label} error={error}>
+                        <TimePickerModal
+                          title={title}
+                          value={valid ? { hours, minutes: Number(minutes) } : undefined}
+                          trigger={
+                            <Button
+                              id={id}
+                              variant="outlined"
+                              aria-label={`${day.day} ${label.toLowerCase()}: ${displayTime}`}
+                              aria-invalid={!!error}
+                              aria-describedby={fieldDescription(id, error)}
+                              onClick={() => feedback("tap")}
+                            >
+                              <Icon name="schedule" aria-hidden="true" />
+                              {displayTime}
+                            </Button>
+                          }
+                          onConfirm={({ hours, minutes }) => {
+                            const next = `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+                            if (next === time) return;
+                            changeDays((days) =>
+                              days.map((entry, i) =>
+                                sameHours || i === index ? { ...entry, [key]: next } : entry,
+                              ),
+                            );
+                            feedback("selection");
+                          }}
+                        />
+                      </AuthField>
+                    );
+                  })}
                 </div>
               ) : (
-                <p className="text-body-medium text-on-surface-variant sm:pt-8">Closed</p>
+                <Typography variant="B2" tone="muted" className="sm:pt-8">
+                  Closed
+                </Typography>
               )}
             </div>
           ))}
         </div>
-      </section>
-      <section aria-labelledby="requests-title" className="space-y-5">
-        <div>
-          <h2 id="requests-title" className="text-title-large">
-            Guest service requests
-          </h2>
-          <p className="mt-2 text-body-medium text-on-surface-variant">
-            Choose what guests can request from their table.
-          </p>
-        </div>
-        {requestChoices.map((request) => (
-          <div key={request.id} className="flex items-center gap-4 py-1">
-            <Checkbox
-              id={`request-${request.id}`}
-              checked={service.requests.includes(request.id as (typeof service.requests)[number])}
-              onCheckedChange={(checked) => {
-                change({
-                  requests: checked
-                    ? [...service.requests, request.id as (typeof service.requests)[number]]
-                    : service.requests.filter((entry) => entry !== request.id),
-                });
-                feedback("selection");
-              }}
-            />
-            <Label htmlFor={`request-${request.id}`}>{request.label}</Label>
-          </div>
-        ))}
-        <p className="text-body-medium text-on-surface-variant">
-          Food orders go to the kitchen for acceptance. Service requests go to floor staff; bill
-          settlement stays with the cashier.
-        </p>
       </section>
     </div>
   );
@@ -194,49 +197,110 @@ export function ManualBillingSettings({
   return (
     <div className="space-y-9">
       <section aria-labelledby="payment-title" className="space-y-5">
-        <h2 id="payment-title" className="text-title-large">
+        <Typography as="h2" variant="S1" id="payment-title">
           Payment options
-        </h2>
-        {(["counter", "online"] as const).map((key) => (
-          <div key={key} className="flex items-start gap-4">
-            <Checkbox
-              id={`setup-${key}`}
-              checked={billing[key]}
-              onCheckedChange={(checked) => {
-                change({ [key]: checked });
-                feedback("selection");
-              }}
-            />
-            <div>
-              <Label htmlFor={`setup-${key}`}>
-                {key === "counter" ? "Pay at the counter" : "Online payment"}
-              </Label>
-              <p className="mt-2 text-body-medium text-on-surface-variant">
-                {key === "counter"
-                  ? "The cashier confirms payment and closes the visit."
-                  : "Plan this option now. A connected payment provider is required before guests can use it."}
-              </p>
-            </div>
+        </Typography>
+        <div className="flex items-start gap-4 py-2">
+          <Checkbox
+            id="setup-payment"
+            checked={billing.counter}
+            aria-describedby={
+              errors.payment ? "setup-payment-error setup-counter-help" : "setup-counter-help"
+            }
+            aria-invalid={!!errors.payment}
+            onCheckedChange={(counter) => {
+              change({ counter });
+              feedback("selection");
+            }}
+          />
+          <div className="space-y-1">
+            <Label htmlFor="setup-payment">Pay at the counter</Label>
+            <Typography id="setup-counter-help" variant="B2" tone="muted">
+              The cashier confirms payment and closes the visit.
+            </Typography>
           </div>
-        ))}
+        </div>
+        <Card variant={billing.online ? "filled" : "elevated"} size="lg">
+          <CardHeader>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-4">
+                <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[#e7efff]">
+                  <Image src="/icons/razorpay.svg" alt="" width={24} height={24} />
+                </div>
+                <div className="min-w-0">
+                  <Typography as="h3" variant="S2">
+                    Razorpay
+                  </Typography>
+                  <Typography variant="B2" tone="muted">
+                    Online payments
+                  </Typography>
+                </div>
+              </div>
+              <Badge variant="outline" id="setup-razorpay-status">
+                Not connected
+              </Badge>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-5">
+            <div className="flex items-center gap-4">
+              <Checkbox
+                id="setup-online"
+                checked={billing.online}
+                aria-describedby="setup-razorpay-status"
+                aria-controls={billing.online ? "setup-razorpay-credentials" : undefined}
+                onCheckedChange={(online) => {
+                  change({ online });
+                  feedback("selection");
+                }}
+              />
+              <Label htmlFor="setup-online">Plan to use Razorpay</Label>
+            </div>
+            {billing.online && (
+              <fieldset
+                id="setup-razorpay-credentials"
+                disabled
+                aria-describedby="setup-razorpay-help"
+                className="min-w-0 border-t border-outline-variant pt-5"
+              >
+                <Typography as="legend" variant="S3" className="sr-only">
+                  Razorpay credentials
+                </Typography>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <OwnerField
+                    id="setup-razorpay-key-id"
+                    label="Key ID"
+                    leftIcon={<Icon name="key" />}
+                    placeholder="rzp_test_…"
+                    value=""
+                    disabled
+                  />
+                  <OwnerField
+                    id="setup-razorpay-key-secret"
+                    label="Key secret"
+                    type="password"
+                    leftIcon={<Icon name="lock" />}
+                    placeholder="••••••••••••"
+                    value=""
+                    disabled
+                  />
+                </div>
+                <Typography id="setup-razorpay-help" variant="B2" tone="muted" className="mt-4">
+                  You can add keys when the Razorpay connection becomes available.
+                </Typography>
+              </fieldset>
+            )}
+          </CardContent>
+        </Card>
         {errors.payment && (
-          <p id="setup-payment" role="alert" className="text-body-medium text-error">
+          <Typography variant="B2" tone="error" id="setup-payment-error" role="alert">
             {errors.payment}
-          </p>
-        )}
-        {billing.online && (
-          <p
-            role="status"
-            className="rounded-2xl bg-tertiary-container p-5 text-body-medium text-on-tertiary-container"
-          >
-            Payment provider not connected. Online payments cannot be activated in this preview.
-          </p>
+          </Typography>
         )}
       </section>
       <section aria-labelledby="tax-title" className="space-y-5">
-        <h2 id="tax-title" className="text-title-large">
+        <Typography as="h2" variant="S1" id="tax-title">
           How do your prices handle tax?
-        </h2>
+        </Typography>
         <RadioGroup
           id="setup-taxMode"
           aria-labelledby="tax-title"
@@ -260,9 +324,9 @@ export function ManualBillingSettings({
           ))}
         </RadioGroup>
         {errors.taxMode && (
-          <p id="setup-taxMode-error" className="text-body-medium text-error">
+          <Typography variant="B2" tone="error" id="setup-taxMode-error">
             {errors.taxMode}
-          </p>
+          </Typography>
         )}
         {(billing.taxMode === "included" || billing.taxMode === "added") && (
           <div className="grid gap-5 sm:grid-cols-2">
@@ -309,14 +373,14 @@ export function ManualBillingSettings({
         className="rounded-3xl bg-surface-container-low p-6"
         aria-labelledby="bill-preview-title"
       >
-        <h2 id="bill-preview-title" className="text-title-large">
+        <Typography as="h2" variant="S1" id="bill-preview-title">
           Sample bill
-        </h2>
+        </Typography>
         {bill && sample ? (
           <>
-            <p className="mt-2 text-body-medium text-on-surface-variant">
+            <Typography variant="B2" tone="muted" className="mt-2">
               One {sample.name}. Preview only.
-            </p>
+            </Typography>
             <dl className="mt-6 space-y-4">
               {[
                 ["Menu price", bill.subtotal],
@@ -328,22 +392,24 @@ export function ManualBillingSettings({
                 ["Total", bill.total],
               ].map(([label, amount]) => (
                 <div key={label} className="flex flex-wrap justify-between gap-3">
-                  <dt className="text-body-medium">{label}</dt>
-                  <dd className="text-body-medium">
+                  <Typography as="dt" variant="B2">
+                    {label}
+                  </Typography>
+                  <Typography as="dd" variant="B2">
                     <BusinessMoneyValue amount={amount as number} currency={currency} />
-                  </dd>
+                  </Typography>
                 </div>
               ))}
             </dl>
-            <p className="mt-5 text-body-small text-on-surface-variant">
+            <Typography variant="Caption" tone="muted" className="mt-5">
               This preview applies one tax to the menu subtotal and adds the fixed charge
               separately.
-            </p>
+            </Typography>
           </>
         ) : (
-          <p className="mt-3 text-body-medium text-on-surface-variant">
+          <Typography variant="B2" tone="muted" className="mt-3">
             Add an available menu item to see your sample bill.
-          </p>
+          </Typography>
         )}
       </section>
     </div>
@@ -375,9 +441,9 @@ export function ManualTeamSettings({ value, update, errors }: Props) {
     <div className="space-y-6">
       {value.team.length ? (
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-title-medium">
+          <Typography as="h2" variant="S2">
             People added · <SetupValue value={value.team.length} />
-          </h2>
+          </Typography>
           {addPerson}
         </div>
       ) : (
@@ -385,12 +451,12 @@ export function ManualTeamSettings({ value, update, errors }: Props) {
           <div className="flex items-start gap-4">
             <Icon name="group" aria-hidden="true" className="text-on-surface-variant" />
             <div>
-              <h2 id="empty-team-title" className="text-title-medium">
+              <Typography as="h2" variant="S2" id="empty-team-title">
                 No team members yet
-              </h2>
-              <p className="mt-2 text-body-medium text-on-surface-variant">
+              </Typography>
+              <Typography variant="B2" tone="muted" className="mt-2">
                 Running things yourself? You can add people later.
-              </p>
+              </Typography>
             </div>
           </div>
           {addPerson}
@@ -401,7 +467,7 @@ export function ManualTeamSettings({ value, update, errors }: Props) {
           <fieldset key={member.id} className="grid gap-5 py-6">
             <legend className="sr-only">Team member {index + 1}</legend>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-title-medium">{member.name || `Team member ${index + 1}`}</p>
+              <Typography variant="S2">{member.name || `Team member ${index + 1}`}</Typography>
               <Button
                 variant="ghost"
                 size="icon"
@@ -470,10 +536,10 @@ export function ManualTeamSettings({ value, update, errors }: Props) {
                 </SelectContent>
               </Select>
             </AuthField>
-            <p className="text-body-medium text-on-surface-variant">
+            <Typography variant="B2" tone="muted">
               {setupTeamRoles.find((role) => role.value === member.role)?.description} Adding a
               person saves their details; it doesn’t send an invitation.
-            </p>
+            </Typography>
           </fieldset>
         ))}
       </div>

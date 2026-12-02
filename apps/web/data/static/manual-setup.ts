@@ -38,11 +38,18 @@ export const manualSetupSteps = [
     description: "Use your real table numbers, then preview their QR codes.",
   },
   {
+    id: "services",
+    label: "Services",
+    icon: "room_service",
+    title: "Guest services",
+    description: "Choose what guests can request from their table.",
+  },
+  {
     id: "service",
-    label: "Service",
+    label: "Service hours",
     icon: "schedule",
     title: "Set your service hours",
-    description: "Choose when guests can order and how they can ask for help.",
+    description: "Choose when guests can order.",
   },
   {
     id: "billing",
@@ -107,11 +114,6 @@ export const serviceDays = [
   "Saturday",
   "Sunday",
 ];
-export const requestChoices = [
-  { id: "water", label: "Drinking water" },
-  { id: "cutlery", label: "Cutlery & napkins" },
-  { id: "help", label: "Staff assistance" },
-];
 export const setupTeamRoles = [
   { value: "manager", label: "Manager", description: "Oversee restaurant operations." },
   { value: "kitchen", label: "Kitchen", description: "Accept and prepare food orders." },
@@ -155,7 +157,6 @@ export const emptyManualSetup = {
   service: {
     timezone: "",
     days: serviceDays.map((day) => ({ day, open: day !== "Sunday", from: "09:00", to: "22:00" })),
-    requests: ["water", "cutlery", "help"],
   },
   billing: {
     counter: true,

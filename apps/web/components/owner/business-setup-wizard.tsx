@@ -15,6 +15,7 @@ import { Badge } from "@workspace/ui/components/m3e/badge";
 import { Button } from "@workspace/ui/components/m3e/button";
 import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Item as NativeM3Item } from "@workspace/ui/components/m3e/item";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 
 import {
   type BusinessMenuDraft,
@@ -352,12 +353,15 @@ export function BusinessSetupWizard({
   const showingItemEditor = step === "menu" && editorOpen;
   return (
     <div className="min-h-dvh bg-background">
-      <a
+      <Typography
+        as="a"
+        variant="S3"
+        tone="default"
         href="#setup-content"
         className="sr-only fixed top-3 left-3 z-50 rounded-full bg-primary px-5 py-3 text-primary-foreground focus:not-sr-only"
       >
         Skip to setup
-      </a>
+      </Typography>
       <header className="border-b border-border bg-card">
         <PageContainer className="flex flex-wrap items-center justify-between gap-3 py-5">
           <ProductBrand />
@@ -383,7 +387,9 @@ export function BusinessSetupWizard({
                 <span className="flex size-7 items-center justify-center rounded-full bg-secondary-container text-primary">
                   <Icon name="check" aria-hidden="true" className="size-4" />
                 </span>
-                Account<span className="sr-only">complete</span>
+                <Typography as="span" variant="S3" tone="muted">
+                  Account<span className="sr-only"> complete</span>
+                </Typography>
               </li>
               {businessSetupSteps.map((entry, i) => (
                 <li key={entry.id} className="shrink-0">
@@ -397,11 +403,13 @@ export function BusinessSetupWizard({
                       />
                     }
                   >
-                    <span
-                      className={`flex size-7 shrink-0 items-center justify-center rounded-full text-body-small ${entry.id === step ? "bg-primary text-primary-foreground" : "border border-border"}`}
+                    <Typography
+                      as="span"
+                      variant="Caption"
+                      className={`flex size-7 shrink-0 items-center justify-center rounded-full ${entry.id === step ? "bg-primary text-primary-foreground" : "border border-border"}`}
                     >
                       {i + 2}
-                    </span>
+                    </Typography>
                     {entry.label}
                   </NativeM3Item>
                 </li>
@@ -409,32 +417,33 @@ export function BusinessSetupWizard({
             </ol>
           </nav>
           <div className="mt-8 hidden border-t border-border pt-6 lg:block">
-            <p className="text-label-large font-semibold wrap-anywhere">
+            <Typography variant="S3" className="font-semibold wrap-anywhere">
               {profile.name || "Your food business"}
-            </p>
-            <p className="mt-2 text-body-small text-muted-foreground">
-              A few useful steps. Your menu and team can grow with you.
-            </p>
-            <p className="mt-4 text-body-small text-muted-foreground">
+            </Typography>
+            <Typography variant="Caption" tone="muted" className="mt-2">
               {preview ? "Saved in this browser." : "Saved to your business account."}
-            </p>
+            </Typography>
           </div>
         </aside>
-        <main id="setup-content" className="min-w-0 pb-[env(safe-area-inset-bottom)]">
+        <main id="setup-content" tabIndex={-1} className="min-w-0 pb-[env(safe-area-inset-bottom)]">
           <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
             <div className="max-w-2xl">
-              <h1
+              <Typography
+                as="h1"
+                variant="H1"
                 ref={heading}
                 tabIndex={-1}
-                className="scroll-mt-6 text-headline-large font-bold tracking-tight text-balance outline-none"
+                className="scroll-mt-6 text-balance outline-none"
               >
                 {section.title}
-              </h1>
-              <p className="mt-3 text-body-medium text-muted-foreground">{section.description}</p>
+              </Typography>
+              <Typography tone="muted" className="mt-3">
+                {section.description}
+              </Typography>
             </div>
-            <span className="text-body-small text-muted-foreground">
+            <Typography as="span" variant="Caption" tone="muted">
               Step <SetupValue value={index + 2} /> of 5
-            </span>
+            </Typography>
           </div>
           {storageIssue && (
             <NativeM3Alert variant={"tertiary"} role={"status"}>
@@ -444,13 +453,14 @@ export function BusinessSetupWizard({
           {!showingItemEditor && actionError}
           {!showingItemEditor && validation}
           {message && (
-            <p
+            <Typography
+              variant="B2"
               role="status"
-              className="mb-5 flex items-center gap-2 text-body-medium text-on-secondary-container"
+              className="mb-5 flex items-center gap-2 text-on-secondary-container"
             >
               <Icon name="check" aria-hidden="true" className="size-5" />
               {message}
-            </p>
+            </Typography>
           )}
           {step === "restaurant" && (
             <form
@@ -465,14 +475,24 @@ export function BusinessSetupWizard({
               <fieldset disabled={disabled} className="min-w-0">
                 <ol
                   aria-label="Restaurant setup progress"
-                  className="mb-6 flex flex-wrap gap-x-6 gap-y-3 text-label-medium text-on-surface-variant"
+                  className="mb-6 flex flex-wrap gap-x-6 gap-y-3"
                 >
-                  <li aria-current={profileStep === "restaurant" ? "step" : undefined}>
+                  <Typography
+                    as="li"
+                    variant="S3"
+                    tone="muted"
+                    aria-current={profileStep === "restaurant" ? "step" : undefined}
+                  >
                     1 · Restaurant info
-                  </li>
-                  <li aria-current={profileStep === "contact" ? "step" : undefined}>
+                  </Typography>
+                  <Typography
+                    as="li"
+                    variant="S3"
+                    tone="muted"
+                    aria-current={profileStep === "contact" ? "step" : undefined}
+                  >
                     2 · Contact info
-                  </li>
+                  </Typography>
                 </ol>
                 <BusinessProfileFields
                   section={profileStep}
@@ -547,22 +567,22 @@ export function BusinessSetupWizard({
                 aria-labelledby="saved-menu-title"
               >
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 id="saved-menu-title" className="text-title-large font-bold">
+                  <Typography as="h2" variant="S1" id="saved-menu-title">
                     Your menu{" "}
                     <span className="ml-2 text-muted-foreground">
                       <SetupValue value={saved.menu.length} />
                     </span>
-                  </h2>
+                  </Typography>
                   <Button aria-haspopup="dialog" disabled={disabled} onClick={openItemEditor}>
                     <Icon name="add" aria-hidden="true" />
                     {hasItemDraft ? "Resume item draft" : "Create item"}
                   </Button>
                 </div>
                 {!saved.menu.length ? (
-                  <p className="mt-4 text-body-medium text-muted-foreground">
+                  <Typography variant="B2" tone="muted" className="mt-4">
                     Your first item will appear here. Start with a bestseller or an everyday
                     favourite.
-                  </p>
+                  </Typography>
                 ) : (
                   <ul className="mt-4 divide-y divide-border">
                     {saved.menu
@@ -582,24 +602,28 @@ export function BusinessSetupWizard({
                               />
                             )}
                             <div className="min-w-0 flex-1">
-                              <h3 className="text-label-large font-bold wrap-anywhere">
+                              <Typography as="h3" variant="S2" className="wrap-anywhere">
                                 {item.name}
-                              </h3>
-                              <p className="mt-1 text-body-small wrap-anywhere text-muted-foreground">
+                              </Typography>
+                              <Typography
+                                variant="Caption"
+                                tone="muted"
+                                className="mt-1 wrap-anywhere"
+                              >
                                 {item.category}
-                              </p>
-                              <p className="mt-2 text-body-medium font-semibold">
+                              </Typography>
+                              <Typography variant="B2" className="mt-2 font-semibold">
                                 <BusinessMoneyValue
                                   amount={item.price}
                                   currency={saved.profile.currency}
                                 />
-                              </p>
+                              </Typography>
                             </div>
                           </div>
                           {item.details.optionGroups.length > 0 && (
-                            <p className="mt-3 text-body-small text-muted-foreground">
+                            <Typography variant="Caption" tone="muted" className="mt-3">
                               <SetupValue value={item.details.optionGroups.length} /> option groups
-                            </p>
+                            </Typography>
                           )}
                           <div className="mt-3 flex flex-wrap items-center gap-2">
                             <Badge
@@ -676,16 +700,16 @@ export function BusinessSetupWizard({
               <section className="border-y border-border py-6">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="min-w-0">
-                    <h2 className="text-headline-small font-bold wrap-anywhere">
+                    <Typography as="h2" variant="H2" className="wrap-anywhere">
                       {saved.profile.name}
-                    </h2>
-                    <p className="mt-2 text-body-medium text-muted-foreground">
+                    </Typography>
+                    <Typography variant="B2" tone="muted" className="mt-2">
                       {
                         businessTypes.find((type) => type.value === saved.profile.businessType)
                           ?.label
                       }{" "}
                       · {saved.profile.outlet}
-                    </p>
+                    </Typography>
                   </div>
                   <Button
                     type="button"
@@ -710,17 +734,21 @@ export function BusinessSetupWizard({
                     ["Address", saved.profile.address],
                   ].map(([label, value]) => (
                     <div key={label}>
-                      <dt className="text-body-small text-muted-foreground">{label}</dt>
-                      <dd className="mt-1 text-body-medium wrap-anywhere">{value}</dd>
+                      <Typography as="dt" variant="Caption" tone="muted">
+                        {label}
+                      </Typography>
+                      <Typography as="dd" variant="B2" className="mt-1 wrap-anywhere">
+                        {value}
+                      </Typography>
                     </div>
                   ))}
                 </dl>
               </section>
               <section>
                 <div className="flex items-center justify-between gap-4">
-                  <h2 className="text-title-large font-bold">
+                  <Typography as="h2" variant="S1">
                     Menu · <SetupValue value={saved.menu.length} /> items
-                  </h2>
+                  </Typography>
                   <Button
                     type="button"
                     disabled={disabled}
@@ -731,9 +759,9 @@ export function BusinessSetupWizard({
                   </Button>
                 </div>
                 {!saved.menu.length ? (
-                  <p className="mt-3 text-body-medium text-muted-foreground">
+                  <Typography variant="B2" tone="muted" className="mt-3">
                     Menu setup deferred. You can add items from your workspace.
-                  </p>
+                  </Typography>
                 ) : (
                   <ul className="mt-3 divide-y divide-border">
                     {saved.menu.map((item) => (
@@ -741,12 +769,21 @@ export function BusinessSetupWizard({
                         key={item.id}
                         className="flex flex-wrap justify-between gap-3 py-3 text-body-medium"
                       >
-                        <span className="min-w-0 flex-1 basis-40 wrap-anywhere">
+                        <Typography
+                          as="span"
+                          variant="B2"
+                          className="min-w-0 flex-1 basis-40 wrap-anywhere"
+                        >
                           {item.name}
-                          <span className="mt-1 block text-body-small text-muted-foreground">
+                          <Typography
+                            as="span"
+                            variant="Caption"
+                            tone="muted"
+                            className="mt-1 block"
+                          >
                             {item.category}
-                          </span>
-                        </span>
+                          </Typography>
+                        </Typography>
                         <BusinessMoneyValue amount={item.price} currency={saved.profile.currency} />
                       </li>
                     ))}
@@ -755,9 +792,9 @@ export function BusinessSetupWizard({
               </section>
               <section>
                 <div className="flex items-center justify-between gap-4">
-                  <h2 className="text-title-large font-bold">
+                  <Typography as="h2" variant="S1">
                     Tables · <SetupValue value={saved.tables.length} />
-                  </h2>
+                  </Typography>
                   <Button
                     type="button"
                     disabled={disabled}
@@ -768,9 +805,9 @@ export function BusinessSetupWizard({
                   </Button>
                 </div>
                 {!saved.tables.length ? (
-                  <p className="mt-3 text-body-medium text-muted-foreground">
+                  <Typography variant="B2" tone="muted" className="mt-3">
                     No tables added. Suitable for counter service, or add them later.
-                  </p>
+                  </Typography>
                 ) : (
                   <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-3">
                     {saved.tables.map((table) => (
@@ -778,8 +815,12 @@ export function BusinessSetupWizard({
                         key={table.id}
                         className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border py-3 text-body-medium"
                       >
-                        <span>Table {table.number}</span>
-                        <span className="text-muted-foreground">{table.seats} seats</span>
+                        <Typography as="span" variant="B2">
+                          Table {table.number}
+                        </Typography>
+                        <Typography as="span" variant="B2" tone="muted">
+                          {table.seats} seats
+                        </Typography>
                       </li>
                     ))}
                   </ul>
@@ -796,11 +837,11 @@ export function BusinessSetupWizard({
             </div>
           )}
           {footer}
-          <p className="mt-6 text-body-small text-muted-foreground">
+          <Typography variant="Caption" tone="muted" className="mt-6">
             {preview
               ? "Design preview. No real account, email, order or payment is created."
               : "Your business setup is saved to your account. Completing setup does not activate ordering or payments."}
-          </p>
+          </Typography>
         </main>
       </PageContainer>
       <AdminConfirm

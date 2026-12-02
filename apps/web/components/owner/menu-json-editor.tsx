@@ -13,6 +13,7 @@ import { useHaptics } from "@workspace/ui/behavior/haptics";
 import { Button } from "@workspace/ui/components/m3e/button";
 import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/m3e/tooltip";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 
 const editorTheme = EditorView.theme({
   "&": {
@@ -248,9 +249,9 @@ export function MenuJsonEditor({
           </div>
         )}
       </div>
-      <p id={`${id}-errors`} role="status" className="sr-only">
+      <Typography id={`${id}-errors`} role="status" className="sr-only">
         {errors.join(" ")}
-      </p>
+      </Typography>
     </>
   );
 }

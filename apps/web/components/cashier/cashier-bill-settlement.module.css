@@ -205,7 +205,6 @@
 .balance dd {
   font-size: 1.875rem;
   line-height: 1.2;
-  letter-spacing: -0.025em;
 }
 .paymentAmount {
   padding: 1.25rem;

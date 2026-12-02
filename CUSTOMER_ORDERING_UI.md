@@ -25,7 +25,7 @@ bring the touched UI toward this contract. Do not silently create a second visua
 The user-authorized visual direction is Google Material 3 Expressive, inspired by
 Pixel phones, Pixel Watch, and Google apps, implemented with the installed shadcn M3E
 system. Follow the standing UI brief and official references in `DESIGN.md`. Its
-shared tokens, components, Maple Mono typography, color roles, shapes, and motion
+shared tokens, components, typography, color roles, shapes, and motion
 replace the former visual theme. Keep native M3E defaults without custom control
 sizing, padding, typography, radius, or spacing wrappers. This supersedes the former
 product-specific control dimensions. The customer sequence, semantics, ordering,
@@ -92,15 +92,16 @@ full-screen content merely because a large viewport is available.
 
 ## Typography
 
-- Use Maple Mono (with italic) as the single type family for interface, headings,
-  body, and mono roles. Use the shared font stacks; do not add feature fonts.
-- Use the native M3E type roles in `DESIGN.md` and `m3e.css` directly. The old
-  Text/Description wrappers and display/title/body/caption aliases are removed.
+- Use the shared font roles in `DESIGN.md`. Use Fraunces for page and section headings
+  and for digits in sans-serif UI text. Use 16/24 for dish names, primary prices, and
+  instructions, and 14/20 for short descriptions. Use native M3E label roles for controls.
+- Use the shared `Typography` component for app-owned text and choose semantic
+  elements explicitly. Use the native M3E control typography for control content.
 - Prefer title or heading sizes for mobile page hierarchy. Reserve display size for rare,
   short moments such as order confirmation, not routine section headings.
 - Never use interface text below 12 px. Do not reduce text size to make a layout fit.
 - Use sentence case for headings, labels, tabs, and buttons.
-- Use tabular numerals for prices, quantities, times, order numbers, and totals.
+- Align comparable prices, quantities, times, and totals using their layout.
 - Keep prose near 65 characters per line where possible. Let item names wrap naturally;
   do not truncate information required to make an ordering decision.
 - Prices and primary labels need clear contrast. Secondary information may be quieter,

@@ -10,6 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/m3e/select";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 
 import {
   type CanvasAction,
@@ -110,9 +111,9 @@ export function CanvasConditionFields({
         onChange={(when) => when && onChange({ ...condition, when })}
       />
       {!earlierGroups.some((group) => group.choices.length) && (
-        <p className="text-body-small text-on-surface-variant">
+        <Typography variant="Caption" tone="muted">
           Add a choice to a group guests see earlier.
-        </p>
+        </Typography>
       )}
       <Button
         type="button"
@@ -248,12 +249,12 @@ export function CanvasActionFields({
       {order >= 0 && groupActions.length > 1 && (
         <div className="grid gap-2 border-t border-outline-variant pt-3">
           <div>
-            <p className="text-label-large text-on-surface">
+            <Typography variant="S3" className="text-on-surface">
               Action <SetupValue value={order + 1} /> of <SetupValue value={groupActions.length} />
-            </p>
-            <p className="text-body-small text-on-surface-variant">
+            </Typography>
+            <Typography variant="Caption" tone="muted">
               If actions change the same choice, the later change applies.
-            </p>
+            </Typography>
           </div>
           <div className="flex flex-wrap gap-2">
             <Button

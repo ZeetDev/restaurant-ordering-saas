@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { Button } from "@workspace/ui/components/m3e/button";
 import { Icon } from "@workspace/ui/components/m3e/icon";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 
 import { PageContainer } from "@/components/layout/page-container";
 import { ProductBrand } from "@/components/public/product-brand";
@@ -12,18 +13,22 @@ import { AuthInteractions, AuthPreferences } from "./auth-interactions";
 export function AuthShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col bg-surface-container-low text-on-surface">
-      <a
+      <Typography
+        as="a"
+        variant="S3"
+        tone="default"
         href="#auth-content"
         className="sr-only fixed top-3 left-3 z-50 rounded-full bg-primary px-5 py-3 text-on-primary focus:not-sr-only"
       >
         Skip to form
-      </a>
+      </Typography>
       <PageContainer as="header" className="flex flex-wrap items-center justify-between gap-3 py-5">
         <ProductBrand />
       </PageContainer>
       <PageContainer
         as="main"
         id="auth-content"
+        tabIndex={-1}
         className="flex flex-1 items-center justify-center py-6 sm:py-10"
       >
         <PageContainer
@@ -65,9 +70,13 @@ export function AuthHeading({
           <Icon name={icon} aria-hidden="true" className="size-7" />
         </span>
       )}
-      <h1 className="text-headline-large text-balance wrap-anywhere">{title}</h1>
+      <Typography as="h1" variant="H1" className="text-balance wrap-anywhere">
+        {title}
+      </Typography>
       {description && (
-        <p className="mt-2 text-body-medium text-on-surface-variant">{description}</p>
+        <Typography tone="muted" className="mt-2">
+          {description}
+        </Typography>
       )}
     </div>
   );

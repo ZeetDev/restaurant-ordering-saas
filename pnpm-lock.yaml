@@ -345,9 +345,6 @@ importers:
       '@dnd-kit/react':
         specifier: ^0.5.3
         version: 0.5.3(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      '@fontsource/maple-mono':
-        specifier: ^5.3.0
-        version: 5.3.0
       '@haptics/react':
         specifier: 2.1.0
         version: 2.1.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -742,9 +739,6 @@ packages:
 
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
-
-  '@fontsource/maple-mono@5.3.0':
-    resolution: {integrity: sha512-8N3FVDWphO/971tZIig9D558j9jf09fWYIXFjgv7DKJEvDjtgfATx1ScWHdTCsf+tufFS5M1bAa4AumVBKPhSQ==}
 
   '@haptics/core@2.1.0':
     resolution: {integrity: sha512-A7M8wo/OOoSyDKV7UQ4x+J/Pvd+5SnXWznJovExTtCXt2zJq/jZDCj6bThAJZYICnO29U5BWuO3dS65oP2cqnQ==}
@@ -4724,8 +4718,6 @@ snapshots:
       react-dom: 19.3.0(react@19.3.0)
 
   '@floating-ui/utils@0.2.12': {}
-
-  '@fontsource/maple-mono@5.3.0': {}
 
   '@haptics/core@2.1.0': {}
 

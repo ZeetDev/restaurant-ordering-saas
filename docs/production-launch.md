@@ -68,7 +68,7 @@ sample passwords and query parameters cannot authorize live work.
   immutable pricing, bill locks and visit privacy.
 - Implement provider-backed staff invitations, membership changes and server-side
   responsibility checks. No preview link may grant live access.
-- Select and configure the approved online UPI merchant provider. Online payment
+- Connect Razorpay as the online payment provider. Online payment
   initiation must calculate amounts on the server and record unique provider
   order/payment identities. Verify signed webhooks, captured/settled status,
   retries, duplicate/out-of-order events, refunds and failure recovery. Browser
@@ -78,6 +78,30 @@ sample passwords and query parameters cannot authorize live work.
 - Test real desktop/mobile sessions, keyboard and screen-reader interactions,
   offline recovery, simultaneous staff devices, duplicate requests, and payment
   failures before removing the operational launch block.
+
+### Razorpay development handoff
+
+Step 7 records Razorpay planning in the preview billing draft. Credential entry
+and activation are locked. The live implementation needs the following before
+owners can connect an account.
+
+1. Add an owner-authorized restaurant connection flow. Keep Key ID, Key Secret,
+   and the separate webhook signing secret in server-only tenant-scoped storage.
+   Return connection status and mode to the browser and pass only the public Key ID
+   to checkout. Verify the connection with test credentials before enabling live mode.
+2. Create Razorpay orders server-side from authoritative visit totals in currency
+   minor units. Record the Razorpay order ID against a durable payment attempt and
+   reuse the attempt on retry. Verify the checkout signature against the stored order ID.
+3. Verify webhooks against the raw request body with the webhook signing secret.
+   Deduplicate events and reconcile the restaurant, order ID, currency, amount and
+   captured status before updating the bill. Preserve pending, failure, refund, and
+   retry states through reconnects and delayed events.
+4. Exercise test-mode checkout, cancellation, duplicate events, and refunds on
+   staging. Enable guest online payments only after verified live merchant setup.
+
+[Razorpay Standard Checkout](https://razorpay.com/docs/payments/payment-gateway/web-integration/standard/integration-steps/)
+and [webhook validation](https://razorpay.com/docs/webhooks/validate-test/)
+describe the provider-side requirements.
 
 ## Verification
 

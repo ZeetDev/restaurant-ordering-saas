@@ -209,7 +209,7 @@ function MenubarShortcut({
   return (
     <DropdownMenuShortcut
       data-slot="menubar-shortcut"
-      className={cn("ml-auto text-label-medium tracking-wider text-on-surface-variant", className)}
+      className={cn("ml-auto text-label-medium text-on-surface-variant", className)}
       {...props}
     />
   );

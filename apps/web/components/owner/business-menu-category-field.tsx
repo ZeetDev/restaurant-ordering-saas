@@ -27,6 +27,7 @@ import {
   PopoverTrigger,
 } from "@workspace/ui/components/m3e/popover";
 import { IconTooltip } from "@workspace/ui/components/m3e/tooltip";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 
 import { type MenuCategoryChange } from "@/lib/business-setup";
 
@@ -36,12 +37,14 @@ type CategoryGroup = { label: string; items: readonly string[]; custom?: boolean
 
 function CustomCategoryRow({
   category,
+  kind,
   index,
   sortingDisabled,
   onMenuOpen,
   onUpdate,
 }: {
   category: string;
+  kind: "category" | "service";
   index: number;
   sortingDisabled: boolean;
   onMenuOpen: (open: boolean) => void;
@@ -127,12 +130,12 @@ function CustomCategoryRow({
             }
           />
           <PopoverContent side="right" align="start" onKeyDown={(event) => event.stopPropagation()}>
-            <PopoverTitle>Edit category</PopoverTitle>
+            <PopoverTitle>Edit {kind}</PopoverTitle>
             <OwnerField
               id={`${id}-name`}
-              label="Category name"
-              placeholder="Lunch specials"
-              leftIcon={<Icon name="grid_view" />}
+              label={kind === "service" ? "Service name" : "Category name"}
+              placeholder={kind === "service" ? "High chair" : "Lunch specials"}
+              leftIcon={<Icon name={kind === "service" ? "room_service" : "grid_view"} />}
               value={name}
               maxLength={60}
               disabled={saving}
@@ -151,22 +154,24 @@ function CustomCategoryRow({
             <Button type="button" variant="text" disabled={saving} onClick={() => void save(name)}>
               Save name
             </Button>
-            <p id={`${id}-delete-help`} className="text-body-small text-on-surface-variant">
-              Items with this as their main category will move to Uncategorized.
-            </p>
+            {kind === "category" && (
+              <Typography variant="Caption" tone="muted" id={`${id}-delete-help`}>
+                Items with this as their main category will move to Uncategorized.
+              </Typography>
+            )}
             {deleteError && (
-              <p role="alert" className="text-body-small text-error">
+              <Typography variant="B2" tone="error" role="alert">
                 {deleteError}
-              </p>
+              </Typography>
             )}
             <Button
               type="button"
               variant="destructive"
               disabled={saving}
-              aria-describedby={`${id}-delete-help`}
+              aria-describedby={kind === "category" ? `${id}-delete-help` : undefined}
               onClick={() => void save(null)}
             >
-              <Icon name="delete" aria-hidden="true" /> Delete category
+              <Icon name="delete" aria-hidden="true" /> Delete {kind}
             </Button>
           </PopoverContent>
         </Popover>
@@ -181,6 +186,9 @@ export function BusinessMenuCategoryField({
   value,
   disabled,
   error,
+  kind = "category",
+  placeholder = "Find or add a category",
+  leadingIcon = "grid_view",
   onSelect,
   onChange,
 }: {
@@ -189,6 +197,9 @@ export function BusinessMenuCategoryField({
   value: string;
   disabled: boolean;
   error?: string;
+  kind?: "category" | "service";
+  placeholder?: string;
+  leadingIcon?: string | null;
   onSelect: (category: string) => void;
   onChange: (change: MenuCategoryChange) => Promise<boolean>;
 }) {
@@ -213,13 +224,17 @@ export function BusinessMenuCategoryField({
 
   async function update(from: string, raw: string | null) {
     const to = raw === null ? null : raw.trim();
-    if (to === "") return "Enter a category name.";
+    if (to === "") return `Enter a ${kind} name.`;
     if (to === from) return;
     if (to && all.some((entry) => entry !== from && entry.toLowerCase() === to.toLowerCase()))
-      return "A category with this name already exists.";
+      return `A ${kind} with this name already exists.`;
     const order = custom.flatMap((entry) => (entry === from ? (to ? [to] : []) : [entry]));
-    if (!(await onChange({ from, to, order }))) return "Couldn’t save the category. Try again.";
+    if (!(await onChange({ from, to, order }))) return `Couldn’t save the ${kind}. Try again.`;
     setQuery(null);
+    if (kind === "service" && to === null) {
+      setOpen(false);
+      return;
+    }
     requestAnimationFrame(() => document.getElementById(id)?.focus());
   }
 
@@ -271,16 +286,18 @@ export function BusinessMenuCategoryField({
       >
         <ComboboxInput
           id={id}
-          placeholder="Find or add a category"
+          placeholder={placeholder}
           maxLength={60}
           disabled={disabled}
           aria-invalid={!!error}
           aria-describedby={error ? `${id}-error` : undefined}
           onFocus={(event) => event.currentTarget.select()}
         >
-          <InputGroupAddon>
-            <Icon name="grid_view" />
-          </InputGroupAddon>
+          {leadingIcon && (
+            <InputGroupAddon>
+              <Icon name={leadingIcon} />
+            </InputGroupAddon>
+          )}
         </ComboboxInput>
         <SortableList
           onDraggingChange={(next) => {
@@ -296,7 +313,7 @@ export function BusinessMenuCategoryField({
             setNotice(
               saved
                 ? `Moved ${category} to position ${index + 1}.`
-                : "Couldn’t save the category order. Try again.",
+                : `Couldn’t save the ${kind} order. Try again.`,
             );
             return saved;
           }}
@@ -307,7 +324,9 @@ export function BusinessMenuCategoryField({
                 event.preventBaseUIHandler();
             }}
           >
-            <ComboboxEmpty>No matching categories</ComboboxEmpty>
+            <ComboboxEmpty>
+              {kind === "service" ? "No matching services" : "No matching categories"}
+            </ComboboxEmpty>
             <ComboboxList>
               {(group: CategoryGroup, index: number) => (
                 <div key={group.label}>
@@ -315,11 +334,12 @@ export function BusinessMenuCategoryField({
                   <ComboboxGroup items={group.items}>
                     {group.label && <ComboboxLabel>{group.label}</ComboboxLabel>}
                     <ComboboxCollection>
-                      {(item: string) =>
-                        group.custom ? (
+                      {(item: string) => {
+                        return group.custom ? (
                           <CustomCategoryRow
                             key={item}
                             category={item}
+                            kind={kind}
                             index={custom.indexOf(item)}
                             sortingDisabled={disabled || !!typed || custom.length < 2}
                             onMenuOpen={(next) => {
@@ -336,16 +356,16 @@ export function BusinessMenuCategoryField({
                               </span>
                             </ComboboxItem>
                           </ComboboxRow>
-                        )
-                      }
+                        );
+                      }}
                     </ComboboxCollection>
                   </ComboboxGroup>
                 </div>
               )}
             </ComboboxList>
-            <p role="status" className="sr-only">
+            <Typography role="status" className="sr-only">
               {notice}
-            </p>
+            </Typography>
           </ComboboxContent>
         </SortableList>
       </Combobox>

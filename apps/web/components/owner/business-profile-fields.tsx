@@ -9,6 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/m3e/select";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 
 import { type BusinessProfile } from "@/lib/business-setup";
 
@@ -41,9 +42,9 @@ export function BusinessProfileFields({
       {section !== "contact" && (
         <>
           <section className="grid gap-5" aria-labelledby="business-location-title">
-            <h2 id="business-location-title" className="text-title-large font-bold">
+            <Typography as="h2" variant="S1" id="business-location-title">
               Where you do business
-            </h2>
+            </Typography>
             <SignupLocationFields
               prefix="setup"
               country={value.country}
@@ -53,19 +54,19 @@ export function BusinessProfileFields({
               currencyLocked={currencyLocked}
             />
             {currencyLocked && (
-              <p className="text-body-small text-muted-foreground">
+              <Typography variant="Caption" tone="muted">
                 Your currency is fixed while your menu has saved prices. Remove those items before
                 choosing another currency.
-              </p>
+              </Typography>
             )}
           </section>
           <section
             className="grid gap-5 border-t border-border pt-8"
             aria-labelledby="business-identity-title"
           >
-            <h2 id="business-identity-title" className="text-title-large font-bold">
+            <Typography as="h2" variant="S1" id="business-identity-title">
               Your business
-            </h2>
+            </Typography>
             <AuthField
               id="setup-businessType"
               label="Type of food business"
@@ -140,9 +141,9 @@ export function BusinessProfileFields({
       )}
       {section !== "restaurant" && (
         <section className="grid gap-5" aria-labelledby="business-contact-title">
-          <h2 id="business-contact-title" className="text-title-large font-bold">
+          <Typography as="h2" variant="S1" id="business-contact-title">
             Contact information
-          </h2>
+          </Typography>
           <OwnerField
             id="setup-ownerName"
             label="Owner full name"

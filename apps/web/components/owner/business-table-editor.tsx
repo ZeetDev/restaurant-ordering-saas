@@ -7,6 +7,7 @@ import { Checkbox } from "@workspace/ui/components/m3e/checkbox";
 import { Field, FieldError } from "@workspace/ui/components/m3e/field";
 import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 
 import {
   availableBusinessTableNumbers,
@@ -59,10 +60,10 @@ export function BusinessTableEditor({
   const header = (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h2 ref={heading} tabIndex={-1} className="text-title-large">
+        <Typography as="h2" variant="S1" ref={heading} tabIndex={-1}>
           Your tables
-        </h2>
-        <p role="status" className="mt-1 text-body-small text-on-surface-variant">
+        </Typography>
+        <Typography variant="Caption" tone="muted" role="status" className="mt-1">
           <SetupValue value={rows.length} /> {rows.length === 1 ? "table" : "tables"} ·{" "}
           <SetupValue
             value={rows.reduce(
@@ -71,7 +72,7 @@ export function BusinessTableEditor({
             )}
           />{" "}
           total seats
-        </p>
+        </Typography>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {onFixNumbers && duplicateBusinessTableNumbers(rows).size > 0 && (
@@ -116,11 +117,13 @@ export function BusinessTableEditor({
         >
           {label && (
             <div className="col-span-full mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-surface-container px-3 py-2">
-              <h3 className="text-title-small">{label}</h3>
+              <Typography as="h3" variant="S3">
+                {label}
+              </Typography>
               <div className="flex items-center gap-3 text-label-medium text-on-surface-variant">
-                <span>
+                <Typography as="span" variant="B2">
                   <SetupValue value={entries.length} /> {entries.length === 1 ? "table" : "tables"}
-                </span>
+                </Typography>
                 {selection && (
                   <Checkbox
                     aria-label={`Select tables in ${label}`}
@@ -133,14 +136,19 @@ export function BusinessTableEditor({
               </div>
             </div>
           )}
-          <div
+          <Typography
+            as="div"
+            variant="Caption"
+            tone="muted"
             aria-hidden="true"
-            className="col-span-full grid grid-cols-subgrid items-end pb-2 text-label-medium text-on-surface-variant"
+            className="col-span-full grid grid-cols-subgrid items-end pb-2"
           >
             {tableFields.map(({ key, label }) => (
-              <span key={key}>{label}</span>
+              <Typography as="span" variant="B2" key={key}>
+                {label}
+              </Typography>
             ))}
-          </div>
+          </Typography>
           <ul
             role="list"
             className="col-span-full grid grid-cols-subgrid divide-y divide-outline-variant border-y border-outline-variant"
@@ -247,14 +255,14 @@ export function BusinessTableEditor({
         renderRows([{ entries: rows.map((row, index) => ({ row, index })) }])
       ) : null}
       {rows.length === 0 && (
-        <p className="rounded-xl bg-surface-container-low p-4 text-body-medium text-on-surface-variant">
+        <Typography variant="B2" tone="muted" className="rounded-xl bg-surface-container-low p-4">
           No tables yet.
-        </p>
+        </Typography>
       )}
       {errors.tables && (
-        <p role="alert" className="text-body-medium text-error">
+        <Typography variant="B2" tone="error" role="alert">
           {errors.tables}
-        </p>
+        </Typography>
       )}
     </section>
   );

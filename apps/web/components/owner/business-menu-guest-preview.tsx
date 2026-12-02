@@ -6,6 +6,7 @@ import { Button } from "@workspace/ui/components/m3e/button";
 import { Checkbox } from "@workspace/ui/components/m3e/checkbox";
 import { Label } from "@workspace/ui/components/m3e/label";
 import { RadioGroup, RadioGroupItem } from "@workspace/ui/components/m3e/radio-group";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 
 import {
   type BusinessOptionGroup,
@@ -73,9 +74,9 @@ export function BusinessMenuGuestPreview({
     <aside aria-label="Guest preview" className="min-w-0 rounded-lg bg-surface-container-low">
       <header className="grid gap-3 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-title-large wrap-anywhere text-on-surface">
+          <Typography variant="S1" className="wrap-anywhere text-on-surface">
             {name.trim() || "Item name"}
-          </p>
+          </Typography>
           <Button type="button" variant="text" disabled={!resettable} onClick={onReset}>
             Reset choices
           </Button>
@@ -87,21 +88,21 @@ export function BusinessMenuGuestPreview({
           role="status"
           data-menu-preview-total=""
         >
-          <span className="text-label-large">
+          <Typography as="span" variant="S3">
             {needsPriceChoice ? "Starting at" : "Item total"}
-          </span>
-          <span className="text-title-medium">
+          </Typography>
+          <Typography as="span" variant="S2">
             {amount === null ? (
               "Price not set"
             ) : (
               <BusinessMoneyValue amount={amount / scale} currency={currency} />
             )}
-          </span>
+          </Typography>
         </div>
       </div>
       <div className="flex min-w-0 flex-col gap-5 px-4 pb-4">
         {!result.complete && (
-          <p className="text-body-small text-on-surface-variant">
+          <Typography variant="Caption" tone="muted">
             {blocked
               ? "There aren’t enough choices to meet the required minimum."
               : needsPriceChoice
@@ -111,7 +112,7 @@ export function BusinessMenuGuestPreview({
                   : groups.length
                     ? "Check the item price and the prices for each choice."
                     : "Set the item price in Item details."}
-          </p>
+          </Typography>
         )}
         {result.visible.map(({ group, choices, selected, min, max, priceRules }) => {
           const title = `${prefix}-${group.id}-title`;
@@ -130,20 +131,20 @@ export function BusinessMenuGuestPreview({
                 className="cursor-pointer items-start gap-4 rounded-md bg-surface-container p-3 has-data-checked:bg-secondary-container has-data-checked:text-on-secondary-container"
               >
                 <span className="grid min-w-0 flex-1 gap-1">
-                  <span className="text-label-large wrap-anywhere">
+                  <Typography as="span" variant="S3" className="wrap-anywhere">
                     {choice.label.trim() || "Unnamed choice"}
-                  </span>
+                  </Typography>
                   {priceRule && isSelected && (
-                    <span className="text-body-small wrap-anywhere">
+                    <Typography as="span" variant="Caption" className="wrap-anywhere">
                       Price applies when {describeBusinessChoiceConditions(priceRule, groups)}.
-                    </span>
+                    </Typography>
                   )}
                   {choice.description?.trim() && (
-                    <span className="text-body-small wrap-anywhere">
+                    <Typography as="span" variant="Caption" className="wrap-anywhere">
                       {choice.description.trim()}
-                    </span>
+                    </Typography>
                   )}
-                  <span className="text-label-medium">
+                  <Typography as="span" variant="Caption">
                     {price === null ? (
                       "Price not set"
                     ) : price === 0 ? (
@@ -154,7 +155,7 @@ export function BusinessMenuGuestPreview({
                         <BusinessMoneyValue amount={price / scale} currency={currency} />
                       </>
                     )}
-                  </span>
+                  </Typography>
                 </span>
                 {isRadio ? (
                   <RadioGroupItem id={id} value={choice.id} />
@@ -184,16 +185,18 @@ export function BusinessMenuGuestPreview({
               className="grid min-w-0 gap-2 border-t border-outline-variant pt-3"
               aria-describedby={hint}
             >
-              <legend id={title} className="text-title-small wrap-anywhere text-on-surface">
+              <Typography
+                as="legend"
+                variant="S3"
+                id={title}
+                className="wrap-anywhere text-on-surface"
+              >
                 {group.name.trim() || "Unnamed group"}
-              </legend>
-              <p
+              </Typography>
+              <Typography
                 id={hint}
-                className={
-                  min > max
-                    ? "text-body-small text-error"
-                    : "text-body-small text-on-surface-variant"
-                }
+                variant={min > max ? "B2" : "Caption"}
+                tone={min > max ? "error" : "muted"}
               >
                 {min > max ? (
                   "Show more choices or lower the minimum for this group."
@@ -202,7 +205,7 @@ export function BusinessMenuGuestPreview({
                 ) : (
                   "Add a choice to this group."
                 )}
-              </p>
+              </Typography>
               {isRadio ? (
                 <RadioGroup
                   aria-labelledby={title}
@@ -222,11 +225,11 @@ export function BusinessMenuGuestPreview({
           );
         })}
         {!result.visible.length && (
-          <p className="text-body-small text-on-surface-variant">
+          <Typography variant="Caption" tone="muted">
             {groups.length
               ? "No choices are shown for these selections."
               : "This item has no customer choices."}
-          </p>
+          </Typography>
         )}
       </div>
     </aside>

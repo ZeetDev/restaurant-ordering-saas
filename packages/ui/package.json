@@ -15,7 +15,6 @@
   "dependencies": {
     "@base-ui/react": "^1.8.0",
     "@dnd-kit/react": "^0.5.3",
-    "@fontsource/maple-mono": "^5.3.0",
     "@haptics/react": "2.1.0",
     "@iconify/react": "^6.0.2",
     "@material/material-color-utilities": "^0.4.0",

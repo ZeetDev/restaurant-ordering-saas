@@ -5,54 +5,73 @@ import { useEffect } from "react";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
-import type { CustomerServiceId } from "@/data/static/customer-service";
-
 import { useCustomerSessionKey } from "./customer-cart";
+import type { ServiceRequestDrafts } from "./guest-services";
 
-type ServiceDraft = { selected: CustomerServiceId; message: string };
-type ServiceDraftStore = {
-  drafts: Record<string, ServiceDraft>;
-  update: (key: string, draft: Partial<ServiceDraft>, initial: ServiceDraft) => void;
+type DraftState = { drafts: Record<string, ServiceRequestDrafts> };
+type ServiceDraftStore = DraftState & {
+  update: (key: string, change: (drafts: ServiceRequestDrafts) => ServiceRequestDrafts) => void;
 };
-const defaults: Record<CustomerServiceId, ServiceDraft> = {
-  staff: { selected: "staff", message: "" },
-  water: { selected: "water", message: "" },
-  plate: { selected: "plate", message: "" },
-  cutlery: { selected: "cutlery", message: "" },
-  tissues: { selected: "tissues", message: "" },
-  clean: { selected: "clean", message: "" },
+type OlderDraft = {
+  selected?: string;
+  message?: string;
+  catalog?: Record<string, { note?: string }>;
 };
+const emptyDrafts: ServiceRequestDrafts = {};
+
 const useServiceDraftStore = create<ServiceDraftStore>()(
-  persist(
+  persist<ServiceDraftStore, [], [], DraftState>(
     (set) => ({
       drafts: {},
-      update: (key, draft, initial) =>
+      update: (key, change) =>
         set((state) => ({
-          drafts: { ...state.drafts, [key]: { ...(state.drafts[key] ?? initial), ...draft } },
+          drafts: { ...state.drafts, [key]: change(state.drafts[key] ?? emptyDrafts) },
         })),
     }),
     {
       name: "customer-service-drafts",
+      version: 1,
       storage: createJSONStorage(() => sessionStorage),
       partialize: (state) => ({ drafts: state.drafts }),
       skipHydration: true,
+      migrate: (state) => {
+        const { drafts } = state as { drafts?: Record<string, OlderDraft> };
+        return {
+          drafts: Object.fromEntries(
+            Object.entries(drafts ?? {}).map(([key, { selected, message, catalog }]) => [
+              key,
+              {
+                ...(selected && message ? { [selected]: message } : {}),
+                ...Object.fromEntries(
+                  Object.entries(catalog ?? {})
+                    .filter(([, entry]) => !!entry.note)
+                    .map(([id, entry]) => [id, entry.note!]),
+                ),
+              },
+            ]),
+          ),
+        };
+      },
     },
   ),
 );
 
-/** Keep notes when moving between the menu, cart, and this service entry point. */
-export function useCustomerServiceDraft(restaurantSlug: string, initialRequest: CustomerServiceId) {
+/** Keep unfinished request details in this table visit when the guest leaves and returns. */
+export function useCustomerServiceDraft(restaurantSlug: string) {
   useEffect(() => {
-    void useServiceDraftStore.persist.rehydrate();
     const restore = () => {
-      void useServiceDraftStore.persist.rehydrate();
+      void useServiceDraftStore.persist?.rehydrate();
     };
+    restore();
     window.addEventListener("pageshow", restore);
     return () => window.removeEventListener("pageshow", restore);
   }, []);
   const key = useCustomerSessionKey(restaurantSlug);
-  const initial = defaults[initialRequest];
-  const draft = useServiceDraftStore((state) => state.drafts[key] ?? initial);
+  const drafts = useServiceDraftStore((state) => state.drafts[key] ?? emptyDrafts);
   const update = useServiceDraftStore((state) => state.update);
-  return { draft, updateDraft: (next: Partial<ServiceDraft>) => update(key, next, initial) };
+  return {
+    drafts,
+    updateDrafts: (change: (drafts: ServiceRequestDrafts) => ServiceRequestDrafts) =>
+      update(key, change),
+  };
 }

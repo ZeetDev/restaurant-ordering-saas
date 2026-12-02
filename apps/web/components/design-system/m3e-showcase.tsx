@@ -15,6 +15,7 @@ import {
   DialogTrigger,
 } from "@workspace/ui/components/m3e/dialog";
 import { Icon } from "@workspace/ui/components/m3e/icon";
+import { IconPicker } from "@workspace/ui/components/m3e/icon-picker";
 import { Input } from "@workspace/ui/components/m3e/input";
 import { Label } from "@workspace/ui/components/m3e/label";
 import { LoadingIndicator } from "@workspace/ui/components/m3e/loading-indicator";
@@ -22,6 +23,7 @@ import { MultiSelect } from "@workspace/ui/components/m3e/multi-select";
 import { Switch } from "@workspace/ui/components/m3e/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/m3e/tabs";
 import { TextField } from "@workspace/ui/components/m3e/text-field";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 
 import { multiSelectDemoOptions } from "@/data/static/multi-select";
 
@@ -31,8 +33,37 @@ export function M3eShowcase() {
   const [tags, setTags] = useState<string[]>(["Vegetarian", "Spicy"]);
   const [tagOptions, setTagOptions] = useState(multiSelectDemoOptions);
   const [requiredTags, setRequiredTags] = useState<string[]>([]);
+  const [categoryIcon, setCategoryIcon] = useState<string | null>(
+    "material-symbols:local-cafe-rounded",
+  );
   return (
     <div className="mt-10 grid gap-10 lg:grid-cols-2">
+      <section id="icon-picker" className="lg:col-span-2" aria-labelledby="icon-picker-title">
+        <Typography as="h2" variant="H2" id="icon-picker-title">
+          Icon picker
+        </Typography>
+        <Typography className="mt-2" tone="muted">
+          Search and preview Material Symbols Rounded.
+        </Typography>
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-xl bg-surface-container p-4 sm:p-6">
+          <div className="flex min-w-0 items-center gap-4">
+            <div className="flex size-14 shrink-0 items-center justify-center rounded-lg bg-secondary-container text-on-secondary-container">
+              <Icon name={categoryIcon ?? "hide_image"} size={28} />
+            </div>
+            <div className="min-w-0" aria-live="polite">
+              <Typography variant="S2">Menu category icon</Typography>
+              <Typography as="p" variant="Code" tone="muted" className="mt-1 wrap-anywhere">
+                {categoryIcon ?? "No icon selected"}
+              </Typography>
+            </div>
+          </div>
+          <IconPicker
+            label="Menu category icon"
+            value={categoryIcon}
+            onValueChange={setCategoryIcon}
+          />
+        </div>
+      </section>
       <section id="multi-select" className="lg:col-span-2" aria-labelledby="multi-select-title">
         <h2 id="multi-select-title" className="text-headline-small">
           Multi-select tags

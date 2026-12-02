@@ -19,6 +19,7 @@ import { MultiSelect } from "@workspace/ui/components/m3e/multi-select";
 import { toast } from "@workspace/ui/components/m3e/sonner";
 import { Switch } from "@workspace/ui/components/m3e/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/m3e/tabs";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 
 import { readPreviewImage } from "@/lib/admin-image";
 import { type ChoiceCanvas, choiceCanvasSourceKey } from "@/lib/business-choice-canvas";
@@ -53,9 +54,9 @@ const BusinessMenuChoiceCanvas = dynamic(
   () => import("./business-menu-choice-canvas").then((module) => module.BusinessMenuChoiceCanvas),
   {
     loading: () => (
-      <p className="px-4 pt-32" role="status">
+      <Typography className="px-4 pt-32" role="status">
         Opening customer choices…
-      </p>
+      </Typography>
     ),
   },
 );
@@ -284,10 +285,12 @@ export function BusinessMenuEditor({
             <DialogTitle className="min-w-0 wrap-anywhere">
               {tab === "advanced" ? (
                 <>
-                  <span className="sm:hidden">{editing ? "Edit item" : "New item"}</span>
-                  <span className="hidden sm:inline">
+                  <Typography as="span" variant="B2" className="sm:hidden">
+                    {editing ? "Edit item" : "New item"}
+                  </Typography>
+                  <Typography as="span" variant="B2" className="hidden sm:inline">
                     {editing ? "Edit menu item" : "Create menu item"}
-                  </span>
+                  </Typography>
                 </>
               ) : editing ? (
                 "Edit menu item"
@@ -423,13 +426,15 @@ export function BusinessMenuEditor({
                         aria-labelledby="setup-menu-details"
                         className="grid min-w-0 grid-cols-1 gap-5"
                       >
-                        <h2
+                        <Typography
+                          as="h2"
+                          variant="H2"
                           id="setup-menu-details"
                           tabIndex={-1}
-                          className="scroll-mt-4 text-headline-small text-on-surface"
+                          className="scroll-mt-4 text-on-surface"
                         >
                           Item details
-                        </h2>
+                        </Typography>
                         <BusinessMenuPhotos
                           photos={photos}
                           disabled={blocked}
@@ -504,14 +509,16 @@ export function BusinessMenuEditor({
                         </div>
                         {hasVariantPrice ? (
                           <div className="grid gap-1">
-                            <h3
+                            <Typography
+                              as="h3"
+                              variant="S2"
                               id="setup-price"
                               tabIndex={-1}
-                              className="text-label-large text-on-surface"
+                              className="text-on-surface"
                             >
                               Starting price
-                            </h3>
-                            <p className="text-body-medium text-on-surface">
+                            </Typography>
+                            <Typography variant="B2" className="text-on-surface">
                               {startingPrice === null ? (
                                 "Set the full prices in Customer choices."
                               ) : (
@@ -520,14 +527,14 @@ export function BusinessMenuEditor({
                                   currency={currency}
                                 />
                               )}
-                            </p>
-                            <p className="text-body-small">
+                            </Typography>
+                            <Typography variant="Caption">
                               Guests see the lowest price in the group that sets the item price.
-                            </p>
+                            </Typography>
                             {errors.price && (
-                              <p className="text-body-small text-error" role="alert">
+                              <Typography variant="B2" tone="error" role="alert">
                                 {errors.price}
-                              </p>
+                              </Typography>
                             )}
                           </div>
                         ) : (
@@ -607,13 +614,15 @@ export function BusinessMenuEditor({
                     aria-labelledby="setup-menu-availability"
                     className="grid min-w-0 gap-2 rounded-lg bg-surface-container-low p-4"
                   >
-                    <h2
+                    <Typography
+                      as="h2"
+                      variant="S2"
                       id="setup-menu-availability"
                       tabIndex={-1}
-                      className="scroll-mt-4 text-title-medium text-on-surface"
+                      className="scroll-mt-4 text-on-surface"
                     >
                       Availability
-                    </h2>
+                    </Typography>
                     <div className="divide-y divide-outline-variant">
                       {availabilitySettings.map(({ key, label, enabled, disabled }) => (
                         <div

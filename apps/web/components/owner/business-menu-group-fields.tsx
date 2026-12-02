@@ -20,6 +20,7 @@ import {
   SelectValue,
 } from "@workspace/ui/components/m3e/select";
 import { IconTooltip } from "@workspace/ui/components/m3e/tooltip";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 
 import {
   type BusinessOptionChoice,
@@ -187,9 +188,9 @@ function ChoiceFields({
             </FieldDescription>
           )}
           {usedInCondition && (
-            <p id={removalHelpId} className="col-span-full text-body-small text-on-surface-variant">
+            <Typography variant="Caption" tone="muted" id={removalHelpId} className="col-span-full">
               Remove this choice from its conditions before deleting it.
-            </p>
+            </Typography>
           )}
         </div>
         <CollapsibleContent className="mt-4">
@@ -416,15 +417,20 @@ export function BusinessMenuGroupFields({
       >
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <div className="grid gap-1">
-            <h5 id={`setup-${key}-choices-title`} className="text-title-small text-on-surface">
+            <Typography
+              as="h5"
+              variant="S3"
+              id={`setup-${key}-choices-title`}
+              className="text-on-surface"
+            >
               Choices
-            </h5>
+            </Typography>
             {!showReorder && !!group.choices.length && (
-              <p className="text-body-small text-on-surface-variant">
+              <Typography variant="Caption" tone="muted">
                 {setsItemPrice
                   ? "Enter the full item price for each choice."
                   : "Enter 0 for an included choice."}
-              </p>
+              </Typography>
             )}
           </div>
           {canReorder && (
@@ -448,7 +454,9 @@ export function BusinessMenuGroupFields({
         ) : (
           <>
             {!group.choices.length && (
-              <p className="text-body-small text-on-surface-variant">Add at least one choice.</p>
+              <Typography variant="Caption" tone="muted">
+                Add at least one choice.
+              </Typography>
             )}
             <ol className="grid min-w-0 gap-2">
               {group.choices.map((choice, choiceIndex) => (
@@ -520,17 +528,19 @@ export function BusinessMenuGroupFields({
               <div className="grid min-w-0 gap-5 pt-4">
                 {group.multiple && (
                   <section aria-labelledby={`setup-${key}-limits`} className="grid gap-3">
-                    <h3
+                    <Typography
+                      as="h3"
+                      variant="S3"
                       id={`setup-${key}-limits`}
                       tabIndex={-1}
-                      className="text-title-small text-on-surface"
+                      className="text-on-surface"
                     >
                       Choice limits
-                    </h3>
+                    </Typography>
                     {limitError && (
-                      <p role="alert" className="text-body-small text-error">
+                      <Typography variant="B2" tone="error" role="alert">
                         {limitError}
-                      </p>
+                      </Typography>
                     )}
                     {group.required && (
                       <OwnerField
@@ -612,7 +622,11 @@ export function BusinessMenuGroupFields({
               Rules based on earlier choices
               <Icon name={rulesOpen ? "expand_less" : "expand_more"} aria-hidden="true" />
             </CollapsibleTrigger>
-            {ruleIssue && !rulesOpen && <p className="text-body-small text-error">{ruleIssue}</p>}
+            {ruleIssue && !rulesOpen && (
+              <Typography variant="B2" tone="error">
+                {ruleIssue}
+              </Typography>
+            )}
             <CollapsibleContent keepMounted>
               <div className="pt-3">
                 <BusinessMenuChoiceSettings
@@ -640,9 +654,9 @@ export function BusinessMenuGroupFields({
           <Icon name="delete" aria-hidden="true" /> Remove group
         </Button>
         {hasFollowers && (
-          <p className="text-body-small">
+          <Typography variant="Caption">
             Remove the rules that use this group before deleting it.
-          </p>
+          </Typography>
         )}
       </div>
     </div>

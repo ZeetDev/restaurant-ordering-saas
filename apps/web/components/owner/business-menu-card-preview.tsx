@@ -14,6 +14,7 @@ import {
   CardTitle,
 } from "@workspace/ui/components/m3e/card";
 import { Icon } from "@workspace/ui/components/m3e/icon";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 import { useEmblaCarousel } from "@workspace/ui/hooks/use-embla-carousel";
 
 import { currencyDigits, parseBusinessPrice } from "@/lib/business-money";
@@ -40,7 +41,9 @@ function PreviewPhoto({ src, alt }: { src: string; alt: string }) {
       <span className="grid size-11 place-items-center rounded-full bg-secondary-container text-on-secondary-container">
         <Icon name="image" aria-hidden="true" />
       </span>
-      <span className="text-label-medium">{src ? "Photo unavailable" : "No photo added"}</span>
+      <Typography as="span" variant="Caption">
+        {src ? "Photo unavailable" : "No photo added"}
+      </Typography>
     </div>
   );
 }
@@ -105,12 +108,15 @@ function PreviewPhotoSlider({ photos }: { photos: { src: string; alt: string }[]
         <span role="status" className="sr-only">
           Photo {current + 1} of {photos.length}
         </span>
-        <span
+        <Typography
+          as="span"
+          variant="Caption"
+          tone="muted"
           aria-hidden="true"
-          className="flex items-center gap-1 text-label-medium text-on-surface-variant tabular-nums"
+          className="flex items-center gap-1 tabular-nums"
         >
           <SlidingNumber value={current + 1} /> / <SlidingNumber value={photos.length} />
-        </span>
+        </Typography>
         <Button
           type="button"
           variant="ghost"
@@ -152,13 +158,15 @@ export function BusinessMenuCardPreview({
 
   return (
     <aside aria-labelledby="setup-menu-preview" className="min-w-0">
-      <h2
+      <Typography
+        as="h2"
+        variant="S2"
         id="setup-menu-preview"
         tabIndex={-1}
-        className="mb-3 scroll-mt-4 text-title-medium text-on-surface"
+        className="mb-3 scroll-mt-4 text-on-surface"
       >
         Menu card preview
-      </h2>
+      </Typography>
       <Card variant="outlined">
         <CardContent>
           {photos.length > 1 ? (
@@ -170,7 +178,9 @@ export function BusinessMenuCardPreview({
           )}
         </CardContent>
         <CardHeader>
-          <p className="text-label-medium wrap-anywhere text-on-surface-variant">{category}</p>
+          <Typography variant="Caption" tone="muted" className="wrap-anywhere">
+            {category}
+          </Typography>
           <CardTitle className="wrap-anywhere">{name || "Item name"}</CardTitle>
           {shortDescription.trim() && (
             <CardDescription className="line-clamp-2 wrap-anywhere">
@@ -188,9 +198,11 @@ export function BusinessMenuCardPreview({
           )}
         </CardHeader>
         <CardFooter className="flex-wrap justify-between">
-          <p className="text-label-large text-primary">
+          <Typography variant="S3" className="text-primary">
             {minor === null ? (
-              <span className="text-on-surface-variant">Price not set</span>
+              <Typography as="span" variant="B2" tone="muted">
+                Price not set
+              </Typography>
             ) : (
               <>
                 {fromPrice && "From "}
@@ -200,7 +212,7 @@ export function BusinessMenuCardPreview({
                 />
               </>
             )}
-          </p>
+          </Typography>
           {!visible && <Badge variant="outline">Hidden from menu</Badge>}
           {visible && !available && <Badge variant="tertiary">Sold out</Badge>}
         </CardFooter>

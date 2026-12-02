@@ -6,6 +6,7 @@ import { useHaptics } from "@workspace/ui/behavior/haptics";
 import { SortableList, useSortableListItem } from "@workspace/ui/behavior/sortable-list";
 import { Button } from "@workspace/ui/components/m3e/button";
 import { Icon } from "@workspace/ui/components/m3e/icon";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 
 import { SetupValue } from "./owner-setup-fields";
 
@@ -44,10 +45,12 @@ function OrderRow({
         <Icon name="drag_indicator" aria-hidden="true" />
       </Button>
       <div className="flex min-w-0 flex-1 items-baseline gap-2 text-body-medium">
-        <span className="shrink-0 text-label-medium text-on-surface-variant">
+        <Typography as="span" variant="Caption" tone="muted" className="shrink-0">
           <SetupValue value={index + 1} />
-        </span>
-        <span className="wrap-anywhere">{label}</span>
+        </Typography>
+        <Typography as="span" variant="B2" className="wrap-anywhere">
+          {label}
+        </Typography>
       </div>
       <div className="flex shrink-0">
         <Button
@@ -125,19 +128,19 @@ export function BusinessMenuChoiceOrder<Item extends { id: string }>({
 
   return (
     <div className="grid gap-3">
-      <p className="text-body-small text-on-surface-variant">
+      <Typography variant="Caption" tone="muted">
         {kind === "groups"
           ? "Set the order guests see these groups."
           : "Set the order guests see these choices."}{" "}
         Drag a row or use the arrows.
-      </p>
-      <p id={instruction} className="sr-only">
+      </Typography>
+      <Typography id={instruction} className="sr-only">
         Press Space to pick up, arrow keys to move, Space to drop, or Escape to cancel.
-      </p>
+      </Typography>
       {error && (
-        <p className="text-body-small text-error" role="alert">
+        <Typography variant="B2" tone="error" role="alert">
           {error}
-        </p>
+        </Typography>
       )}
       <SortableList onMove={move}>
         <ol className="grid gap-1" aria-label={`Order of ${kind}`}>
@@ -154,9 +157,9 @@ export function BusinessMenuChoiceOrder<Item extends { id: string }>({
           ))}
         </ol>
       </SortableList>
-      <p className="sr-only" role="status">
+      <Typography className="sr-only" role="status">
         {announcement}
-      </p>
+      </Typography>
     </div>
   );
 }

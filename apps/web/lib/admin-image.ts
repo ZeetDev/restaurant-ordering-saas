@@ -5,7 +5,11 @@ export function isPreviewImage(value: string) {
 }
 
 /** Store a bounded raster in the local preview journal, never a temporary blob URL. */
-export async function readPreviewImage(file: File, logo = false): Promise<string> {
+export async function readPreviewImage(
+  file: File,
+  logo = false,
+  maxDimension = logo ? 256 : 1000,
+): Promise<string> {
   const allowed = logo
     ? ["image/png", "image/jpeg", "image/webp", "image/svg+xml"]
     : ["image/png", "image/jpeg", "image/webp"];
@@ -25,10 +29,7 @@ export async function readPreviewImage(file: File, logo = false): Promise<string
       image.naturalWidth * image.naturalHeight > 40000000
     )
       throw new Error("Choose an image under 40 megapixels.");
-    const scale = Math.min(
-      1,
-      (logo ? 256 : 1000) / Math.max(image.naturalWidth, image.naturalHeight),
-    );
+    const scale = Math.min(1, maxDimension / Math.max(image.naturalWidth, image.naturalHeight));
     const canvas = document.createElement("canvas");
     canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
     canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));

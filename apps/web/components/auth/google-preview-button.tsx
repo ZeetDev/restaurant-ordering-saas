@@ -4,6 +4,7 @@ import Image from "next/image";
 
 import { useHaptics } from "@workspace/ui/behavior/haptics";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 
 import { authSnackbar } from "./auth-snackbar";
 
@@ -24,9 +25,11 @@ export function GooglePreviewButton() {
         <Image src="/images/auth/google-g.png" width={20} height={20} alt="" className="size-5" />
         Continue with Google
       </Button>
-      <div className="my-1 flex items-center gap-4 text-body-small text-on-surface-variant">
+      <div className="my-1 flex items-center gap-4">
         <span aria-hidden="true" className="h-px flex-1 bg-outline-variant" />
-        <span>or use email</span>
+        <Typography as="span" variant="Caption" tone="muted">
+          or use email
+        </Typography>
         <span aria-hidden="true" className="h-px flex-1 bg-outline-variant" />
       </div>
     </div>

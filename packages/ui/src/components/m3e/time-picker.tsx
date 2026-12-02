@@ -5,6 +5,7 @@ import * as React from "react";
 import { cn } from "../../lib/m3e/cn";
 
 import { Button } from "./button";
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "./dialog";
 import { Icon } from "./icon";
 
 /*
@@ -175,7 +176,7 @@ function TimePicker({
     >
       <p className="text-label-medium text-on-surface-variant">{title}</p>
 
-      <div className="flex items-start gap-3">
+      <div className="flex flex-wrap items-start gap-3">
         <div className="flex items-center gap-1">
           {mode === "dial" ? (
             <button
@@ -398,4 +399,43 @@ function TimePicker({
   );
 }
 
-export { TimePicker };
+function TimePickerModal({
+  trigger,
+  value,
+  title = "Select time",
+  hour24,
+  onConfirm,
+}: {
+  trigger: React.ReactElement;
+  value?: TimeValue;
+  title?: string;
+  hour24?: boolean;
+  onConfirm: (value: TimeValue) => void;
+}) {
+  const [open, setOpen] = React.useState(false);
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger render={trigger} />
+      <DialogContent
+        showCloseButton={false}
+        className="w-fit max-w-[calc(100%-1rem)] min-w-0 gap-0 p-0"
+      >
+        <DialogTitle className="sr-only">{title}</DialogTitle>
+        <TimePicker
+          className="max-w-full shadow-none"
+          defaultValue={value}
+          title={title}
+          hour24={hour24}
+          onCancel={() => setOpen(false)}
+          onConfirm={(next) => {
+            onConfirm(next);
+            setOpen(false);
+          }}
+        />
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export { TimePicker, TimePickerModal };

@@ -9,6 +9,7 @@ import { PasswordInput } from "@workspace/ui/behavior/password-input";
 import { Button } from "@workspace/ui/components/m3e/button";
 import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 
 import { validateLiveCredentials } from "@/lib/auth/validation";
 
@@ -36,7 +37,9 @@ export function OwnerSignupForm() {
   return (
     <>
       <div className="mb-8">
-        <h1 className="text-headline-large text-balance wrap-anywhere">Create your account</h1>
+        <Typography as="h1" variant="H1" className="text-balance wrap-anywhere">
+          Create your account
+        </Typography>
       </div>
       <GooglePreviewButton />
       <AuthActionError message={error} />
@@ -146,15 +149,18 @@ export function OwnerSignupForm() {
           Create account
         </Button>
       </form>
-      <p className="mt-6 text-body-medium text-muted-foreground">
+      <Typography variant="B2" tone="muted" className="mt-6">
         Already have an account?{" "}
-        <Link
+        <Typography
+          as={Link}
+          variant="S3"
+          tone="link"
           href="/sign-in"
-          className="inline-flex min-h-11 items-center rounded-full px-2 font-semibold text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex min-h-11 items-center rounded-full px-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           Sign in
-        </Link>
-      </p>
+        </Typography>
+      </Typography>
     </>
   );
 }

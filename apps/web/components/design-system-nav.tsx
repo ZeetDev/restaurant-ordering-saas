@@ -5,7 +5,7 @@ import { Button } from "@workspace/ui/components/m3e/button";
 export function DesignSystemNav({
   current,
 }: {
-  current: "m3e" | "colors" | "snackbar" | "price-input";
+  current: "m3e" | "typography" | "colors" | "snackbar" | "price-input";
 }) {
   return (
     <nav aria-label="Design system">
@@ -17,6 +17,14 @@ export function DesignSystemNav({
           aria-current={current === "m3e" ? "page" : undefined}
         >
           Material 3 Expressive
+        </Button>
+        <Button
+          variant={current === "typography" ? "filled" : "tonal"}
+          aria-current={current === "typography" ? "page" : undefined}
+          render={<Link href="/design-system/typography" />}
+          nativeButton={false}
+        >
+          Typography
         </Button>
         <Button
           variant={current === "colors" ? "filled" : "tonal"}

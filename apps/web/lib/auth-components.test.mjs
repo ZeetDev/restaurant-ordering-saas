@@ -52,7 +52,8 @@ test("multiple personal access links have distinct labels and help descriptions"
   const first = AuthLinkTools({ path: "/accept-invite?token=first" });
   const second = AuthLinkTools({ path: "/accept-invite?token=second" });
   const input = (tree) => elements(tree, (node) => node.type === "Input")[0];
-  const label = (tree) => elements(tree, (node) => node.type === "label")[0];
+  const label = (tree) =>
+    elements(tree, (node) => node.type === "label" || node.props?.as === "label")[0];
   assert.notEqual(input(first).props.id, input(second).props.id);
   for (const tree of [first, second]) {
     assert.equal(label(tree).props.htmlFor, input(tree).props.id);

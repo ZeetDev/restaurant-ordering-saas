@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { emptyBusinessMenuDetails } from "../data/static/business-setup";
 import { countryTimezones } from "../data/static/country-timezones";
+import { guestServiceDefaults } from "../data/static/guest-services";
 import {
   emptyManualSetup,
   type ManualSetupStep,
@@ -19,6 +20,7 @@ import {
   validateBusinessMenu,
   validateBusinessTables,
 } from "./business-setup";
+import { guestServicesSchema, maxGuestServices, minGuestServices } from "./guest-services";
 import {
   type OnboardingBusinessDetails,
   onboardingBusinessDetailsSchema,
@@ -28,19 +30,12 @@ import {
 export const detailsDraftKey = "preview:onboarding:business-details:v1";
 export const manualDraftKey = "preview:onboarding:manual-setup:v1";
 export const minSetupMenuItems = 3;
+const minSetupTables = 2;
 const maxSetupMenuItems = 200;
 const setupMenuLimitMessage = `Keep up to ${maxSetupMenuItems} items in this setup.`;
 const duplicateSetupMenuName = "An item with this name already exists.";
-const stepSchema = z.enum([
-  "setup",
-  "menu",
-  "tables",
-  "service",
-  "billing",
-  "team",
-  "test",
-  "review",
-]);
+const manualStepIds = manualSetupSteps.map((step) => step.id);
+const stepSchema = z.enum(["setup", ...manualStepIds]);
 export const manualSetupSchema = z
   .object({
     onboardingCompleted: z.boolean().default(false),
@@ -50,8 +45,9 @@ export const manualSetupSchema = z
     tables: z.array(setupTableDraftSchema).max(100),
     menuDraft: businessMenuDraftSchema,
     editingId: z.string().uuid().nullable(),
+    guestServices: guestServicesSchema.optional(),
     service: z.object({
-      timezone: z.string().max(100),
+      timezone: z.string().max(100).default(""),
       days: z
         .array(
           z.object({
@@ -62,7 +58,10 @@ export const manualSetupSchema = z
           }),
         )
         .length(7),
-      requests: z.array(z.enum(["water", "cutlery", "help"])).max(3),
+      requests: z
+        .array(z.enum(["water", "cutlery", "help"]))
+        .max(3)
+        .optional(),
     }),
     billing: z.object({
       counter: z.boolean(),
@@ -82,11 +81,18 @@ export const manualSetupSchema = z
         }),
       )
       .max(30),
-    reviewed: z.array(z.enum(["menu", "tables", "service", "billing", "team", "test", "review"])),
+    reviewed: z.array(z.enum(manualStepIds)),
     testSignature: z.string(),
     step: stepSchema,
   })
-  .strict();
+  .strict()
+  .transform(({ guestServices, service: { requests, ...service }, ...value }) => ({
+    ...value,
+    service,
+    guestServices:
+      guestServices ??
+      guestServiceDefaults(requests?.map((request) => (request === "help" ? "staff" : request))),
+  }));
 export type ManualSetup = z.infer<typeof manualSetupSchema>;
 export type SetupLocation = ManualSetup["step"];
 export const freshManualSetup = (): ManualSetup =>
@@ -115,15 +121,12 @@ export function writeBusinessDetailsDraft(value: OnboardingBusinessDetails) {
   let timezoneSaved = true;
   if (value.country !== readBusinessDetailsDraft().country) {
     const setup = readManualSetupDraft().value;
-    let deviceTimezone = "";
-    try {
-      deviceTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    } catch {
-      // Country selection still works without device timezone information.
-    }
     timezoneSaved = writeManualSetupDraft({
       ...setup,
-      service: { ...setup.service, timezone: timezoneForCountry(value.country, deviceTimezone) },
+      service: {
+        ...setup.service,
+        timezone: timezoneForCountry(value.country, deviceTimezone()),
+      },
     });
   }
   detailsMemory = value;
@@ -137,19 +140,30 @@ export function writeBusinessDetailsDraft(value: OnboardingBusinessDetails) {
   }
 }
 
-/** Suggest a country timezone; the Service field remains editable for regional differences. */
+function deviceTimezone() {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone;
+  } catch {
+    return "";
+  }
+}
+
+function canonicalTimezone(zone: string) {
+  if (!zone) return "";
+  try {
+    return new Intl.DateTimeFormat("en", { timeZone: zone }).resolvedOptions().timeZone;
+  } catch {
+    return "";
+  }
+}
+
+/** Use the preferred timezone when it belongs to the country, otherwise use its default. */
 export function timezoneForCountry(country: string, preferred = ""): string {
   const zones = countryTimezones[country] ?? [];
-  const canonical = (zone: string) => {
-    try {
-      return new Intl.DateTimeFormat("en", { timeZone: zone }).resolvedOptions().timeZone;
-    } catch {
-      return "";
-    }
-  };
-  const preferredZone = preferred ? canonical(preferred) : "";
-  const match = zones.find((zone) => preferredZone && canonical(zone) === preferredZone);
-  // Representative suggestions when device location cannot disambiguate a large country.
+  const preferredZone = canonicalTimezone(preferred);
+  if (preferredZone && zones.some((zone) => canonicalTimezone(zone) === preferredZone))
+    return preferredZone;
+  // Representative defaults when a country has several timezones.
   const defaults: Record<string, string> = {
     AU: "Australia/Sydney",
     BR: "America/Sao_Paulo",
@@ -157,10 +171,27 @@ export function timezoneForCountry(country: string, preferred = ""): string {
     NZ: "Pacific/Auckland",
     RU: "Europe/Moscow",
     US: "America/New_York",
+    // These uninhabited territories have no IANA country entry.
+    BV: "UTC",
+    HM: "UTC",
   };
-  return canonical(match ?? defaults[country] ?? zones[0] ?? "");
+  return canonicalTimezone(defaults[country] ?? zones[0] ?? "");
 }
 export function readManualSetupDraft(): { value: ManualSetup; issue: string } {
+  const draft = readStoredManualSetupDraft();
+  const { country } = readBusinessDetailsDraft();
+  if (!country) return draft;
+
+  const saved = draft.value.service.timezone;
+  const canonical = canonicalTimezone(saved);
+  if (canonical && timezoneForCountry(country, saved) === canonical) return draft;
+
+  const timezone = timezoneForCountry(country, deviceTimezone());
+  if (timezone === saved) return draft;
+  return { ...draft, value: { ...draft.value, service: { ...draft.value.service, timezone } } };
+}
+
+function readStoredManualSetupDraft(): { value: ManualSetup; issue: string } {
   if (setupMemory) return { value: setupMemory, issue: setupIssue };
   try {
     const raw = sessionStorage.getItem(manualDraftKey);
@@ -203,12 +234,8 @@ export function setupLocation(value: string): SetupLocation {
 }
 export function validateService(value: ManualSetup["service"]) {
   const errors: Record<string, string> = {};
-  try {
-    if (!value.timezone) throw new Error();
-    new Intl.DateTimeFormat("en", { timeZone: value.timezone });
-  } catch {
-    errors.timezone = "Choose your restaurant’s timezone.";
-  }
+  if (!canonicalTimezone(value.timezone))
+    errors.timezone = "Choose a country in Restaurant details to set your timezone.";
   if (!value.days.some((day) => day.open)) errors.hours = "Choose at least one ordering day.";
   value.days.forEach((day, index) => {
     if (!day.open) return;
@@ -382,6 +409,7 @@ export function setupSignature(value: ManualSetup, details: OnboardingBusinessDe
     value.menu,
     value.tableService,
     value.tables,
+    value.guestServices,
     value.service,
     value.billing,
     value.team,
@@ -402,13 +430,18 @@ export function setupMenuRequirements({ menu }: ManualSetup) {
   return { itemsNeeded, hasOrderableItem, met: itemsNeeded === 0 && hasOrderableItem };
 }
 
+export function setupTablesNeeded({ tableService, tables }: ManualSetup) {
+  return tableService ? Math.max(0, minSetupTables - tables.length) : 0;
+}
+
 export function setupReadiness(value: ManualSetup, details: OnboardingBusinessDetails) {
   const basic = Object.keys(validateOnboardingBusinessDetails(details)).length === 0;
   const valid = {
     menu: setupMenuRequirements(value).met && !hasSetupMenuDraft(value),
     tables: value.tableService
-      ? value.tables.length > 0 && !Object.keys(validateBusinessTables(value.tables)).length
+      ? !Object.keys(setupStepErrors("tables", value, details.currency)).length
       : value.reviewed.includes("tables"),
+    services: value.reviewed.includes("services") && !guestServicesError(value),
     service:
       value.reviewed.includes("service") && !Object.keys(validateService(value.service)).length,
     billing:
@@ -430,12 +463,32 @@ export function setupReadiness(value: ManualSetup, details: OnboardingBusinessDe
     total: manualSetupSteps.length - 1,
   };
 }
-export function setupStepErrors(step: ManualSetupStep, value: ManualSetup, currency: string) {
+export function setupStepErrors(
+  step: ManualSetupStep,
+  value: ManualSetup,
+  currency: string,
+): Record<string, string> {
+  if (step === "services") {
+    const error = guestServicesError(value);
+    return error ? { guestServices: error } : {};
+  }
   if (step === "service") return validateService(value.service);
   if (step === "billing") return validateBilling(value.billing, currency);
   if (step === "team") return validateSetupTeam(value.team);
-  if (step === "tables") return value.tableService ? validateBusinessTables(value.tables) : {};
+  if (step === "tables" && value.tableService) {
+    if (setupTablesNeeded(value))
+      return { tables: `Add at least ${minSetupTables} tables to continue.` };
+    return validateBusinessTables(value.tables);
+  }
   return {};
+}
+
+function guestServicesError({ tableService, guestServices }: ManualSetup) {
+  const count = guestServices.services.length;
+  if (tableService && count < minGuestServices)
+    return `Add at least ${minGuestServices} guest services to continue.`;
+  if (count > maxGuestServices)
+    return `Reduce your list to ${maxGuestServices} guest services to continue.`;
 }
 
 /** Preview navigation only: completing setup never activates live service. */

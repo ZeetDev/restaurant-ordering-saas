@@ -15,6 +15,7 @@ import {
 import { Icon } from "@workspace/ui/components/m3e/icon";
 import { InputGroupAddon } from "@workspace/ui/components/m3e/input-group";
 import { IconTooltip } from "@workspace/ui/components/m3e/tooltip";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 import * as CountryFlags from "country-flag-icons/react/3x2";
 
 import { AuthField, fieldDescription } from "@/components/auth/auth-field";
@@ -160,10 +161,12 @@ export function SignupLocationFields({
           <input type="hidden" name="currency" value={currency} />
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="min-w-0">
-              <p className="text-body-small text-on-surface-variant">Menu currency</p>
-              <p aria-live="polite" className="text-body-medium wrap-anywhere">
+              <Typography variant="Caption" tone="muted">
+                Menu currency
+              </Typography>
+              <Typography variant="B2" aria-live="polite" className="wrap-anywhere">
                 {currencyLabel ?? "Selected with your country"}
-              </p>
+              </Typography>
             </div>
             {country && !currencyLocked && (
               <IconTooltip
@@ -189,9 +192,9 @@ export function SignupLocationFields({
             )}
           </div>
           {currencyLocked && (
-            <p className="text-body-small text-on-surface-variant">
+            <Typography variant="Caption" tone="muted">
               Currency is locked by saved menu prices.
-            </p>
+            </Typography>
           )}
         </div>
       )}
