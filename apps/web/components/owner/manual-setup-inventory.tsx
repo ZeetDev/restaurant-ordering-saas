@@ -38,6 +38,7 @@ import {
   saveSetupMenuItem,
   setupMenuRequirements,
   setupTablesNeeded,
+  tableSetupTestPath,
 } from "@/lib/manual-setup-preview";
 
 import { authSnackbar, AuthValidationSummary } from "@/components/auth/auth-snackbar";
@@ -316,7 +317,10 @@ export function ManualTablesSetup({
   errors,
   setErrors,
   submission,
-}: Pick<Props, "value" | "update" | "errors" | "setErrors" | "submission">) {
+  onTestTable,
+}: Pick<Props, "value" | "update" | "errors" | "setErrors" | "submission"> & {
+  onTestTable: (tableId: string) => void;
+}) {
   const [count, setCount] = useState("5");
   const [capacity, setCapacity] = useState("2");
   const [qrTable, setQrTable] = useState<string | null>(null);
@@ -331,9 +335,7 @@ export function ManualTablesSetup({
   useEffect(() => {
     if (!qrTable) return;
     let active = true;
-    const url = new URL("/onboarding", window.location.origin);
-    url.searchParams.set("step", "test");
-    url.searchParams.set("table", qrTable);
+    const url = new URL(tableSetupTestPath(qrTable), window.location.origin);
     import("qrcode")
       .then((module) =>
         module.default.toDataURL(url.href, { width: 512, margin: 4, errorCorrectionLevel: "M" }),
@@ -503,7 +505,7 @@ export function ManualTablesSetup({
           <DialogHeader>
             <DialogTitle>Table {selected?.number} · Test QR</DialogTitle>
             <DialogDescription>
-              Preview only. Use this code to test your setup in this browser tab.
+              Open the test in this tab to use your saved setup.
             </DialogDescription>
           </DialogHeader>
           <div className="flex justify-center">
@@ -539,6 +541,7 @@ export function ManualTablesSetup({
               Download preview
             </Button>
             <Button
+              variant="outlined"
               disabled={!selected || !qr}
               onClick={() => {
                 feedback("tap");
@@ -548,6 +551,12 @@ export function ManualTablesSetup({
               <Icon name="print" aria-hidden="true" />
               Print QR
             </Button>
+            {selected && (
+              <Button onClick={() => onTestTable(selected.id)}>
+                <Icon name="arrow_forward" />
+                Open test in this tab
+              </Button>
+            )}
           </DialogFooter>
         </DialogContent>
       </Dialog>

@@ -51,6 +51,7 @@
   "exports": {
     "./globals.css": "./src/styles/globals.css",
     "./postcss.config": "./postcss.config.mjs",
+    "./lib/icon-picker-catalog": "./src/components/m3e/icon-picker-catalog.ts",
     "./lib/*": "./src/lib/*.ts",
     "./components/m3e/*": "./src/components/m3e/*.tsx",
     "./hooks/*": "./src/hooks/*.ts",

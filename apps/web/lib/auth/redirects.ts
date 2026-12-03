@@ -1,7 +1,13 @@
-const destinations = new Set(["/workspace", "/workspace/team", "/onboarding", "/reset-password"]);
+const destinations = new Set([
+  "/admin",
+  "/workspace",
+  "/workspace/team",
+  "/onboarding",
+  "/reset-password",
+]);
 
 /** Auth redirects never accept arbitrary URLs, restaurant IDs, roles, or preview overrides. */
-export function safeAuthDestination(input: unknown, fallback = "/workspace") {
+export function safeAuthDestination(input: unknown, fallback = "/admin") {
   if (
     typeof input !== "string" ||
     !input.startsWith("/") ||
@@ -13,6 +19,8 @@ export function safeAuthDestination(input: unknown, fallback = "/workspace") {
     const target = new URL(input, "https://auth.invalid");
     if (target.origin !== "https://auth.invalid" || !destinations.has(target.pathname))
       return fallback;
+    if (target.pathname === "/workspace") return "/admin";
+    if (target.pathname === "/workspace/team") return "/admin#team";
     if (target.pathname !== "/onboarding") return target.pathname;
     const step = target.searchParams.get("step");
     return step && ["restaurant", "menu", "tables", "team", "review"].includes(step)
@@ -42,7 +50,7 @@ export function isPreviewOnlyPath(pathname: string) {
 }
 
 export function isDedicatedPreviewPath(pathname: string) {
-  return ["/admin", "/floor-staff", "/cashier", "/kitchen"].some(
+  return ["/floor-staff", "/cashier", "/kitchen"].some(
     (path) => pathname === path || pathname.startsWith(`${path}/`),
   );
 }

@@ -34,6 +34,7 @@ import { type MenuCategoryChange } from "@/lib/business-setup";
 import { OwnerField } from "./owner-setup-fields";
 
 type CategoryGroup = { label: string; items: readonly string[]; custom?: boolean };
+type FilteredCategoryGroup = CategoryGroup & { key: string };
 
 function CustomCategoryRow({
   category,
@@ -214,13 +215,14 @@ export function BusinessMenuCategoryField({
   const folded = typed.toLowerCase();
   const all = groups.flatMap((group) => group.items);
   const create = typed && !all.some((entry) => entry.toLowerCase() === folded) ? typed : null;
-  const items = groups
+  const items: FilteredCategoryGroup[] = groups
     .map((group) => ({
       ...group,
+      key: `group:${group.label}`,
       items: group.items.filter((entry) => entry.toLowerCase().includes(folded)),
     }))
     .filter((group) => group.items.length);
-  if (create) items.push({ label: "", items: [create] });
+  if (create) items.push({ key: "create", label: "", items: [create] });
 
   async function update(from: string, raw: string | null) {
     const to = raw === null ? null : raw.trim();
@@ -328,8 +330,8 @@ export function BusinessMenuCategoryField({
               {kind === "service" ? "No matching services" : "No matching categories"}
             </ComboboxEmpty>
             <ComboboxList>
-              {(group: CategoryGroup, index: number) => (
-                <div key={group.label}>
+              {(group: FilteredCategoryGroup, index: number) => (
+                <div key={group.key}>
                   {index > 0 && <ComboboxSeparator aria-hidden="true" />}
                   <ComboboxGroup items={group.items}>
                     {group.label && <ComboboxLabel>{group.label}</ComboboxLabel>}

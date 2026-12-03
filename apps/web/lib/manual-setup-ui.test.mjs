@@ -33,12 +33,13 @@ function screen(
   initial = setup.freshManualSetup(),
   requestedTable,
   renderSettings = false,
+  country = "GB",
 ) {
   setup.writeManualSetupDraft(initial);
   setup.writeBusinessDetailsDraft({
     ...emptyOnboardingBusinessDetails,
     name: "Market Café",
-    country: "GB",
+    country,
     currency: "GBP",
     businessType: "cafe",
     address: "7 Market Street",
@@ -52,7 +53,9 @@ function screen(
   const routes = [];
   function navigateTo(path) {
     routes.push(path);
-    requestedStep = new URL(path, "https://example.test").searchParams.get("step") || "setup";
+    const params = new URL(path, "https://example.test").searchParams;
+    requestedStep = params.get("step") || "setup";
+    requestedTable = params.get("table") ?? undefined;
   }
   const exports = {};
   const compiled = ts.transpileModule(
@@ -179,12 +182,11 @@ function setupWithThreeItems() {
   return value;
 }
 
-test("saving a setup task persists its completion before the next screen mounts", () => {
+test("finishing from Team returns to the first unfinished setting", () => {
   const app = screen("team", setupWithThreeItems());
-  button(app.render(), "Next").props.onClick();
-  assert.equal(app.routes.at(-1), "/onboarding?step=test");
-  assert.ok(setup.readManualSetupDraft().value.reviewed.includes("team"));
-  assert.match(content(app.render()), /Try your first order/);
+  button(app.render(), "Finish setup").props.onClick();
+  assert.equal(app.routes.at(-1), "/onboarding?step=services");
+  assert.equal(setup.readManualSetupDraft().value.onboardingCompleted, false);
 });
 test("navigation and browser back preserve unfinished menu data and display the requested screen", () => {
   const app = screen("menu", setupWithThreeItems());
@@ -276,6 +278,21 @@ test("same hours copies the first open day and syncs edits until switched off", 
   assert.equal(days()[1].from, "12:30");
 });
 
+test("the restaurant timezone can change within its country without changing weekly hours", () => {
+  const initial = setupWithThreeItems();
+  initial.service.timezone = "America/New_York";
+  const app = screen("service", initial, undefined, true, "US");
+  const select = () => component(app.render(), "Select");
+  assert.equal(select().props.value, "America/New_York");
+  select().props.onValueChange("Europe/London");
+  assert.equal(select().props.value, "America/New_York");
+  select().props.onValueChange("America/Los_Angeles");
+  assert.equal(select().props.value, "America/Los_Angeles");
+  const saved = setup.readManualSetupDraft().value.service;
+  assert.equal(saved.timezone, "America/Los_Angeles");
+  assert.deepEqual(saved.days, initial.service.days);
+});
+
 test("tables step requires two tables only when table service is enabled", () => {
   const initial = setupWithThreeItems();
   const app = screen("tables", { ...initial, tables: [] });
@@ -317,6 +334,20 @@ test("table-specific walkthrough uses the QR table and rejects a removed table",
     assert.equal(child.props.tableId, id);
     assert.match(content(child.type(child.props)), expected);
   }
+});
+
+test("the QR dialog opens the selected table in this tab and preserves incomplete setup", () => {
+  const initial = setupWithThreeItems();
+  initial.tables = initial.tables.slice(0, 1);
+  const [table] = initial.tables;
+  const app = screen("tables", initial);
+  component(app.render(), "ManualTablesSetup").props.onTestTable(table.id);
+  assert.equal(app.routes.at(-1), setup.tableSetupTestPath(table.id));
+  const tree = app.render();
+  const walkthrough = nodes(tree, (node) => node.type?.name === "TestWalkthrough")[0];
+  assert.equal(walkthrough.props.tableId, table.id);
+  assert.match(content(walkthrough.type(walkthrough.props)), /Set up tables/);
+  assert.equal(button(tree, "Back to tables").props.render.props.href, "/onboarding?step=tables");
 });
 
 test("planning Razorpay saves only payment intent and reveals blank, disabled credentials", () => {

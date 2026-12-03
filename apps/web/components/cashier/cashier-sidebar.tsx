@@ -76,6 +76,8 @@ export function CashierSidebar({
         </span>
       </Link>
 
+      <RolePanelLinks memberId="nikhil-cashier" current="cashier" onNavigate={onNavigate} />
+
       <div
         className="rounded-md border border-border px-4 py-3"
         style={{
@@ -148,8 +150,6 @@ export function CashierSidebar({
           </TabsList>
         </Tabs>
       </nav>
-
-      <RolePanelLinks memberId="nikhil-cashier" current="cashier" onNavigate={onNavigate} />
 
       <div className="border-t border-sidebar-border pt-4">
         <Link

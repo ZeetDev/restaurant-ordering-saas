@@ -59,7 +59,7 @@ export function OwnerSignupForm() {
           setConfirmation("");
           hapticFeedback("tap");
           // This is a design transition, not proof of account creation or email verification.
-          router.push("/onboarding?step=restaurant");
+          router.push("/admin");
         }}
       >
         <FormValidationSummary errors={errors} prefix="signup" submission={submission} />

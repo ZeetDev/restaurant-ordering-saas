@@ -235,5 +235,5 @@ test("wizard saves incomplete edits before exiting and rejects duplicate table n
   await app.flush();
   assert.equal(app.store.getSnapshot().tables.length, 0);
   assert.equal(app.store.getSnapshot().tableRowsDraft[0].number, "");
-  assert.ok(app.routes.includes("/workspace?setup=saved"));
+  assert.ok(app.routes.includes("/admin"));
 });

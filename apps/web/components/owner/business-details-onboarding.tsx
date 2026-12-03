@@ -138,7 +138,6 @@ function BusinessDetailsForm({
       .filter(([, valid]) => valid)
       .map(([entry]) => entry),
   );
-  if (savedSetup.onboardingCompleted) completedSteps.push("review");
   function updateDetails(next: OnboardingBusinessDetails) {
     setValue(next);
     if (!writeBusinessDetailsDraft(next) && !storageWarned) {

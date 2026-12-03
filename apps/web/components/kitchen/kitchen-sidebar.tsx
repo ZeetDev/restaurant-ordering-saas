@@ -59,6 +59,8 @@ export function KitchenSidebar({
         </span>
       </Link>
 
+      <RolePanelLinks memberId="kiran-kitchen" current="kitchen" onNavigate={onNavigate} />
+
       <div className="rounded-md border border-sidebar-border bg-sidebar-accent/50 px-4 py-3">
         <p className="text-sm font-semibold">{station.stationName}</p>
         <p className="mt-1 text-body-small text-sidebar-foreground/75">{station.outletName}</p>
@@ -104,8 +106,6 @@ export function KitchenSidebar({
           </TabsList>
         </Tabs>
       </nav>
-
-      <RolePanelLinks memberId="kiran-kitchen" current="kitchen" onNavigate={onNavigate} />
 
       <div className="space-y-3 border-t border-sidebar-border pt-4">
         <Link

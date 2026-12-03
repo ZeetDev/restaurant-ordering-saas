@@ -14,7 +14,12 @@ import {
   validateBusinessMenu,
   validateBusinessTables,
 } from "./business-setup.ts";
-import { describeServiceRequest, guestServiceSchema, serviceNoteLimit } from "./guest-services.ts";
+import {
+  describeServiceRequest,
+  guestServiceIconPickerValue,
+  guestServiceSchema,
+  serviceNoteLimit,
+} from "./guest-services.ts";
 import {
   completeManualOnboarding,
   detailsDraftKey,
@@ -206,7 +211,7 @@ test("manual setup begins empty and never inherits restaurant operations or live
   assert.equal(setupReadiness(state, details).ready, false);
   assert.deepEqual(
     manualSetupSteps.map((entry) => entry.id),
-    ["menu", "tables", "services", "service", "billing", "team", "test", "review"],
+    ["menu", "tables", "services", "service", "billing", "team"],
   );
   assert.equal(setupLocation("paid"), "setup");
   assert.equal(setupLocation("menu"), "menu");
@@ -214,7 +219,14 @@ test("manual setup begins empty and never inherits restaurant operations or live
 test("onboarding completion migrates old drafts and only opens the panel after required steps", () => {
   const state = configured();
   const { onboardingCompleted, ...oldDraft } = state;
-  assert.equal(manualSetupSchema.parse(oldDraft).onboardingCompleted, false);
+  const migrated = manualSetupSchema.parse({
+    ...oldDraft,
+    step: "test",
+    reviewed: [...oldDraft.reviewed, "test"],
+  });
+  assert.equal(migrated.onboardingCompleted, false);
+  assert.equal(migrated.step, "team");
+  assert.deepEqual(migrated.reviewed, oldDraft.reviewed);
   assert.equal(
     manualOnboardingDestination(state, { ...details, name: "" }),
     "/onboarding?step=restaurant",
@@ -223,14 +235,13 @@ test("onboarding completion migrates old drafts and only opens the panel after r
     manualOnboardingDestination(state, { ...details, phone: "" }),
     "/onboarding?step=contact",
   );
-  assert.equal(completeManualOnboarding(state, details).ok, false);
-  state.testSignature = setupSignature(state, details);
+  assert.equal(completeManualOnboarding({ ...state, reviewed: [] }, details).ok, false);
   const result = completeManualOnboarding(state, details);
   assert.equal(result.ok, true);
-  assert.equal(result.destination, "/workspace?setup=manual");
+  assert.equal(result.destination, "/admin");
   assert.equal(result.value.onboardingCompleted, true);
   assert.equal(state.onboardingCompleted, false);
-  assert.equal(manualOnboardingDestination(result.value, details), "/workspace?setup=manual");
+  assert.equal(manualOnboardingDestination(result.value, details), "/admin");
 });
 test("menu save supports currency precision, edits in place and rejects duplicates without mutation", () => {
   let state = freshManualSetup();
@@ -504,26 +515,6 @@ test("team entries remain plans, validate complete pairs and reject duplicate no
     false,
   );
 });
-test("readiness requires a current walkthrough and changes to configuration invalidate it", () => {
-  const state = configured();
-  assert.equal(setupReadiness(state, details).ready, false);
-  state.testSignature = setupSignature(state, details);
-  assert.equal(setupReadiness(state, details).ready, true);
-  assert.equal(
-    setupReadiness({ ...state, tables: state.tables.slice(0, 1) }, details).valid.tables,
-    false,
-  );
-  for (const changed of [
-    { ...state, menu: state.menu.map((item) => ({ ...item, price: 9 })) },
-    { ...state, tables: [] },
-    { ...state, service: { ...state.service, timezone: "Asia/Tokyo" } },
-    { ...state, billing: { ...state.billing, taxMode: "added", taxRate: "5" } },
-  ])
-    assert.equal(setupReadiness(changed, details).valid.test, false);
-  assert.equal(setupReadiness({ ...state, menuDraft: draft }, details).valid.menu, false);
-  assert.equal(setupReadiness(state, { ...details, name: "New name" }).valid.test, false);
-  assert.ok(validateBusinessTables([{ ...state.tables[0], seats: "0" }])["table-0-seats"]);
-});
 test("counter-only setup completes without tables after an explicit table task review", () => {
   const state = configured();
   state.tableService = false;
@@ -588,6 +579,53 @@ test("guest services keep legacy names and artwork in a flat saved list", () => 
   assert.ok(setupStepErrors("services", saved, "GBP").guestServices);
   saved.tableService = false;
   assert.deepEqual(setupStepErrors("services", saved, "GBP"), {});
+});
+
+test("guest-service drafts accept picker glyphs and still display older icons", () => {
+  const [service] = guestServiceDefaults(["water"]).services;
+  assert.equal(
+    guestServiceIconPickerValue(service.icon),
+    "material-symbols:water-drop-outline-rounded",
+  );
+  for (const icon of [
+    "material-symbols:local-cafe-rounded",
+    "material-symbols:local-cafe-outline-rounded",
+    null,
+  ]) {
+    assert.equal(guestServiceSchema.parse({ ...service, icon }).icon, icon);
+    assert.equal(guestServiceIconPickerValue(icon), icon);
+  }
+  assert.equal(
+    guestServiceSchema.safeParse({ ...service, icon: "material-symbols:unknown-rounded" }).success,
+    false,
+  );
+});
+
+test("old walkthrough signatures compact without losing readiness or duplicating photos", () => {
+  const state = configured();
+  const image = "data:image/webp;base64," + "A".repeat(680000);
+  state.menu = state.menu.map((item) => ({ ...item, details: { ...item.details, image } }));
+  const legacySignature = JSON.stringify([
+    details,
+    state.menu,
+    state.tableService,
+    state.tables,
+    state.guestServices,
+    state.service,
+    state.billing,
+    state.team,
+  ]);
+  const restored = { ...state, testSignature: legacySignature };
+  writeManualSetupDraft(restored);
+  const compact = readManualSetupDraft().value;
+  assert.ok(compact.testSignature.length < 40);
+  assert.equal(compact.testSignature, setupSignature(compact, details));
+  assert.equal(compact.menu[0].details.image, image);
+  const menu = [
+    { ...state.menu[0], details: { ...state.menu[0].details, image: "" } },
+    ...state.menu.slice(1),
+  ];
+  assert.notEqual(setupSignature({ ...compact, menu }, details), compact.testSignature);
 });
 
 test("requests use the service name and optional guest text without submitting the placeholder", () => {

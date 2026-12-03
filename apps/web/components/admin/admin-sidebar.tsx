@@ -63,6 +63,8 @@ export function AdminSidebar({
         </span>
       </Link>
 
+      <RolePanelLinks memberId="aarav-owner" current="manage" onNavigate={onNavigate} />
+
       <section
         aria-label="Current restaurant outlet"
         className="rounded-md border border-sidebar-border bg-sidebar-accent/50 p-4"
@@ -109,8 +111,6 @@ export function AdminSidebar({
           })}
         </ul>
       </nav>
-
-      <RolePanelLinks memberId="aarav-owner" current="manage" onNavigate={onNavigate} />
 
       <div className="border-t border-sidebar-border pt-4">
         <Link

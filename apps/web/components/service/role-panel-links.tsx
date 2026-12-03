@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 
-import { Icon } from "@workspace/ui/components/m3e/icon";
+import { hapticFeedback } from "@workspace/ui/behavior/haptics";
+import { Button } from "@workspace/ui/components/m3e/button";
+import { ButtonGroup } from "@workspace/ui/components/m3e/button-group";
 
 import { canSwitchRolePanels } from "@/lib/service-workspace";
 import { useRestaurantPreview, useRestaurantPreviewReady } from "@/lib/use-restaurant-preview";
@@ -26,24 +28,33 @@ export function RolePanelLinks({
   const ready = useRestaurantPreviewReady();
   const member = state.staff.find((entry) => entry.id === (actorId ?? memberId));
   if (!ready || !canSwitchRolePanels(member) || !member) return null;
-  const panels = rolePanels.filter((panel) => panel.permission !== current);
   return (
-    <nav aria-label="Owner panel switcher" className="border-t border-sidebar-border pt-4">
-      <p className="px-3 pb-2 text-body-small text-sidebar-foreground/80">Switch panel · Owner</p>
-      <p className="px-3 pb-3 text-body-small wrap-anywhere text-sidebar-foreground/80">
-        {member.name}
-      </p>
-      {panels.map((panel) => (
-        <Link
-          key={panel.permission}
-          href={`${panel.href}?staff=${encodeURIComponent(member.id)}`}
-          onClick={onNavigate}
-          className="flex min-h-11 items-center justify-between gap-3 rounded-full p-3 text-label-large text-sidebar-foreground outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring"
-        >
-          {panel.label}
-          <Icon name="north_east" aria-hidden="true" className="size-4 shrink-0" />
-        </Link>
-      ))}
+    <nav aria-label="Switch panel" className="@container">
+      <ButtonGroup className="grid w-full grid-cols-1 rounded-xl bg-surface-container @min-[11rem]:grid-cols-2 @min-[20rem]:grid-cols-[repeat(4,auto)]">
+        {rolePanels.map((panel) => {
+          const active = panel.permission === current;
+          return (
+            <Button
+              key={panel.permission}
+              nativeButton={false}
+              variant={active ? "tonal" : "ghost"}
+              aria-current={active ? "true" : undefined}
+              render={
+                <Link
+                  href={`${panel.href}?staff=${encodeURIComponent(member.id)}`}
+                  role="link"
+                  onNavigate={() => {
+                    if (!active) hapticFeedback("selection");
+                    onNavigate?.();
+                  }}
+                />
+              }
+            >
+              {panel.label}
+            </Button>
+          );
+        })}
+      </ButtonGroup>
     </nav>
   );
 }

@@ -23,8 +23,12 @@ import { Switch } from "@workspace/ui/components/m3e/switch";
 import { TimePickerModal } from "@workspace/ui/components/m3e/time-picker";
 import { Typography } from "@workspace/ui/components/m3e/typography";
 
-import type { ManualSetup } from "@/lib/manual-setup-preview";
-import { previewBill } from "@/lib/manual-setup-preview";
+import {
+  type ManualSetup,
+  previewBill,
+  timezoneForCountry,
+  timezonesForCountry,
+} from "@/lib/manual-setup-preview";
 
 import { AuthField, fieldDescription } from "@/components/auth/auth-field";
 
@@ -38,10 +42,18 @@ type Props = {
   update: (change: (value: ManualSetup) => ManualSetup) => void;
   errors: Record<string, string>;
 };
-export function ManualServiceSettings({ value, update, errors }: Props) {
+export function ManualServiceSettings({
+  value,
+  update,
+  errors,
+  country,
+}: Props & { country: string }) {
   const { feedback } = useHaptics();
   const [sameHours, setSameHours] = useState(false);
   const service = value.service;
+  const timezone = timezoneForCountry(country, service.timezone);
+  const countryZones = timezonesForCountry(country);
+  const timezones = countryZones.length ? countryZones : timezone ? [timezone] : [];
   const sourceDay = service.days.find((day) => day.open) ?? service.days[0];
   const changeDays = (change: (days: typeof service.days) => typeof service.days) =>
     update((current) => ({
@@ -59,7 +71,40 @@ export function ManualServiceSettings({ value, update, errors }: Props) {
             Guests can order during these hours. A closing time before opening means the next day.
           </Typography>
         </div>
-        {errors.timezone && (
+        {timezones.length ? (
+          <AuthField id="setup-timezone" label="Restaurant timezone" error={errors.timezone}>
+            <Select
+              value={timezone || null}
+              onValueChange={(next) => {
+                if (!next || !timezones.includes(next) || next === timezone) return;
+                update((current) => ({
+                  ...current,
+                  service: { ...current.service, timezone: next },
+                }));
+                feedback("selection");
+              }}
+            >
+              <SelectTrigger
+                id="setup-timezone"
+                leadingIcon={<Icon name="public" />}
+                aria-invalid={!!errors.timezone}
+                aria-describedby={fieldDescription("setup-timezone", errors.timezone)}
+                className="w-full"
+              >
+                <SelectValue placeholder="Choose a timezone">
+                  {timezone.replaceAll("_", " ")}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {timezones.map((zone) => (
+                  <SelectItem key={zone} value={zone}>
+                    {zone.replaceAll("_", " ")}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </AuthField>
+        ) : (
           <Typography
             as={Link}
             href="/onboarding"
@@ -68,7 +113,7 @@ export function ManualServiceSettings({ value, update, errors }: Props) {
             tone="link"
             onClick={() => feedback("selection")}
           >
-            {errors.timezone}
+            Choose a country to set your restaurant timezone
           </Typography>
         )}
         {errors.hours && (

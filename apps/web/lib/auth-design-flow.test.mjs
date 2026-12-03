@@ -131,7 +131,7 @@ test("registration starts with account details and never requests a business loc
   setField(screen, "PasswordInput", "signup-password", "RiverTable2026!");
   setField(screen, "PasswordInput", "signup-confirmation", "RiverTable2026!");
   submit(screen);
-  assert.deepEqual(screen.destinations, ["/onboarding?step=restaurant"]);
+  assert.deepEqual(screen.destinations, ["/admin"]);
   assert.equal(find(screen.render(), "PasswordInput")[0].props.value, "");
   const fresh = load("owner/owner-signup-form.tsx", "OwnerSignupForm");
   assert.equal(find(fresh.render(), "SignupLocationFields").length, 0);

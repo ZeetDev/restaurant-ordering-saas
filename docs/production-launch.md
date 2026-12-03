@@ -144,11 +144,15 @@ and [SMTP configuration](https://supabase.com/docs/guides/auth/auth-smtp).
 
 14 November onboarding update: apply the additive global-business onboarding
 migration after the initial workspace migration before using the new live setup
-commands. The same guided screens serve the isolated preview and authenticated
-setup, using separate persistence adapters. Country/currency selection is explicit;
+commands. The authenticated wizard saves business and contact details, menu items,
+and tables, then opens the workspace. The isolated preview also walks through guest
+services, ordering hours, billing, team planning, and a simulated order.
+Country/currency selection is explicit;
 menu creation supports descriptions, raster photos, dietary labels, ordering rules
 and option groups; tables have independent numbers and capacities. Team setup is
-available from the workspace after onboarding. Existing preview records migrate
+available from the workspace after onboarding. Live service activation still needs
+server-backed guest services, ordering hours, billing, and a verified test order.
+Existing preview records migrate
 without replacing staff identities, access links, saved prices or table capacities.
 Fresh browser inspection and real Supabase migration/RLS execution still need to be
 completed; automated model/action tests do not substitute for those checks.

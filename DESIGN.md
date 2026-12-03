@@ -362,8 +362,7 @@ inverse semantic colors, and reduced-motion behavior.
 
 Authentication design screens are UI-only and must not read browser-stored accounts,
 resume saved setup, expose seeded account pickers or sample token messages, or create
-local account/session/link records. Registration validates account fields in memory, then opens the restaurant →
-contact → manual setup design flow. Country and currency belong to restaurant
+local account/session/link records. Registration validates account fields in memory, then opens the owner workspace. Country and currency belong to restaurant
 setup. No local transition proves account creation or email verification. Theme, haptics, and operational preview
 persistence are separate from authentication data. Keep backend integration errors
 accurate; a local screen transition is not verified authentication or email delivery.

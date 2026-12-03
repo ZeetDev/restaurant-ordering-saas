@@ -103,30 +103,27 @@ function panelLinks(actorId, current = "manage", ready = true, staff = adminStaf
   });
   const tree = exports.RolePanelLinks({ memberId: "aarav-owner", current });
   if (!tree) return [];
-  return tree.props.children
-    .flat(Infinity)
-    .filter((node) => node?.type === "Link")
-    .map((link) => link.props.href);
+  return tree.props.children.props.children.map(({ props }) => ({
+    href: props.render.props.href,
+    active: props["aria-current"] === "true",
+  }));
 }
 
 test("only the main Owner sees panel shortcuts, retaining their identity in every panel", () => {
-  assert.deepEqual(Array.from(panelLinks("aarav-owner")), [
-    "/kitchen?staff=aarav-owner",
-    "/floor-staff?staff=aarav-owner",
-    "/cashier?staff=aarav-owner",
-  ]);
+  assert.deepEqual(
+    Array.from(panelLinks(undefined), ({ href }) => href),
+    rolePanels.map((panel) => `${panel.href}?staff=aarav-owner`),
+  );
   assert.deepEqual(Array.from(panelLinks("riya-floor", "floor")), []);
   assert.deepEqual(Array.from(panelLinks("amit-manager")), []);
   const mixed = adminStaffSeed.map((member) =>
     member.id === "riya-floor" ? { ...member, responsibilities: ["floor", "cashier"] } : member,
   );
   assert.deepEqual(Array.from(panelLinks("riya-floor", "floor", true, mixed)), []);
-  for (const current of ["kitchen", "floor", "cashier"])
+  for (const current of ["manage", "kitchen", "floor", "cashier"])
     assert.deepEqual(
-      Array.from(panelLinks("aarav-owner", current)),
-      rolePanels
-        .filter((panel) => panel.permission !== current)
-        .map((panel) => `${panel.href}?staff=aarav-owner`),
+      Array.from(panelLinks("aarav-owner", current), ({ href, active }) => [href, active]),
+      rolePanels.map((panel) => [`${panel.href}?staff=aarav-owner`, panel.permission === current]),
     );
   for (const patch of [{ active: false }, { accessReady: false }]) {
     const revoked = mixed.map((member) =>

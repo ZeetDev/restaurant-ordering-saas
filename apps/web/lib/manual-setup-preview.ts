@@ -81,9 +81,16 @@ export const manualSetupSchema = z
         }),
       )
       .max(30),
-    reviewed: z.array(z.enum(manualStepIds)),
+    reviewed: z
+      .array(z.enum([...manualStepIds, "test", "review"]))
+      .transform((steps) =>
+        steps.filter((step): step is ManualSetupStep => step !== "test" && step !== "review"),
+      ),
     testSignature: z.string(),
-    step: stepSchema,
+    step: z.preprocess(
+      (step) => (step === "test" || step === "review" ? "team" : step),
+      stepSchema,
+    ),
   })
   .strict()
   .transform(({ guestServices, service: { requests, ...service }, ...value }) => ({
@@ -157,12 +164,15 @@ function canonicalTimezone(zone: string) {
   }
 }
 
+export function timezonesForCountry(country: string) {
+  return [...new Set((countryTimezones[country] ?? []).map(canonicalTimezone).filter(Boolean))];
+}
+
 /** Use the preferred timezone when it belongs to the country, otherwise use its default. */
 export function timezoneForCountry(country: string, preferred = ""): string {
-  const zones = countryTimezones[country] ?? [];
+  const zones = timezonesForCountry(country);
   const preferredZone = canonicalTimezone(preferred);
-  if (preferredZone && zones.some((zone) => canonicalTimezone(zone) === preferredZone))
-    return preferredZone;
+  if (zones.includes(preferredZone)) return preferredZone;
   // Representative defaults when a country has several timezones.
   const defaults: Record<string, string> = {
     AU: "Australia/Sydney",
@@ -197,7 +207,13 @@ function readStoredManualSetupDraft(): { value: ManualSetup; issue: string } {
     const raw = sessionStorage.getItem(manualDraftKey);
     if (raw) {
       const parsed = manualSetupSchema.safeParse(JSON.parse(raw));
-      if (parsed.success) return { value: (setupMemory = parsed.data), issue: "" };
+      if (parsed.success) {
+        setupMemory = {
+          ...parsed.data,
+          testSignature: compactTestSignature(parsed.data.testSignature),
+        };
+        return { value: setupMemory, issue: "" };
+      }
       return {
         value: setupMemory ?? freshManualSetup(),
         issue:
@@ -212,8 +228,9 @@ function readStoredManualSetupDraft(): { value: ManualSetup; issue: string } {
     };
   }
 }
-export function writeManualSetupDraft(value: ManualSetup) {
-  setupMemory = value;
+export function writeManualSetupDraft(value: ManualSetup, { keepInMemoryOnFailure = true } = {}) {
+  const next = { ...value, testSignature: compactTestSignature(value.testSignature) };
+  if (keepInMemoryOnFailure) setupMemory = next;
   try {
     const raw = sessionStorage.getItem(manualDraftKey);
     if (raw && !manualSetupSchema.safeParse(JSON.parse(raw)).success) {
@@ -221,7 +238,8 @@ export function writeManualSetupDraft(value: ManualSetup) {
         "The saved draft could not be read. Your changes are kept in this tab and the original draft is preserved.";
       return false;
     }
-    sessionStorage.setItem(manualDraftKey, JSON.stringify(value));
+    sessionStorage.setItem(manualDraftKey, JSON.stringify(next));
+    setupMemory = next;
     setupIssue = "";
     return true;
   } catch {
@@ -229,7 +247,11 @@ export function writeManualSetupDraft(value: ManualSetup) {
     return false;
   }
 }
+export function tableSetupTestPath(tableId: string) {
+  return `/onboarding?step=test&table=${encodeURIComponent(tableId)}`;
+}
 export function setupLocation(value: string): SetupLocation {
+  if (value === "test" || value === "review") return "team";
   return stepSchema.safeParse(value).success ? (value as SetupLocation) : "setup";
 }
 export function validateService(value: ManualSetup["service"]) {
@@ -404,16 +426,29 @@ export function importSetupMenu(
 }
 
 export function setupSignature(value: ManualSetup, details: OnboardingBusinessDetails) {
-  return JSON.stringify([
-    details,
-    value.menu,
-    value.tableService,
-    value.tables,
-    value.guestServices,
-    value.service,
-    value.billing,
-    value.team,
-  ]);
+  return compactTestSignature(
+    JSON.stringify([
+      details,
+      value.menu,
+      value.tableService,
+      value.tables,
+      value.guestServices,
+      value.service,
+      value.billing,
+      value.team,
+    ]),
+  );
+}
+
+function compactTestSignature(signature: string) {
+  // Older drafts kept the full snapshot. Compact it without marking stale tests complete.
+  if (!signature.startsWith("[")) return signature;
+  // FNV-1a is a local change detector. The preview signature grants no operational authority.
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < signature.length; index++) {
+    hash = Math.imul(hash ^ signature.charCodeAt(index), 0x01000193);
+  }
+  return `v2:${signature.length}:${(hash >>> 0).toString(16)}`;
 }
 export function hasSetupMenuDraft(value: ManualSetup) {
   return !!(
@@ -448,19 +483,13 @@ export function setupReadiness(value: ManualSetup, details: OnboardingBusinessDe
       value.reviewed.includes("billing") &&
       !Object.keys(validateBilling(value.billing, details.currency)).length,
     team: value.reviewed.includes("team") && !Object.keys(validateSetupTeam(value.team)).length,
-    test: value.testSignature === setupSignature(value, details),
-    review: false,
   };
   return {
     basic,
     valid,
-    ready:
-      basic &&
-      Object.entries(valid)
-        .filter(([key]) => key !== "review")
-        .every(([, done]) => done),
+    ready: basic && Object.values(valid).every(Boolean),
     completed: Object.values(valid).filter(Boolean).length,
-    total: manualSetupSteps.length - 1,
+    total: manualSetupSteps.length,
   };
 }
 export function setupStepErrors(
@@ -500,12 +529,10 @@ export function manualOnboardingDestination(
     return "/onboarding?step=restaurant";
   if (Object.keys(validateOnboardingBusinessDetails(details, "contact")).length)
     return "/onboarding?step=contact";
-  if (value.onboardingCompleted) return "/workspace?setup=manual";
+  if (value.onboardingCompleted) return "/admin";
   const readiness = setupReadiness(value, details);
-  const pending = manualSetupSteps.find(
-    (task) => task.id !== "review" && !readiness.valid[task.id],
-  );
-  return `/onboarding?step=${pending?.id ?? "review"}`;
+  const pending = manualSetupSteps.find((task) => !readiness.valid[task.id]);
+  return `/onboarding?step=${pending?.id ?? "team"}`;
 }
 
 export function completeManualOnboarding(value: ManualSetup, details: OnboardingBusinessDetails) {
@@ -513,8 +540,8 @@ export function completeManualOnboarding(value: ManualSetup, details: Onboarding
     return { ok: false as const, value, destination: manualOnboardingDestination(value, details) };
   return {
     ok: true as const,
-    value: { ...value, onboardingCompleted: true, step: "review" as const },
-    destination: "/workspace?setup=manual",
+    value: { ...value, onboardingCompleted: true, step: "team" as const },
+    destination: "/admin",
   };
 }
 export function previewBill(amount: number, currency: string, billing: ManualSetup["billing"]) {

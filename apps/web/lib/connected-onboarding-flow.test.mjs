@@ -9,6 +9,7 @@ import ts from "typescript";
 
 import * as locales from "../data/static/business-locales.ts";
 import * as businessFixtures from "../data/static/business-setup.ts";
+import { guestServiceTemplates } from "../data/static/guest-services.ts";
 import * as manualFixtures from "../data/static/manual-setup.ts";
 import { margheritaMenuExample } from "../data/static/margherita-menu-example.ts";
 import {
@@ -21,6 +22,7 @@ import * as businessCanvas from "./business-choice-canvas.ts";
 import * as businessMenuOptions from "./business-menu-options.ts";
 import * as businessMoney from "./business-money.ts";
 import * as businessSetup from "./business-setup.ts";
+import * as guestServices from "./guest-services.ts";
 import * as manualMenu from "./manual-menu-list.ts";
 import * as setup from "./manual-setup-preview.ts";
 import * as tableList from "./manual-table-list.ts";
@@ -28,6 +30,14 @@ import { formatMenuJson } from "./menu-json-format.ts";
 import * as detailsValidation from "./onboarding-business-details.ts";
 const require = createRequire(import.meta.url);
 const { emptyBusinessMenuDraft } = businessFixtures;
+const savedDrafts = new Map();
+Object.defineProperty(globalThis, "sessionStorage", {
+  configurable: true,
+  value: {
+    getItem: (key) => savedDrafts.get(key) ?? null,
+    setItem: (key, value) => savedDrafts.set(key, value),
+  },
+});
 function nodes(node, predicate) {
   if (Array.isArray(node)) return node.flatMap((child) => nodes(child, predicate));
   if (!node || typeof node !== "object") return [];
@@ -181,6 +191,7 @@ const submit = (app) => component(app, "form").props.onSubmit({ preventDefault()
 const manual = (step) =>
   mount("manual-setup-onboarding", "ManualSetupOnboarding", { requestedStep: step });
 function reset() {
+  savedDrafts.clear();
   setup.writeBusinessDetailsDraft(structuredClone(emptyOnboardingBusinessDetails));
   setup.writeManualSetupDraft(setup.freshManualSetup());
 }
@@ -765,6 +776,60 @@ test("bulk removal only commits after confirmation and clears the removed item's
   assert.equal(props.value.menuDraft.name, "");
 });
 
+test("guest-service search keeps an unlabeled preset group separate from the create option", () => {
+  const app = mount("business-menu-category-field", "BusinessMenuCategoryField", {
+    id: "guest-service-name",
+    value: "",
+    kind: "service",
+    groups: [{ label: "", items: ["Water refill"] }],
+  });
+  component(app, "Combobox").props.onInputValueChange("Water", { reason: "input-change" });
+  const { items } = component(app, "Combobox").props;
+  const renderGroup = component(app, "ComboboxList").props.children;
+  assert.equal(items.length, 2);
+  assert.notEqual(renderGroup(items[0], 0).key, renderGroup(items[1], 1).key);
+  assert.equal(items[0].items[0], "Water refill");
+  assert.equal(items[1].items[0], "Water");
+});
+
+test("the service editor saves picker glyphs and supports clearing the icon", () => {
+  const service = {
+    ...guestServiceTemplates[0],
+    image: "data:image/png;base64,AAAA",
+  };
+  const props = {
+    value: { ...setup.freshManualSetup(), guestServices: { enabled: true, services: [service] } },
+    errors: {},
+    update(change) {
+      props.value = change(props.value);
+    },
+  };
+  const app = mount("manual-guest-services", "ManualGuestServices", props, {
+    "@/lib/guest-services": guestServices,
+    "@/data/static/guest-services": { guestServiceTemplates },
+  });
+  const picker = () => component(app, "IconPicker");
+  button(app, "Edit").props.onClick({ currentTarget: {} });
+  assert.equal(picker().props.value, null);
+  assert.equal(component(app, "Select"), undefined);
+  assert.ok(button(app, "Replace image"));
+
+  const selectedIcon = "material-symbols:local-cafe-rounded";
+  picker().props.onValueChange(selectedIcon);
+  assert.equal(picker().props.value, selectedIcon);
+  assert.equal(props.value.guestServices.services[0], service);
+  submit(app);
+  const saved = () => props.value.guestServices.services[0];
+  assert.equal(saved().icon, selectedIcon);
+  assert.equal(saved().image, undefined);
+  assert.equal(saved().artwork, null);
+
+  button(app, "Edit").props.onClick({ currentTarget: {} });
+  picker().props.onValueChange(null);
+  submit(app);
+  assert.equal(saved().icon, null);
+});
+
 test("table editor keeps both fields and row actions together while preserving table identity", () => {
   const row = { id: crypto.randomUUID(), number: "12", seats: "4" };
   const trigger = {};
@@ -802,6 +867,7 @@ test("table editor keeps both fields and row actions together while preserving t
 
 test("table setup prints QR codes, adds unused numbers in bulk, and fixes duplicates", async () => {
   const existing = { id: crypto.randomUUID(), number: "2", seats: "4" };
+  const openedTests = [];
   const props = {
     value: { ...setup.freshManualSetup(), tables: [existing] },
     errors: {},
@@ -810,6 +876,9 @@ test("table setup prints QR codes, adds unused numbers in bulk, and fixes duplic
     },
     setErrors(errors) {
       props.errors = errors;
+    },
+    onTestTable(tableId) {
+      openedTests.push(tableId);
     },
   };
   const prints = [];
@@ -868,6 +937,8 @@ test("table setup prints QR codes, adds unused numbers in bulk, and fixes duplic
   rows().onPreviewQr(existing, trigger);
   assert.equal(component(app, "Dialog").props.open, true);
   assert.equal(button(app, "Print QR").props.disabled, true);
+  button(app, "Open test in this tab").props.onClick();
+  assert.deepEqual(openedTests, [existing.id]);
   await new Promise(setImmediate);
   assert.equal(new URL(encoded[0]).searchParams.get("table"), existing.id);
   assert.equal(new URL(encoded[0]).searchParams.get("step"), "test");
@@ -1328,7 +1399,7 @@ test("the first menu photo becomes the cover when the photo list changes", () =>
   assert.equal(props.draft.details.galleryImages.length, 0);
 });
 
-test("registration, both detail forms and every setup step connect to the owner panel", () => {
+test("registration, both detail forms and every setup step connect to the owner panel", (t) => {
   reset();
   const registration = mount("owner-signup-form", "OwnerSignupForm");
   fill(registration, "Input", "signup-name", "Alex Morgan");
@@ -1336,7 +1407,7 @@ test("registration, both detail forms and every setup step connect to the owner 
   fill(registration, "PasswordInput", "signup-password", "RiverTable2026!");
   fill(registration, "PasswordInput", "signup-confirmation", "RiverTable2026!");
   submit(registration);
-  assert.equal(registration.routes.at(-1), "/onboarding?step=restaurant");
+  assert.equal(registration.routes.at(-1), "/admin");
 
   const restaurant = mount("business-details-onboarding", "BusinessDetailsOnboarding", {
     initialStep: "restaurant",
@@ -1419,33 +1490,21 @@ test("registration, both detail forms and every setup step connect to the owner 
   button(billing, "Next").props.onClick();
   assert.equal(billing.routes.at(-1), "/onboarding?step=team");
   const team = manual("team");
-  button(team, "Next").props.onClick();
-  assert.equal(team.routes.at(-1), "/onboarding?step=test");
-
-  const beforeTest = manual("review");
-  assert.equal(button(beforeTest, "Finish setup").props.disabled, true);
-  const walkthrough = manual("test");
-  nodes(walkthrough.render(), (node) => node.type?.name === "TestWalkthrough")[0].props.complete();
-  button(walkthrough, "Next").props.onClick();
-  assert.equal(walkthrough.routes.at(-1), "/onboarding?step=review");
-  const review = manual("review");
-  assert.equal(button(review, "Finish setup").props.disabled, false);
-  button(review, "Finish setup").props.onClick();
-  assert.equal(review.routes.at(-1), "/workspace?setup=manual");
+  assert.equal(button(team, "Finish setup").props.disabled, false);
+  const failSave = t.mock.method(sessionStorage, "setItem", () => {
+    throw new Error("Storage full");
+  });
+  button(team, "Finish setup").props.onClick();
+  assert.deepEqual(team.routes, []);
+  assert.equal(setup.readManualSetupDraft().value.onboardingCompleted, false);
+  failSave.mock.restore();
+  button(team, "Finish setup").props.onClick();
+  assert.equal(team.routes.at(-1), "/admin");
   assert.equal(setup.readManualSetupDraft().value.onboardingCompleted, true);
-
-  const panel = mount("manual-owner-workspace", "ManualOwnerWorkspace");
-  assert.match(content(panel.render()), /Market Café/);
-  assert.match(content(panel.render()), /Your restaurant panel/);
-  assert.match(content(panel.render()), /No orders yet/);
-  assert.deepEqual(panel.routes, []);
 });
 
-test("panel entry resumes incomplete onboarding and Save & exit never marks it complete", () => {
+test("Save & exit never marks setup complete", () => {
   reset();
-  const panel = mount("manual-owner-workspace", "ManualOwnerWorkspace");
-  panel.render();
-  assert.equal(panel.routes.at(-1), "/onboarding?step=restaurant");
   const menu = manual("menu");
   button(menu, "Save & exit").props.onClick();
   assert.equal(menu.routes.at(-1), "/");
@@ -1456,7 +1515,28 @@ test("panel entry resumes incomplete onboarding and Save & exit never marks it c
   assert.equal(setup.readManualSetupDraft().value.onboardingCompleted, false);
 });
 
-test("all ten steps share progress, a step sheet and inline navigation", () => {
+test("Save & exit keeps the draft open when browser storage is full and can be retried", (t) => {
+  reset();
+  const app = manual("menu");
+  const failSave = t.mock.method(sessionStorage, "setItem", () => {
+    throw new Error("Storage full");
+  });
+  component(app, "ManualMenuSetup").props.update((value) => ({
+    ...value,
+    menuDraft: { ...value.menuDraft, name: "Unfinished tea" },
+  }));
+  button(app, "Save & exit").props.onClick();
+  assert.deepEqual(app.routes, []);
+  assert.equal(setup.readManualSetupDraft().value.menuDraft.name, "Unfinished tea");
+  assert.equal(JSON.parse(savedDrafts.get(setup.manualDraftKey)).menuDraft.name, "");
+
+  failSave.mock.restore();
+  button(app, "Save & exit").props.onClick();
+  assert.equal(app.routes.at(-1), "/");
+  assert.equal(JSON.parse(savedDrafts.get(setup.manualDraftKey)).menuDraft.name, "Unfinished tea");
+});
+
+test("all eight steps share progress, a step sheet and inline navigation", () => {
   reset();
   const imported = setup.importSetupMenu(
     setup.freshManualSetup(),
@@ -1472,18 +1552,7 @@ test("all ten steps share progress, a step sheet and inline navigation", () => {
   });
   assert.deepEqual(
     manualFixtures.ownerOnboardingSteps.map((entry) => entry.id),
-    [
-      "restaurant",
-      "contact",
-      "menu",
-      "tables",
-      "services",
-      "service",
-      "billing",
-      "team",
-      "test",
-      "review",
-    ],
+    ["restaurant", "contact", "menu", "tables", "services", "service", "billing", "team"],
   );
   manualFixtures.ownerOnboardingSteps.forEach((entry, index) => {
     const app =
@@ -1495,9 +1564,9 @@ test("all ten steps share progress, a step sheet and inline navigation", () => {
     const tree = app.render();
     const progress = nodes(tree, (node) => node.type === "Progress")[0];
     assert.equal(progress.props.value, 2);
-    assert.equal(progress.props.max, 10);
+    assert.equal(progress.props.max, 8);
     const steps = nodes(tree, (node) => node.type === "SidebarMenuButton");
-    assert.equal(steps.length, 10);
+    assert.equal(steps.length, 8);
     assert.equal(steps.filter((node) => node.props["aria-current"] === "step").length, 1);
     assert.equal(steps[index].props.isActive, true);
     assert.ok(component(app, "Sheet"), "steps remain accessible on mobile");
@@ -1512,7 +1581,7 @@ test("all ten steps share progress, a step sheet and inline navigation", () => {
         footer,
         (node) =>
           node.type === "Button" &&
-          content(node) === (entry.id === "review" ? "Finish setup" : "Next"),
+          content(node) === (entry.id === "team" ? "Finish setup" : "Next"),
       ).length,
     );
     assert.ok(
@@ -1524,7 +1593,7 @@ test("all ten steps share progress, a step sheet and inline navigation", () => {
     assert.equal(nodes(tree, (node) => node.type === "Select").length, 0);
     assert.doesNotMatch(content(tree), /Next: Menu|Setup overview|Finish later/);
     assert.ok(button(app, "Save & exit"));
-    if (entry.id !== "review") assert.ok(button(app, "Next"));
+    if (entry.id !== "team") assert.ok(button(app, "Next"));
     if (index > 0) assert.ok(button(app, "Previous"));
     if (index < 2) {
       const form = component(app, "form");

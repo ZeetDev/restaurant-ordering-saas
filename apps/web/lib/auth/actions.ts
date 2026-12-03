@@ -79,7 +79,7 @@ export async function signUpAction(
       password,
       options: {
         data: { full_name: name },
-        emailRedirectTo: `${getAuthConfig().appUrl}/auth/callback?next=%2Fworkspace`,
+        emailRedirectTo: `${getAuthConfig().appUrl}/auth/callback?next=%2Fadmin`,
       },
     });
     if (error)
@@ -96,7 +96,7 @@ export async function signUpAction(
   } catch {
     return unavailable(previous, "Connection failed. Your details are saved here; try again.");
   }
-  if (verifiedSession) redirect("/workspace");
+  if (verifiedSession) redirect("/admin");
   return result(previous, {
     success: true,
     message: "Check your email to verify your account.",
@@ -223,7 +223,7 @@ export async function resendVerificationAction(
     const { error } = await client.auth.resend({
       type: "signup",
       email,
-      options: { emailRedirectTo: `${getAuthConfig().appUrl}/auth/callback?next=%2Fworkspace` },
+      options: { emailRedirectTo: `${getAuthConfig().appUrl}/auth/callback?next=%2Fadmin` },
     });
     if (error && error.status === 429)
       return unavailable(previous, "Please wait before requesting another email.");

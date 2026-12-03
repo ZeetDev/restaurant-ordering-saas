@@ -25,6 +25,7 @@ import {
   setupSignature,
   setupStepErrors,
   setupTablesNeeded,
+  tableSetupTestPath,
   writeManualSetupDraft,
 } from "@/lib/manual-setup-preview";
 import {
@@ -57,61 +58,6 @@ const tableStepIndex = manualSetupSteps.findIndex((entry) => entry.id === "table
 const isAfterTables = (step: string) =>
   manualSetupSteps.findIndex((entry) => entry.id === step) > tableStepIndex;
 
-function SetupChecklist({
-  value,
-  details,
-  open,
-  review = false,
-}: {
-  value: ManualSetup;
-  details: OnboardingBusinessDetails;
-  open: (step: SetupLocation) => void;
-  review?: boolean;
-}) {
-  const readiness = setupReadiness(value, details);
-  return (
-    <ol className="divide-y divide-outline-variant">
-      {manualSetupSteps
-        .filter((task) => task.id !== "review")
-        .map((task) => (
-          <li key={task.id} className="flex items-start gap-4 py-6">
-            <Icon
-              name={readiness.valid[task.id] ? "check_circle" : task.icon}
-              fill={readiness.valid[task.id]}
-              aria-hidden="true"
-              className={
-                readiness.valid[task.id]
-                  ? "mt-1 shrink-0 text-primary"
-                  : "mt-1 shrink-0 text-on-surface-variant"
-              }
-            />
-            <div className="min-w-0 flex-1">
-              <Typography as="h2" variant="S2">
-                {task.label}
-              </Typography>
-              <Typography variant="B2" tone="muted" className="mt-2">
-                {task.description}
-              </Typography>
-              <Typography variant="Caption" tone="muted" className="mt-2">
-                {readiness.valid[task.id]
-                  ? task.id === "billing" && value.billing.online
-                    ? "Saved · Razorpay not connected"
-                    : "Complete"
-                  : task.id === "team"
-                    ? "Optional · Review when you’re ready"
-                    : "Needs setup"}
-              </Typography>
-            </div>
-            <Button variant="text" onClick={() => open(task.id)}>
-              {readiness.valid[task.id] || review ? "Review" : "Set up"}
-              <span className="sr-only"> {task.label}</span>
-            </Button>
-          </li>
-        ))}
-    </ol>
-  );
-}
-
 function TestWalkthrough({
   tableId,
   value,
@@ -122,7 +68,7 @@ function TestWalkthrough({
   value: ManualSetup;
   details: OnboardingBusinessDetails;
   tableId?: string;
-  complete: () => void;
+  complete: () => boolean;
   open: (step: SetupLocation) => void;
 }) {
   const [stage, setStage] = useState(0);
@@ -284,10 +230,7 @@ function TestWalkthrough({
                 setStage(0);
                 setDone(false);
               } else if (stage < walkthroughStages.length - 1) setStage((previous) => previous + 1);
-              else {
-                complete();
-                setDone(true);
-              }
+              else if (complete()) setDone(true);
             }}
           >
             {done ? "Try another test" : current.action}
@@ -308,6 +251,7 @@ function ManualSetupForm({
   const [restored] = useState(readManualSetupDraft);
   const [value, setValue] = useState(restored.value);
   const [details] = useState(readBusinessDetailsDraft);
+  const tableTest = requestedStep === "test" && !!requestedTable;
   const requestedLocation = setupLocation(requestedStep || restored.value.step);
   const redirectToMenu =
     requestedLocation !== "menu" &&
@@ -315,6 +259,7 @@ function ManualSetupForm({
     !setupMenuRequirements(restored.value).met;
   const redirectToTables =
     !restored.value.onboardingCompleted &&
+    !tableTest &&
     isAfterTables(requestedLocation) &&
     setupTablesNeeded(restored.value) > 0;
   const requiredStep = redirectToMenu ? "menu" : redirectToTables ? "tables" : undefined;
@@ -335,6 +280,7 @@ function ManualSetupForm({
     : "";
   const warned = useRef(false);
   useEffect(() => {
+    if (tableTest) return;
     if (!writeManualSetupDraft({ ...value, step })) {
       if (!warned.current) {
         warned.current = true;
@@ -344,14 +290,23 @@ function ManualSetupForm({
         );
       }
     }
-  }, [value, step]);
+  }, [value, step, tableTest]);
   useEffect(() => {
-    if (requiredStep) router.replace(pathFor(requiredStep), { scroll: false });
-  }, [requiredStep, router]);
+    const destination =
+      requiredStep ??
+      ((requestedStep === "test" || requestedStep === "review") && !tableTest ? "team" : null);
+    if (destination) router.replace(pathFor(destination), { scroll: false });
+  }, [requestedStep, requiredStep, router, tableTest]);
   const update = (change: (value: ManualSetup) => ManualSetup) => {
     setValue(change);
     setErrors({});
   };
+  function persistSetup(snapshot: ManualSetup) {
+    if (writeManualSetupDraft(snapshot, { keepInMemoryOnFailure: false })) return true;
+    authSnackbar("Couldn’t save your setup. Keep this tab open and try again.", "warning");
+    feedback("error");
+    return false;
+  }
   function open(next: SetupLocation, snapshot = value) {
     if (step === next || menuBlocked || (tablesBlocked && isAfterTables(next))) return;
     // Commit before navigation, including in the storage-blocked, tab-only fallback.
@@ -372,25 +327,29 @@ function ManualSetupForm({
     if (Object.keys(nextErrors).length) return;
     feedback("tap");
     const index = manualSetupSteps.findIndex((task) => task.id === step);
-    const next = manualSetupSteps[index + 1]?.id ?? "review";
+    const next = manualSetupSteps[index + 1]?.id;
     const saved = {
       ...value,
       reviewed: [...new Set([...value.reviewed, step as ManualSetupStep])],
-      step: next,
+      step: next ?? step,
     };
+    if (!next) {
+      finishOnboarding(saved);
+      return;
+    }
     setValue(saved);
     writeManualSetupDraft(saved);
     open(next, saved);
   }
-  function finishOnboarding() {
-    const result = completeManualOnboarding(value, details);
+  function finishOnboarding(snapshot: ManualSetup) {
+    const result = completeManualOnboarding(snapshot, details);
     if (!result.ok) {
       authSnackbar("Complete the remaining setup tasks before opening your panel.", "warning");
       router.push(result.destination);
       return;
     }
+    if (!persistSetup(result.value)) return;
     setValue(result.value);
-    writeManualSetupDraft(result.value);
     feedback("success");
     router.push(result.destination);
   }
@@ -403,6 +362,40 @@ function ManualSetupForm({
       router.push("/onboarding?step=contact");
     } else open(manualSetupSteps[index - 1]!.id);
   }
+  if (tableTest && !requiredStep)
+    return (
+      <PageContainer as="main" size="md" className="space-y-6 py-10">
+        <Button
+          variant="text"
+          nativeButton={false}
+          render={<Link href={pathFor("tables")} />}
+          onClick={() => feedback("selection")}
+        >
+          <Icon name="arrow_back" />
+          Back to tables
+        </Button>
+        <Typography as="h1" variant="H1">
+          Table test order
+        </Typography>
+        <TestWalkthrough
+          tableId={requestedTable}
+          value={value}
+          details={details}
+          open={(next) => router.push(pathFor(next))}
+          complete={() => {
+            const tested = { ...value, testSignature: setupSignature(value, details) };
+            if (!persistSetup(tested)) return false;
+            setValue(tested);
+            feedback("success");
+            authSnackbar(
+              "Test walkthrough complete. No live order or payment was created.",
+              "success",
+            );
+            return true;
+          }}
+        />
+      </PageContainer>
+    );
   return (
     <OwnerOnboardingShell
       step={step as ManualSetupStep}
@@ -418,7 +411,6 @@ function ManualSetupForm({
             ([entry, valid]) => valid && !menuBlocked && !(tablesBlocked && isAfterTables(entry)),
           )
           .map(([entry]) => entry),
-        ...(value.onboardingCompleted && !menuBlocked && !tablesBlocked ? ["review"] : []),
       ]}
       onStepChange={(next) => {
         if (next === "restaurant" || next === "contact") {
@@ -428,20 +420,16 @@ function ManualSetupForm({
         } else open(next);
       }}
       onSaveExit={() => {
-        writeManualSetupDraft({ ...value, step });
+        if (!persistSetup({ ...value, step })) return;
         feedback("tap");
-        router.push(value.onboardingCompleted ? "/workspace?setup=manual" : "/");
+        router.push(value.onboardingCompleted ? "/admin" : "/");
       }}
       onBack={back}
-      onContinue={step === "review" ? finishOnboarding : continueSetup}
+      onContinue={continueSetup}
       continueLabel={
-        step === "review" ? (value.onboardingCompleted ? "Back to panel" : "Finish setup") : "Next"
+        step === "team" ? (value.onboardingCompleted ? "Back to panel" : "Finish setup") : "Next"
       }
-      continueDisabled={
-        menuBlocked ||
-        tablesBlocked ||
-        (step === "review" && !value.onboardingCompleted && !readiness.ready)
-      }
+      continueDisabled={menuBlocked || tablesBlocked}
     >
       {storageIssue && (
         <Typography
@@ -487,97 +475,23 @@ function ManualSetupForm({
           </>
         )}
         {step === "tables" && (
-          <ManualTablesSetup {...sectionProps} setErrors={setErrors} submission={submission} />
-        )}
-        {step === "services" && <ManualGuestServices {...sectionProps} />}
-        {step === "service" && <ManualServiceSettings {...sectionProps} />}
-        {step === "billing" && <ManualBillingSettings {...sectionProps} currency={currency} />}
-        {step === "team" && <ManualTeamSettings {...sectionProps} />}
-        {step === "test" && (
-          <TestWalkthrough
-            tableId={requestedTable}
-            value={value}
-            details={details}
-            open={open}
-            complete={() => {
-              update((previous) => ({
-                ...previous,
-                testSignature: setupSignature(previous, details),
-              }));
-              feedback("success");
-              authSnackbar(
-                "Test walkthrough complete. No live order or payment was created.",
-                "success",
-              );
+          <ManualTablesSetup
+            {...sectionProps}
+            setErrors={setErrors}
+            submission={submission}
+            onTestTable={(tableId) => {
+              writeManualSetupDraft({ ...value, step });
+              feedback("tap");
+              router.push(tableSetupTestPath(tableId));
             }}
           />
         )}
-        {step === "review" && (
-          <div className="space-y-8">
-            <section className="rounded-3xl bg-secondary-container p-6 text-on-secondary-container">
-              <Typography as="h2" variant="S1">
-                {readiness.ready
-                  ? "Your preview setup is complete"
-                  : "A few things still need attention"}
-              </Typography>
-              <Typography variant="B2" className="mt-3">
-                {readiness.ready
-                  ? "Your menu, tables and service settings are ready to review with your team."
-                  : "Complete the remaining tasks below to finish onboarding and open your panel."}
-              </Typography>
-            </section>
-            <section aria-labelledby="restaurant-summary">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <Typography as="h2" variant="S1" id="restaurant-summary">
-                  {details.name || "Restaurant details"}
-                </Typography>
-                <Button variant="text" nativeButton={false} render={<Link href="/onboarding" />}>
-                  Edit
-                </Button>
-              </div>
-              <dl className="mt-5 grid gap-5 sm:grid-cols-2">
-                {[
-                  ["Address", details.address],
-                  ["Phone", details.phone],
-                  ["Email", details.email || "Not provided"],
-                  ["Menu currency", details.currency],
-                  ["Timezone", value.service.timezone || "Not chosen"],
-                  [
-                    "Payment",
-                    value.billing.counter
-                      ? value.billing.online
-                        ? "Counter payment · Razorpay planned"
-                        : "Pay at the counter"
-                      : value.billing.online
-                        ? "Razorpay planned"
-                        : "Not chosen",
-                  ],
-                ].map(([label, text]) => (
-                  <div key={label}>
-                    <Typography as="dt" variant="Caption" tone="muted">
-                      {label}
-                    </Typography>
-                    <Typography as="dd" className="mt-2 wrap-anywhere">
-                      {text || "Add later"}
-                    </Typography>
-                  </div>
-                ))}
-              </dl>
-            </section>
-            <SetupChecklist value={value} details={details} open={open} review />
-            <section className="space-y-4 rounded-3xl bg-surface-container-low p-6">
-              <Typography as="h2" variant="S1">
-                Customer ordering is not live
-              </Typography>
-              <Typography variant="B2" tone="muted">
-                Live activation requires connected restaurant data, staff access and verified
-                payment settings. Saving this design preview does not activate guest QR codes or
-                accept orders.
-              </Typography>
-              <Button disabled>Enable customer ordering</Button>
-            </section>
-          </div>
+        {step === "services" && <ManualGuestServices {...sectionProps} />}
+        {step === "service" && (
+          <ManualServiceSettings {...sectionProps} country={details.country} />
         )}
+        {step === "billing" && <ManualBillingSettings {...sectionProps} currency={currency} />}
+        {step === "team" && <ManualTeamSettings {...sectionProps} />}
       </div>
     </OwnerOnboardingShell>
   );

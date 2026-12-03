@@ -22,6 +22,7 @@ import {
   DialogTitle,
 } from "@workspace/ui/components/m3e/dialog";
 import { Icon } from "@workspace/ui/components/m3e/icon";
+import { IconPicker } from "@workspace/ui/components/m3e/icon-picker";
 import { Input } from "@workspace/ui/components/m3e/input";
 import {
   Item,
@@ -31,13 +32,6 @@ import {
   ItemTitle,
 } from "@workspace/ui/components/m3e/item";
 import { Label } from "@workspace/ui/components/m3e/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@workspace/ui/components/m3e/select";
 import { Typography } from "@workspace/ui/components/m3e/typography";
 
 import { readPreviewImage } from "@/lib/admin-image";
@@ -45,11 +39,10 @@ import type { MenuCategoryChange } from "@/lib/business-setup";
 import {
   defaultServicePlaceholder,
   type GuestService,
+  guestServiceIconPickerValue,
   guestServiceSchema,
   maxGuestServices,
   minGuestServices,
-  serviceArtwork,
-  serviceIcons,
   serviceNoteLimit,
 } from "@/lib/guest-services";
 import type { ManualSetup } from "@/lib/manual-setup-preview";
@@ -64,21 +57,6 @@ import { OwnerField, SetupValue } from "./owner-setup-fields";
 const servicePresets = new Map(
   guestServiceTemplates.map((service) => [service.name.toLowerCase(), service]),
 );
-
-const visuals = [
-  ...serviceArtwork.map((artwork) => ({
-    value: `image:${artwork}`,
-    label: `Sticker · ${artwork}`,
-    artwork,
-    icon: "room_service" as const,
-  })),
-  ...serviceIcons.map((icon) => ({
-    value: `icon:${icon}`,
-    label: `Icon · ${icon.replaceAll("_", " ")}`,
-    artwork: null,
-    icon,
-  })),
-];
 
 export function ManualGuestServices({
   value,
@@ -375,55 +353,31 @@ export function ManualGuestServices({
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="guest-service-visual">Image or icon</Label>
-                <div className="flex flex-wrap items-center gap-2">
-                  <div className="min-w-0 flex-1 basis-44">
-                    <Select
-                      items={visuals}
-                      disabled={preparingImage}
-                      value={
-                        draft.image
-                          ? null
-                          : draft.artwork
-                            ? `image:${draft.artwork}`
-                            : `icon:${draft.icon}`
-                      }
-                      onValueChange={(selected) => {
-                        const visual = visuals.find((entry) => entry.value === selected);
-                        if (visual) {
-                          setDraft({
-                            ...draft,
-                            image: undefined,
-                            artwork: visual.artwork,
-                            icon: visual.icon,
-                          });
-                          setImageError("");
-                          feedback("selection");
-                        }
-                      }}
-                    >
-                      <SelectTrigger
-                        id="guest-service-visual"
-                        className="w-full"
-                        leadingIcon={<Icon name={draft.artwork ? "image" : draft.icon} />}
-                      >
-                        <SelectValue
-                          placeholder={draft.image ? "Built-in visual" : "Choose a visual"}
-                        />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {visuals.map((entry) => (
-                          <SelectItem key={entry.value} value={entry.value}>
-                            {entry.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
+                <Typography id="guest-service-visual" variant="S3">
+                  Image or icon
+                </Typography>
+                <div
+                  role="group"
+                  aria-labelledby="guest-service-visual"
+                  className="flex flex-wrap items-center gap-2"
+                >
+                  <IconPicker
+                    label="Service icon"
+                    disabled={preparingImage}
+                    value={
+                      draft.image || draft.artwork ? null : guestServiceIconPickerValue(draft.icon)
+                    }
+                    onValueChange={(icon) => {
+                      setDraft(
+                        (current) =>
+                          current && { ...current, icon, image: undefined, artwork: null },
+                      );
+                      setImageError("");
+                    }}
+                  />
                   <Button
                     type="button"
                     variant="outlined"
-                    className="grow"
                     disabled={preparingImage}
                     aria-busy={preparingImage}
                     aria-describedby={imageError ? "guest-service-image-error" : undefined}

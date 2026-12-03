@@ -39,7 +39,7 @@ export function GuestServiceVisual({ service }: { service: GuestService }) {
       onError={() => setFailed(image)}
     />
   ) : (
-    <Icon name={service.icon} className="text-primary" />
+    <Icon name={service.icon ?? "room_service"} className="text-primary" />
   );
 }
 

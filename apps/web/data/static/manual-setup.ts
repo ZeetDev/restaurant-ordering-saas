@@ -66,20 +66,6 @@ export const manualSetupSteps = [
     description:
       "Add people and choose their roles. Invitations come later. This step is optional.",
   },
-  {
-    id: "test",
-    label: "Test your setup",
-    icon: "touch_app",
-    title: "Try your first order",
-    description: "Walk through a test order using your own menu. No order or payment is sent.",
-  },
-  {
-    id: "review",
-    label: "Review",
-    icon: "fact_check",
-    title: "Review your setup",
-    description: "Review your setup and see what still needs attention.",
-  },
 ] as const;
 export type ManualSetupStep = (typeof manualSetupSteps)[number]["id"];
 export const ownerOnboardingSteps = [

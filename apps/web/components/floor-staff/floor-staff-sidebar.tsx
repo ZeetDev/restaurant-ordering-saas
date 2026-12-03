@@ -76,6 +76,8 @@ export function FloorStaffSidebar({
         </div>
       </Link>
 
+      <RolePanelLinks memberId="riya-floor" current="floor" onNavigate={onNavigate} />
+
       <div
         className="rounded-md border border-border px-4 py-3"
         style={{
@@ -158,8 +160,6 @@ export function FloorStaffSidebar({
           </TabsList>
         </Tabs>
       </nav>
-
-      <RolePanelLinks memberId="riya-floor" current="floor" onNavigate={onNavigate} />
 
       <div className="flex items-center gap-3 border-t border-sidebar-border px-1 pt-4">
         <span

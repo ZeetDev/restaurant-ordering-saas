@@ -78,14 +78,13 @@ test("auth redirects strip privilege selectors and reject external and encoded p
     "//evil.example",
     "/\\evil.example",
     "/workspace\r\nLocation:https://evil.example",
-    "/admin",
     "/service?staff=aarav-owner",
     "/%2f%2fevil.example",
     "/workspace%2f..%2fadmin",
     null,
   ])
-    assert.equal(safeAuthDestination(value), "/workspace");
-  assert.equal(safeAuthDestination("/workspace?staff=owner&preview=demo#token"), "/workspace");
+    assert.equal(safeAuthDestination(value), "/admin");
+  assert.equal(safeAuthDestination("/workspace?staff=owner&preview=demo#token"), "/admin");
   assert.equal(
     safeAuthDestination("/onboarding?step=tables&role=owner"),
     "/onboarding?step=tables",
@@ -106,6 +105,8 @@ test("auth redirects strip privilege selectors and reject external and encoded p
   for (const path of ["/demo", "/design-system/checkout", "/r/spice-garden", "/qr-preview/demo/7"])
     assert.equal(isPreviewOnlyPath(path), true);
   assert.equal(isDedicatedPreviewPath("/workspace"), false);
+  assert.equal(isDedicatedPreviewPath("/admin"), false);
+  assert.equal(safeAuthDestination("/admin?staff=owner"), "/admin");
 });
 
 test("live forms validate actual emails, passwords and single-valued fields without storing credentials", () => {
@@ -210,7 +211,7 @@ test("live Google action starts provider PKCE and rejects unexpected provider or
   const options = success.calls[0].args[0].options;
   assert.equal(options.skipBrowserRedirect, true);
   assert.equal(new URL(options.redirectTo).origin, configuration.appUrl);
-  assert.equal(new URL(options.redirectTo).searchParams.get("next"), "/workspace");
+  assert.equal(new URL(options.redirectTo).searchParams.get("next"), "/admin");
   const unsafe = actionHarness({
     auth: {
       signInWithOAuth: async () => ({
@@ -285,7 +286,7 @@ test("sign-in and password changes require Auth-verified identity, never returne
         next: "/service?staff=aarav-owner",
       }),
     ),
-    (error) => error.redirect === "/workspace",
+    (error) => error.redirect === "/admin",
   );
 });
 
@@ -401,7 +402,7 @@ test("OAuth callback uses code exchange plus fresh identity and returns cookies 
       `${configuration.appUrl}/auth/callback?code=one-time-code&next=https%3A%2F%2Fevil.example`,
     ),
   );
-  assert.equal(response.headers.get("location"), `${configuration.appUrl}/workspace`);
+  assert.equal(response.headers.get("location"), `${configuration.appUrl}/admin`);
   assert.match(response.headers.get("cache-control"), /no-store/);
   assert.equal(response.headers.get("referrer-policy"), "no-referrer");
   assert.equal(response.cookies.getAll()[0].value, "updated");
@@ -516,7 +517,7 @@ test("live proxy blocks seeded public previews and protects staff paths before r
   );
   assert.equal(
     protectedResponse.headers.get("location"),
-    `${configuration.appUrl}/sign-in?next=%2Fworkspace`,
+    `${configuration.appUrl}/sign-in?next=%2Fadmin`,
   );
   assert.equal(protectedResponse.cookies.getAll()[0].value, "verified-session");
   assert.match(protectedResponse.headers.get("cache-control"), /no-store/);
@@ -527,18 +528,18 @@ test("live proxy blocks seeded public previews and protects staff paths before r
         request(`${configuration.appUrl}/cashier?preview=demo`),
       )
     ).headers.get("location"),
-    `${configuration.appUrl}/workspace`,
+    `${configuration.appUrl}/admin`,
   );
 });
 
 test("provider outages fail closed for protected routes while public auth remains readable", async () => {
   const harness = proxyHarness({ throws: true });
   const denied = await harness.proxy.updateSupabaseSession(
-    request(`${configuration.appUrl}/workspace`),
+    request(`${configuration.appUrl}/admin`),
   );
   assert.equal(
     denied.headers.get("location"),
-    `${configuration.appUrl}/sign-in?error=auth-failed&next=%2Fworkspace`,
+    `${configuration.appUrl}/sign-in?error=auth-failed&next=%2Fadmin`,
   );
   const publicPage = await harness.proxy.updateSupabaseSession(
     request(`${configuration.appUrl}/sign-in`),

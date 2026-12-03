@@ -75,13 +75,7 @@ export function LiveWorkspaceLoadError() {
     </main>
   );
 }
-export function LiveWorkspaceScreen({
-  workspace,
-  section = "overview",
-}: {
-  workspace: LiveWorkspace | null;
-  section?: string;
-}) {
+export function LiveWorkspaceScreen({ workspace }: { workspace: LiveWorkspace | null }) {
   const business = workspace?.restaurant;
   const owner = workspace?.member.role === "owner";
   return (
@@ -146,27 +140,6 @@ export function LiveWorkspaceScreen({
                 </Button>
               )}
             </div>
-            <nav
-              aria-label="Business workspace"
-              className="flex flex-wrap gap-2 border-b border-border pb-4"
-            >
-              <Button
-                nativeButton={false}
-                render={<Link href="/workspace?setup=saved" />}
-                variant={section === "overview" ? "secondary" : "ghost"}
-              >
-                Overview
-              </Button>
-              {owner && (
-                <Button
-                  nativeButton={false}
-                  render={<Link href="/workspace/team" />}
-                  variant={section === "team" ? "secondary" : "ghost"}
-                >
-                  Team & access
-                </Button>
-              )}
-            </nav>
             <NativeM3Alert variant={"info"} role={"status"}>
               {<Icon name="lock" aria-hidden="true" className="size-5" />}
               <NativeM3AlertTitle>{"Setup saved · Live service not activated"}</NativeM3AlertTitle>
@@ -175,8 +148,8 @@ export function LiveWorkspaceScreen({
                 payment collection will become available after service activation and verification.
               </NativeM3AlertDescription>
             </NativeM3Alert>
-            {section === "team" ? (
-              <section>
+            {owner && (
+              <section id="team">
                 <h2 className="text-headline-small font-bold">Your team</h2>
                 <ul className="mt-5 divide-y divide-border">
                   {workspace.team.map((member) => (
@@ -193,7 +166,8 @@ export function LiveWorkspaceScreen({
                   each team member’s assigned access.
                 </p>
               </section>
-            ) : owner ? (
+            )}
+            {owner ? (
               <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
                 <section>
                   <h2 className="text-headline-small font-bold">Your starting setup</h2>

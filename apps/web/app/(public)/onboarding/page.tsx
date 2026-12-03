@@ -21,7 +21,10 @@ export default async function OnboardingPage({
     return <LiveBusinessOnboardingPage requestedStep={typeof step === "string" ? step : ""} />;
   if (
     typeof step === "string" &&
-    (step === "setup" || manualSetupSteps.some((task) => task.id === step))
+    (step === "setup" ||
+      step === "test" ||
+      step === "review" ||
+      manualSetupSteps.some((task) => task.id === step))
   )
     return (
       <ManualSetupOnboarding

@@ -30,7 +30,7 @@ export async function LiveBusinessOnboardingPage({ requestedStep }: { requestedS
   } catch {
     return <LiveWorkspaceLoadError />;
   }
-  if (workspace && workspace.member.role !== "owner") redirect("/workspace");
+  if (workspace && workspace.member.role !== "owner") redirect("/admin");
   let country = typeof user.user_metadata.country === "string" ? user.user_metadata.country : "";
   let currency = typeof user.user_metadata.currency === "string" ? user.user_metadata.currency : "";
   if (!workspace && Object.keys(validateBusinessLocale(country, currency)).length) {

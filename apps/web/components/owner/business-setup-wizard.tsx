@@ -180,7 +180,7 @@ export function BusinessSetupWizard({
   }
   async function saveExit() {
     if (await execute({ type: "progress", step, draft: draft() }))
-      router.push("/workspace?setup=saved");
+      router.push("/admin");
   }
   async function saveItem(itemDraft: BusinessMenuDraft) {
     if (!validate(validateBusinessMenu(itemDraft, profile.currency))) return;
@@ -314,7 +314,7 @@ export function BusinessSetupWizard({
           <Button
             type="button"
             onClick={async () => {
-              if (await execute({ type: "complete" })) router.push("/workspace");
+              if (await execute({ type: "complete" })) router.push("/admin");
             }}
             disabled={disabled || busy}
             aria-busy={busy}
@@ -827,11 +827,11 @@ export function BusinessSetupWizard({
                 )}
               </section>
               <NativeM3Alert variant={"info"} role={"status"}>
-                <NativeM3AlertTitle>{"Your setup is ready to keep building"}</NativeM3AlertTitle>
+                <NativeM3AlertTitle>Before accepting orders</NativeM3AlertTitle>
                 <NativeM3AlertDescription>
-                  Your details, menu and table layout are saved. Invite your team from your
-                  workspace. Live ordering and payment collection remain unavailable until service
-                  activation is complete.
+                  Your details, menu and tables are saved. Review team access in your workspace.
+                  Guest services, ordering hours, billing and a test order are part of service
+                  activation, which is still pending.
                 </NativeM3AlertDescription>
               </NativeM3Alert>
             </div>
@@ -840,7 +840,7 @@ export function BusinessSetupWizard({
           <Typography variant="Caption" tone="muted" className="mt-6">
             {preview
               ? "Design preview. No real account, email, order or payment is created."
-              : "Your business setup is saved to your account. Completing setup does not activate ordering or payments."}
+              : "Your business setup is saved to your account."}
           </Typography>
         </main>
       </PageContainer>

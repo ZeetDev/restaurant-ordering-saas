@@ -1,3 +1,4 @@
+import { pickerIconsById } from "@workspace/ui/lib/icon-picker-catalog";
 import { z } from "zod";
 
 import { guestServiceTemplates } from "../data/static/guest-services";
@@ -9,7 +10,7 @@ export const minGuestServices = 2;
 export const maxGuestServices = 20;
 // Keep older drafts readable so owners can reduce their lists without losing entries.
 const maxStoredGuestServices = 100;
-export const serviceIcons = [
+const legacyServiceIcons = [
   "notifications",
   "restaurant",
   "tune",
@@ -27,7 +28,9 @@ export const defaultServicePlaceholder = "Could someone come by our table?";
 const serviceIdentity = z.object({
   id: z.string().min(1).max(60),
   name: z.string().trim().min(1).max(60),
-  icon: z.enum(serviceIcons),
+  icon: z
+    .union([z.enum(legacyServiceIcons), z.string().refine((icon) => pickerIconsById.has(icon))])
+    .nullable(),
 });
 export const guestServiceSchema = serviceIdentity.extend({
   artwork: z.enum(serviceArtwork).nullable(),
@@ -64,6 +67,12 @@ export const guestServicesSchema = z.union([
 export type GuestService = z.infer<typeof guestServiceSchema>;
 export type GuestServices = z.infer<typeof flatCatalog>;
 export type ServiceRequestDrafts = Record<string, string>;
+
+export function guestServiceIconPickerValue(icon: GuestService["icon"]) {
+  if (!icon || pickerIconsById.has(icon)) return icon;
+  const glyph = `material-symbols:${icon.replaceAll("_", "-")}-rounded`;
+  return pickerIconsById.get(glyph)?.outlineId ?? null;
+}
 
 export function serviceArtworkPath(artwork: NonNullable<GuestService["artwork"]>) {
   return `/images/service/${artwork}.png`;

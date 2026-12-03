@@ -74,7 +74,7 @@ export async function updateSupabaseSession(request: NextRequest) {
     return privateResponse(denied);
   }
   if (protectedPath && isDedicatedPreviewPath(pathname)) {
-    const destination = NextResponse.redirect(new URL("/workspace", config.appUrl));
+    const destination = NextResponse.redirect(new URL("/admin", config.appUrl));
     for (const cookie of response.cookies.getAll()) destination.cookies.set(cookie);
     return privateResponse(destination);
   }
