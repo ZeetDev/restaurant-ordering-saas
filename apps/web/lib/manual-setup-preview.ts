@@ -323,6 +323,8 @@ export function validateSetupTeam(value: ManualSetup["team"]) {
   value.forEach((member, i) => {
     if (!member.name.trim()) errors[`member-${i}-name`] = "Enter this team member’s name.";
     if (!member.panels.length) errors[`member-${i}-panels`] = "Choose at least one panel.";
+    if (member.email.trim() && !z.email().safeParse(member.email.trim()).success)
+      errors[`member-${i}-email`] = "Enter a valid email address or leave this blank.";
   });
   return errors;
 }

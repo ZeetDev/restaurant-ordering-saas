@@ -29,6 +29,9 @@ export type AdminStaffDraft = {
   name: string;
   contact: string;
   username?: string;
+  accessEmail?: string;
+  activationDelivery?: "sending" | "sent" | "failed";
+  activationExpiresAt?: number;
   role: AdminStaffRole;
   outlet: string;
   active: boolean;

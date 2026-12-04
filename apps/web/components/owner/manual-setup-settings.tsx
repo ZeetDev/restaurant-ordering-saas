@@ -563,11 +563,32 @@ export function ManualTeamSettings({ value, update, errors }: Props) {
                 }))
               }
             />
+            <OwnerField
+              id={`setup-member-${index}-email`}
+              label="Email (optional)"
+              type="email"
+              placeholder="alex@example.com"
+              leftIcon={<Icon name="mail" />}
+              autoComplete="off"
+              value={member.email}
+              maxLength={120}
+              error={errors[`member-${index}-email`]}
+              hint="Send an activation invitation, or leave blank to share sign-in details yourself."
+              onChange={(event) =>
+                update((current) => ({
+                  ...current,
+                  team: current.team.map((entry) =>
+                    entry.id === member.id ? { ...entry, email: event.target.value } : entry,
+                  ),
+                }))
+              }
+            />
             {localDemoMode && (
               <LocalStaffAccess
                 id={member.id}
                 name={member.name}
                 panels={member.panels}
+                email={member.email}
                 beforeSave={() => {
                   if (!writeManualSetupDraft(value))
                     throw new Error("Couldn’t save the team draft. Try again.");

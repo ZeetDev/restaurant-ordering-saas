@@ -33,6 +33,7 @@ export function safeAuthDestination(input: unknown, fallback = "/admin") {
 
 export function isProtectedAppPath(pathname: string) {
   return [
+    "/account",
     "/workspace",
     "/onboarding",
     "/reset-password",

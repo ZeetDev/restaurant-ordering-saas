@@ -19,17 +19,18 @@ Run `pnpm --filter web dev` and keep
   onboarding, and restaurant changes. The app creates
   `apps/web/.local-demo/data.json` from the web app working directory on first
   signup. Keep the directory out of Git and use synthetic account details.
-- Each owner signup starts a separate restaurant workspace. Staff use
-  single-use setup codes generated from that workspace and sign in with their
-  usernames and assigned panels. Earlier invitation links remain compatible.
+- Each owner signup starts a separate restaurant workspace. Staff receive
+  generated usernames and passwords through private owner sharing or single-use
+  email activation links. Earlier setup codes and invitation links remain compatible.
   Resolve identity from the local session on the server. Never use a
   `staff` query parameter as identity in local mode.
 - Send new local owners through onboarding. Save restaurant details and setup
   drafts with their workspace so they can resume incomplete setup and reuse the
   saved data when the database integration is ready.
 - The local mode is for loopback development. It uses owner email/password
-  accounts and staff usernames with manually shared setup codes. Google, email verification, and self-service
-  recovery require the connected auth provider. Guest ordering and all payments
+  accounts and staff usernames with generated passwords. Optional staff
+  invitation delivery uses Resend when server credentials are configured.
+  Google, owner email verification, and self-service recovery require the connected auth provider. Guest ordering and all payments
   remain simulated. Signed-in tabs preview their saved workspace; anonymous guest
   tabs use the standalone fixture.
 - Keep `NEXT_PUBLIC_APP_MODE=preview` for the standalone design deployment and
@@ -168,15 +169,27 @@ production readiness. Follow the complete contract in `DESIGN.md`.
   selections. A team member can receive one, several, or all four panels. Keep
   Owner access separate and check each panel and its commands against the local
   authenticated staff record. Legacy single-role records retain their role access.
-- Create local staff access from a name and selected panels. Email is optional
-  contact information and must not be required for restaurant-managed staff.
-  Generate a unique username and a single-use setup code that expires after
-  24 hours. Show the plaintext code only in the creation response. Persist its
-  hash on the server and let the staff member choose their password at
-  `/staff-setup`. Owners can replace or revoke setup codes and reset staff access.
-  Resetting access revokes existing staff sessions. Keep owner email sign-in and
-  registration available independently of restaurant-managed staff usernames.
-  Keep these local adapters isolated from preview and live authentication.
+- Create local staff access from a name, selected panels, and optional email.
+  With no email, generate a unique username and strong password on the server
+  and show the password once to the owner for private sharing. With email, use
+  Resend to send a single-use 24-hour activation link. At `/staff-activate`,
+  explicit activation generates the password, shows credentials once, creates
+  the staff session, and offers Go to dashboard. GET/page loads must never
+  activate an account. Keep activation tokens in URL fragments and persist only
+  their hashes. Store only password hashes, and never persist plaintext passwords
+  or return them from workspace reads. The owner can reset access, replace or
+  revoke invitations, and use manual sharing when email is unavailable. Resetting
+  access closes existing sessions. Staff can change passwords under Your account.
+  Owner email accounts remain independent of staff usernames and optional email.
+  Keep local adapters isolated from preview and live authentication.
+- Staff email uses server-only `RESEND_API_KEY` and `STAFF_EMAIL_FROM` plus the
+  trusted `NEXT_PUBLIC_APP_URL` origin. Keep email credentials out of client
+  bundles and Git. Use the shared invitation template and Resend idempotency keys.
+  Show sending confirmation only after provider acceptance and preserve errors
+  and a manual-sharing path when credentials or delivery are unavailable.
+  Disable open/click tracking on the transactional sender domain. Localhost
+  activation links work on the same development PC. A hosted rollout requires
+  database-backed authentication and a reachable HTTPS origin.
 
 ## Customer ordering UI
 

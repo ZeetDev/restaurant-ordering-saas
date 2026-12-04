@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 
 import { useHaptics } from "@workspace/ui/behavior/haptics";
 import { Button } from "@workspace/ui/components/m3e/button";
@@ -14,6 +13,7 @@ import type { ManagedStaffInput, StaffSetupReceipt } from "@/lib/staff-credentia
 import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
 
 import { AdminConfirm } from "@/components/admin/admin-confirm";
+import { GeneratedStaffCredentials } from "@/components/auth/generated-staff-credentials";
 
 import type { StaffPanel } from "@/data/static/admin-staff";
 
@@ -22,24 +22,28 @@ export function LocalStaffAccess({
   name,
   panels,
   beforeSave,
+  email,
 }: {
   id: string;
   name: string;
   panels: readonly StaffPanel[];
   beforeSave?: () => void;
+  email?: string;
 }) {
   const state = useRestaurantPreview();
   const member = state.staff.find((entry) => entry.id === id);
+  const recipient = email ?? member?.accessEmail ?? "";
   const { feedback } = useHaptics();
   const lock = useRef(false);
   const [busy, setBusy] = useState(false);
   const [receipt, setReceipt] = useState<StaffSetupReceipt>();
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [confirm, setConfirm] = useState<"issue" | "revoke" | null>(null);
+  const [confirm, setConfirm] = useState<"issue" | "issue-manual" | "revoke" | null>(null);
   const changed =
     !!member &&
     (member.name !== name.trim() ||
+      (member.accessEmail ?? "") !== recipient.trim() ||
       JSON.stringify(effectiveStaffPanels(member)) !== JSON.stringify(panels));
   const expectedRevision = useRef(member?.revision ?? 0);
   useEffect(() => {
@@ -49,7 +53,6 @@ export function LocalStaffAccess({
     receipt &&
     receipt.username === member?.username &&
     receipt.revision === member?.revision &&
-    member?.accessReady === false &&
     !changed;
   const username = member?.username ?? receipt?.username;
 
@@ -73,6 +76,7 @@ export function LocalStaffAccess({
           id,
           name,
           panels,
+          email: recipient.trim(),
           action,
           expectedRevision: expectedRevision.current,
         }),
@@ -81,11 +85,13 @@ export function LocalStaffAccess({
       if (!response.ok) throw new Error(result.message ?? "Couldn’t save staff access.");
       setReceipt(result);
       setMessage(
-        action === "issue"
-          ? "Setup code created. Share these details privately."
-          : action === "revoke"
-            ? "Setup code revoked."
-            : "Staff access saved.",
+        result.delivery === "email"
+          ? "Invitation accepted for sending. Ask the person to check their inbox."
+          : result.delivery === "manual"
+            ? "Staff account ready. Share the sign-in details privately."
+            : action === "revoke"
+              ? "Activation link revoked."
+              : "Staff access saved.",
       );
       await flushLocalWorkspace();
       feedback("success");
@@ -99,23 +105,16 @@ export function LocalStaffAccess({
     }
   }
 
-  async function copy() {
-    if (!receiptCurrent || !receipt.code) return;
-    try {
-      await navigator.clipboard.writeText(
-        `Set up your staff access\n${new URL("/staff-setup", window.location.origin).href}\nUsername: ${receipt.username}\nSetup code: ${receipt.code}\nExpires in 24 hours. Choose your own password during setup.`,
-      );
-      setMessage("Access details copied.");
-      feedback("success");
-    } catch {
-      setError("Couldn’t copy. Select and copy the details below.");
-      feedback("error");
-    }
+  function requestIssue(action: "issue" | "issue-manual") {
+    if (username || member?.accessReady) {
+      setConfirm(action);
+      feedback("selection");
+    } else void save(action);
   }
 
   return (
     <section className="grid min-w-0 gap-3" aria-label="Staff sign-in access" aria-busy={busy}>
-      {username && (
+      {username && !(receiptCurrent && receipt.password) && (
         <div className="grid gap-1">
           <Typography variant="Caption" tone="muted">
             Staff username
@@ -125,28 +124,21 @@ export function LocalStaffAccess({
           </Typography>
           <Typography variant="B2" tone="muted">
             {member?.accessReady
-              ? "Password set. This person can sign in."
-              : "Waiting for password setup."}
+              ? "Account ready. This person can sign in."
+              : member?.activationDelivery === "failed"
+                ? "Email sending could not be confirmed."
+                : "Waiting for activation."}
           </Typography>
         </div>
       )}
-      {receiptCurrent && receipt.code && (
-        <div className="grid gap-2 rounded-xl bg-secondary-container p-4 text-on-secondary-container">
-          <Typography variant="S3">One-time setup code</Typography>
-          <Typography variant="Code" className="wrap-anywhere select-all">
-            {receipt.code}
-          </Typography>
-          <Typography variant="B2">Expires in 24 hours. Copy it now to share privately.</Typography>
-          <Typography as={Link} href="/staff-setup" variant="B2" tone="link">
-            Open staff setup
-          </Typography>
-          <div>
-            <Button type="button" variant="tonal" onClick={() => void copy()}>
-              <Icon name="content_copy" aria-hidden="true" />
-              Copy access details
-            </Button>
-          </div>
-        </div>
+      {receiptCurrent && receipt.password && (
+        <GeneratedStaffCredentials username={receipt.username} password={receipt.password} />
+      )}
+      {member?.activationDelivery && !member.accessReady && (
+        <Typography variant="B2" tone="muted">
+          {member.accessEmail ? `Invitation for ${member.accessEmail}. ` : ""}
+          Activation links expire after 24 hours. A new invitation replaces the earlier link.
+        </Typography>
       )}
       <div className="flex flex-wrap gap-2">
         {changed && (
@@ -158,22 +150,29 @@ export function LocalStaffAccess({
           type="button"
           variant={username ? "outlined" : "tonal"}
           disabled={busy || member?.active === false}
-          onClick={() => {
-            if (username || member?.accessReady) {
-              setConfirm("issue");
-              feedback("selection");
-            } else void save("issue");
-          }}
+          onClick={() => requestIssue("issue")}
         >
           <Icon name="key" aria-hidden="true" />
           {busy
             ? "Saving access…"
             : member?.accessReady
               ? "Reset staff access"
-              : username
-                ? "Generate new setup code"
+              : recipient.trim()
+                ? username
+                  ? "Send new invitation"
+                  : "Send invitation"
                 : "Create staff access"}
         </Button>
+        {recipient.trim() && (
+          <Button
+            type="button"
+            variant="text"
+            disabled={busy || member?.active === false}
+            onClick={() => requestIssue("issue-manual")}
+          >
+            Generate password to share
+          </Button>
+        )}
         {username && member?.accessReady === false && (
           <Button
             type="button"
@@ -184,7 +183,7 @@ export function LocalStaffAccess({
               feedback("selection");
             }}
           >
-            Revoke setup code
+            Revoke activation link
           </Button>
         )}
       </div>
@@ -205,17 +204,17 @@ export function LocalStaffAccess({
         }}
         title={
           confirm === "revoke"
-            ? "Revoke this setup code?"
+            ? "Revoke this activation link?"
             : member?.accessReady
               ? "Reset staff access?"
-              : "Replace the setup code?"
+              : "Replace staff access?"
         }
         description={
           confirm === "revoke"
-            ? "This person will need a new code to set their password."
-            : "Earlier setup codes will expire. Existing sessions will close, and this person will choose a new password."
+            ? "This person will need a new invitation to activate their account."
+            : "Earlier invitations will expire and existing sessions will close. A new password will be generated for this person."
         }
-        action={confirm === "revoke" ? "Revoke code" : "Generate new code"}
+        action={confirm === "revoke" ? "Revoke link" : "Create new access"}
         onConfirm={() => {
           const action = confirm;
           setConfirm(null);

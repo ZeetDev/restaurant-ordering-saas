@@ -36,6 +36,7 @@ import {
   type StaffSetupReceipt,
   validStaffUsername,
 } from "./staff-credentials";
+import { sendStaffInvitation, staffEmailConfig } from "./staff-email";
 
 const derivePassword = promisify(scrypt);
 export const demoSessionLifetime = 60 * 60 * 24 * 14;
@@ -64,6 +65,7 @@ type DemoData = {
       revision: number;
       workspaceId: string;
       staffId: string;
+      mode?: "activation" | "generated";
     }
   >;
   attempts?: Record<string, { count: number; until: number }>;
@@ -181,6 +183,9 @@ export function manageLocalStaffAccess(
     name: parsed.name,
     username,
     contact: existing?.contact ?? "",
+    accessEmail: parsed.email ?? existing?.accessEmail ?? "",
+    activationDelivery: undefined,
+    activationExpiresAt: undefined,
     panels: parsed.panels,
     role: parsed.panels[0]!,
     outlet: adminStaffOutlet,
@@ -239,6 +244,210 @@ export function manageLocalStaffAccess(
   return receipt;
 }
 
+/** The owner receives a generated password, or staff receive an activation invitation. */
+export async function createLocalStaffAccess(
+  ownerToken: string | undefined,
+  input: ManagedStaffInput,
+): Promise<StaffSetupReceipt> {
+  const parsed = managedStaffInputSchema.parse(input);
+  if (parsed.action === "save" || parsed.action === "revoke")
+    return manageLocalStaffAccess(ownerToken, parsed);
+  const email = parsed.email?.toLowerCase() ?? "";
+  const delivery = email && parsed.action !== "issue-manual" ? "email" : "manual";
+  // Validate provider configuration before changing any existing credentials.
+  const config = delivery === "email" ? staffEmailConfig() : undefined;
+  const staged = manageLocalStaffAccess(ownerToken, { ...parsed, action: "issue" });
+  const data = readDemo();
+  const access = sessionAccess(data, ownerToken);
+  if (!access || access.member.role !== "owner")
+    throw new Error("Sign in as the restaurant owner.");
+  const key = staffCodeKey(access.account.workspaceId, parsed.id);
+  const grant = data.staffCodes?.[key];
+  const member = access.workspace.state.staff.find((entry) => entry.id === parsed.id);
+  if (!grant || !member) throw new Error("Staff access changed. Try again.");
+  const activationToken = randomBytes(32).toString("hex");
+  grant.hash = tokenKey(activationToken);
+  grant.mode = delivery === "email" ? "activation" : "generated";
+  member.activationDelivery = delivery === "email" ? "sending" : undefined;
+  member.activationExpiresAt = delivery === "email" ? grant.expiresAt : undefined;
+  saveDemo(data);
+  if (config) {
+    try {
+      await sendStaffInvitation(
+        config,
+        email,
+        {
+          name: member.name,
+          restaurant:
+            access.workspace.state.localOnboarding.details?.name ||
+            access.workspace.state.adminSetupDrafts.profile.value.name,
+          panels: effectiveStaffPanels(member).map(
+            (panel) => adminStaffRoles.find((role) => role.value === panel)!.label,
+          ),
+          activationUrl: `${config.origin}/staff-activate#token=${activationToken}`,
+        },
+        `staff-invitation/${grant.hash}`,
+      );
+      const latest = readDemo();
+      const current = latest.staffCodes?.[key];
+      const saved = latest.workspaces[grant.workspaceId]?.state.staff.find(
+        (entry) => entry.id === grant.staffId,
+      );
+      if (
+        !saved ||
+        current?.hash !== grant.hash ||
+        saved.revision !== grant.revision ||
+        !sessionAccess(latest, ownerToken)
+      )
+        throw new Error("Staff access changed while sending. Review the current staff details.");
+      saved.activationDelivery = "sent";
+      latest.workspaces[grant.workspaceId]!.revision++;
+      saveDemo(latest);
+      return {
+        username: staged.username,
+        revision: saved.revision,
+        delivery,
+        email,
+        expiresAt: grant.expiresAt,
+      };
+    } catch (cause) {
+      const latest = readDemo();
+      if (latest.staffCodes?.[key]?.hash === grant.hash) {
+        const workspace = latest.workspaces[grant.workspaceId]!;
+        const saved = workspace.state.staff.find((entry) => entry.id === grant.staffId)!;
+        saved.activationDelivery = "failed";
+        workspace.revision++;
+        saveDemo(latest);
+      }
+      throw cause;
+    }
+  }
+  const credentials = await completeGeneratedStaffAccess(
+    activationToken,
+    "generated",
+    undefined,
+    ownerToken,
+  );
+  if (!credentials) throw new Error("Staff access changed. Generate a new password.");
+  return {
+    username: credentials.username,
+    password: credentials.password,
+    revision: credentials.revision,
+    delivery: "manual",
+  };
+}
+
+async function completeGeneratedStaffAccess(
+  activationToken: string,
+  mode: "activation" | "generated",
+  previousToken?: string,
+  ownerToken?: string,
+) {
+  if (!/^[a-f0-9]{64}$/.test(activationToken)) return;
+  const initial = readDemo();
+  const hash = tokenKey(activationToken);
+  if (!attemptAllowed(initial, "activation", hash)) return;
+  const entry = Object.entries(initial.staffCodes ?? {}).find(
+    ([, grant]) => grant.hash === hash && grant.mode === mode,
+  );
+  if (!entry || entry[1].expiresAt <= Date.now()) return;
+  const password = `Ts9-${randomBytes(15).toString("base64url")}`;
+  const passwordHash = await hashPassword(password);
+  const data = readDemo();
+  const [key, expected] = entry;
+  const grant = data.staffCodes?.[key];
+  const workspace = data.workspaces[expected.workspaceId];
+  const member = workspace?.state.staff.find((candidate) => candidate.id === expected.staffId);
+  if (
+    !grant ||
+    !workspace ||
+    grant.hash !== hash ||
+    grant.mode !== mode ||
+    grant.expiresAt <= Date.now() ||
+    !member?.active ||
+    member.role === "owner" ||
+    member.revision !== grant.revision ||
+    !member.username
+  )
+    return;
+  if (mode === "generated") {
+    const owner = sessionAccess(data, ownerToken);
+    if (!owner || owner.member.role !== "owner" || owner.account.workspaceId !== grant.workspaceId)
+      return;
+  }
+  let account = data.accounts.find(
+    (candidate) => candidate.workspaceId === grant.workspaceId && candidate.staffId === member.id,
+  );
+  revokeStaffSessions(data, grant.workspaceId, member.id);
+  if (account) {
+    account.passwordHash = passwordHash;
+    account.email = "";
+    account.username = member.username;
+  } else {
+    account = {
+      id: randomUUID(),
+      email: "",
+      username: member.username,
+      passwordHash,
+      workspaceId: grant.workspaceId,
+      staffId: member.id,
+    };
+    data.accounts.push(account);
+  }
+  member.accessReady = true;
+  member.activationDelivery = undefined;
+  member.activationExpiresAt = undefined;
+  member.revision++;
+  workspace.revision++;
+  delete data.staffCodes![key];
+  clearAttempts(data, "sign-in", member.username);
+  const session = mode === "activation" ? issueSession(data, account, previousToken) : undefined;
+  saveDemo(data);
+  return {
+    username: member.username,
+    password,
+    revision: member.revision,
+    token: session,
+    name: member.name,
+    destination: memberDestination(member.role),
+  };
+}
+
+export async function activateLocalStaff(activationToken: string, previousToken?: string) {
+  return completeGeneratedStaffAccess(activationToken, "activation", previousToken);
+}
+
+export async function changeLocalAccountPassword(
+  token: string | undefined,
+  currentPassword: string,
+  password: string,
+) {
+  if (
+    !currentPassword ||
+    currentPassword.length > 128 ||
+    Object.keys(
+      validateLiveCredentials({ email: "", password, confirmation: password }, "password"),
+    ).length
+  )
+    return;
+  const initial = readDemo();
+  const access = sessionAccess(initial, token);
+  if (!access || !attemptAllowed(initial, "change-password", access.account.id)) return;
+  const [salt, savedKey] = access.account.passwordHash.split(":");
+  const candidate = (await derivePassword(currentPassword, salt!, 64)) as Buffer;
+  if (!timingSafeEqual(candidate, Buffer.from(savedKey!, "hex"))) return;
+  const hash = await hashPassword(password);
+  const data = readDemo();
+  const latest = sessionAccess(data, token);
+  if (!latest || latest.account.passwordHash !== access.account.passwordHash) return;
+  latest.account.passwordHash = hash;
+  revokeStaffSessions(data, latest.account.workspaceId, latest.member.id);
+  clearAttempts(data, "change-password", latest.account.id);
+  const session = issueSession(data, latest.account);
+  saveDemo(data);
+  return session;
+}
+
 export async function redeemLocalStaffCode(
   username: string,
   code: string,
@@ -262,7 +471,7 @@ export async function redeemLocalStaffCode(
       (member) => member.id === grant.staffId && member.username === username,
     ),
   );
-  if (!match) return;
+  if (!match || match[1].mode) return;
   const [key, initialGrant] = match;
   if (
     initialGrant.expiresAt <= Date.now() ||
@@ -635,6 +844,7 @@ export function applyLocalWorkspaceCommand(
         id: person.id,
         name: person.name,
         contact: existing?.contact ?? "",
+        accessEmail: person.email.trim().toLowerCase(),
         username: existing?.username ?? newStaffUsername(data, person.name),
         role: person.panels[0]!,
         panels: person.panels,

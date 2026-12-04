@@ -247,16 +247,8 @@ export function LiveSignInForm({
       </form>
       {local && (
         <Typography variant="B2" tone="muted" className="mt-6">
-          Have a staff setup code?{" "}
-          <Typography
-            as={Link}
-            href="/staff-setup"
-            variant="S3"
-            tone="link"
-            className={authLinkClass}
-          >
-            Set up staff access
-          </Typography>
+          Staff can use the sign-in details shared by their owner, or activate through their
+          invitation email.
         </Typography>
       )}
       <Typography variant="B2" tone="muted" className="mt-6">

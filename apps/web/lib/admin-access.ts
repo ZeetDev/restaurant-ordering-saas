@@ -49,6 +49,8 @@ export function validateStaffDraft(
   const number = email ? undefined : restaurantPhoneNumber(contact, country);
   const valid = email ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact) : !!number;
   const managed = !!draft.username && draft.role !== "owner";
+  if (draft.accessEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.accessEmail))
+    errors.accessEmail = "Enter a valid optional email address.";
   if (draft.username && !/^[a-z0-9][a-z0-9.-]{2,79}$/.test(draft.username))
     errors.username = "Use a generated staff username.";
   if ((!valid && !(managed && !contact)) || contact.length > 120)

@@ -14,23 +14,59 @@ draft, and the next sign-in resumes the first incomplete step. Finishing setup
 opens the owner panel. Existing workspaces created before onboarding was required
 keep their normal sign-in destination if they have no onboarding draft.
 
-On **Your team**, enter each person's name, select their panels, and choose
-**Create staff access**. Email is optional for restaurant-managed staff. Copy the
-generated username and setup code privately. Staff open `/staff-setup`, enter
-those details, and choose their own password. The code expires after 24 hours,
-works once, and is stored only as a hash. Its plaintext is available only when
-generated. Use **Admin → Staff → Access** to replace or revoke a code, or reset
-staff access. Resetting immediately closes the staff member's existing sessions
-and requires a new password setup. Login and setup attempts are limited.
+On **Your team**, enter the person's name, select their panels, and optionally
+add an email. With no email, **Create staff access** generates a username and
+strong password. Copy the details privately before leaving. The password appears
+only in that response and is stored as a hash. Staff sign in normally with those
+credentials. The same flow is available under **Admin → Staff → Access**.
 
-Staff sign in using their username and password, independently of owner email
-accounts. Staff with multiple panels can switch between them in the sidebar,
-and later sign-ins return to their last permitted panel. Changes to panel access
-are checked against the current staff record. Existing email invitation links
-remain compatible until an owner moves that staff member to username access.
-Email sending, email
-verification, Google sign-in, and self-service recovery are available through the
-connected authentication provider when it is configured.
+With email, **Send invitation** sends a branded Resend email containing a single-use
+activation link. The link expires after 24 hours. Opening it displays a confirmation
+page. Pressing **Activate account** creates a random password, shows the username and
+password once, and establishes the staff session. **Go to dashboard** opens the
+first assigned panel. Link previews and GET requests never activate an account.
+Only token hashes are persisted. The fragment token is removed from browser history
+after the activation page loads, and credential responses use private no-store caching.
+
+**Reset staff access** replaces the password through the chosen sharing method,
+revokes earlier invitations, and closes existing sessions. **Generate password to share**
+provides manual delivery even when an email is entered. Failed email delivery is
+reported accurately and can be retried with a new invitation. The same provider request
+is retried using its Resend idempotency key. Credentials are never included in invitation
+emails or workspace reads. If a credential response is lost or the password was not
+saved, the owner must reset access.
+
+Staff can open **Your account** to see their name and username and change their
+password using their current password. Changing a password closes other sessions.
+Staff with several panels can switch between assigned panels, and subsequent sign-ins
+open the last permitted panel. Owner registration remains independent of optional
+staff emails. Earlier single-use codes at `/staff-setup` and email invitation links
+remain compatible until replaced.
+
+### Optional email configuration
+
+Set the following server environment variables in `apps/web/.env.local` for local
+testing. Keep `NEXT_PUBLIC_APP_MODE=local`.
+
+- `RESEND_API_KEY` must be a Resend sending API key.
+- `STAFF_EMAIL_FROM` must use a verified Resend sender, for example
+  `Table Service <team@accounts.your-domain.com>`.
+- `NEXT_PUBLIC_APP_URL` must be the trusted app origin. Local development uses
+  `http://localhost:3000`.
+
+Verify the sending domain's SPF/DKIM records in Resend and disable open/click
+tracking for this transactional sender. The email template is
+`apps/web/lib/staff-invitation-email.ts` and includes responsive HTML, accessible
+content, and a plain-text version. Until credentials are configured, email attempts
+show a configuration error and the manual-sharing flow stays available. Resend
+acceptance confirms sending submission. Inbox delivery still depends on the provider
+and recipient mail system.
+
+Localhost links open on the same development PC and hostname. To use emailed links
+on staff devices, integrate the database authentication adapter and deploy at a
+reachable HTTPS origin. The local demo must remain loopback-only. Google, owner
+email verification, and self-service owner recovery remain with the connected
+authentication provider.
 
 Local accounts apply only to development. Standalone design deployments keep
 their sample previews, and live deployments continue to use Supabase. Move the

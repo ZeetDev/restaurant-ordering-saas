@@ -1,8 +1,11 @@
 "use client";
 
 import { type ComponentProps, type ReactNode } from "react";
+import Link from "next/link";
 
+import { hapticFeedback } from "@workspace/ui/behavior/haptics";
 import { AppBar } from "@workspace/ui/components/m3e/app-bar";
+import { Button } from "@workspace/ui/components/m3e/button";
 
 import { localDemoMode } from "@/lib/deployment-mode";
 
@@ -36,6 +39,14 @@ export function StaffHeader({
           localDemoMode ? (
             <>
               {actions}
+              <Button
+                variant="text"
+                nativeButton={false}
+                render={<Link href="/account/password" />}
+                onClick={() => hapticFeedback("selection")}
+              >
+                Your account
+              </Button>
               <LocalSignOut />
             </>
           ) : (

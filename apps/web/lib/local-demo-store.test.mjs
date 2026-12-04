@@ -9,6 +9,9 @@ import { emptyOnboardingBusinessDetails } from "../data/static/onboarding-busine
 
 import {
   applyLocalWorkspaceCommand,
+  activateLocalStaff,
+  changeLocalAccountPassword,
+  createLocalStaffAccess,
   localDemoIdentity,
   localLinkAvailable,
   localWorkspace,
@@ -178,6 +181,183 @@ test("local accounts reopen their disk-backed workspace and staff invitations ar
     process.chdir(previousDirectory);
     // Remove only the temporary directory created above for this test.
     rmSync(testDirectory, { recursive: true, force: true });
+  }
+});
+
+test("generated passwords support manual sharing and email activation without storing plaintext credentials", async (t) => {
+  const previousDirectory = process.cwd();
+  const directory = mkdtempSync(join(tmpdir(), "table-service-email-staff-"));
+  const savedEnv = {
+    key: process.env.RESEND_API_KEY,
+    from: process.env.STAFF_EMAIL_FROM,
+    url: process.env.NEXT_PUBLIC_APP_URL,
+  };
+  process.chdir(directory);
+  const sent = [];
+  const fetchMock = t.mock.method(globalThis, "fetch", async (url, request) => {
+    assert.equal(url, "https://api.resend.com/emails");
+    sent.push({ body: JSON.parse(request.body), headers: request.headers });
+    return Response.json({ id: randomUUID() });
+  });
+  try {
+    delete process.env.RESEND_API_KEY;
+    delete process.env.STAFF_EMAIL_FROM;
+    process.env.NEXT_PUBLIC_APP_URL = "http://localhost:3000";
+    const ownerPassword = "ExampleOwnerPassword2026!";
+    const owner = await registerLocalOwner(
+      "Email Demo Owner",
+      "mail-owner@example.test",
+      ownerPassword,
+    );
+    const person = {
+      id: randomUUID(),
+      name: "Alex Morgan",
+      panels: ["kitchen", "cashier"],
+      expectedRevision: 0,
+      action: "issue",
+      email: "",
+    };
+    const manual = await createLocalStaffAccess(owner.token, person);
+    assert.equal(manual.delivery, "manual");
+    assert.ok(manual.password.length >= 20);
+    assert.equal(sent.length, 0);
+    assert.equal(localDemoIdentity(owner.token).role, "owner");
+    const staff = await signInLocalAccount(manual.username, manual.password);
+    assert.equal(staff.destination, "/kitchen");
+    assert.deepEqual(localDemoIdentity(staff.token).panels, ["kitchen", "cashier"]);
+    const member = () =>
+      localWorkspace(owner.token).state.staff.find((entry) => entry.id === person.id);
+    const diskPath = join(directory, ".local-demo", "data.json");
+    assert.ok(!readFileSync(diskPath, "utf8").includes(manual.password));
+    await assert.rejects(
+      createLocalStaffAccess(owner.token, {
+        ...person,
+        email: "alex@example.test",
+        expectedRevision: member().revision,
+      }),
+      /RESEND_API_KEY/,
+    );
+    assert.ok(localDemoIdentity(staff.token));
+    await assert.rejects(
+      createLocalStaffAccess(staff.token, {
+        ...person,
+        expectedRevision: member().revision,
+      }),
+      /Only the restaurant owner/,
+    );
+    await assert.rejects(createLocalStaffAccess(owner.token, person), /changed/);
+    process.env.RESEND_API_KEY = "re_synthetic_test_key";
+    process.env.STAFF_EMAIL_FROM = "Table Service <team@example.test>";
+    const email = await createLocalStaffAccess(owner.token, {
+      ...person,
+      email: "alex@example.test",
+      expectedRevision: member().revision,
+    });
+    assert.equal(email.delivery, "email");
+    assert.equal(email.password, undefined);
+    assert.equal(email.code, undefined);
+    assert.equal(sent[0].headers.Authorization, "Bearer re_synthetic_test_key");
+    assert.equal(sent[0].body.to[0], "alex@example.test");
+    assert.ok(sent[0].body.html.includes("Activate staff account"));
+    assert.ok(sent[0].body.text.includes("Kitchen, Cashier"));
+    assert.equal(localDemoIdentity(staff.token), undefined);
+    const activationUrl = sent[0].body.text.match(/Activate your account: (\S+)/)[1];
+    const activationToken = new URLSearchParams(new URL(activationUrl).hash.slice(1)).get("token");
+    assert.ok(activationToken.length === 64);
+    assert.ok(!readFileSync(diskPath, "utf8").includes(activationToken));
+    assert.equal(member().accessReady, false);
+    // Opening/reading the email never activates. Only this explicit command can consume it.
+    const results = await Promise.all([
+      activateLocalStaff(activationToken),
+      activateLocalStaff(activationToken),
+    ]);
+    assert.equal(results.filter(Boolean).length, 1);
+    const activated = results.find(Boolean);
+    assert.equal(activated.username, manual.username);
+    assert.ok(activated.password && activated.token);
+    assert.equal(await activateLocalStaff(activationToken), undefined);
+    assert.equal(await signInLocalAccount(manual.username, manual.password), undefined);
+    assert.ok(await signInLocalAccount(activated.username, activated.password));
+    assert.ok(!readFileSync(diskPath, "utf8").includes(activated.password));
+    const chosenPassword = "MyOwnRestaurantPassword2026!";
+    assert.equal(
+      await changeLocalAccountPassword(activated.token, "wrong", chosenPassword),
+      undefined,
+    );
+    const changedSession = await changeLocalAccountPassword(
+      activated.token,
+      activated.password,
+      chosenPassword,
+    );
+    assert.ok(changedSession);
+    assert.equal(localDemoIdentity(activated.token), undefined);
+    assert.ok(localDemoIdentity(changedSession));
+    assert.equal(await signInLocalAccount(activated.username, activated.password), undefined);
+    assert.ok(await signInLocalAccount(activated.username, chosenPassword));
+
+    fetchMock.mock.mockImplementation(async (_url, request) => {
+      sent.push({ body: JSON.parse(request.body), headers: request.headers });
+      return Response.json({ message: "provider unavailable" }, { status: 503 });
+    });
+    const sendStart = sent.length;
+    await assert.rejects(
+      createLocalStaffAccess(owner.token, {
+        ...person,
+        email: "alex@example.test",
+        expectedRevision: member().revision,
+      }),
+      /could not be confirmed/,
+    );
+    assert.equal(member().activationDelivery, "failed");
+    assert.equal(sent.length - sendStart, 2);
+    assert.deepEqual(sent[sendStart], sent[sendStart + 1]);
+    const failedToken = new URLSearchParams(
+      new URL(sent[sendStart].body.text.match(/Activate your account: (\S+)/)[1]).hash.slice(1),
+    ).get("token");
+    const fallback = await createLocalStaffAccess(owner.token, {
+      ...person,
+      email: "alex@example.test",
+      action: "issue-manual",
+      expectedRevision: member().revision,
+    });
+    assert.ok(fallback.password);
+    assert.equal(await activateLocalStaff(failedToken), undefined);
+    assert.ok(await signInLocalAccount(fallback.username, fallback.password));
+    assert.equal(member().accessEmail, "alex@example.test");
+    assert.ok(!readFileSync(diskPath, "utf8").includes(fallback.password));
+
+    fetchMock.mock.mockImplementation(async (_url, request) => {
+      sent.push({ body: JSON.parse(request.body), headers: request.headers });
+      return Response.json({ id: randomUUID() });
+    });
+    await createLocalStaffAccess(owner.token, {
+      ...person,
+      email: "alex@example.test",
+      expectedRevision: member().revision,
+    });
+    const lastToken = new URLSearchParams(
+      new URL(sent.at(-1).body.text.match(/Activate your account: (\S+)/)[1]).hash.slice(1),
+    ).get("token");
+    await createLocalStaffAccess(owner.token, {
+      ...person,
+      action: "revoke",
+      expectedRevision: member().revision,
+    });
+    assert.equal(await activateLocalStaff(lastToken), undefined);
+    const other = await registerLocalOwner("Independent Owner", "alex@example.test", ownerPassword);
+    assert.ok(other);
+    assert.equal(localDemoIdentity(other.token).role, "owner");
+  } finally {
+    for (const [key, value] of [
+      ["RESEND_API_KEY", savedEnv.key],
+      ["STAFF_EMAIL_FROM", savedEnv.from],
+      ["NEXT_PUBLIC_APP_URL", savedEnv.url],
+    ]) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+    process.chdir(previousDirectory);
+    rmSync(directory, { recursive: true, force: true });
   }
 });
 

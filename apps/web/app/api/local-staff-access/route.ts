@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { localDemoAllowed, localDemoToken } from "@/lib/local-demo-session";
-import { manageLocalStaffAccess, rememberLocalStaffPanel } from "@/lib/local-demo-store";
+import { createLocalStaffAccess, rememberLocalStaffPanel } from "@/lib/local-demo-store";
 import { managedStaffInputSchema } from "@/lib/staff-credentials";
 
 import { staffPanels } from "@/data/static/admin-staff";
@@ -21,13 +21,14 @@ export async function POST(request: Request) {
   const token = await localDemoToken();
   if (!token) return reply(null, 401);
   const input = requestSchema.safeParse(await request.json().catch(() => null));
-  if (!input.success) return reply({ message: "Check the person’s name and panel access." }, 400);
+  if (!input.success)
+    return reply({ message: "Check the person’s name, email and panel access." }, 400);
   try {
     if (input.data.action === "remember") {
       rememberLocalStaffPanel(token, input.data.panel);
       return reply({ saved: true });
     }
-    return reply(manageLocalStaffAccess(token, input.data));
+    return reply(await createLocalStaffAccess(token, input.data));
   } catch (cause) {
     if (cause instanceof Error && "code" in cause)
       return reply({ message: "Couldn’t save staff access. Try again." }, 503);

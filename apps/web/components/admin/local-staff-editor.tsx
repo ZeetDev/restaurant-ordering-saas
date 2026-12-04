@@ -35,6 +35,7 @@ function LocalStaffEditorForm({ id }: { id?: string }) {
   const [staffId] = useState(() => id ?? crypto.randomUUID());
   const saved = state.staff.find((entry) => entry.id === staffId);
   const [name, setName] = useState(member?.name ?? "");
+  const [email, setEmail] = useState(member?.accessEmail ?? "");
   const [panels, setPanels] = useState<readonly StaffPanel[]>(
     member ? effectiveStaffPanels(member) : ["floor"],
   );
@@ -87,7 +88,18 @@ function LocalStaffEditorForm({ id }: { id?: string }) {
         onChange={(event) => setName(event.target.value)}
       />
       <StaffPanelSelect id="staff-panels" value={panels} onChange={setPanels} />
-      <LocalStaffAccess id={staffId} name={name} panels={panels} />
+      <OwnerField
+        id="staff-email"
+        label="Email (optional)"
+        type="email"
+        placeholder="alex@example.com"
+        leftIcon={<Icon name="mail" />}
+        value={email}
+        maxLength={120}
+        autoComplete="off"
+        onChange={(event) => setEmail(event.target.value)}
+      />
+      <LocalStaffAccess id={staffId} name={name} panels={panels} email={email} />
       {saved && (
         <div className="flex items-center justify-between gap-4">
           <Typography as="label" htmlFor="staff-active" variant="S3">
@@ -116,7 +128,7 @@ function LocalStaffEditorForm({ id }: { id?: string }) {
         title={saved?.active ? "Deactivate this account?" : "Activate this account?"}
         description={
           saved?.active
-            ? "This person’s current sessions and setup code will be revoked."
+            ? "This person’s current sessions and activation link will be revoked."
             : "This person can sign in with their saved password, or you can reset their staff access."
         }
         action={saved?.active ? "Deactivate account" : "Activate account"}
