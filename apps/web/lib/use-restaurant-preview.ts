@@ -16,6 +16,15 @@ export function useRestaurantPreviewReady() {
   return ready;
 }
 
+export function useRestaurantPreviewScope() {
+  return useSyncExternalStore(restaurantPreview.subscribe, restaurantPreview.getScope, () => "");
+}
+
+export function usePreviewActivityScope() {
+  const scope = useRestaurantPreviewScope();
+  return scope ? `local:${scope}:` : "";
+}
+
 export function useRestaurantPreview() {
   const state = useSyncExternalStore(
     restaurantPreview.subscribe,

@@ -13,6 +13,8 @@ import { businessOptionGroupsSchema } from "./business-menu-options.ts";
 import { validateBusinessOptionGroups } from "./business-menu-options.ts";
 // @ts-expect-error Native Node tests load TypeScript source directly.
 import { parseBusinessPrice, validateBusinessLocale } from "./business-money.ts";
+// @ts-expect-error Native Node tests load TypeScript source directly.
+import { restaurantPhoneError, restaurantPhoneNumber } from "./restaurant-phone.ts";
 
 export const businessProfileDraftSchema = z
   .object({
@@ -238,11 +240,8 @@ export function validateBusinessProfile(value: BusinessProfile) {
   }
   if (!z.string().email().max(120).safeParse(value.email?.trim()).success)
     errors.email = "Enter a valid business contact email.";
-  if (
-    !/^\+?[\d\s().-]+$/.test(value.phone?.trim() ?? "") ||
-    !/^\d{8,15}$/.test(value.phone?.replace(/\D/g, "") ?? "")
-  )
-    errors.phone = "Enter a phone number with country code and 8–15 digits.";
+  if (!restaurantPhoneNumber(value.phone, value.country))
+    errors.phone = restaurantPhoneError(value.country);
   return errors;
 }
 
@@ -331,7 +330,11 @@ export function validateBusinessTables(rows: BusinessTableDraft[]) {
 }
 
 export function normalizedBusinessProfile(value: BusinessProfile): BusinessProfile {
-  return Object.fromEntries(
+  const profile = Object.fromEntries(
     Object.entries(value).map(([key, text]) => [key, text.trim()]),
   ) as BusinessProfile;
+  return {
+    ...profile,
+    phone: restaurantPhoneNumber(profile.phone, profile.country) ?? profile.phone,
+  };
 }

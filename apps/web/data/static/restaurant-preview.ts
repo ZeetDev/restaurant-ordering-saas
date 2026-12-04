@@ -3,6 +3,8 @@ import type { CashierBillSettlement, CashierPaymentDraft } from "../../lib/cashi
 import type { TokenDraft, TokenResult } from "../../lib/cashier-counter-tokens";
 import type { Checkout } from "../../lib/customer-checkout";
 import type { ManualOrderDraft } from "../../lib/floor-manual-order";
+import type { ManualSetup } from "../../lib/manual-setup-preview";
+import type { OnboardingBusinessDetails } from "../../lib/onboarding-business-details";
 // @ts-expect-error Native Node tests load TypeScript source directly.
 import { initialRestaurantMenu } from "../../lib/restaurant-kitchen.ts";
 
@@ -53,6 +55,7 @@ export function restaurantPreviewSeed() {
   });
   return {
     epoch: 0,
+    localOnboarding: {} as { details?: OnboardingBusinessDetails; setup?: ManualSetup },
     menu: initialRestaurantMenu(),
     menuDrafts: {} as Record<string, AdminMenuDraftRecord>,
     optionGroups: structuredClone(adminOptionSeed),

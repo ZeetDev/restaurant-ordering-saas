@@ -1,6 +1,8 @@
 # Shared restaurant preview
 
-Customer, floor staff, kitchen and cashier now use one browser-local restaurant session.
+Customer, floor staff, kitchen and cashier share one restaurant preview. In local
+development, signed-in tabs use the restaurant saved on disk for that account.
+Anonymous guest tabs and the standalone design deployment use browser-local fixtures.
 This is a connected design prototype: no command sends an order, service request,
 bill request, payment, printer command or visit change to a real restaurant.
 
@@ -132,6 +134,11 @@ operational work available. These local alerts do not establish server push,
 cross-device delivery or hardware readiness.
 
 ## Persistence, recovery and privacy
+
+In local development, `local-demo-store.ts` saves account-scoped restaurant
+changes in the ignored `apps/web/.local-demo/data.json` file. Invited staff
+share their owner's restaurant. A signed-in guest preview uses that same workspace.
+See [local auth and staff access](auth-and-staff-access.md#local-development).
 
 `restaurant-preview-model.ts` owns replayable transitions and visit/settlement
 checks. `restaurant-preview.ts` keeps a demo-only action journal under the explicit

@@ -360,7 +360,7 @@ on a new line. These approved shared defaults belong in the native component,
 not route-specific overrides. Preserve its queue, focus/hover pause, live feedback,
 inverse semantic colors, and reduced-motion behavior.
 
-Authentication design screens are UI-only and must not read browser-stored accounts,
+Authentication screens in the standalone design deployment are UI-only and must not read browser-stored accounts,
 resume saved setup, expose seeded account pickers or sample token messages, or create
 local account/session/link records. Registration validates account fields in memory, then opens the owner workspace. Country and currency belong to restaurant
 setup. No local transition proves account creation or email verification. Theme, haptics, and operational preview
@@ -368,6 +368,10 @@ persistence are separate from authentication data. Keep backend integration erro
 accurate; a local screen transition is not verified authentication or email delivery.
 Field errors replace helper text, including the accessible description; do not show
 both underneath a field.
+
+Local development uses the server-backed demo accounts in `AGENTS.md`. Reuse
+the authentication forms and show an outcome only after the account or session
+has been saved. A locally created account signs in immediately.
 
 Authentication forms use the existing button `size="md"` (56 px) to match default
 inputs and password fields. Apply it to form actions and Google entry buttons;

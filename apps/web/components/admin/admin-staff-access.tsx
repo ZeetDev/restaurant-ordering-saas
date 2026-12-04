@@ -17,7 +17,10 @@ import {
 import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
 
+import { effectiveStaffPanels } from "@/lib/admin-access";
 import { authLinkPath, inspectAuthLink, type PreviewAuthLink } from "@/lib/auth-preview";
+import { localDemoMode } from "@/lib/deployment-mode";
+import { flushLocalWorkspace } from "@/lib/local-workspace-client";
 import { restaurantPreview } from "@/lib/restaurant-preview";
 import { useRestaurantPreview, useRestaurantPreviewReady } from "@/lib/use-restaurant-preview";
 
@@ -74,7 +77,9 @@ export function AdminStaffAccess({ id }: { id: string }) {
         </NativeM3CardContent>
       </NativeM3Card>
     );
-  const role = adminStaffRoles.find((entry) => entry.value === member.role)!;
+  const panels = effectiveStaffPanels(member)
+    .map((panel) => adminStaffRoles.find((entry) => entry.value === panel)?.label)
+    .join(", ");
   const issue = link ? inspectAuthLink(state, link.token, link.kind, now).issue : undefined;
   const available = link && !issue;
   const linkLabel = !link
@@ -105,8 +110,9 @@ export function AdminStaffAccess({ id }: { id: string }) {
         {<Icon name="shield_lock" className="size-5" />}
         <NativeM3AlertTitle>{"Personal access, assigned by you"}</NativeM3AlertTitle>
         <NativeM3AlertDescription>
-          Generate a setup or reset link for this person. They enter their own password; admins
-          never need to see or share it. This preview sends no messages and grants no live access.
+          {localDemoMode
+            ? "Create a link for this staff member’s email address. Share the link manually."
+            : "Generate a setup or reset link for this person. They enter their own password. The preview sends no messages."}
         </NativeM3AlertDescription>
       </NativeM3Alert>
       {error && (
@@ -152,10 +158,8 @@ export function AdminStaffAccess({ id }: { id: string }) {
                 <dd className="mt-1 font-semibold wrap-anywhere">{member.contact}</dd>
               </div>
               <div>
-                <dt className="text-muted-foreground">Assigned workspace</dt>
-                <dd className="mt-1 font-semibold">
-                  {role.label} · {role.dashboard}
-                </dd>
+                <dt className="text-muted-foreground">Panel access</dt>
+                <dd className="mt-1 font-semibold">{panels}</dd>
               </div>
             </dl>
             <ol className="my-6 grid gap-3 text-body-medium">
@@ -291,7 +295,7 @@ export function AdminStaffAccess({ id }: { id: string }) {
                   {!link
                     ? "Generate a link above to preview the message and staff setup screen."
                     : issue === "used"
-                      ? "This step is complete and the link can’t be reused. The staff member can return to demo sign-in."
+                      ? "This link was used. The staff member can sign in."
                       : "This link can’t be used. Review the account and generate a fresh link when you’re ready."}
                 </p>
               )}
@@ -319,35 +323,53 @@ export function AdminStaffAccess({ id }: { id: string }) {
         description={
           confirm?.action === "revoke"
             ? `${member.name} won’t be able to use this link. The account and completed setup stay in place.`
-            : `Create a ${confirm?.kind === "reset" ? "password reset" : "setup"} preview for ${member.contact}, with the ${role.label} role. Any earlier link will stop working. No email or SMS is sent.`
+            : `Create a ${confirm?.kind === "reset" ? "password reset" : "setup"} link for ${member.contact}. Panel access includes ${panels}. Any earlier link will stop working. Share the link manually.`
         }
-        action={confirm?.action === "revoke" ? "Revoke link" : "Generate preview link"}
+        action={
+          confirm?.action === "revoke"
+            ? "Revoke link"
+            : localDemoMode
+              ? "Generate link"
+              : "Generate preview link"
+        }
         destructive={confirm?.action === "revoke"}
-        onConfirm={() => {
+        onConfirm={async () => {
           if (!confirm) return;
+          setConfirm(null);
           try {
+            const token =
+              confirm.action === "revoke" ? confirm.token : `demo-${crypto.randomUUID()}`;
             if (confirm.action === "revoke")
               restaurantPreview.dispatch({
                 type: "authLinkRevoke",
                 id,
-                token: confirm.token,
+                token,
                 expectedRevision: confirm.revision,
               });
             else
               restaurantPreview.dispatch({
                 type: "authLinkGenerate",
                 id,
-                token: `demo-${crypto.randomUUID()}`,
+                token,
                 kind: confirm.kind,
                 expectedRevision: confirm.revision,
                 at: Date.now(),
               });
+            if (localDemoMode) {
+              if (!(await flushLocalWorkspace())) return;
+              const saved = restaurantPreview.getSnapshot().authLinks[id];
+              if (
+                saved?.token !== token ||
+                saved.status !== (confirm.action === "revoke" ? "revoked" : "pending")
+              )
+                return;
+            }
             acknowledge([`staff:${id}`]);
             setError("");
             setFeedback(
               confirm.action === "revoke"
                 ? "The demo link was revoked. The account is unchanged."
-                : `A personal demo link is ready for ${member.name}. Copy it or open the staff preview below.`,
+                : `A personal link is ready for ${member.name}.`,
             );
             setNow(Date.now());
           } catch (cause) {
@@ -357,7 +379,6 @@ export function AdminStaffAccess({ id }: { id: string }) {
                 : "Unable to update access. Review the account and try again.",
             );
           }
-          setConfirm(null);
         }}
       />
     </div>

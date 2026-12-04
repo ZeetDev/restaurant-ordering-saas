@@ -27,6 +27,7 @@ import { AdminStaffResponsibilities } from "@/components/admin/admin-staff-respo
 import { AdminSelect } from "@/components/admin/admin-ui";
 import { AuthActionError } from "@/components/auth/auth-field";
 import { AuthLinkTools } from "@/components/auth/auth-link-tools";
+import { RestaurantPhoneField } from "@/components/auth/restaurant-phone-field";
 
 import { type AdminStaffDraft, adminStaffRoles } from "@/data/static/admin-staff";
 
@@ -96,7 +97,7 @@ export function OwnerTeamAccess({ state }: { state: OwnerSetupState }) {
           className="mb-8 grid gap-5 rounded-md border border-border bg-card p-5 sm:p-6"
           onSubmit={(event) => {
             event.preventDefault();
-            const next = validateStaffDraft(state.staffDraft, state.staff);
+            const next = validateStaffDraft(state.staffDraft, state.staff, state.profile.country);
             setErrors(next);
             setSubmission((value) => value + 1);
             if (Object.values(next).some(Boolean)) return;
@@ -124,14 +125,15 @@ export function OwnerTeamAccess({ state }: { state: OwnerSetupState }) {
             error={errors.name}
             onChange={(event) => changeStaff({ name: event.target.value })}
           />
-          <OwnerField
+          <RestaurantPhoneField
             id="owner-team-contact"
             label="Email or phone"
+            country={state.profile.country}
             value={state.staffDraft.contact}
-            maxLength={120}
+            allowEmail
             required
             error={errors.contact}
-            onChange={(event) => changeStaff({ contact: event.target.value })}
+            onChange={(contact) => changeStaff({ contact })}
           />
           <AdminSelect
             id="owner-team-role"

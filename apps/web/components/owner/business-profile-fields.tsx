@@ -14,6 +14,7 @@ import { Typography } from "@workspace/ui/components/m3e/typography";
 import { type BusinessProfile } from "@/lib/business-setup";
 
 import { AuthField, fieldDescription } from "@/components/auth/auth-field";
+import { RestaurantPhoneField } from "@/components/auth/restaurant-phone-field";
 
 import { businessTypes } from "@/data/static/business-locales";
 
@@ -157,20 +158,14 @@ export function BusinessProfileFields({
             onChange={(event) => change("ownerName", event.target.value)}
           />
           <div className="grid gap-5 sm:grid-cols-2">
-            <OwnerField
+            <RestaurantPhoneField
               id="setup-phone"
               label="Business phone"
-              placeholder="+91 98765 43210"
-              leftIcon={<Icon name="call" />}
-              type="tel"
-              inputMode="tel"
-              autoComplete="tel"
+              country={value.country}
               required
-              maxLength={40}
               value={value.phone}
               error={errors.phone}
-              hint="Include your country calling code."
-              onChange={(event) => change("phone", event.target.value)}
+              onChange={(phone) => change("phone", phone)}
             />
             <OwnerField
               id="setup-email"

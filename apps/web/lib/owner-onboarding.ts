@@ -394,10 +394,15 @@ export function applyOwnerSetup(
       seats: String(row.seats),
     }));
   } else if (command.type === "staffAdd") {
-    requireValid(validateStaffDraft(state.staffDraft, state.staff));
+    requireValid(validateStaffDraft(state.staffDraft, state.staff, state.profile.country));
     if (state.staffDraft.role === "owner")
       throw new Error("The owner account is already set up. Choose a staff role.");
-    next.staff = saveStaffMember(state.staff, { ...state.staffDraft, id: command.id }, 0);
+    next.staff = saveStaffMember(
+      state.staff,
+      { ...state.staffDraft, id: command.id },
+      0,
+      state.profile.country,
+    );
     next.staffDraft = { ...emptyOwnerStaff };
   } else if (command.type === "staffRemove") {
     if (command.id === state.id) throw new Error("Keep your Owner account in the workspace.");

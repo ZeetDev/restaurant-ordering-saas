@@ -24,7 +24,7 @@ import { kitchenLane, kitchenQueueActivity } from "@/lib/kitchen-queue";
 import { previewKitchenTickets } from "@/lib/restaurant-kitchen";
 import { restaurantPreview } from "@/lib/restaurant-preview";
 import { type PreviewCommand } from "@/lib/restaurant-preview-model";
-import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
+import { usePreviewActivityScope, useRestaurantPreview } from "@/lib/use-restaurant-preview";
 
 import { type KitchenStatus } from "@/data/static/kitchen-queue";
 import { type KitchenPreferences } from "@/data/static/kitchen-settings";
@@ -54,6 +54,7 @@ export function KitchenPreviewProvider({
 }) {
   const pathname = usePathname();
   const shared = useRestaurantPreview();
+  const activityPrefix = usePreviewActivityScope();
   const tickets = useMemo(() => previewKitchenTickets(shared), [shared]);
   const [actionError, setActionError] = useState<string | null>(null);
   const [state, dispatch] = useReducer(
@@ -122,7 +123,7 @@ export function KitchenPreviewProvider({
       }}
     >
       <ActivityProvider
-        scope={`preview:spice-garden:${actorId ?? "demo-kitchen"}:kitchen:main-outlet:kitchen-a:queue-v1:${shared.epoch}`}
+        scope={`${activityPrefix}preview:spice-garden:${actorId ?? "demo-kitchen"}:kitchen:main-outlet:kitchen-a:queue-v1:${shared.epoch}`}
         events={[
           ...kitchenQueueActivity(
             tickets.filter(

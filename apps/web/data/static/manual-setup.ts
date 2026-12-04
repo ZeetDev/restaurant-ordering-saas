@@ -63,8 +63,7 @@ export const manualSetupSteps = [
     label: "Team",
     icon: "group",
     title: "Your team",
-    description:
-      "Add people and choose their roles. Invitations come later. This step is optional.",
+    description: "Choose which panels each person can open. You can share invitations after setup.",
   },
 ] as const;
 export type ManualSetupStep = (typeof manualSetupSteps)[number]["id"];
@@ -100,12 +99,6 @@ export const serviceDays = [
   "Saturday",
   "Sunday",
 ];
-export const setupTeamRoles = [
-  { value: "manager", label: "Manager", description: "Oversee restaurant operations." },
-  { value: "kitchen", label: "Kitchen", description: "Accept and prepare food orders." },
-  { value: "floor", label: "Floor staff", description: "Serve orders and handle guest requests." },
-  { value: "cashier", label: "Cashier", description: "Settle bills and close visits." },
-] as const;
 export const walkthroughStages = [
   {
     title: "Guest menu",

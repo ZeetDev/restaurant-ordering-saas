@@ -136,6 +136,7 @@ function mount(file, name, props = {}, modules = {}) {
         const notify = (message) => snackbars.push(message);
         return { toast: { info: notify, success: notify, error: notify } };
       }
+      if (specifier === "@/lib/deployment-mode") return { localDemoMode: false };
       if (specifier === "@/lib/manual-setup-preview") return setup;
       if (specifier === "@/lib/manual-menu-list") return manualMenu;
       if (specifier === "@/lib/manual-table-list") return tableList;
@@ -1414,7 +1415,7 @@ test("registration, both detail forms and every setup step connect to the owner 
   });
   component(restaurant, "SignupLocationFields").props.onChange({ country: "GB", currency: "GBP" });
   fill(restaurant, "OwnerField", "details-name", "Market Café");
-  fill(restaurant, "OwnerField", "details-address", "7 Market Street");
+  component(restaurant, "OnboardingAddress").props.onChange("7 Market Street");
   nodes(
     restaurant.render(),
     (node) => node.type?.name === "BusinessTypeCombobox",
@@ -1426,7 +1427,7 @@ test("registration, both detail forms and every setup step connect to the owner 
     initialStep: "contact",
   });
   assert.equal(component(contact, "OwnerField").props.id, "details-email");
-  fill(contact, "OwnerField", "details-phone", "+44 2079460958");
+  component(contact, "RestaurantPhoneField").props.onChange("2079460958");
   button(contact, "Previous").props.onClick();
   assert.equal(contact.routes.at(-1), "/onboarding?step=restaurant");
   contact = mount("business-details-onboarding", "BusinessDetailsOnboarding", {
@@ -1435,9 +1436,9 @@ test("registration, both detail forms and every setup step connect to the owner 
   assert.equal(
     nodes(
       contact.render(),
-      (node) => node.type === "OwnerField" && node.props.id === "details-phone",
+      (node) => node.type === "RestaurantPhoneField" && node.props.id === "details-phone",
     )[0].props.value,
-    "+44 2079460958",
+    "2079460958",
   );
   submit(contact);
   assert.equal(contact.routes.at(-1), "/onboarding?step=menu");

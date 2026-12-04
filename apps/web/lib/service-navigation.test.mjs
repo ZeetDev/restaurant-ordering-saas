@@ -9,7 +9,7 @@ import ts from "typescript";
 import { adminStaffSeed } from "../data/static/admin-staff.ts";
 import { rolePanels } from "../data/static/role-panels.ts";
 
-import { canSwitchRolePanels } from "./service-workspace.ts";
+import { canOpenRolePanel, canSwitchRolePanels } from "./service-workspace.ts";
 
 const require = createRequire(import.meta.url);
 
@@ -90,7 +90,8 @@ function panelLinks(actorId, current = "manage", ready = true, staff = adminStaf
     require(name) {
       if (name === "react/jsx-runtime") return require(name);
       if (name === "next/link") return { __esModule: true, default: "Link" };
-      if (name === "@/lib/service-workspace") return { canSwitchRolePanels };
+      if (name === "@/lib/service-workspace") return { canOpenRolePanel, canSwitchRolePanels };
+      if (name === "@/lib/deployment-mode") return { localDemoMode: false };
       if (name === "@/data/static/role-panels") return { rolePanels };
       if (name === "./dedicated-workspace-boundary") return { useDedicatedActor: () => actorId };
       if (name === "@/lib/use-restaurant-preview")

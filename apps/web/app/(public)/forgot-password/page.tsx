@@ -1,8 +1,8 @@
 import { authConfigurationStatus } from "@/lib/auth/config";
-import { previewMode } from "@/lib/deployment-mode";
+import { localDemoMode, previewMode } from "@/lib/deployment-mode";
 import { publicPageMetadata } from "@/lib/page-metadata";
 
-import { AuthShell } from "@/components/auth/auth-shell";
+import { AuthBackLink, AuthHeading, AuthShell } from "@/components/auth/auth-shell";
 import { LiveForgotPasswordForm } from "@/components/auth/live-auth-forms";
 import { PasswordRecoveryForm } from "@/components/auth/password-recovery-form";
 
@@ -16,7 +16,16 @@ export default async function ForgotPasswordPage({
   const query = await searchParams;
   return (
     <AuthShell>
-      {previewMode ? (
+      {localDemoMode ? (
+        <>
+          <AuthBackLink />
+          <AuthHeading
+            icon="key"
+            title="Password recovery unavailable"
+            description="For a staff account, ask the restaurant owner for a reset link."
+          />
+        </>
+      ) : previewMode ? (
         <PasswordRecoveryForm />
       ) : (
         <LiveForgotPasswordForm

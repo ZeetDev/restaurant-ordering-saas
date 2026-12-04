@@ -1,19 +1,21 @@
 import { redirect } from "next/navigation";
 
-import { previewMode } from "@/lib/deployment-mode";
+import { localDemoMode, previewMode } from "@/lib/deployment-mode";
 import { requireVerifiedUser } from "@/lib/supabase/server";
 
 import { CashierShell } from "@/components/cashier/cashier-shell";
 import { DedicatedWorkspaceBoundary } from "@/components/service/dedicated-workspace-boundary";
+import { LocalStaffBoundary } from "@/components/service/local-staff-boundary";
 
 export default async function CashierLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   if (!previewMode) {
     await requireVerifiedUser();
     redirect("/admin");
   }
+  const Boundary = localDemoMode ? LocalStaffBoundary : DedicatedWorkspaceBoundary;
   return (
-    <DedicatedWorkspaceBoundary responsibility="cashier">
+    <Boundary responsibility="cashier">
       <CashierShell>{children}</CashierShell>
-    </DedicatedWorkspaceBoundary>
+    </Boundary>
   );
 }

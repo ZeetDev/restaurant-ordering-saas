@@ -31,8 +31,7 @@ import {
 } from "@/lib/manual-setup-preview";
 
 import { AuthField, fieldDescription } from "@/components/auth/auth-field";
-
-import { setupTeamRoles } from "@/data/static/manual-setup";
+import { StaffPanelSelect } from "@/components/service/staff-panel-select";
 
 import { BusinessMoneyValue } from "./business-money-value";
 import { OwnerField, SetupValue } from "./owner-setup-fields";
@@ -470,7 +469,10 @@ export function ManualTeamSettings({ value, update, errors }: Props) {
       onClick={() => {
         update((current) => ({
           ...current,
-          team: [...current.team, { id: crypto.randomUUID(), name: "", email: "", role: "floor" }],
+          team: [
+            ...current.team,
+            { id: crypto.randomUUID(), name: "", email: "", panels: ["floor"] },
+          ],
         }));
         feedback("selection");
         requestAnimationFrame(() =>
@@ -551,40 +553,19 @@ export function ManualTeamSettings({ value, update, errors }: Props) {
                 />
               ))}
             </div>
-            <AuthField id={`role-${member.id}`} label="Role">
-              <Select
-                value={member.role}
-                onValueChange={(role) => {
-                  if (!role) return;
-                  update((current) => ({
-                    ...current,
-                    team: current.team.map((entry) =>
-                      entry.id === member.id
-                        ? { ...entry, role: role as typeof member.role }
-                        : entry,
-                    ),
-                  }));
-                  feedback("selection");
-                }}
-              >
-                <SelectTrigger id={`role-${member.id}`} leadingIcon={<Icon name="group" />}>
-                  <SelectValue placeholder="Choose a role">
-                    {setupTeamRoles.find((role) => role.value === member.role)?.label}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  {setupTeamRoles.map((role) => (
-                    <SelectItem key={role.value} value={role.value}>
-                      {role.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </AuthField>
-            <Typography variant="B2" tone="muted">
-              {setupTeamRoles.find((role) => role.value === member.role)?.description} Adding a
-              person saves their details; it doesn’t send an invitation.
-            </Typography>
+            <StaffPanelSelect
+              id={`setup-member-${index}-panels`}
+              value={member.panels}
+              error={errors[`member-${index}-panels`]}
+              onChange={(panels) =>
+                update((current) => ({
+                  ...current,
+                  team: current.team.map((entry) =>
+                    entry.id === member.id ? { ...entry, panels } : entry,
+                  ),
+                }))
+              }
+            />
           </fieldset>
         ))}
       </div>

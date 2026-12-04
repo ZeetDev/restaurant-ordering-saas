@@ -21,6 +21,7 @@ import {
   useFloorPreviewRows,
   useRestaurantPreview,
 } from "@/lib/use-restaurant-preview";
+import { usePreviewActivityScope } from "@/lib/use-restaurant-preview";
 
 import { type AdminBillingSettings } from "@/data/static/admin-records";
 import {
@@ -87,6 +88,7 @@ export function FloorStaffPreviewProvider({
   const audience = actorId ? { actorId, responsibility: "floor" as const } : undefined;
   const dispatch = (command: PreviewCommand) => restaurantPreview.dispatch(command, audience);
   const shared = useRestaurantPreview();
+  const activityPrefix = usePreviewActivityScope();
   const menu = useMemo(() => previewCustomerMenu(shared).items, [shared]);
   const [tables] = useFloorPreviewRows("tables", audience);
   const [allOrders] = useFloorPreviewRows("orders");
@@ -162,7 +164,7 @@ export function FloorStaffPreviewProvider({
     <ActivityProvider
       scope={
         actorId
-          ? `preview:spice-garden:floor-a:floor-staff:${actorId}:${shared.epoch}`
+          ? `${activityPrefix}preview:spice-garden:floor-a:floor-staff:${actorId}:${shared.epoch}`
           : "preview:spice-garden:floor-a:floor-staff:demo-user"
       }
       events={activities}

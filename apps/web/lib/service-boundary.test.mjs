@@ -46,22 +46,31 @@ function compile(file, dependencies) {
   return exports;
 }
 
-function boundary(query, responsibility, ready = true, staff = people) {
+function boundary(query, responsibility, ready = true, staff = people, localActor, scope = "") {
   const component = compile("../components/service/dedicated-workspace-boundary.tsx", {
     react: { createContext: () => "ActorContext", Suspense: "Suspense" },
     "next/navigation": { useSearchParams: () => new URLSearchParams(query) },
     "@/lib/use-restaurant-preview": {
       useRestaurantPreview: () => ({ staff }),
       useRestaurantPreviewReady: () => ready,
+      useRestaurantPreviewScope: () => scope,
     },
     "@/lib/service-workspace": { canOpenRolePanel, serviceAccess, serviceWorkspaceDestination },
   });
   const suspense = component.DedicatedWorkspaceBoundary({
     responsibility,
+    localActor,
     children: "protected-workspace",
   });
   return suspense.props.children.type(suspense.props.children.props);
 }
+
+test("local panels use the authenticated actor and wait for saved workspace access", () => {
+  const local = boundary("staff=owner", "floor", true, people, "floor", "local-workspace");
+  assert.equal(admitted(local), true);
+  assert.equal(local.props.value, "floor");
+  assert.equal(admitted(boundary("staff=owner", "floor", true, people, "floor")), false);
+});
 
 function admitted(result) {
   return result.type === "ActorContext" && result.props.children === "protected-workspace";

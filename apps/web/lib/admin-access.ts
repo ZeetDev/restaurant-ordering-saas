@@ -2,14 +2,23 @@ import type {
   AdminStaffDraft,
   AdminStaffMember,
   ServiceResponsibility,
+  StaffPanel,
 } from "../data/static/admin-staff";
 // @ts-expect-error Native Node tests load TypeScript source directly.
 import * as staffFixtures from "../data/static/admin-staff.ts";
 import type { FloorTable } from "../data/static/floor-staff-dashboard";
 
+// @ts-expect-error Native Node tests load TypeScript source directly.
+import { restaurantPhoneError, restaurantPhoneNumber } from "./restaurant-phone.ts";
 import type { RestaurantPreviewState } from "./restaurant-preview-model";
 
-const { adminCurrentStaffId, adminStaffOutlet, adminStaffRoles } = staffFixtures;
+const { adminCurrentStaffId, adminStaffOutlet, adminStaffRoles, staffPanels } = staffFixtures;
+
+export function effectiveStaffPanels(
+  member: Pick<AdminStaffDraft, "role" | "panels">,
+): readonly StaffPanel[] {
+  return member.role === "owner" ? staffPanels : (member.panels ?? [member.role]);
+}
 
 /** Canonical duties, independent of a person's workspace-layout preference. */
 export function effectiveStaffResponsibilities(
@@ -30,26 +39,39 @@ export function staffContactKey(value: string) {
 export function validateStaffDraft(
   draft: AdminStaffDraft,
   members: readonly AdminStaffMember[] = [],
+  country = "IN",
 ) {
   const errors: Partial<Record<keyof AdminStaffDraft, string>> = {};
   if (!draft.name.trim() || draft.name.trim().length > 80)
     errors.name = "Enter a name of 1–80 characters.";
   const contact = draft.contact.trim();
-  const valid = contact.includes("@")
-    ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)
-    : /^[+\d\s().-]+$/.test(contact) && /^\d{8,15}$/.test(staffContactKey(contact));
+  const email = contact.includes("@");
+  const number = email ? undefined : restaurantPhoneNumber(contact, country);
+  const valid = email ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact) : !!number;
   if (!valid || contact.length > 120)
-    errors.contact = "Enter a valid email or phone number (8–15 digits).";
+    errors.contact =
+      email || !contact ? "Enter a valid email or phone number." : restaurantPhoneError(country);
   else if (
     members.some(
       (member) =>
-        member.id !== draft.id && staffContactKey(member.contact) === staffContactKey(contact),
+        member.id !== draft.id &&
+        staffContactKey(restaurantPhoneNumber(member.contact, country) ?? member.contact) ===
+          staffContactKey(number ?? contact),
     )
   )
     errors.contact = "That email or phone belongs to another account. Edit that person instead.";
   if (!adminStaffRoles.some((role: { value: string }) => role.value === draft.role))
     errors.role = "Choose a primary role.";
   if (draft.outlet !== adminStaffOutlet) errors.outlet = "Choose Main Outlet.";
+  if (
+    draft.panels !== undefined &&
+    (draft.role === "owner" ||
+      !Array.isArray(draft.panels) ||
+      !draft.panels.includes(draft.role as StaffPanel) ||
+      new Set(draft.panels).size !== draft.panels.length ||
+      draft.panels.some((panel) => !staffPanels.includes(panel)))
+  )
+    errors.panels = "Choose panels from the list and include the primary panel.";
   if (draft.responsibilities !== undefined) {
     const duties = draft.responsibilities;
     if (
@@ -74,8 +96,9 @@ export function saveStaffMember(
   members: readonly AdminStaffMember[],
   draft: AdminStaffDraft,
   expectedRevision: number,
+  country = "IN",
 ) {
-  const errors = validateStaffDraft(draft, members);
+  const errors = validateStaffDraft(draft, members, country);
   if (Object.keys(errors).length) throw new Error(Object.values(errors)[0]);
   if (!draft.id || draft.id.length > 100)
     throw new Error("The account identity is missing. Reopen the form.");
@@ -100,7 +123,7 @@ export function saveStaffMember(
       ? { responsibilities: effectiveStaffResponsibilities(draft) }
       : {}),
     name: draft.name.trim(),
-    contact: draft.contact.trim(),
+    contact: restaurantPhoneNumber(draft.contact, country) ?? draft.contact.trim(),
     revision: expectedRevision + 1,
     setupRequests: current?.setupRequests ?? 0,
     accessReady: current ? current.accessReady !== false : false,

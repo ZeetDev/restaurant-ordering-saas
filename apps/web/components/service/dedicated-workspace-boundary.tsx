@@ -18,7 +18,13 @@ import {
   type ServiceResponsibility,
   serviceWorkspaceDestination,
 } from "@/lib/service-workspace";
-import { useRestaurantPreview, useRestaurantPreviewReady } from "@/lib/use-restaurant-preview";
+import {
+  useRestaurantPreview,
+  useRestaurantPreviewReady,
+  useRestaurantPreviewScope,
+} from "@/lib/use-restaurant-preview";
+
+import { adminStaffRoles } from "@/data/static/admin-staff";
 
 const DedicatedActorContext = createContext<string | undefined>(undefined);
 
@@ -29,6 +35,7 @@ export function useDedicatedActor() {
 type BoundaryProps = {
   children: ReactNode;
   responsibility: ServiceResponsibility | "manage";
+  localActor?: string;
 };
 
 function AccessLoading() {
@@ -44,7 +51,7 @@ function AccessLoading() {
   );
 }
 
-/** The Owner can switch panels; every other person stays in their primary panel. */
+/** Check each panel against the current staff member’s assigned access. */
 export function DedicatedWorkspaceBoundary(props: BoundaryProps) {
   return (
     <Suspense fallback={<AccessLoading />}>
@@ -53,10 +60,38 @@ export function DedicatedWorkspaceBoundary(props: BoundaryProps) {
   );
 }
 
-function SavedPersonaBoundary({ children, responsibility }: BoundaryProps) {
+function SavedPersonaBoundary({ children, responsibility, localActor }: BoundaryProps) {
   const search = useSearchParams();
   const state = useRestaurantPreview();
   const ready = useRestaurantPreviewReady();
+  const scope = useRestaurantPreviewScope();
+  if (localActor) {
+    if (!ready) return <AccessLoading />;
+    if (!scope)
+      return (
+        <Button nativeButton={false} render={<Link href="/sign-in" />}>
+          Sign in again
+        </Button>
+      );
+    const member = state.staff.find((entry) => entry.id === localActor);
+    if (canOpenRolePanel(member, responsibility))
+      return <DedicatedActorContext value={localActor}>{children}</DedicatedActorContext>;
+    const destination = adminStaffRoles.find((role) => role.value === member?.role)?.href;
+    return (
+      <main className="mx-auto min-h-dvh max-w-2xl px-5 py-12 sm:px-8">
+        <NativeM3Alert variant="tertiary" role="status">
+          <NativeM3AlertTitle>This panel is unavailable</NativeM3AlertTitle>
+        </NativeM3Alert>
+        {destination && (
+          <div className="mt-6">
+            <Button nativeButton={false} render={<Link href={destination} />}>
+              Open my panel
+            </Button>
+          </div>
+        )}
+      </main>
+    );
+  }
   const selectors = search.getAll("staff");
   // Unbound station demos retain their existing behavior. An explicit selector
   // never silently becomes an unbound station or another person's privileges.
@@ -79,7 +114,7 @@ function SavedPersonaBoundary({ children, responsibility }: BoundaryProps) {
         <NativeM3AlertTitle>{"This panel is unavailable"}</NativeM3AlertTitle>
         <NativeM3AlertDescription>
           {canReturn
-            ? "Only the Owner can switch between role panels. Return to your assigned role panel to continue."
+            ? "Open an assigned panel to continue."
             : "This sample person is unavailable or the selection is invalid. Choose an active account with completed setup to continue."}
         </NativeM3AlertDescription>
       </NativeM3Alert>

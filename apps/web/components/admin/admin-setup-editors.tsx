@@ -16,6 +16,9 @@ import {
 } from "@workspace/ui/components/m3e/card";
 import { Icon } from "@workspace/ui/components/m3e/icon";
 
+import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
+
+import { RestaurantPhoneField } from "@/components/auth/restaurant-phone-field";
 import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
 
 import { adminVisitSafeguards } from "@/data/static/admin-configuration";
@@ -26,6 +29,7 @@ import { AdminImageUpload } from "./admin-image-upload";
 import { AdminPanelHeading, AdminRule, AdminSelect, AdminValue } from "./admin-ui";
 
 export function AdminRestaurantProfile() {
+  const country = useRestaurantPreview().localOnboarding?.details?.country || "IN";
   return (
     <AdminConfigurationEditor
       kind="profile"
@@ -123,12 +127,12 @@ export function AdminRestaurantProfile() {
               error={errors.email}
               onChange={(email) => onChange({ ...value, email })}
             />
-            <AdminConfigurationField
-              name="phone"
+            <RestaurantPhoneField
+              id="setup-phone"
               label="Contact phone"
-              type="tel"
+              country={country}
+              required
               value={value.phone}
-              maxLength={40}
               error={errors.phone}
               onChange={(phone) => onChange({ ...value, phone })}
             />

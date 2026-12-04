@@ -4,6 +4,10 @@ import { type ComponentProps, type ReactNode } from "react";
 
 import { AppBar } from "@workspace/ui/components/m3e/app-bar";
 
+import { localDemoMode } from "@/lib/deployment-mode";
+
+import { LocalSignOut } from "@/components/auth/local-sign-out";
+
 export function StaffHeader({
   title,
   description,
@@ -28,7 +32,16 @@ export function StaffHeader({
         title={title}
         subtitle={description}
         leading={navigationTrigger}
-        trailing={actions}
+        trailing={
+          localDemoMode ? (
+            <>
+              {actions}
+              <LocalSignOut />
+            </>
+          ) : (
+            actions
+          )
+        }
       ></AppBar>
       {context}
     </>

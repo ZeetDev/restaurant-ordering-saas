@@ -8,6 +8,34 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
+## Temporary local demo data and authentication
+
+Use local demo mode for development until the database integration is ready.
+Run `pnpm --filter web dev` and keep
+`NEXT_PUBLIC_APP_MODE=local` in `apps/web/.env.local`.
+
+- Define initial mock records under `apps/web/data/static/`. Use the existing
+  restaurant preview model and the server-side local demo store for account,
+  onboarding, and restaurant changes. The app creates
+  `apps/web/.local-demo/data.json` from the web app working directory on first
+  signup. Keep the directory out of Git and use synthetic account details.
+- Each owner signup starts a separate restaurant workspace. Staff accept
+  single-use links generated from that workspace and sign in with their assigned
+  roles. Resolve identity from the local session on the server. Never use a
+  `staff` query parameter as identity in local mode.
+- Send new local owners through onboarding. Save restaurant details and setup
+  drafts with their workspace so they can resume incomplete setup and reuse the
+  saved data when the database integration is ready.
+- The local mode is for loopback development. It uses email/password accounts
+  and manually shared staff links. Google, email verification, and self-service
+  recovery require the connected auth provider. Guest ordering and all payments
+  remain simulated. Signed-in tabs preview their saved workspace; anonymous guest
+  tabs use the standalone fixture.
+- Keep `NEXT_PUBLIC_APP_MODE=preview` for the standalone design deployment and
+  `NEXT_PUBLIC_APP_MODE=live` for database integration. Replace the local auth
+  and storage adapters during integration. Demo sessions, fixtures, and simulated
+  operational results must stay out of live data.
+
 ## UI direction (all surfaces)
 
 Before planning, designing, reviewing, or changing any UI, read `PRODUCT.md` and
@@ -122,6 +150,23 @@ Safari support. Never compromise accessibility, navigation, forms, or payment
 behavior to force vibration. Keep visible and accessible feedback, distinguish a
 tap from confirmed success, and test on real supported phones before claiming
 production readiness. Follow the complete contract in `DESIGN.md`.
+
+## Restaurant contacts and staff panel access
+
+- Use `RestaurantPhoneField` for phone entry across the app, including restaurant,
+  WhatsApp, extra contacts, and staff contact forms. Use the restaurant's selected
+  country or territory. Show its calling code as a fixed prefix and accept the
+  national number in the editable field. Use shared country-specific validation
+  and save valid numbers in international E.164 format. Opt these fields out of
+  identity autofill where supported.
+- Request device location only after the user activates the address action. Fill
+  the editable address with the reverse-geocoded result when it matches the
+  selected country. Keep manual entry available during permission or lookup errors.
+- Store onboarding details and team panel selections in the server-backed local
+  workspace. Offer Manager, Kitchen, Floor staff, and Cashier as independent
+  selections. A team member can receive one, several, or all four panels. Keep
+  Owner access separate and check each panel and its commands against the local
+  authenticated staff record. Legacy single-role records retain their role access.
 
 ## Customer ordering UI
 

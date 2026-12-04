@@ -1,6 +1,7 @@
 import { authConfigurationStatus } from "@/lib/auth/config";
 import { safeAuthDestination } from "@/lib/auth/redirects";
-import { previewMode } from "@/lib/deployment-mode";
+import { localDemoMode, previewMode } from "@/lib/deployment-mode";
+import { localDemoAllowed } from "@/lib/local-demo-session";
 import { publicPageMetadata } from "@/lib/page-metadata";
 
 import { AuthLoading } from "@/components/auth/auth-loading";
@@ -21,7 +22,7 @@ export default async function SignInPage({
   }>;
 }) {
   const query = await searchParams;
-  if (!previewMode) {
+  if (localDemoMode || !previewMode) {
     const messages: Record<string, string> = {
       "auth-failed": "Couldn’t sign in. Try again.",
       "confirmation-failed": "Link invalid or expired. Request a new one.",
@@ -31,7 +32,10 @@ export default async function SignInPage({
       <AuthShell>
         <LiveSignInForm
           next={safeAuthDestination(query.next)}
-          configured={authConfigurationStatus().configured}
+          configured={
+            localDemoMode ? await localDemoAllowed() : authConfigurationStatus().configured
+          }
+          local={localDemoMode}
           message={typeof query.error === "string" ? messages[query.error] : undefined}
         />
       </AuthShell>

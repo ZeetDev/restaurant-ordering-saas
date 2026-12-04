@@ -2,8 +2,11 @@ import { z } from "zod";
 
 // @ts-expect-error Native Node tests load TypeScript source directly.
 import { businessTypes } from "../data/static/business-locales.ts";
+
 // @ts-expect-error Native Node tests load TypeScript source directly.
 import { validateBusinessLocale } from "./business-money.ts";
+// @ts-expect-error Native Node tests load TypeScript source directly.
+import { restaurantPhoneError, restaurantPhoneNumber } from "./restaurant-phone.ts";
 
 export const onboardingBusinessDetailsSchema = z
   .object({
@@ -51,6 +54,19 @@ export const onboardingBusinessDetailsSchema = z
   })
   .strict();
 export type OnboardingBusinessDetails = z.infer<typeof onboardingBusinessDetailsSchema>;
+export function normalizeOnboardingPhones(value: OnboardingBusinessDetails) {
+  const normalize = (phone: string) => restaurantPhoneNumber(phone, value.country) ?? phone;
+  return {
+    ...value,
+    phone: normalize(value.phone),
+    whatsapp: normalize(value.whatsapp),
+    additionalPhones: value.additionalPhones.map((contact) => ({
+      ...contact,
+      phone: normalize(contact.phone),
+    })),
+  };
+}
+
 export function onboardingWhatsapp(value: OnboardingBusinessDetails) {
   return value.primaryIsWhatsapp ? value.phone : value.whatsapp;
 }
@@ -90,17 +106,11 @@ export function validateOnboardingBusinessDetails(
     ...value.additionalPhones.map((contact, i) => [`additionalPhone${i}`, contact.phone]),
   ] as [string, string][]) {
     if (!phone.trim()) continue;
-    const digits = phone.replace(/\D/g, "");
-    if (
-      phone.length > 40 ||
-      !/^\+?[\d\s().-]+$/.test(phone.trim()) ||
-      !/^\d{8,15}$/.test(digits) ||
-      /^(\d)\1+$/.test(digits)
-    )
-      errors[key] = "Use 8–15 digits, including the country code.";
-    if (key !== "whatsapp") {
-      if (seen.has(digits)) errors[key] = "This phone number is already added.";
-      seen.add(digits);
+    const number = restaurantPhoneNumber(phone, value.country);
+    if (!number) errors[key] = restaurantPhoneError(value.country);
+    else if (key !== "whatsapp") {
+      if (seen.has(number)) errors[key] = "This phone number is already added.";
+      seen.add(number);
     }
   }
   if (!step) return errors;

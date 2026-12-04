@@ -15,6 +15,7 @@ import {
   type CustomerVisitStatus,
   defaultCustomerVisit,
 } from "./customer-visit";
+import { localDemoMode } from "./deployment-mode";
 import { resolveMenuItem } from "./menu-options";
 import { previewCustomerMenu } from "./restaurant-kitchen";
 import { connectRestaurantPreview, restaurantPreview } from "./restaurant-preview";
@@ -23,7 +24,7 @@ import {
   previewCustomerRequest,
   previewPendingCheckout,
 } from "./restaurant-preview-model";
-import { useRestaurantPreview } from "./use-restaurant-preview";
+import { useRestaurantPreview, useRestaurantPreviewReady } from "./use-restaurant-preview";
 
 type Cart = Record<string, number>;
 const emptyCart: Cart = {};
@@ -172,17 +173,25 @@ const useCustomerCartStore = create<CustomerCartState>()(
 );
 
 /** Temporary sample session for direct links during design review. */
+function customerBindingKey(slug: string) {
+  const scope = restaurantPreview.getScope();
+  return scope && slug !== "checkout-preview" ? `${scope}:${slug}` : slug;
+}
+
 export function initializeCustomerDesignPreview(slug: string) {
   if (!customerDesignPreview || slug === "checkout-preview") return;
   connectRestaurantPreview();
+  if (localDemoMode && !restaurantPreview.getReady()) return;
   const state = useCustomerCartStore.getState();
   const shared = restaurantPreview.getSnapshot();
-  if (state.bindings[slug]?.epoch === shared.epoch && state.bindings[slug]?.visitId) return;
+  const bindingKey = customerBindingKey(slug);
+  if (state.bindings[bindingKey]?.epoch === shared.epoch && state.bindings[bindingKey]?.visitId)
+    return;
   const visitId =
     shared.tables.find((table) => table.number === customerPreviewTableNumber(slug))?.visitId ?? "";
-  const key = `${slug}:${shared.epoch}:${visitId}`;
+  const key = `${bindingKey}:${shared.epoch}:${visitId}`;
   useCustomerCartStore.setState({
-    bindings: { ...state.bindings, [slug]: { visitId, epoch: shared.epoch } },
+    bindings: { ...state.bindings, [bindingKey]: { visitId, epoch: shared.epoch } },
     carts: {
       ...state.carts,
       [key]: slug.startsWith("table-preview-") ? {} : { ...customerDesignCart },
@@ -197,7 +206,8 @@ export function isConnectedCustomerPreview(slug: string) {
 export function customerPreviewContext(slug: string) {
   connectRestaurantPreview();
   const shared = restaurantPreview.getSnapshot();
-  const binding = useCustomerCartStore.getState().bindings[slug];
+  const bindingKey = customerBindingKey(slug);
+  const binding = useCustomerCartStore.getState().bindings[bindingKey];
   const tableNumber = customerPreviewTableNumber(slug);
   const visitId =
     binding?.epoch === shared.epoch && binding.visitId
@@ -207,7 +217,7 @@ export function customerPreviewContext(slug: string) {
     visitId,
     tableNumber,
     epoch: shared.epoch,
-    key: isConnectedCustomerPreview(slug) ? `${slug}:${shared.epoch}:${visitId}` : slug,
+    key: isConnectedCustomerPreview(slug) ? `${bindingKey}:${shared.epoch}:${visitId}` : slug,
   };
 }
 
@@ -226,25 +236,29 @@ export function finishCustomerPreview(slug: string) {
       visitId,
     });
   }
+  const bindingKey = customerBindingKey(slug);
   useCustomerCartStore.setState((state) => ({
-    bindings: { ...state.bindings, [slug]: { visitId: visitId ?? "", epoch: shared.epoch } },
-    carts: { ...state.carts, [`${slug}:${shared.epoch}:${visitId ?? ""}`]: {} },
+    bindings: { ...state.bindings, [bindingKey]: { visitId: visitId ?? "", epoch: shared.epoch } },
+    carts: { ...state.carts, [`${bindingKey}:${shared.epoch}:${visitId ?? ""}`]: {} },
     visits: {
       ...state.visits,
-      [`${slug}:${shared.epoch}:${visitId ?? ""}`]: { ...defaultCustomerVisit },
+      [`${bindingKey}:${shared.epoch}:${visitId ?? ""}`]: { ...defaultCustomerVisit },
     },
   }));
 }
 
 function useCustomerScope(slug: string) {
   const shared = useRestaurantPreview();
-  const ready = useCustomerSessionReady();
-  const binding = useCustomerCartStore((state) => state.bindings[slug]);
+  const sessionReady = useCustomerSessionReady();
+  const restaurantReady = useRestaurantPreviewReady();
+  const connected = isConnectedCustomerPreview(slug);
+  const ready = sessionReady && (!connected || restaurantReady);
+  const bindingKey = customerBindingKey(slug);
+  const binding = useCustomerCartStore((state) => state.bindings[bindingKey]);
   const tableNumber = customerPreviewTableNumber(slug);
   const activeVisitId = shared.tables.find((table) => table.number === tableNumber)?.visitId;
   const visitId =
     binding?.epoch === shared.epoch && binding.visitId ? binding.visitId : (activeVisitId ?? "");
-  const connected = isConnectedCustomerPreview(slug);
   useEffect(() => {
     if (
       ready &&
@@ -260,7 +274,7 @@ function useCustomerScope(slug: string) {
     connected,
     visitId,
     tableNumber,
-    key: connected ? `${slug}:${shared.epoch}:${visitId}` : slug,
+    key: connected ? `${bindingKey}:${shared.epoch}:${visitId}` : slug,
   };
 }
 

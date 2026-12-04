@@ -7,15 +7,21 @@ import {
 import { Button } from "@workspace/ui/components/m3e/button";
 import { Icon } from "@workspace/ui/components/m3e/icon";
 
-import { previewMode } from "@/lib/deployment-mode";
+import { localDemoMode, previewMode } from "@/lib/deployment-mode";
 import { publicPageMetadata } from "@/lib/page-metadata";
 
 import { AuthHeading, AuthShell } from "@/components/auth/auth-shell";
+import { LocalAccessLink } from "@/components/auth/local-access-link";
 import { PasswordSetup } from "@/components/auth/password-setup";
 
 export const metadata = publicPageMetadata("Set up your account");
 
-export default function AcceptInvitePage() {
+export default async function AcceptInvitePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ token?: string | string[] }>;
+}) {
+  if (localDemoMode) return <LocalAccessLink kind="invite" token={(await searchParams).token} />;
   if (!previewMode)
     return (
       <AuthShell>

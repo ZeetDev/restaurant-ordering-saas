@@ -1,5 +1,31 @@
 # Authentication and staff access
 
+## Local development
+
+Start the web app on localhost with `NEXT_PUBLIC_APP_MODE=local`. Register at
+`/sign-up` using synthetic details. The first registration creates
+`apps/web/.local-demo/data.json`, an ignored file with password hashes, local
+sessions, and account-scoped restaurant workspaces. Sign in with the same email and
+password to reopen the same restaurant. Site-data clearing requires another sign-in;
+it leaves the restaurant file on disk.
+
+New owners start at Restaurant details. The local workspace stores the onboarding
+draft, and the next sign-in resumes the first incomplete step. Finishing setup
+opens the owner panel. Existing workspaces created before onboarding was required
+keep their normal sign-in destination if they have no onboarding draft.
+
+Use **Admin → Staff → Access** to generate a setup link for a staff member with
+an email address. Open the link on the same PC and hostname. The staff member sets
+a password once and lands in the first panel selected during setup. Staff with
+multiple panels can switch between them in the sidebar. Owners can also
+generate individual reset links for existing staff. Email sending, email
+verification, Google sign-in, and self-service recovery are available through the
+connected authentication provider when it is configured.
+
+Local accounts apply only to development. Standalone design deployments keep
+their sample previews, and live deployments continue to use Supabase. Move the
+auth and restaurant adapters to the database when integration starts.
+
 ## Current UI handoff
 
 The auth design screens in the explicit preview deployment are UI-only. They do not

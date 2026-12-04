@@ -156,7 +156,12 @@ function compile(file, dependencies, extras = {}) {
   return exports;
 }
 
-function actionHarness({ auth = {}, configured = true, origin = configuration.appUrl } = {}) {
+function actionHarness({
+  auth = {},
+  configured = true,
+  origin = configuration.appUrl,
+  local,
+} = {}) {
   const calls = [];
   const methods = new Proxy(auth, {
     get(target, key) {
@@ -178,6 +183,13 @@ function actionHarness({ auth = {}, configured = true, origin = configuration.ap
       },
     },
     "../supabase/server": { createSupabaseServerClient: async () => ({ auth: methods }) },
+    "../deployment-mode": { localDemoMode: !!local },
+    "../local-demo-session": {
+      localDemoAllowed: async () => true,
+      localDemoToken: async () => undefined,
+      setLocalDemoToken: async () => {},
+    },
+    "../local-demo-store": local ?? {},
     "./config": {
       isLiveMode: () => true,
       authConfigurationStatus: () => ({ configured, message: "Not configured" }),
@@ -194,6 +206,51 @@ function form(values) {
   for (const [key, value] of Object.entries(values)) body.set(key, value);
   return body;
 }
+
+test("local auth opens onboarding for a new owner and resumes saved setup before an admin return path", async () => {
+  const { actions } = actionHarness({
+    local: {
+      registerLocalOwner: async () => ({ token: "test-session", destination: "/onboarding" }),
+      signInLocalAccount: async () => ({
+        token: "test-session",
+        destination: "/onboarding?step=contact",
+        role: "owner",
+      }),
+    },
+  });
+  const credentials = { email: "owner@example.test", password: "ExamplePassword2026!" };
+  const created = await actions.signUpAction(
+    {},
+    form({ ...credentials, name: "Demo Owner", confirmation: credentials.password }),
+  );
+  assert.equal(created.destination, "/onboarding");
+  const signedIn = await actions.signInAction(
+    {},
+    form({ ...credentials, next: "/workspace/team" }),
+  );
+  assert.equal(signedIn.destination, "/onboarding?step=contact");
+});
+
+test("redeeming a local staff invite redirects before the consumed link can rerender", async () => {
+  const { actions } = actionHarness({
+    local: {
+      redeemLocalLink: async () => ({ token: "test-session", destination: "/kitchen" }),
+    },
+  });
+  const password = "ExamplePassword2026!";
+  await assert.rejects(
+    actions.updatePasswordAction(
+      {},
+      form({
+        kind: "invite",
+        token: "test-invite",
+        password,
+        confirmation: password,
+      }),
+    ),
+    (error) => error.redirect === "/kitchen",
+  );
+});
 
 test("live Google action starts provider PKCE and rejects unexpected provider origins", async () => {
   const success = actionHarness({

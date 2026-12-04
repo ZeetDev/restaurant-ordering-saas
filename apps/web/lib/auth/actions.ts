@@ -4,6 +4,19 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { validateBusinessLocale } from "../business-money";
+import { localDemoMode } from "../deployment-mode";
+import {
+  clearLocalDemoToken,
+  localDemoAllowed,
+  localDemoToken,
+  setLocalDemoToken,
+} from "../local-demo-session";
+import {
+  redeemLocalLink,
+  registerLocalOwner,
+  signInLocalAccount,
+  signOutLocalAccount,
+} from "../local-demo-store";
 import { createSupabaseServerClient } from "../supabase/server";
 
 import { authConfigurationStatus, getAuthConfig, isLiveMode } from "./config";
@@ -32,12 +45,30 @@ export async function signInAction(
   previous: AuthActionState,
   form: FormData,
 ): Promise<AuthActionState> {
-  const problem = await readyForAuth();
+  const problem = localDemoMode ? await localAuthProblem() : await readyForAuth();
   if (problem) return unavailable(previous, problem);
   const email = authField(form, "email").trim().toLowerCase();
   const password = authField(form, "password");
   const errors = validateLiveCredentials({ email, password }, "sign-in");
   if (Object.keys(errors).length) return result(previous, { errors });
+  if (localDemoMode) {
+    try {
+      const session = await signInLocalAccount(email, password, await localDemoToken());
+      if (!session)
+        return unavailable(previous, "Couldn’t sign in. Check your email and password.");
+      await setLocalDemoToken(session.token);
+      const next = safeAuthDestination(authField(form, "next"), session.destination);
+      const destination =
+        session.role === "owner" &&
+        !session.destination.startsWith("/onboarding") &&
+        (next.startsWith("/onboarding") || next === "/admin#team")
+          ? next
+          : session.destination;
+      return result(previous, { success: true, destination });
+    } catch {
+      return unavailable(previous, "Couldn’t open your saved account. Try again.");
+    }
+  }
   try {
     const client = await createSupabaseServerClient();
     const { error } = await client.auth.signInWithPassword({ email, password });
@@ -63,7 +94,7 @@ export async function signUpAction(
   previous: AuthActionState,
   form: FormData,
 ): Promise<AuthActionState> {
-  const problem = await readyForAuth();
+  const problem = localDemoMode ? await localAuthProblem() : await readyForAuth();
   if (problem) return unavailable(previous, problem);
   const email = authField(form, "email").trim().toLowerCase();
   const name = authField(form, "name").trim();
@@ -71,6 +102,19 @@ export async function signUpAction(
   const confirmation = authField(form, "confirmation");
   const errors = validateLiveCredentials({ email, name, password, confirmation }, "sign-up");
   if (Object.keys(errors).length) return result(previous, { errors });
+  if (localDemoMode) {
+    try {
+      const session = await registerLocalOwner(name, email, password, await localDemoToken());
+      if (!session)
+        return result(previous, {
+          errors: { email: "An account already uses this email. Sign in." },
+        });
+      await setLocalDemoToken(session.token);
+      return result(previous, { success: true, destination: session.destination });
+    } catch {
+      return unavailable(previous, "Couldn’t save your account. Try again.");
+    }
+  }
   let verifiedSession = false;
   try {
     const client = await createSupabaseServerClient();
@@ -181,12 +225,34 @@ export async function updatePasswordAction(
   previous: AuthActionState,
   form: FormData,
 ): Promise<AuthActionState> {
-  const problem = await readyForAuth();
+  const problem = localDemoMode ? await localAuthProblem() : await readyForAuth();
   if (problem) return unavailable(previous, problem);
   const password = authField(form, "password");
   const confirmation = authField(form, "confirmation");
   const errors = validateLiveCredentials({ email: "", password, confirmation }, "password");
   if (Object.keys(errors).length) return result(previous, { errors });
+  if (localDemoMode) {
+    const kind = authField(form, "kind");
+    if (kind !== "invite" && kind !== "reset")
+      return unavailable(previous, "This link is unavailable.");
+    let destination: string;
+    try {
+      const session = await redeemLocalLink(
+        authField(form, "token"),
+        kind,
+        password,
+        await localDemoToken(),
+      );
+      if (!session)
+        return unavailable(previous, "This link is unavailable. Ask the owner for a fresh link.");
+      await setLocalDemoToken(session.token);
+      destination = session.destination;
+    } catch {
+      return unavailable(previous, "Couldn’t save your password. Try again.");
+    }
+    // Setting the cookie rerenders the invite route, whose single-use link is now consumed.
+    redirect(destination, "replace");
+  }
   try {
     const client = await createSupabaseServerClient();
     const verified = await client.auth.getUser();
@@ -240,6 +306,17 @@ export async function resendVerificationAction(
 
 /** A POST-only Server Action; no logout link or GET endpoint changes the session. */
 export async function signOutAction() {
+  if (localDemoMode) {
+    const problem = await localAuthProblem();
+    if (problem) return { success: false, message: problem };
+    try {
+      signOutLocalAccount(await localDemoToken());
+      await clearLocalDemoToken();
+      return { success: true };
+    } catch {
+      return { success: false, message: "Couldn’t sign out. Try again." };
+    }
+  }
   const problem = await readyForAuth();
   if (problem) redirect("/sign-in?error=configuration");
   try {
@@ -250,4 +327,8 @@ export async function signOutAction() {
     return { success: false, message: "We couldn’t sign you out. Please try again." };
   }
   redirect("/sign-in");
+}
+
+async function localAuthProblem() {
+  return (await localDemoAllowed()) ? "" : "Open the app on localhost to use local accounts.";
 }

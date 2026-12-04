@@ -6,7 +6,7 @@ import { ActivityBadge, ActivityProvider, useActivity } from "@workspace/ui/beha
 
 import { customerActivity } from "@/lib/customer-activity";
 import { useCustomerCheckout, useCustomerMenu, useCustomerVisit } from "@/lib/customer-cart";
-import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
+import { usePreviewActivityScope, useRestaurantPreview } from "@/lib/use-restaurant-preview";
 
 import { customerMenu } from "@/data/static/customer-menu";
 
@@ -30,6 +30,7 @@ export function CustomerActivityProvider({
   const { visit } = useCustomerVisit(restaurantSlug);
   const menu = useCustomerMenu(customerMenu, restaurantSlug);
   const { epoch } = useRestaurantPreview();
+  const activityPrefix = usePreviewActivityScope();
   const events = customerActivity(orders, visit);
   return (
     <CustomerIdentityContext
@@ -39,7 +40,7 @@ export function CustomerActivityProvider({
       }}
     >
       <ActivityProvider
-        scope={`preview:spice-garden:demo-guest:customer:${epoch}:${visit.visitId ?? restaurantSlug}`}
+        scope={`${activityPrefix}preview:spice-garden:demo-guest:customer:${epoch}:${visit.visitId ?? restaurantSlug}`}
         events={events}
       >
         {children}

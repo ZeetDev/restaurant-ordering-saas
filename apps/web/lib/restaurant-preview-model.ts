@@ -42,10 +42,17 @@ import { resolveMenuItem } from "./menu-options.ts";
 import { orderPricing } from "./order-pricing.ts";
 // @ts-expect-error Native Node tests load TypeScript source directly.
 import * as kitchen from "./restaurant-kitchen.ts";
+// @ts-expect-error Native Node tests load TypeScript source directly.
+import { restaurantPhoneNumber } from "./restaurant-phone.ts";
 
 const { restaurantPreviewSeed, previewTimestamp } = fixture;
-const { effectiveStaffResponsibilities, saveStaffMember, tableRemovalIssue, validateTableDetails } =
-  access;
+const {
+  effectiveStaffPanels,
+  effectiveStaffResponsibilities,
+  saveStaffMember,
+  tableRemovalIssue,
+  validateTableDetails,
+} = access;
 const { validateAdminConfiguration, adminReviewSteps, adminReviewSignature } = configuration;
 const { initialRestaurantMenu, previewCounterTokens, previewKitchenTickets } = kitchen;
 export type RestaurantPreviewState = ReturnType<typeof restaurantPreviewSeed>;
@@ -70,6 +77,15 @@ type Rows = {
   history: FloorHistoryRecord;
 };
 export type PreviewCommand =
+  | {
+      type: "localOnboardingDetails";
+      details: NonNullable<RestaurantPreviewState["localOnboarding"]["details"]>;
+    }
+  | {
+      type: "localOnboardingSetup";
+      setup: NonNullable<RestaurantPreviewState["localOnboarding"]["setup"]>;
+      publishTeam?: boolean;
+    }
   | { type: "visitNote"; visitId: string; expectedRevision: number; note: string }
   | {
       type: "adminDevice";
@@ -383,6 +399,10 @@ export function applyPreviewCommand(
   command: PreviewCommand,
 ): RestaurantPreviewState {
   if (command.type === "reset") return { ...restaurantPreviewSeed(), epoch: state.epoch + 1 };
+  if (command.type === "localOnboardingDetails")
+    return { ...state, localOnboarding: { ...state.localOnboarding, details: command.details } };
+  if (command.type === "localOnboardingSetup")
+    return { ...state, localOnboarding: { ...state.localOnboarding, setup: command.setup } };
   if (command.type === "visitNote") {
     const table = state.tables.find((entry) => entry.visitId === command.visitId);
     if (!table || (table.noteRevision ?? 0) !== command.expectedRevision)
@@ -468,7 +488,12 @@ export function applyPreviewCommand(
               ? { visitStart: "staff" }
               : {}),
           };
-    const errors = validateAdminConfiguration(command.kind, savedValue as typeof command.value);
+    const country = state.localOnboarding?.details?.country || "IN";
+    const errors = validateAdminConfiguration(
+      command.kind,
+      savedValue as typeof command.value,
+      country,
+    );
     if (Object.keys(errors).length) throw new Error(Object.values(errors)[0]);
     if (command.kind === "categories") {
       const existing = state.adminSetupDrafts.categories.value;
@@ -489,7 +514,14 @@ export function applyPreviewCommand(
         ...state.adminSetupDrafts,
         [command.kind]: {
           revision: command.expectedRevision + 1,
-          value: structuredClone(savedValue),
+          value: structuredClone(
+            command.kind === "profile" && "phone" in savedValue
+              ? {
+                  ...savedValue,
+                  phone: restaurantPhoneNumber(savedValue.phone, country) ?? savedValue.phone,
+                }
+              : savedValue,
+          ),
         },
       },
     };
@@ -549,7 +581,12 @@ export function applyPreviewCommand(
     };
   }
   if (command.type === "adminStaffSave") {
-    const staff = saveStaffMember(state.staff, command.draft, command.expectedRevision);
+    const staff = saveStaffMember(
+      state.staff,
+      command.draft,
+      command.expectedRevision,
+      state.localOnboarding?.details?.country || "IN",
+    );
     const previous = state.staff.find((entry) => entry.id === command.draft.id);
     const link = state.authLinks[command.draft.id];
     const invalidate =
@@ -559,6 +596,8 @@ export function applyPreviewCommand(
         previous.contact !== command.draft.contact.trim() ||
         previous.role !== command.draft.role ||
         previous.outlet !== command.draft.outlet ||
+        JSON.stringify(effectiveStaffPanels(previous)) !==
+          JSON.stringify(effectiveStaffPanels(command.draft)) ||
         JSON.stringify(effectiveStaffResponsibilities(previous)) !==
           JSON.stringify(effectiveStaffResponsibilities(command.draft)));
     return {
@@ -1256,6 +1295,7 @@ export function applyPreviewCommand(
     }
     return { ...state, [command.field]: rows } as RestaurantPreviewState;
   }
+  if (command.type !== "cashier") throw new Error("Choose a supported preview action.");
   if (command.patch.tokenCancellations)
     throw new Error("Use the confirmed token cancellation action.");
   for (const [id, incoming] of Object.entries(command.patch.settlements ?? {})) {

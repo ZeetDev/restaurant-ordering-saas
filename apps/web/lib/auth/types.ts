@@ -4,4 +4,5 @@ export type AuthActionState = {
   success?: boolean;
   submission?: number;
   retryAt?: number;
+  destination?: string;
 };

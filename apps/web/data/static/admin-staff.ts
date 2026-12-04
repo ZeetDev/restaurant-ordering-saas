@@ -1,5 +1,7 @@
 export type AdminStaffRole = "kitchen" | "floor" | "cashier" | "manager" | "owner";
 export type ServiceResponsibility = "kitchen" | "floor" | "cashier";
+export const staffPanels = ["manager", "kitchen", "floor", "cashier"] as const;
+export type StaffPanel = (typeof staffPanels)[number];
 
 export const staffServiceResponsibilities: {
   value: ServiceResponsibility;
@@ -29,8 +31,9 @@ export type AdminStaffDraft = {
   role: AdminStaffRole;
   outlet: string;
   active: boolean;
-  /** Optional additional service duties; only the Owner can switch role panels. */
+  /** Service duties are independent of explicit panel grants. */
   responsibilities?: ServiceResponsibility[];
+  panels?: StaffPanel[];
 };
 export type AdminStaffMember = AdminStaffDraft & {
   /** Browser-local setup progress only; never an authorization claim. */

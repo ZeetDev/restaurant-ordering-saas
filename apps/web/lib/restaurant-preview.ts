@@ -21,7 +21,9 @@ export function createRestaurantPreviewStore() {
   const listeners = new Set<() => void>();
   const events = new Map<string, PreviewEvent>();
   let storage: PreviewStorage | undefined;
+  let saveRemote: ((command: PreviewCommand) => void) | undefined;
   let ready = false;
+  let scope = "";
   function rebuild() {
     let next = restaurantPreviewSeed();
     for (const event of [...events.values()].sort(
@@ -69,6 +71,7 @@ export function createRestaurantPreviewStore() {
     getSnapshot: () => snapshot,
     getServerSnapshot: () => serverSnapshot,
     getReady: () => ready,
+    getScope: () => scope,
     getServerReady: () => false,
     subscribe(listener: () => void) {
       listeners.add(listener);
@@ -84,6 +87,17 @@ export function createRestaurantPreviewStore() {
         for (const listener of listeners) listener();
       }
     },
+    connectRemote(
+      state: RestaurantPreviewState,
+      save: (command: PreviewCommand) => void,
+      nextScope: string,
+    ) {
+      saveRemote = save;
+      ready = true;
+      scope = nextScope;
+      snapshot = state;
+      for (const listener of listeners) listener();
+    },
     refresh,
     dispatch(command: PreviewCommand, audience?: ServiceActionAudience) {
       refresh();
@@ -98,6 +112,12 @@ export function createRestaurantPreviewStore() {
           );
       }
       const next = applyPreviewCommand(snapshot, command); // Validate before recording the explicit action.
+      if (saveRemote) {
+        saveRemote(command);
+        snapshot = next;
+        for (const listener of listeners) listener();
+        return;
+      }
       const event: PreviewEvent = {
         id: crypto.randomUUID(),
         clock: Math.max(0, ...[...events.values()].map((entry) => entry.clock)) + 1,
@@ -161,6 +181,19 @@ let connected = false;
 export function connectRestaurantPreview() {
   if (connected || typeof window === "undefined") return;
   connected = true;
+  if (
+    process.env.NODE_ENV === "development" &&
+    (!process.env.NEXT_PUBLIC_APP_MODE || process.env.NEXT_PUBLIC_APP_MODE === "local")
+  ) {
+    void import("./local-workspace-client").then(({ connectLocalWorkspace }) =>
+      connectLocalWorkspace(restaurantPreview, connectBrowserPreview),
+    );
+    return;
+  }
+  connectBrowserPreview();
+}
+
+function connectBrowserPreview() {
   try {
     restaurantPreview.connect(window.localStorage);
   } catch {

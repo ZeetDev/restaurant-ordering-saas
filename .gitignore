@@ -46,3 +46,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local restaurant demo accounts, sessions and workspaces
+/.local-demo/
+/apps/web/.local-demo/

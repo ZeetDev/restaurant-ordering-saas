@@ -24,6 +24,7 @@ import { effectiveStaffResponsibilities, validateStaffDraft } from "@/lib/admin-
 import { restaurantPreview } from "@/lib/restaurant-preview";
 import { useRestaurantPreview, useRestaurantPreviewReady } from "@/lib/use-restaurant-preview";
 
+import { RestaurantPhoneField } from "@/components/auth/restaurant-phone-field";
 import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
 import { useOperationHref } from "@/components/service/operation-navigation";
 
@@ -45,6 +46,7 @@ export function AdminStaffEditor({ id }: { id?: string }) {
   const router = useRouter();
   const operationHref = useOperationHref();
   const state = useRestaurantPreview();
+  const country = state.localOnboarding?.details?.country || "IN";
   const ready = useRestaurantPreviewReady();
   const { acknowledge } = useActivity();
   const { staffEdits, setStaffEdit, setFeedback } = useAdminEdits();
@@ -65,7 +67,20 @@ export function AdminStaffEditor({ id }: { id?: string }) {
       draft: {
         ...draft,
         ...patch,
-        ...(patch.role && patch.role !== draft.role ? { responsibilities: undefined } : {}),
+        ...(patch.role && patch.role !== draft.role
+          ? {
+              responsibilities: undefined,
+              panels:
+                draft.panels && patch.role !== "owner"
+                  ? [
+                      patch.role,
+                      ...draft.panels.filter(
+                        (panel) => panel !== draft.role && panel !== patch.role,
+                      ),
+                    ]
+                  : undefined,
+            }
+          : {}),
       },
       revision,
     });
@@ -96,7 +111,7 @@ export function AdminStaffEditor({ id }: { id?: string }) {
     }
   }
   function submit() {
-    const next = validateStaffDraft(draft, state.staff);
+    const next = validateStaffDraft(draft, state.staff, country);
     setErrors(next);
     setError("");
     if (Object.keys(next).length) {
@@ -206,34 +221,16 @@ export function AdminStaffEditor({ id }: { id?: string }) {
                   </span>
                 )}
               </label>
-              <label className="grid gap-2 text-label-large font-semibold" htmlFor="staff-contact">
-                Email or phone
-                <Input
-                  id="staff-contact"
-                  value={draft.contact}
-                  maxLength={120}
-                  autoComplete="off"
-                  required
-                  aria-invalid={!!errors.contact}
-                  aria-describedby={errors.contact ? "staff-contact-error" : "staff-contact-help"}
-                  onChange={(event) => update({ contact: event.target.value })}
-                ></Input>
-                {errors.contact ? (
-                  <span
-                    id="staff-contact-error"
-                    className="text-body-small text-on-error-container"
-                  >
-                    {errors.contact}
-                  </span>
-                ) : (
-                  <span
-                    id="staff-contact-help"
-                    className="text-body-small font-normal text-muted-foreground"
-                  >
-                    Use an individual contact. No message is sent from this preview.
-                  </span>
-                )}
-              </label>
+              <RestaurantPhoneField
+                id="staff-contact"
+                label="Email or phone"
+                country={country}
+                allowEmail
+                required
+                value={draft.contact}
+                error={errors.contact}
+                onChange={(contact) => update({ contact })}
+              />
               <div className="grid min-w-0 gap-5 sm:grid-cols-2">
                 {currentOwner ? (
                   <div>

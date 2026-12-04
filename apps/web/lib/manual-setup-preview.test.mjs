@@ -499,9 +499,16 @@ test("team entries remain plans, validate complete pairs and reject duplicate no
     id: crypto.randomUUID(),
     name: "Alex",
     email: "alex@example.com",
-    role: "floor",
+    panels: ["floor", "cashier"],
   };
   assert.deepEqual(validateSetupTeam([person]), {});
+  assert.ok(validateSetupTeam([{ ...person, panels: [] }])["member-0-panels"]);
+  const { panels, ...legacy } = person;
+  assert.deepEqual(
+    manualSetupSchema.parse({ ...freshManualSetup(), team: [{ ...legacy, role: "floor" }] }).team[0]
+      .panels,
+    ["floor"],
+  );
   assert.ok(validateSetupTeam([{ ...person, name: " " }])["member-0-name"]);
   assert.ok(
     validateSetupTeam([

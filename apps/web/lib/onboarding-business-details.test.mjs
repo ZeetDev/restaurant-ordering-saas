@@ -70,7 +70,7 @@ test("earlier drafts restore entered restaurant and contact details with unselec
 test("two optional contacts retain labels, validate numbers and reject duplicates", () => {
   const value = {
     ...valid,
-    additionalPhones: [contact("+44 2079460958"), contact("+44 2079460959", "Manager")],
+    additionalPhones: [contact("9601443903"), contact("+91 98765 43211", "Manager")],
   };
   assert.deepEqual(validateOnboardingBusinessDetails(value), {});
   assert.deepEqual(onboardingBusinessDetailsSchema.parse(JSON.parse(JSON.stringify(value))), value);
@@ -139,9 +139,15 @@ test("WhatsApp follows primary edits and preserves the separate optional number"
 });
 
 test("phone validation accepts formatted numbers and rejects invalid or repeated digits in every phone field", () => {
-  for (const phone of ["+44 (20) 7946-0958", "9876543210", "+1 202 555 0123"])
-    assert.deepEqual(validateOnboardingBusinessDetails({ ...valid, phone }), {});
+  for (const [country, currency, phone] of [
+    ["IN", "INR", "9601443903"],
+    ["GB", "GBP", "+44 (20) 7946-0958"],
+    ["US", "USD", "2025550123"],
+  ])
+    assert.deepEqual(validateOnboardingBusinessDetails({ ...valid, country, currency, phone }), {});
   for (const phone of [
+    "+44 (20) 7946-0958",
+    "+1 202 555 0123",
     "0000000000",
     "9999999999",
     "+91 phone",

@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { staffPanels } from "../data/static/admin-staff";
 import { emptyBusinessMenuDetails } from "../data/static/business-setup";
 import { countryTimezones } from "../data/static/country-timezones";
 import { guestServiceDefaults } from "../data/static/guest-services";
@@ -26,6 +27,7 @@ import {
   onboardingBusinessDetailsSchema,
   validateOnboardingBusinessDetails,
 } from "./onboarding-business-details";
+import { restaurantPreview } from "./restaurant-preview";
 
 export const detailsDraftKey = "preview:onboarding:business-details:v1";
 export const manualDraftKey = "preview:onboarding:manual-setup:v1";
@@ -73,12 +75,18 @@ export const manualSetupSchema = z
     }),
     team: z
       .array(
-        z.object({
-          id: z.string().uuid(),
-          name: z.string().max(80),
-          email: z.string().max(120),
-          role: z.enum(["manager", "kitchen", "floor", "cashier"]),
-        }),
+        z
+          .object({
+            id: z.string().uuid(),
+            name: z.string().max(80),
+            email: z.string().max(120),
+            role: z.enum(staffPanels).optional(),
+            panels: z.array(z.enum(staffPanels)).max(staffPanels.length).optional(),
+          })
+          .transform(({ role, panels, ...member }) => ({
+            ...member,
+            panels: [...new Set(panels ?? (role ? [role] : []))],
+          })),
       )
       .max(30),
     reviewed: z
@@ -113,6 +121,12 @@ let detailsMemory: OnboardingBusinessDetails | undefined;
 let setupMemory: ManualSetup | undefined;
 let setupIssue = "";
 export function readBusinessDetailsDraft() {
+  if (restaurantPreview.getScope())
+    return (
+      restaurantPreview.getSnapshot().localOnboarding?.details ?? {
+        ...emptyOnboardingBusinessDetails,
+      }
+    );
   if (detailsMemory) return detailsMemory;
   try {
     const parsed = onboardingBusinessDetailsSchema.safeParse(
@@ -137,6 +151,10 @@ export function writeBusinessDetailsDraft(value: OnboardingBusinessDetails) {
     });
   }
   detailsMemory = value;
+  if (restaurantPreview.getScope()) {
+    restaurantPreview.dispatch({ type: "localOnboardingDetails", details: value });
+    return timezoneSaved;
+  }
   try {
     const raw = sessionStorage.getItem(detailsDraftKey);
     if (raw && !onboardingBusinessDetailsSchema.safeParse(JSON.parse(raw)).success) return false;
@@ -202,6 +220,13 @@ export function readManualSetupDraft(): { value: ManualSetup; issue: string } {
 }
 
 function readStoredManualSetupDraft(): { value: ManualSetup; issue: string } {
+  if (restaurantPreview.getScope())
+    return {
+      value:
+        manualSetupSchema.safeParse(restaurantPreview.getSnapshot().localOnboarding?.setup).data ??
+        freshManualSetup(),
+      issue: "",
+    };
   if (setupMemory) return { value: setupMemory, issue: setupIssue };
   try {
     const raw = sessionStorage.getItem(manualDraftKey);
@@ -228,8 +253,15 @@ function readStoredManualSetupDraft(): { value: ManualSetup; issue: string } {
     };
   }
 }
-export function writeManualSetupDraft(value: ManualSetup, { keepInMemoryOnFailure = true } = {}) {
+export function writeManualSetupDraft(
+  value: ManualSetup,
+  { keepInMemoryOnFailure = true, publishTeam = false } = {},
+) {
   const next = { ...value, testSignature: compactTestSignature(value.testSignature) };
+  if (restaurantPreview.getScope()) {
+    restaurantPreview.dispatch({ type: "localOnboardingSetup", setup: next, publishTeam });
+    return true;
+  }
   if (keepInMemoryOnFailure) setupMemory = next;
   try {
     const raw = sessionStorage.getItem(manualDraftKey);
@@ -291,6 +323,7 @@ export function validateSetupTeam(value: ManualSetup["team"]) {
   const emails = new Set<string>();
   value.forEach((member, i) => {
     if (!member.name.trim()) errors[`member-${i}-name`] = "Enter this team member’s name.";
+    if (!member.panels.length) errors[`member-${i}-panels`] = "Choose at least one panel.";
     const email = member.email.trim().toLowerCase();
     if (!z.string().email().max(120).safeParse(email).success)
       errors[`member-${i}-email`] = "Enter a valid email address.";

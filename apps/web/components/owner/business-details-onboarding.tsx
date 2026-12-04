@@ -20,6 +20,8 @@ import { Label } from "@workspace/ui/components/m3e/label";
 import { IconTooltip } from "@workspace/ui/components/m3e/tooltip";
 import { Typography } from "@workspace/ui/components/m3e/typography";
 
+import { localDemoMode } from "@/lib/deployment-mode";
+import { flushLocalWorkspace } from "@/lib/local-workspace-client";
 import {
   readBusinessDetailsDraft,
   readManualSetupDraft,
@@ -34,11 +36,13 @@ import {
 
 import { AuthField, fieldDescription } from "@/components/auth/auth-field";
 import { authSnackbar, AuthValidationSummary } from "@/components/auth/auth-snackbar";
+import { RestaurantPhoneField } from "@/components/auth/restaurant-phone-field";
 import { PageContainer } from "@/components/layout/page-container";
 
 import { businessTypes } from "@/data/static/business-locales";
 import { businessTypeIcons } from "@/data/static/onboarding-business-details";
 
+import { OnboardingAddress } from "./onboarding-address";
 import { OwnerOnboardingShell } from "./owner-onboarding-shell";
 import { OwnerField } from "./owner-setup-fields";
 import { SignupLocationFields } from "./signup-location-fields";
@@ -118,6 +122,7 @@ function BusinessDetailsForm({
   initialStep: OnboardingDetailsStep;
 }) {
   const [value, setValue] = useState(initial);
+  const latest = useRef(initial);
   const [savedSetup] = useState(() => readManualSetupDraft().value);
   const currencyLocked = savedSetup.menu.length > 0;
   const [step, setStep] = useState<OnboardingDetailsStep>(initialStep);
@@ -139,6 +144,7 @@ function BusinessDetailsForm({
       .map(([entry]) => entry),
   );
   function updateDetails(next: OnboardingBusinessDetails) {
+    latest.current = next;
     setValue(next);
     if (!writeBusinessDetailsDraft(next) && !storageWarned) {
       setStorageWarned(true);
@@ -152,7 +158,7 @@ function BusinessDetailsForm({
     key: K,
     next: OnboardingBusinessDetails[K],
   ) {
-    updateDetails({ ...value, [key]: next });
+    updateDetails({ ...latest.current, [key]: next });
     setErrors((current) => {
       const nextErrors = { ...current };
       delete nextErrors[key];
@@ -204,7 +210,7 @@ function BusinessDetailsForm({
     router.push("/onboarding?step=menu");
   }
   const field = (
-    key: "name" | "phone" | "address" | "whatsapp" | "email",
+    key: "name" | "email",
     label: string,
     props: Partial<React.ComponentProps<typeof OwnerField>> = {},
   ) => (
@@ -214,33 +220,7 @@ function BusinessDetailsForm({
       value={value[key]}
       error={errors[key]}
       onChange={(event) => change(key, event.target.value)}
-      leftIcon={
-        key === "whatsapp" ? (
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            aria-hidden="true"
-            focusable="false"
-          >
-            <path d="M20.52 3.449A11.896 11.896 0 0 0 12.04 0C5.46 0 .106 5.354.103 11.934c0 2.104.55 4.158 1.595 5.969L0 24l6.244-1.638a11.94 11.94 0 0 0 5.792 1.475h.005c6.577 0 11.932-5.354 11.935-11.934a11.86 11.86 0 0 0-3.456-8.454ZM12.04 21.82h-.004a9.91 9.91 0 0 1-5.064-1.386l-.363-.216-3.75.984 1-3.648-.237-.374a9.884 9.884 0 0 1-1.516-5.245c.002-5.47 4.454-9.92 9.928-9.92a9.86 9.86 0 0 1 7.02 2.91 9.861 9.861 0 0 1 2.907 7.022c-.003 5.473-4.455 9.923-9.921 9.923Zm5.446-7.431c-.298-.15-1.765-.871-2.039-.971-.273-.1-.472-.149-.67.15-.2.298-.771.97-.945 1.169-.174.199-.348.224-.646.074-.298-.149-1.26-.464-2.4-1.48-.887-.79-1.486-1.766-1.66-2.065-.174-.299-.019-.46.13-.609.134-.133.298-.348.447-.522.15-.174.2-.298.299-.497.1-.199.05-.373-.025-.522-.075-.15-.672-1.618-.92-2.215-.242-.581-.487-.502-.67-.511l-.572-.01c-.2 0-.523.074-.796.373s-1.044 1.02-1.044 2.488 1.069 2.886 1.218 3.085c.15.199 2.104 3.213 5.097 4.505.712.307 1.268.49 1.701.627.715.227 1.366.195 1.88.118.573-.086 1.765-.721 2.014-1.418.248-.697.248-1.294.174-1.418-.075-.125-.274-.2-.572-.349Z" />
-          </svg>
-        ) : (
-          <Icon
-            name={
-              key === "email"
-                ? "mail"
-                : key === "name"
-                  ? "storefront"
-                  : key === "address"
-                    ? "location_on"
-                    : "call"
-            }
-            fill={false}
-          />
-        )
-      }
+      leftIcon={<Icon name={key === "email" ? "mail" : "storefront"} />}
       {...props}
     />
   );
@@ -259,8 +239,8 @@ function BusinessDetailsForm({
       }}
       headingRef={heading}
       formId="restaurant-onboarding-form"
-      onSaveExit={() => {
-        if (save()) {
+      onSaveExit={async () => {
+        if (save() && (!localDemoMode || (await flushLocalWorkspace()))) {
           feedback("tap");
           router.push("/");
         }
@@ -307,14 +287,12 @@ function BusinessDetailsForm({
               onChange={(next) => change("businessType", next)}
             />
 
-            {field("address", "Address", {
-              required: true,
-              multiline: true,
-              maxLength: 240,
-              autoComplete: "street-address",
-              placeholder: "12 Market Road, Ahmedabad 380001",
-              hint: "For a food truck or stall, use your usual service location.",
-            })}
+            <OnboardingAddress
+              country={value.country}
+              address={value.address}
+              error={errors.address}
+              onChange={(address) => change("address", address)}
+            />
           </>
         ) : (
           <>
@@ -327,13 +305,15 @@ function BusinessDetailsForm({
               placeholder: "hello@example.com",
             })}
             <div className="space-y-4">
-              {field("phone", "Restaurant phone", {
-                required: true,
-                type: "tel",
-                maxLength: 40,
-                autoComplete: "tel",
-                placeholder: "+91 98765 43210",
-              })}
+              <RestaurantPhoneField
+                id="details-phone"
+                label="Restaurant phone"
+                required
+                country={value.country}
+                value={value.phone}
+                error={errors.phone}
+                onChange={(phone) => change("phone", phone)}
+              />
               <div className="flex items-start gap-3 py-1">
                 <Checkbox
                   id="details-primaryIsWhatsapp"
@@ -352,12 +332,16 @@ function BusinessDetailsForm({
                   This phone number is also on WhatsApp
                 </Label>
               </div>
-              {!value.primaryIsWhatsapp &&
-                field("whatsapp", "WhatsApp number (optional)", {
-                  type: "tel",
-                  maxLength: 40,
-                  placeholder: "+91 98765 43210",
-                })}
+              {!value.primaryIsWhatsapp && (
+                <RestaurantPhoneField
+                  id="details-whatsapp"
+                  label="WhatsApp number (optional)"
+                  country={value.country}
+                  value={value.whatsapp}
+                  error={errors.whatsapp}
+                  onChange={(phone) => change("whatsapp", phone)}
+                />
+              )}
             </div>
             <section className="space-y-5" aria-labelledby="contact-options-title">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -426,22 +410,17 @@ function BusinessDetailsForm({
                       />
                     </div>
                     <div className="col-start-1 row-start-2 sm:col-start-2 sm:row-start-1">
-                      <OwnerField
+                      <RestaurantPhoneField
                         id={`details-additionalPhone${i}`}
                         label="Phone number"
-                        type="tel"
-                        leftIcon={<Icon name="call" fill={false} />}
-                        placeholder="+91 98765 43210"
+                        country={value.country}
                         value={contact.phone}
-                        maxLength={40}
                         error={errors[`additionalPhone${i}`]}
-                        onChange={(event) => {
+                        onChange={(phone) => {
                           change(
                             "additionalPhones",
                             value.additionalPhones.map((entry) =>
-                              entry.id === contact.id
-                                ? { ...entry, phone: event.target.value }
-                                : entry,
+                              entry.id === contact.id ? { ...entry, phone } : entry,
                             ),
                           );
                           clearContactErrors(i);

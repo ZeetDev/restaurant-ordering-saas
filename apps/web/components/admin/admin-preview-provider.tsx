@@ -12,7 +12,7 @@ import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import { adminActivity } from "@/lib/admin-activity";
 import { type AdminImportRow } from "@/lib/admin-setup";
-import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
+import { usePreviewActivityScope, useRestaurantPreview } from "@/lib/use-restaurant-preview";
 
 import { useDedicatedActor } from "@/components/service/dedicated-workspace-boundary";
 
@@ -77,6 +77,7 @@ const AdminEditsContext = createContext<AdminEdits | null>(null);
 
 export function AdminPreviewProvider({ children }: { children: ReactNode }) {
   const actorId = useDedicatedActor();
+  const activityPrefix = usePreviewActivityScope();
   const state = useRestaurantPreview();
   const events = useMemo(() => adminActivity(state), [state]);
   const [edits, setEdits] = useState<AdminEdits["edits"]>({});
@@ -116,7 +117,7 @@ export function AdminPreviewProvider({ children }: { children: ReactNode }) {
     <ActivityProvider
       scope={
         actorId
-          ? `preview:spice-garden:main-outlet:admin:${actorId}:${state.epoch}`
+          ? `${activityPrefix}preview:spice-garden:main-outlet:admin:${actorId}:${state.epoch}`
           : "preview:spice-garden:main-outlet:admin:aarav-demo"
       }
       events={events}

@@ -1,2 +1,6 @@
-/** Preview is a separate, explicit deployment. Production never defaults to demo operations. */
-export const previewMode = process.env.NEXT_PUBLIC_APP_MODE === "preview";
+/** Local development uses disk-backed fixtures. Hosted builds require an explicit preview opt-in. */
+const appMode = process.env.NEXT_PUBLIC_APP_MODE;
+export const localDemoMode =
+  process.env.NODE_ENV === "development" && (!appMode || appMode === "local");
+export const previewMode = localDemoMode || appMode === "preview";
+export const localDemoCookieName = "table-service-local-session";

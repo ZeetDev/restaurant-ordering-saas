@@ -37,7 +37,7 @@ import { AuthResendButton } from "./auth-resend-button";
 import { AuthBackLink, AuthHeading } from "./auth-shell";
 import { AuthNotice } from "./auth-snackbar";
 
-type LiveAuthProps = { configured?: boolean; message?: string };
+type LiveAuthProps = { configured?: boolean; message?: string; local?: boolean };
 type AuthAction = (state: AuthActionState, data: FormData) => Promise<AuthActionState>;
 const initialState: AuthActionState = { submission: 0 };
 const authLinkClass = "inline-flex min-h-11 items-center rounded-full px-2";
@@ -50,7 +50,8 @@ function useAuthSuccess(state: AuthActionState) {
     if (!state.success || revision <= handled.current) return;
     handled.current = revision;
     hapticFeedback("success");
-  }, [state.success, state.submission]);
+    if (state.destination) window.location.replace(state.destination);
+  }, [state.destination, state.success, state.submission]);
 }
 
 function useLiveAuth(action: AuthAction) {
@@ -145,6 +146,7 @@ export function LiveSignInForm({
   configured = true,
   message,
   next = "/workspace",
+  local = false,
 }: LiveAuthProps & { next?: string }) {
   const auth = useLiveAuth(signInAction);
   const [email, setEmail] = useState("");
@@ -156,14 +158,18 @@ export function LiveSignInForm({
     <>
       <AuthHeading title="Welcome back" />
       {!configured && <LiveAuthUnavailable />}
-      <GoogleButtonForm
-        next={next}
-        action={auth.googleSubmit}
-        state={auth.googleState}
-        pending={auth.googlePending}
-        disabled={!configured || busy}
-      />
-      <EmailDivider />
+      {!local && (
+        <>
+          <GoogleButtonForm
+            next={next}
+            action={auth.googleSubmit}
+            state={auth.googleState}
+            pending={auth.googlePending}
+            disabled={!configured || busy}
+          />
+          <EmailDivider />
+        </>
+      )}
       <ActionFeedback state={auth.state} message={message} />
       <form
         action={auth.submit}
@@ -241,23 +247,25 @@ export function LiveSignInForm({
           Create account
         </Typography>
       </Typography>
-      <Typography variant="B2" tone="muted">
-        Email not verified?{" "}
-        <Typography
-          as={Link}
-          variant="S3"
-          tone="link"
-          href="/verify-email"
-          className={authLinkClass}
-        >
-          Send a new link
+      {!local && (
+        <Typography variant="B2" tone="muted">
+          Email not verified?{" "}
+          <Typography
+            as={Link}
+            variant="S3"
+            tone="link"
+            href="/verify-email"
+            className={authLinkClass}
+          >
+            Send a new link
+          </Typography>
         </Typography>
-      </Typography>
+      )}
     </>
   );
 }
 
-export function LiveSignUpForm({ configured = true, message }: LiveAuthProps) {
+export function LiveSignUpForm({ configured = true, message, local = false }: LiveAuthProps) {
   const auth = useLiveAuth(signUpAction);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -265,7 +273,7 @@ export function LiveSignUpForm({ configured = true, message }: LiveAuthProps) {
   const [confirmation, setConfirmation] = useState("");
   const busy = auth.pending || auth.googlePending;
   const errors = auth.state.errors ?? {};
-  if (auth.state.success)
+  if (auth.state.success && !local)
     return (
       <AuthResult>
         <LiveVerifyEmailForm initialEmail={email} linkRequested configured={configured} />
@@ -275,13 +283,17 @@ export function LiveSignUpForm({ configured = true, message }: LiveAuthProps) {
     <>
       <AuthHeading title="Create your account" />
       {!configured && <LiveAuthUnavailable />}
-      <GoogleButtonForm
-        action={auth.googleSubmit}
-        state={auth.googleState}
-        pending={auth.googlePending}
-        disabled={!configured || busy}
-      />
-      <EmailDivider />
+      {!local && (
+        <>
+          <GoogleButtonForm
+            action={auth.googleSubmit}
+            state={auth.googleState}
+            pending={auth.googlePending}
+            disabled={!configured || busy}
+          />
+          <EmailDivider />
+        </>
+      )}
       <ActionFeedback state={auth.state} message={message} />
       <form
         action={auth.submit}
@@ -509,14 +521,18 @@ export function LiveResetPasswordForm({
   configured = true,
   message,
   sessionReady = true,
-}: LiveAuthProps & { sessionReady?: boolean }) {
+  localLink,
+}: LiveAuthProps & {
+  sessionReady?: boolean;
+  localLink?: { kind: "invite" | "reset"; token: string };
+}) {
   const [state, submit, pending] = useActionState(updatePasswordAction, initialState);
   useAuthSuccess(state);
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const errors = state.errors ?? {};
   const unavailable = !configured || !sessionReady;
-  if (state.success)
+  if (state.success && !localLink)
     return (
       <AuthResult>
         <AuthHeading icon="check" title="Password updated" />
@@ -545,7 +561,10 @@ export function LiveResetPasswordForm({
     );
   return (
     <>
-      <AuthHeading icon="lock" title="Choose a new password" />
+      <AuthHeading
+        icon="lock"
+        title={localLink?.kind === "invite" ? "Set up your staff account" : "Choose a new password"}
+      />
       {!configured && <LiveAuthUnavailable />}
       <ActionFeedback state={state} message={message} />
       <form
@@ -554,6 +573,12 @@ export function LiveResetPasswordForm({
         noValidate
         className="grid gap-5"
       >
+        {localLink && (
+          <>
+            <input type="hidden" name="token" value={localLink.token} />
+            <input type="hidden" name="kind" value={localLink.kind} />
+          </>
+        )}
         <FormValidationSummary
           errors={errors}
           prefix="live-reset"

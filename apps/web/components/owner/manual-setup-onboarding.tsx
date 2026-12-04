@@ -10,6 +10,8 @@ import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Typography } from "@workspace/ui/components/m3e/typography";
 
 import { validateBusinessLocale } from "@/lib/business-money";
+import { localDemoMode } from "@/lib/deployment-mode";
+import { flushLocalWorkspace } from "@/lib/local-workspace-client";
 import {
   completeManualOnboarding,
   hasSetupMenuDraft,
@@ -268,6 +270,7 @@ function ManualSetupForm({
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submission, setSubmission] = useState(0);
+  const [finishing, setFinishing] = useState(false);
   const [storageIssue] = useState(restored.issue);
   const heading = useRef<HTMLHeadingElement>(null);
   const router = useRouter();
@@ -301,8 +304,8 @@ function ManualSetupForm({
     setValue(change);
     setErrors({});
   };
-  function persistSetup(snapshot: ManualSetup) {
-    if (writeManualSetupDraft(snapshot, { keepInMemoryOnFailure: false })) return true;
+  function persistSetup(snapshot: ManualSetup, publishTeam = false) {
+    if (writeManualSetupDraft(snapshot, { keepInMemoryOnFailure: false, publishTeam })) return true;
     authSnackbar("Couldn’t save your setup. Keep this tab open and try again.", "warning");
     feedback("error");
     return false;
@@ -317,7 +320,7 @@ function ManualSetupForm({
     router.push(pathFor(next), { scroll: false });
   }
   function continueSetup() {
-    if (menuBlocked || tablesBlocked) return;
+    if (menuBlocked || tablesBlocked || finishing) return;
     const nextErrors = setupStepErrors(step as ManualSetupStep, value, currency);
     if (step === "menu" && hasSetupMenuDraft(value))
       nextErrors.menuDraft =
@@ -341,14 +344,20 @@ function ManualSetupForm({
     writeManualSetupDraft(saved);
     open(next, saved);
   }
-  function finishOnboarding(snapshot: ManualSetup) {
+  async function finishOnboarding(snapshot: ManualSetup) {
     const result = completeManualOnboarding(snapshot, details);
     if (!result.ok) {
       authSnackbar("Complete the remaining setup tasks before opening your panel.", "warning");
       router.push(result.destination);
       return;
     }
-    if (!persistSetup(result.value)) return;
+    if (!persistSetup(result.value, true)) return;
+    if (localDemoMode) {
+      setFinishing(true);
+      const saved = await flushLocalWorkspace();
+      setFinishing(false);
+      if (!saved) return;
+    }
     setValue(result.value);
     feedback("success");
     router.push(result.destination);
@@ -419,17 +428,28 @@ function ManualSetupForm({
           router.push(pathFor(next));
         } else open(next);
       }}
-      onSaveExit={() => {
-        if (!persistSetup({ ...value, step })) return;
+      onSaveExit={async () => {
+        if (
+          finishing ||
+          !persistSetup({ ...value, step }) ||
+          (localDemoMode && !(await flushLocalWorkspace()))
+        )
+          return;
         feedback("tap");
         router.push(value.onboardingCompleted ? "/admin" : "/");
       }}
       onBack={back}
       onContinue={continueSetup}
       continueLabel={
-        step === "team" ? (value.onboardingCompleted ? "Back to panel" : "Finish setup") : "Next"
+        finishing
+          ? "Saving setup…"
+          : step === "team"
+            ? value.onboardingCompleted
+              ? "Back to panel"
+              : "Finish setup"
+            : "Next"
       }
-      continueDisabled={menuBlocked || tablesBlocked}
+      continueDisabled={menuBlocked || tablesBlocked || finishing}
     >
       {storageIssue && (
         <Typography

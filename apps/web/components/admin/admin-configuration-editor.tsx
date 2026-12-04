@@ -151,7 +151,11 @@ export function AdminConfigurationEditor<K extends AdminSetupKind>({
               onSubmit={(event) => {
                 event.preventDefault();
 
-                const next = validateAdminConfiguration(kind, value);
+                const next = validateAdminConfiguration(
+                  kind,
+                  value,
+                  state.localOnboarding?.details?.country || "IN",
+                );
 
                 setErrors(next);
 

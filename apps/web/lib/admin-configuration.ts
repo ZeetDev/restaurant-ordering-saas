@@ -2,11 +2,14 @@ import type { AdminSetupKind, AdminSetupValues } from "../data/static/admin-conf
 
 // @ts-expect-error Native Node tests load TypeScript source directly.
 import { isPreviewImage } from "./admin-image.ts";
+// @ts-expect-error Native Node tests load TypeScript source directly.
+import { restaurantPhoneError, restaurantPhoneNumber } from "./restaurant-phone.ts";
 import type { RestaurantPreviewState } from "./restaurant-preview-model";
 
 export function validateAdminConfiguration<K extends AdminSetupKind>(
   kind: K,
   value: AdminSetupValues[K],
+  country = "IN",
 ): Record<string, string> {
   const errors: Record<string, string> = {};
   if (kind === "profile") {
@@ -20,8 +23,7 @@ export function validateAdminConfiguration<K extends AdminSetupKind>(
     if (!/^[a-zA-Z0-9]{1,3}$/.test(draft.initials)) errors.initials = "Use 1–3 letters or numbers.";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.email) || draft.email.length > 120)
       errors.email = "Enter a valid contact email.";
-    if (!/^\+?[\d\s().-]+$/.test(draft.phone) || !/^\d{8,15}$/.test(draft.phone.replace(/\D/g, "")))
-      errors.phone = "Enter a contact phone with 8–15 digits.";
+    if (!restaurantPhoneNumber(draft.phone, country)) errors.phone = restaurantPhoneError(country);
     if (!draft.address.trim() || draft.address.length > 240)
       errors.address = "Enter an address of 1–240 characters.";
   } else if (kind === "rules") {
@@ -137,7 +139,13 @@ export function adminReviewSteps(state: RestaurantPreviewState): AdminReviewStep
       revision: String(configs.profile.revision),
       available:
         configs.profile.revision > 0 &&
-        !Object.keys(validateAdminConfiguration("profile", configs.profile.value)).length,
+        !Object.keys(
+          validateAdminConfiguration(
+            "profile",
+            configs.profile.value,
+            state.localOnboarding?.details?.country || "IN",
+          ),
+        ).length,
       description: "Save valid restaurant identity, contact details and customer welcome text.",
     },
     {
