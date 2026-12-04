@@ -19,15 +19,16 @@ Run `pnpm --filter web dev` and keep
   onboarding, and restaurant changes. The app creates
   `apps/web/.local-demo/data.json` from the web app working directory on first
   signup. Keep the directory out of Git and use synthetic account details.
-- Each owner signup starts a separate restaurant workspace. Staff accept
-  single-use links generated from that workspace and sign in with their assigned
-  roles. Resolve identity from the local session on the server. Never use a
+- Each owner signup starts a separate restaurant workspace. Staff use
+  single-use setup codes generated from that workspace and sign in with their
+  usernames and assigned panels. Earlier invitation links remain compatible.
+  Resolve identity from the local session on the server. Never use a
   `staff` query parameter as identity in local mode.
 - Send new local owners through onboarding. Save restaurant details and setup
   drafts with their workspace so they can resume incomplete setup and reuse the
   saved data when the database integration is ready.
-- The local mode is for loopback development. It uses email/password accounts
-  and manually shared staff links. Google, email verification, and self-service
+- The local mode is for loopback development. It uses owner email/password
+  accounts and staff usernames with manually shared setup codes. Google, email verification, and self-service
   recovery require the connected auth provider. Guest ordering and all payments
   remain simulated. Signed-in tabs preview their saved workspace; anonymous guest
   tabs use the standalone fixture.
@@ -167,6 +168,15 @@ production readiness. Follow the complete contract in `DESIGN.md`.
   selections. A team member can receive one, several, or all four panels. Keep
   Owner access separate and check each panel and its commands against the local
   authenticated staff record. Legacy single-role records retain their role access.
+- Create local staff access from a name and selected panels. Email is optional
+  contact information and must not be required for restaurant-managed staff.
+  Generate a unique username and a single-use setup code that expires after
+  24 hours. Show the plaintext code only in the creation response. Persist its
+  hash on the server and let the staff member choose their password at
+  `/staff-setup`. Owners can replace or revoke setup codes and reset staff access.
+  Resetting access revokes existing staff sessions. Keep owner email sign-in and
+  registration available independently of restaurant-managed staff usernames.
+  Keep these local adapters isolated from preview and live authentication.
 
 ## Customer ordering UI
 

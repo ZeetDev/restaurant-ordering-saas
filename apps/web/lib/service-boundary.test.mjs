@@ -48,7 +48,7 @@ function compile(file, dependencies) {
 
 function boundary(query, responsibility, ready = true, staff = people, localActor, scope = "") {
   const component = compile("../components/service/dedicated-workspace-boundary.tsx", {
-    react: { createContext: () => "ActorContext", Suspense: "Suspense" },
+    react: { createContext: () => "ActorContext", Suspense: "Suspense", useEffect() {} },
     "next/navigation": { useSearchParams: () => new URLSearchParams(query) },
     "@/lib/use-restaurant-preview": {
       useRestaurantPreview: () => ({ staff }),

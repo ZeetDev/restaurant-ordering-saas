@@ -79,7 +79,7 @@ export const manualSetupSchema = z
           .object({
             id: z.string().uuid(),
             name: z.string().max(80),
-            email: z.string().max(120),
+            email: z.string().max(120).default(""),
             role: z.enum(staffPanels).optional(),
             panels: z.array(z.enum(staffPanels)).max(staffPanels.length).optional(),
           })
@@ -320,16 +320,9 @@ export function validateBilling(value: ManualSetup["billing"], currency: string)
 }
 export function validateSetupTeam(value: ManualSetup["team"]) {
   const errors: Record<string, string> = {};
-  const emails = new Set<string>();
   value.forEach((member, i) => {
     if (!member.name.trim()) errors[`member-${i}-name`] = "Enter this team member’s name.";
     if (!member.panels.length) errors[`member-${i}-panels`] = "Choose at least one panel.";
-    const email = member.email.trim().toLowerCase();
-    if (!z.string().email().max(120).safeParse(email).success)
-      errors[`member-${i}-email`] = "Enter a valid email address.";
-    else if (emails.has(email))
-      errors[`member-${i}-email`] = "This email is already on the team list.";
-    emails.add(email);
   });
   return errors;
 }

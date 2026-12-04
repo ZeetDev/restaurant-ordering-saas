@@ -16,6 +16,7 @@ import {
 } from "@workspace/ui/components/m3e/card";
 import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 
 import { effectiveStaffPanels } from "@/lib/admin-access";
 import { authLinkPath, inspectAuthLink, type PreviewAuthLink } from "@/lib/auth-preview";
@@ -25,6 +26,7 @@ import { restaurantPreview } from "@/lib/restaurant-preview";
 import { useRestaurantPreview, useRestaurantPreviewReady } from "@/lib/use-restaurant-preview";
 
 import { AuthLinkTools } from "@/components/auth/auth-link-tools";
+import { LocalStaffAccess } from "@/components/owner/local-staff-access";
 import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
 
 import { adminStaffRoles } from "@/data/static/admin-staff";
@@ -76,6 +78,30 @@ export function AdminStaffAccess({ id }: { id: string }) {
           </Button>
         </NativeM3CardContent>
       </NativeM3Card>
+    );
+  if (localDemoMode)
+    return (
+      <div className="grid gap-6">
+        <div>
+          <Button nativeButton={false} render={<Link href={`/admin/staff/${id}`} />} variant="text">
+            <Icon name="arrow_back" aria-hidden="true" />
+            Back to staff details
+          </Button>
+        </div>
+        <Typography as="h1" variant="H1">
+          {member.name}
+        </Typography>
+        <Typography variant="B2" tone="muted">
+          {effectiveStaffPanels(member)
+            .map((panel) => adminStaffRoles.find((role) => role.value === panel)?.label)
+            .join(", ")}
+        </Typography>
+        {member.role === "owner" ? (
+          <Typography>Use account settings to manage owner sign-in.</Typography>
+        ) : (
+          <LocalStaffAccess id={id} name={member.name} panels={effectiveStaffPanels(member)} />
+        )}
+      </div>
     );
   const panels = effectiveStaffPanels(member)
     .map((panel) => adminStaffRoles.find((entry) => entry.value === panel)?.label)

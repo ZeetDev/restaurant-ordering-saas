@@ -3,11 +3,17 @@ import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node
 import { join } from "node:path";
 import { promisify } from "node:util";
 
-import { adminCurrentStaffId, adminStaffOutlet, adminStaffRoles } from "@/data/static/admin-staff";
+import {
+  adminCurrentStaffId,
+  adminStaffOutlet,
+  adminStaffRoles,
+  type StaffPanel,
+} from "@/data/static/admin-staff";
 import { emptyOnboardingBusinessDetails } from "@/data/static/onboarding-business-details";
 import { restaurantPreviewSeed } from "@/data/static/restaurant-preview";
 
-import { effectiveStaffPanels } from "./admin-access";
+import { validateLiveCredentials } from "./auth/validation";
+import { effectiveStaffPanels, saveStaffMember } from "./admin-access";
 import { inspectAuthLink } from "./auth-preview";
 import {
   freshManualSetup,
@@ -24,6 +30,12 @@ import {
   type PreviewCommand,
   type RestaurantPreviewState,
 } from "./restaurant-preview-model";
+import {
+  type ManagedStaffInput,
+  managedStaffInputSchema,
+  type StaffSetupReceipt,
+  validStaffUsername,
+} from "./staff-credentials";
 
 const derivePassword = promisify(scrypt);
 export const demoSessionLifetime = 60 * 60 * 24 * 14;
@@ -31,6 +43,8 @@ export const demoSessionLifetime = 60 * 60 * 24 * 14;
 type Account = {
   id: string;
   email: string;
+  username?: string;
+  lastPanel?: StaffPanel;
   passwordHash: string;
   workspaceId: string;
   staffId: string;
@@ -42,6 +56,17 @@ type DemoData = {
   accounts: Account[];
   sessions: Record<string, Session>;
   workspaces: Record<string, Workspace>;
+  staffCodes?: Record<
+    string,
+    {
+      hash: string;
+      expiresAt: number;
+      revision: number;
+      workspaceId: string;
+      staffId: string;
+    }
+  >;
+  attempts?: Record<string, { count: number; until: number }>;
 };
 
 function dataPath() {
@@ -77,6 +102,219 @@ function saveDemo(data: DemoData) {
 
 function tokenKey(token: string) {
   return createHash("sha256").update(token).digest("hex");
+}
+
+function revokeStaffSessions(data: DemoData, workspaceId: string, staffId: string) {
+  const accounts = new Set(
+    data.accounts
+      .filter((account) => account.workspaceId === workspaceId && account.staffId === staffId)
+      .map((account) => account.id),
+  );
+  for (const [key, session] of Object.entries(data.sessions)) {
+    if (accounts.has(session.accountId)) delete data.sessions[key];
+  }
+}
+
+function staffCodeKey(workspaceId: string, staffId: string) {
+  return `${workspaceId}:${staffId}`;
+}
+
+function attemptAllowed(data: DemoData, purpose: string, username: string) {
+  const now = Date.now();
+  data.attempts ??= {};
+  for (const [key, attempt] of Object.entries(data.attempts)) {
+    if (attempt.until <= now) delete data.attempts[key];
+  }
+  const key = tokenKey(`${purpose}:${username}`);
+  const attempt = data.attempts[key] ?? { count: 0, until: now + 15 * 60_000 };
+  if (attempt.count >= 10) return false;
+  // Bound bogus usernames as well as attempts against a known username.
+  const globalKey = tokenKey(`${purpose}:all`);
+  const global = data.attempts[globalKey] ?? { count: 0, until: now + 15 * 60_000 };
+  if (global.count >= 200) return false;
+  data.attempts[key] = { ...attempt, count: attempt.count + 1 };
+  data.attempts[globalKey] = { ...global, count: global.count + 1 };
+  saveDemo(data);
+  return true;
+}
+
+function clearAttempts(data: DemoData, purpose: string, username: string) {
+  delete data.attempts?.[tokenKey(`${purpose}:${username}`)];
+}
+
+function newStaffUsername(data: DemoData, name: string) {
+  const base =
+    name
+      .normalize("NFKD")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, ".")
+      .replace(/^\.+|\.+$/g, "")
+      .slice(0, 30) || "staff";
+  let username: string;
+  do {
+    username = `${base}.${randomBytes(4).toString("hex")}`;
+  } while (
+    Object.values(data.workspaces).some(({ state }) =>
+      state.staff.some((member) => member.username === username),
+    )
+  );
+  return username;
+}
+
+export function manageLocalStaffAccess(
+  token: string | undefined,
+  input: ManagedStaffInput,
+): StaffSetupReceipt {
+  const parsed = managedStaffInputSchema.parse(input);
+  const data = readDemo();
+  const access = sessionAccess(data, token);
+  if (!access || access.member.role !== "owner")
+    throw new Error("Only the restaurant owner can manage staff access.");
+  const { workspace, account } = access;
+  const existing = workspace.state.staff.find((member) => member.id === parsed.id);
+  if (existing?.role === "owner") throw new Error("Use owner account settings for this account.");
+  if (!existing && parsed.action === "revoke") throw new Error("Staff account unavailable.");
+  const username = existing?.username ?? newStaffUsername(data, parsed.name);
+  const draft = {
+    ...existing,
+    id: parsed.id,
+    name: parsed.name,
+    username,
+    contact: existing?.contact ?? "",
+    panels: parsed.panels,
+    role: parsed.panels[0]!,
+    outlet: adminStaffOutlet,
+    active: existing?.active ?? true,
+    responsibilities: undefined,
+  };
+  const staff = saveStaffMember(
+    workspace.state.staff,
+    draft,
+    parsed.expectedRevision,
+    workspace.state.localOnboarding?.details?.country || "IN",
+  );
+  const member = staff.find((entry) => entry.id === parsed.id)!;
+  if (!member.active && parsed.action === "issue")
+    throw new Error("Activate this person before creating staff access.");
+  workspace.state = { ...workspace.state, staff };
+  const key = staffCodeKey(account.workspaceId, member.id);
+  const savedAccount = data.accounts.find(
+    (entry) => entry.workspaceId === account.workspaceId && entry.staffId === member.id,
+  );
+  // Once migrated, this restaurant-managed identity signs in by username.
+  if (savedAccount) {
+    savedAccount.username = username;
+    savedAccount.email = "";
+  }
+  const link = workspace.state.authLinks[member.id];
+  if (link)
+    workspace.state.authLinks = {
+      ...workspace.state.authLinks,
+      [member.id]: { ...link, status: "revoked" },
+    };
+  delete data.staffCodes?.[key];
+  let receipt: StaffSetupReceipt = { username, revision: member.revision };
+  if (parsed.action === "issue") {
+    const code = randomBytes(10)
+      .toString("hex")
+      .toUpperCase()
+      .match(/.{1,5}/g)!
+      .join("-");
+    const expiresAt = Date.now() + 24 * 60 * 60_000;
+    data.staffCodes ??= {};
+    data.staffCodes[key] = {
+      hash: tokenKey(code.replace(/-/g, "")),
+      expiresAt,
+      workspaceId: account.workspaceId,
+      staffId: member.id,
+      revision: member.revision,
+    };
+    member.accessReady = false;
+    revokeStaffSessions(data, account.workspaceId, member.id);
+    clearAttempts(data, "setup", username);
+    receipt = { username, code, expiresAt, revision: member.revision };
+  }
+  workspace.revision++;
+  saveDemo(data);
+  return receipt;
+}
+
+export async function redeemLocalStaffCode(
+  username: string,
+  code: string,
+  password: string,
+  previousToken?: string,
+) {
+  username = username.trim().toLowerCase();
+  const normalizedCode = code.trim().toUpperCase().replace(/[-\s]/g, "");
+  if (
+    !validStaffUsername(username) ||
+    !/^[A-F0-9]{20}$/.test(normalizedCode) ||
+    Object.keys(
+      validateLiveCredentials({ email: "", password, confirmation: password }, "password"),
+    ).length
+  )
+    return;
+  const initial = readDemo();
+  if (!attemptAllowed(initial, "setup", username)) return;
+  const match = Object.entries(initial.staffCodes ?? {}).find(([, grant]) =>
+    initial.workspaces[grant.workspaceId]?.state.staff.some(
+      (member) => member.id === grant.staffId && member.username === username,
+    ),
+  );
+  if (!match) return;
+  const [key, initialGrant] = match;
+  if (
+    initialGrant.expiresAt <= Date.now() ||
+    !timingSafeEqual(
+      Buffer.from(initialGrant.hash, "hex"),
+      Buffer.from(tokenKey(normalizedCode), "hex"),
+    )
+  )
+    return;
+  const passwordHash = await hashPassword(password);
+  // Recheck after hashing so a concurrent reset, revocation or redemption wins.
+  const data = readDemo();
+  const grant = data.staffCodes?.[key];
+  if (!grant || grant.hash !== initialGrant.hash || grant.expiresAt <= Date.now()) return;
+  const workspace = data.workspaces[grant.workspaceId];
+  const member = workspace?.state.staff.find((entry) => entry.id === grant.staffId);
+  if (
+    !workspace ||
+    !member?.active ||
+    member.role === "owner" ||
+    member.username !== username ||
+    member.revision !== grant.revision
+  )
+    return;
+  let account = data.accounts.find(
+    (entry) => entry.workspaceId === grant.workspaceId && entry.staffId === member.id,
+  );
+  revokeStaffSessions(data, grant.workspaceId, member.id);
+  if (account) {
+    account.passwordHash = passwordHash;
+    account.email = "";
+    account.username = username;
+  } else {
+    account = {
+      id: randomUUID(),
+      email: "",
+      username,
+      passwordHash,
+      workspaceId: grant.workspaceId,
+      staffId: member.id,
+    };
+    data.accounts.push(account);
+  }
+  member.accessReady = true;
+  member.revision++;
+  workspace.revision++;
+  delete data.staffCodes![key];
+  clearAttempts(data, "setup", username);
+  clearAttempts(data, "sign-in", username);
+  const session = issueSession(data, account, previousToken);
+  saveDemo(data);
+  return { token: session, destination: memberDestination(member.role) };
 }
 
 function issueSession(data: DemoData, account: Account, previousToken?: string) {
@@ -163,7 +401,13 @@ export async function registerLocalOwner(
 }
 
 export async function signInLocalAccount(email: string, password: string, previousToken?: string) {
-  const match = readDemo().accounts.find((entry) => entry.email === email);
+  email = email.trim().toLowerCase();
+  if (!email || email.length > 120 || !password || password.length > 128) return;
+  const initial = readDemo();
+  if (!attemptAllowed(initial, "sign-in", email)) return;
+  const match = initial.accounts.find(
+    (entry) => entry.username === email || (!!entry.email && entry.email === email),
+  );
   const [salt, savedKey] = (match?.passwordHash ?? `${"0".repeat(32)}:${"0".repeat(128)}`).split(
     ":",
   );
@@ -186,7 +430,12 @@ export async function signInLocalAccount(email: string, password: string, previo
           setup ?? freshManualSetup(),
           details ?? emptyOnboardingBusinessDetails,
         )
-      : memberDestination(member.role);
+      : memberDestination(
+          account.lastPanel && effectiveStaffPanels(member).includes(account.lastPanel)
+            ? account.lastPanel
+            : member.role,
+        );
+  clearAttempts(data, "sign-in", email);
   const token = issueSession(data, account, previousToken);
   saveDemo(data);
   return { token, destination, role: member.role };
@@ -282,6 +531,15 @@ const panelCommands = {
   ]),
 };
 
+export function rememberLocalStaffPanel(token: string | undefined, panel: StaffPanel) {
+  const data = readDemo();
+  const access = sessionAccess(data, token);
+  if (!access || !effectiveStaffPanels(access.member).includes(panel)) return;
+  if (access.account.lastPanel === panel) return;
+  access.account.lastPanel = panel;
+  saveDemo(data);
+}
+
 function workspaceView(access: NonNullable<ReturnType<typeof sessionAccess>>) {
   const { account, workspace, member } = access;
   return {
@@ -309,6 +567,12 @@ export function applyLocalWorkspaceCommand(
   const role = member.role;
   const panels = effectiveStaffPanels(member);
   if (workspace.applied.includes(id)) return workspaceView(access);
+  if (command.type === "adminStaffSave") {
+    const draft = command.draft;
+    const target = workspace.state.staff.find((entry) => entry.id === draft.id);
+    if (command.draft.username !== target?.username)
+      throw new Error("Generate staff usernames through Staff access.");
+  }
   if (
     command.type === "rows" &&
     !["tables", "orders", "requests", "history"].includes(command.field)
@@ -329,6 +593,7 @@ export function applyLocalWorkspaceCommand(
   if (command.type === "authLinkGenerate") {
     const targetId = command.id;
     const target = workspace.state.staff.find((entry) => entry.id === targetId);
+    if (target?.username) throw new Error("Use a setup code for this staff username.");
     if (!target || target.role === "owner" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(target.contact))
       throw new Error("Add a staff email address before creating a local access link.");
     const exists = data.accounts.some(
@@ -359,31 +624,66 @@ export function applyLocalWorkspaceCommand(
     const errors = Object.values(validateSetupTeam(command.setup.team));
     if (errors.length) throw new Error(errors[0]);
     for (const person of command.setup.team) {
-      const contact = person.email.trim().toLowerCase();
       const existing = next.staff.find((entry) => entry.id === person.id);
-      if (existing && existing.contact.toLowerCase() !== contact)
-        throw new Error("Update saved staff email addresses in Staff access.");
       if (
         existing?.name === person.name.trim() &&
         JSON.stringify(effectiveStaffPanels(existing)) === JSON.stringify(person.panels)
       )
         continue;
-      next = applyPreviewCommand(next, {
-        type: "adminStaffSave",
-        draft: {
-          ...existing,
-          id: person.id,
-          name: person.name,
-          contact,
-          role: person.panels[0]!,
-          panels: person.panels,
-          outlet: adminStaffOutlet,
-          active: existing?.active ?? true,
-          responsibilities: undefined,
-        },
-        expectedRevision: existing?.revision ?? 0,
-      });
+      const draft = {
+        ...existing,
+        id: person.id,
+        name: person.name,
+        contact: existing?.contact ?? "",
+        username: existing?.username ?? newStaffUsername(data, person.name),
+        role: person.panels[0]!,
+        panels: person.panels,
+        outlet: adminStaffOutlet,
+        active: existing?.active ?? true,
+        responsibilities: undefined,
+      };
+      next = {
+        ...next,
+        staff: saveStaffMember(
+          next.staff,
+          draft,
+          existing?.revision ?? 0,
+          next.localOnboarding?.details?.country || "IN",
+        ),
+      };
     }
+  }
+  // Removing an onboarding person also closes any access already created for them.
+  if (command.type === "localOnboardingSetup") {
+    const removed = (previous.localOnboarding.setup?.team ?? []).filter(
+      (person) => !command.setup.team.some((entry) => entry.id === person.id),
+    );
+    for (const person of removed) {
+      const target = next.staff.find((entry) => entry.id === person.id);
+      if (target?.role !== "owner" && target?.active) {
+        next = {
+          ...next,
+          staff: next.staff.map((entry) =>
+            entry.id === person.id
+              ? { ...entry, active: false, revision: entry.revision + 1 }
+              : entry,
+          ),
+        };
+      }
+    }
+  }
+  for (const target of next.staff) {
+    const before = previous.staff.find((entry) => entry.id === target.id);
+    if (
+      !before ||
+      (before.active === target.active &&
+        before.role === target.role &&
+        JSON.stringify(effectiveStaffPanels(before)) ===
+          JSON.stringify(effectiveStaffPanels(target)))
+    )
+      continue;
+    revokeStaffSessions(data, access.account.workspaceId, target.id);
+    delete data.staffCodes?.[staffCodeKey(access.account.workspaceId, target.id)];
   }
   workspace.state =
     command.type === "reset"

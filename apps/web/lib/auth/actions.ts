@@ -13,6 +13,7 @@ import {
 } from "../local-demo-session";
 import {
   redeemLocalLink,
+  redeemLocalStaffCode,
   registerLocalOwner,
   signInLocalAccount,
   signOutLocalAccount,
@@ -22,7 +23,7 @@ import { createSupabaseServerClient } from "../supabase/server";
 import { authConfigurationStatus, getAuthConfig, isLiveMode } from "./config";
 import { safeAuthDestination } from "./redirects";
 import type { AuthActionState } from "./types";
-import { authField, validateLiveCredentials } from "./validation";
+import { authField, validateLiveCredentials, validateLocalSignIn } from "./validation";
 
 function result(previous: AuthActionState, values: AuthActionState): AuthActionState {
   return { ...values, submission: (previous.submission ?? 0) + 1 };
@@ -49,13 +50,18 @@ export async function signInAction(
   if (problem) return unavailable(previous, problem);
   const email = authField(form, "email").trim().toLowerCase();
   const password = authField(form, "password");
-  const errors = validateLiveCredentials({ email, password }, "sign-in");
+  const errors = localDemoMode
+    ? validateLocalSignIn({ email, password })
+    : validateLiveCredentials({ email, password }, "sign-in");
   if (Object.keys(errors).length) return result(previous, { errors });
   if (localDemoMode) {
     try {
       const session = await signInLocalAccount(email, password, await localDemoToken());
       if (!session)
-        return unavailable(previous, "Couldn’t sign in. Check your email and password.");
+        return unavailable(
+          previous,
+          "Couldn’t sign in. Check your sign-in details or try again later.",
+        );
       await setLocalDemoToken(session.token);
       const next = safeAuthDestination(authField(form, "next"), session.destination);
       const destination =
@@ -273,6 +279,37 @@ export async function updatePasswordAction(
     success: true,
     message: "Password updated.",
   });
+}
+
+export async function setupStaffPasswordAction(
+  previous: AuthActionState,
+  form: FormData,
+): Promise<AuthActionState> {
+  if (!(await localDemoAllowed())) return unavailable(previous, "Staff setup is unavailable.");
+  const username = authField(form, "username").trim().toLowerCase();
+  const code = authField(form, "code");
+  const password = authField(form, "password");
+  const confirmation = authField(form, "confirmation");
+  const errors = validateLiveCredentials({ email: "", password, confirmation }, "password");
+  if (!/^[a-z0-9][a-z0-9.-]{2,79}$/.test(username))
+    errors.username = "Enter the username shared by your restaurant owner.";
+  if (!/^[a-f0-9]{20}$/i.test(code.replace(/[-\s]/g, "")))
+    errors.code = "Enter the setup code shared by your restaurant owner.";
+  if (Object.keys(errors).length) return result(previous, { errors });
+  let destination: string;
+  try {
+    const session = await redeemLocalStaffCode(username, code, password, await localDemoToken());
+    if (!session)
+      return unavailable(
+        previous,
+        "Setup details are invalid or unavailable. Check them or ask the owner for a new code.",
+      );
+    await setLocalDemoToken(session.token);
+    destination = session.destination;
+  } catch {
+    return unavailable(previous, "Couldn’t save your password. Try again.");
+  }
+  redirect(destination, "replace");
 }
 
 export async function resendVerificationAction(

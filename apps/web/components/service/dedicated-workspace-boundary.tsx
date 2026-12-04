@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, type ReactNode, Suspense, useContext } from "react";
+import { createContext, type ReactNode, Suspense, useContext, useEffect } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 
@@ -65,6 +65,17 @@ function SavedPersonaBoundary({ children, responsibility, localActor }: Boundary
   const state = useRestaurantPreview();
   const ready = useRestaurantPreviewReady();
   const scope = useRestaurantPreviewScope();
+  useEffect(() => {
+    if (!localActor || !ready || !scope) return;
+    void fetch("/api/local-staff-access", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "remember",
+        panel: responsibility === "manage" ? "manager" : responsibility,
+      }),
+    }).catch(() => {});
+  }, [localActor, ready, scope, responsibility]);
   if (localActor) {
     if (!ready) return <AccessLoading />;
     if (!scope)

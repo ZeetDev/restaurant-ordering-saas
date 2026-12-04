@@ -183,13 +183,17 @@ export function LiveSignInForm({
           prefix="live-sign-in"
           submission={auth.state.submission ?? 0}
         />
-        <AuthField id="live-sign-in-email" label="Email address" error={errors.email}>
+        <AuthField
+          id="live-sign-in-email"
+          label={local ? "Email or staff username" : "Email address"}
+          error={errors.email}
+        >
           <Input
             leftIcon={<Icon name="mail" />}
             id="live-sign-in-email"
-            placeholder="alex@example.com"
+            placeholder={local ? "alex.84b1c903 or alex@example.com" : "alex@example.com"}
             name="email"
-            type="email"
+            type={local ? "text" : "email"}
             autoComplete="username"
             autoCapitalize="none"
             spellCheck={false}
@@ -241,6 +245,20 @@ export function LiveSignInForm({
           {auth.pending ? "Signing in" : <>Sign in</>}
         </Button>
       </form>
+      {local && (
+        <Typography variant="B2" tone="muted" className="mt-6">
+          Have a staff setup code?{" "}
+          <Typography
+            as={Link}
+            href="/staff-setup"
+            variant="S3"
+            tone="link"
+            className={authLinkClass}
+          >
+            Set up staff access
+          </Typography>
+        </Typography>
+      )}
       <Typography variant="B2" tone="muted" className="mt-6">
         New here?{" "}
         <Typography as={Link} variant="S3" tone="link" href="/sign-up" className={authLinkClass}>

@@ -63,7 +63,7 @@ export const manualSetupSteps = [
     label: "Team",
     icon: "group",
     title: "Your team",
-    description: "Choose which panels each person can open. You can share invitations after setup.",
+    description: "Add each person, choose their panels and create their sign-in details.",
   },
 ] as const;
 export type ManualSetupStep = (typeof manualSetupSteps)[number]["id"];

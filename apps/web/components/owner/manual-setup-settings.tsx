@@ -23,17 +23,20 @@ import { Switch } from "@workspace/ui/components/m3e/switch";
 import { TimePickerModal } from "@workspace/ui/components/m3e/time-picker";
 import { Typography } from "@workspace/ui/components/m3e/typography";
 
+import { localDemoMode } from "@/lib/deployment-mode";
 import {
   type ManualSetup,
   previewBill,
   timezoneForCountry,
   timezonesForCountry,
+  writeManualSetupDraft,
 } from "@/lib/manual-setup-preview";
 
 import { AuthField, fieldDescription } from "@/components/auth/auth-field";
 import { StaffPanelSelect } from "@/components/service/staff-panel-select";
 
 import { BusinessMoneyValue } from "./business-money-value";
+import { LocalStaffAccess } from "./local-staff-access";
 import { OwnerField, SetupValue } from "./owner-setup-fields";
 
 type Props = {
@@ -530,29 +533,23 @@ export function ManualTeamSettings({ value, update, errors }: Props) {
                 <Icon name="delete" aria-hidden="true" />
               </Button>
             </div>
-            <div className="grid gap-5 sm:grid-cols-2">
-              {(["name", "email"] as const).map((key) => (
-                <OwnerField
-                  key={key}
-                  id={`setup-member-${index}-${key}`}
-                  label={key === "name" ? "Full name" : "Email address"}
-                  leftIcon={<Icon name={key === "name" ? "person" : "mail"} />}
-                  type={key === "email" ? "email" : "text"}
-                  placeholder={key === "name" ? "Alex Morgan" : "alex@example.com"}
-                  value={member[key]}
-                  maxLength={key === "name" ? 80 : 120}
-                  error={errors[`member-${index}-${key}`]}
-                  onChange={(event) =>
-                    update((current) => ({
-                      ...current,
-                      team: current.team.map((entry) =>
-                        entry.id === member.id ? { ...entry, [key]: event.target.value } : entry,
-                      ),
-                    }))
-                  }
-                />
-              ))}
-            </div>
+            <OwnerField
+              id={`setup-member-${index}-name`}
+              label="Full name"
+              leftIcon={<Icon name="person" />}
+              placeholder="Alex Morgan"
+              value={member.name}
+              maxLength={80}
+              error={errors[`member-${index}-name`]}
+              onChange={(event) =>
+                update((current) => ({
+                  ...current,
+                  team: current.team.map((entry) =>
+                    entry.id === member.id ? { ...entry, name: event.target.value } : entry,
+                  ),
+                }))
+              }
+            />
             <StaffPanelSelect
               id={`setup-member-${index}-panels`}
               value={member.panels}
@@ -566,6 +563,17 @@ export function ManualTeamSettings({ value, update, errors }: Props) {
                 }))
               }
             />
+            {localDemoMode && (
+              <LocalStaffAccess
+                id={member.id}
+                name={member.name}
+                panels={member.panels}
+                beforeSave={() => {
+                  if (!writeManualSetupDraft(value))
+                    throw new Error("Couldn’t save the team draft. Try again.");
+                }}
+              />
+            )}
           </fieldset>
         ))}
       </div>

@@ -32,3 +32,10 @@ export function validateLiveCredentials(
   }
   return errors;
 }
+
+export function validateLocalSignIn(input: { email: string; password: string }) {
+  const errors = validateLiveCredentials(input, "sign-in");
+  if (/^[a-z0-9][a-z0-9.-]{2,79}$/i.test(input.email.trim())) delete errors.email;
+  else if (errors.email) errors.email = "Enter your email address or staff username.";
+  return errors;
+}

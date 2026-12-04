@@ -14,11 +14,21 @@ draft, and the next sign-in resumes the first incomplete step. Finishing setup
 opens the owner panel. Existing workspaces created before onboarding was required
 keep their normal sign-in destination if they have no onboarding draft.
 
-Use **Admin → Staff → Access** to generate a setup link for a staff member with
-an email address. Open the link on the same PC and hostname. The staff member sets
-a password once and lands in the first panel selected during setup. Staff with
-multiple panels can switch between them in the sidebar. Owners can also
-generate individual reset links for existing staff. Email sending, email
+On **Your team**, enter each person's name, select their panels, and choose
+**Create staff access**. Email is optional for restaurant-managed staff. Copy the
+generated username and setup code privately. Staff open `/staff-setup`, enter
+those details, and choose their own password. The code expires after 24 hours,
+works once, and is stored only as a hash. Its plaintext is available only when
+generated. Use **Admin → Staff → Access** to replace or revoke a code, or reset
+staff access. Resetting immediately closes the staff member's existing sessions
+and requires a new password setup. Login and setup attempts are limited.
+
+Staff sign in using their username and password, independently of owner email
+accounts. Staff with multiple panels can switch between them in the sidebar,
+and later sign-ins return to their last permitted panel. Changes to panel access
+are checked against the current staff record. Existing email invitation links
+remain compatible until an owner moves that staff member to username access.
+Email sending, email
 verification, Google sign-in, and self-service recovery are available through the
 connected authentication provider when it is configured.
 

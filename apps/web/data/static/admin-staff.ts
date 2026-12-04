@@ -28,6 +28,7 @@ export type AdminStaffDraft = {
   id: string;
   name: string;
   contact: string;
+  username?: string;
   role: AdminStaffRole;
   outlet: string;
   active: boolean;

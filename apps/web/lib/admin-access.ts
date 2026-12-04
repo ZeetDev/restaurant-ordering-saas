@@ -48,10 +48,14 @@ export function validateStaffDraft(
   const email = contact.includes("@");
   const number = email ? undefined : restaurantPhoneNumber(contact, country);
   const valid = email ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact) : !!number;
-  if (!valid || contact.length > 120)
+  const managed = !!draft.username && draft.role !== "owner";
+  if (draft.username && !/^[a-z0-9][a-z0-9.-]{2,79}$/.test(draft.username))
+    errors.username = "Use a generated staff username.";
+  if ((!valid && !(managed && !contact)) || contact.length > 120)
     errors.contact =
       email || !contact ? "Enter a valid email or phone number." : restaurantPhoneError(country);
   else if (
+    contact &&
     members.some(
       (member) =>
         member.id !== draft.id &&
@@ -103,6 +107,8 @@ export function saveStaffMember(
   if (!draft.id || draft.id.length > 100)
     throw new Error("The account identity is missing. Reopen the form.");
   const current = members.find((member) => member.id === draft.id);
+  if (current?.username && draft.username !== current.username)
+    throw new Error("Keep the generated username for this staff member.");
   if ((current?.revision ?? 0) !== expectedRevision)
     throw new Error("This account changed. Load the latest account before saving.");
   if (typeof draft.active !== "boolean") throw new Error("Choose an account status.");

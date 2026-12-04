@@ -13,7 +13,7 @@ import {
   isProtectedAppPath,
   safeAuthDestination,
 } from "./auth/redirects.ts";
-import { authField, validateLiveCredentials } from "./auth/validation.ts";
+import { authField, validateLiveCredentials, validateLocalSignIn } from "./auth/validation.ts";
 import { validateBusinessLocale } from "./business-money.ts";
 
 const configuration = {
@@ -196,7 +196,7 @@ function actionHarness({
       getAuthConfig: () => configuration,
     },
     "./redirects": { safeAuthDestination },
-    "./validation": { authField, validateLiveCredentials },
+    "./validation": { authField, validateLiveCredentials, validateLocalSignIn },
   });
   return { actions, calls };
 }

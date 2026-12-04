@@ -17,7 +17,10 @@ import {
 import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Input } from "@workspace/ui/components/m3e/input";
 import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 
+import { effectiveStaffPanels } from "@/lib/admin-access";
+import { localDemoMode } from "@/lib/deployment-mode";
 import { useRestaurantPreview, useRestaurantPreviewReady } from "@/lib/use-restaurant-preview";
 
 import { DedicatedWorkspaceLink as Link } from "@/components/service/dedicated-workspace-link";
@@ -38,7 +41,9 @@ export function AdminStaff() {
     (member) =>
       (role === "all" || member.role === role) &&
       (status === "all" || member.active === (status === "active")) &&
-      `${member.name} ${member.contact}`.toLowerCase().includes(search.trim().toLowerCase()),
+      `${member.name} ${member.contact} ${member.username ?? ""}`
+        .toLowerCase()
+        .includes(search.trim().toLowerCase()),
   );
   useActivityOpened(
     ready ? visible.map((member) => `staff:${member.id}`) : [],
@@ -51,8 +56,9 @@ export function AdminStaff() {
         {<Icon name="info" className="size-5" />}
         <NativeM3AlertTitle>{"One person, one account"}</NativeM3AlertTitle>
         <NativeM3AlertDescription>
-          Give each person a primary role. These individual sample accounts are a design preview; no
-          invitations or password messages are sent.
+          {localDemoMode
+            ? "Choose each person’s panels and share their username and setup code privately."
+            : "Give each person a primary role. These individual sample accounts are a design preview; no invitations or password messages are sent."}
         </NativeM3AlertDescription>
       </NativeM3Alert>
       <dl className="grid grid-cols-2 gap-4 xl:grid-cols-4">
@@ -79,7 +85,7 @@ export function AdminStaff() {
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Name, email or phone"
+            placeholder="Name, username, email or phone"
           ></Input>
         </label>
         <AdminSelect
@@ -149,7 +155,7 @@ export function AdminStaff() {
                               )}
                             </p>
                             <p className="mt-1 text-body-medium wrap-anywhere text-muted-foreground">
-                              {member.contact}
+                              {member.username ?? member.contact}
                             </p>
                           </div>
                           <Badge
@@ -173,9 +179,17 @@ export function AdminStaff() {
                         </div>
                         <div className="mt-3 flex flex-wrap items-center justify-between gap-3 sm:pl-14">
                           <div className="min-w-0 text-body-medium">
-                            <p>
-                              {memberRole.label} · {memberRole.dashboard}
-                            </p>
+                            <Typography variant="B2">
+                              {member.username
+                                ? effectiveStaffPanels(member)
+                                    .map(
+                                      (panel) =>
+                                        adminStaffRoles.find((entry) => entry.value === panel)
+                                          ?.label,
+                                    )
+                                    .join(", ")
+                                : `${memberRole.label} · ${memberRole.dashboard}`}
+                            </Typography>
                             <p className="mt-1 text-body-small text-muted-foreground">
                               {member.lastActive}
                             </p>

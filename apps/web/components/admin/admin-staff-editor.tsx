@@ -21,6 +21,7 @@ import { Input } from "@workspace/ui/components/m3e/input";
 import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
 
 import { effectiveStaffResponsibilities, validateStaffDraft } from "@/lib/admin-access";
+import { localDemoMode } from "@/lib/deployment-mode";
 import { restaurantPreview } from "@/lib/restaurant-preview";
 import { useRestaurantPreview, useRestaurantPreviewReady } from "@/lib/use-restaurant-preview";
 
@@ -41,8 +42,14 @@ import { useAdminEdits } from "./admin-preview-provider";
 import { AdminRoleGuide } from "./admin-role-guide";
 import { AdminStaffResponsibilities } from "./admin-staff-responsibilities";
 import { AdminPanelHeading, AdminRule, AdminSelect } from "./admin-ui";
+import { LocalStaffEditor } from "./local-staff-editor";
 
 export function AdminStaffEditor({ id }: { id?: string }) {
+  if (localDemoMode && id !== adminCurrentStaffId) return <LocalStaffEditor id={id} />;
+  return <AdminStaffPreviewEditor id={id} />;
+}
+
+function AdminStaffPreviewEditor({ id }: { id?: string }) {
   const router = useRouter();
   const operationHref = useOperationHref();
   const state = useRestaurantPreview();

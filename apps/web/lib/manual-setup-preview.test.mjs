@@ -493,7 +493,7 @@ test("sample bills handle added and included tax plus fixed charges using the me
     1.126,
   );
 });
-test("team entries remain plans, validate complete pairs and reject duplicate normalized emails", () => {
+test("team entries require a name and panels while earlier contact data remains optional", () => {
   assert.deepEqual(validateSetupTeam([]), {});
   const person = {
     id: crypto.randomUUID(),
@@ -510,12 +510,14 @@ test("team entries remain plans, validate complete pairs and reject duplicate no
     ["floor"],
   );
   assert.ok(validateSetupTeam([{ ...person, name: " " }])["member-0-name"]);
-  assert.ok(
+  assert.deepEqual(
     validateSetupTeam([
       person,
       { ...person, id: crypto.randomUUID(), email: " ALEX@example.com " },
-    ])["member-1-email"],
+    ]),
+    {},
   );
+  assert.deepEqual(validateSetupTeam([{ ...person, email: "" }]), {});
   assert.equal(
     manualSetupSchema.safeParse({ ...freshManualSetup(), team: [{ ...person, role: "owner" }] })
       .success,
