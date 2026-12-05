@@ -171,13 +171,21 @@ production readiness. Follow the complete contract in `DESIGN.md`.
   authenticated staff record. Legacy single-role records retain their role access.
 - Create local staff access from a name, selected panels, and optional email.
   With no email, generate a unique username and strong password on the server
-  and show the password once to the owner for private sharing. With email, use
+  and show the current password to the owner for private sharing. With email, use
   Resend to send a single-use 24-hour activation link. At `/staff-activate`,
   explicit activation generates the password, shows credentials once, creates
   the staff session, and offers Go to dashboard. GET/page loads must never
   activate an account. Keep activation tokens in URL fragments and persist only
-  their hashes. Store only password hashes, and never persist plaintext passwords
-  or return them from workspace reads. The owner can reset access, replace or
+  their hashes. Sign-in uses password hashes. At the user's explicit request,
+  local staff also have an encrypted current-password record for owner viewing.
+  Keep its AES-GCM key in the ignored `.local-demo/staff-credentials.key` file,
+  bind ciphertext to the account and current password hash, and update it on every
+  staff password creation/change. Never persist plaintext passwords or return
+  credential records from workspace reads. Retrieve passwords through the
+  same-origin, owner-only staff-access action; staff, managers, and other restaurants
+  must never retrieve them. Refresh owner views after a staff password change.
+  Older hash-only accounts need a password change/reset before viewing is available.
+  The owner can reset access, replace or
   revoke invitations, and use manual sharing when email is unavailable. Resetting
   access closes existing sessions. Staff can change passwords under Your account.
   Owner email accounts remain independent of staff usernames and optional email.

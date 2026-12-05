@@ -34,6 +34,13 @@ export type StaffSetupReceipt = {
   password?: string;
   delivery?: "manual" | "email";
   email?: string;
+  passwordRevision?: number;
+};
+
+export type StaffOwnerCredentials = {
+  username: string;
+  password: string | null;
+  passwordRevision: number;
 };
 
 export function validStaffUsername(value: string) {

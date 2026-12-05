@@ -16,14 +16,15 @@ keep their normal sign-in destination if they have no onboarding draft.
 
 On **Your team**, enter the person's name, select their panels, and optionally
 add an email. With no email, **Create staff access** generates a username and
-strong password. Copy the details privately before leaving. The password appears
-only in that response and is stored as a hash. Staff sign in normally with those
-credentials. The same flow is available under **Admin → Staff → Access**.
+strong password. The owner's team screen shows the current username and password
+and supports copying the details privately. The details remain available after
+refresh or returning later. Staff sign in normally with those credentials. The
+same flow is available under **Admin → Staff → Access**.
 
 With email, **Send invitation** sends a branded Resend email containing a single-use
 activation link. The link expires after 24 hours. Opening it displays a confirmation
 page. Pressing **Activate account** creates a random password, shows the username and
-password once, and establishes the staff session. **Go to dashboard** opens the
+password on the activation screen, and establishes the staff session. **Go to dashboard** opens the
 first assigned panel. Link previews and GET requests never activate an account.
 Only token hashes are persisted. The fragment token is removed from browser history
 after the activation page loads, and credential responses use private no-store caching.
@@ -33,15 +34,37 @@ revokes earlier invitations, and closes existing sessions. **Generate password t
 provides manual delivery even when an email is entered. Failed email delivery is
 reported accurately and can be retried with a new invitation. The same provider request
 is retried using its Resend idempotency key. Credentials are never included in invitation
-emails or workspace reads. If a credential response is lost or the password was not
-saved, the owner must reset access.
+emails or workspace reads. The owner can retrieve the current password from the
+team screen through a separate authenticated staff-access action.
 
 Staff can open **Your account** to see their name and username and change their
-password using their current password. Changing a password closes other sessions.
+password using their current password. Changing a password closes other sessions
+and updates the owner's password view automatically. Staff are told that their
+restaurant owner can view their current staff password.
 Staff with several panels can switch between assigned panels, and subsequent sign-ins
 open the last permitted panel. Owner registration remains independent of optional
 staff emails. Earlier single-use codes at `/staff-setup` and email invitation links
 remain compatible until replaced.
+
+### Owner password visibility in local mode
+
+At the user's request, local staff passwords are recoverable by their restaurant
+owner. Sign-in still verifies a scrypt password hash. A separate AES-256-GCM
+credential record is encrypted on disk, authenticated against the account,
+restaurant, staff ID, and current password hash. The key is generated in the ignored
+`apps/web/.local-demo/staff-credentials.key` file. Keep this key with any private
+local-demo backup; losing it requires resetting passwords to restore owner viewing.
+Never commit or send the key or local account store.
+
+Only the authenticated restaurant owner can retrieve passwords, using a same-origin
+POST with a private `no-store` response. Staff with any combination of panels,
+including Manager, cannot retrieve passwords. Other restaurants are isolated.
+Workspace snapshots contain neither passwords nor encrypted credential records.
+Password revisions refresh the team screen after a staff password change; account
+creation, email activation, legacy code/link redemption, and owner resets all update
+the record. Owner account passwords remain hash-only. Existing staff accounts with
+only a hash need one password change or reset before their password can be displayed.
+These adapters remain isolated to the loopback local demo.
 
 ### Optional email configuration
 

@@ -1,7 +1,12 @@
 import { z } from "zod";
 
 import { localDemoAllowed, localDemoToken } from "@/lib/local-demo-session";
-import { createLocalStaffAccess, rememberLocalStaffPanel } from "@/lib/local-demo-store";
+import {
+  createLocalStaffAccess,
+  localDemoIdentity,
+  localStaffCredentials,
+  rememberLocalStaffPanel,
+} from "@/lib/local-demo-store";
 import { managedStaffInputSchema } from "@/lib/staff-credentials";
 
 import { staffPanels } from "@/data/static/admin-staff";
@@ -9,6 +14,7 @@ import { staffPanels } from "@/data/static/admin-staff";
 const requestSchema = z.union([
   managedStaffInputSchema,
   z.object({ action: z.literal("remember"), panel: z.enum(staffPanels) }).strict(),
+  z.object({ action: z.literal("credentials"), id: z.string().min(1).max(100) }).strict(),
 ]);
 
 function reply(body: unknown, status = 200) {
@@ -24,6 +30,11 @@ export async function POST(request: Request) {
   if (!input.success)
     return reply({ message: "Check the person’s name, email and panel access." }, 400);
   try {
+    if (input.data.action === "credentials") {
+      if (localDemoIdentity(token)?.role !== "owner")
+        return reply({ message: "Only the restaurant owner can view staff passwords." }, 403);
+      return reply(localStaffCredentials(token, input.data.id) ?? null);
+    }
     if (input.data.action === "remember") {
       rememberLocalStaffPanel(token, input.data.panel);
       return reply({ saved: true });

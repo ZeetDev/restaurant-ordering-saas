@@ -32,6 +32,8 @@ export type AdminStaffDraft = {
   accessEmail?: string;
   activationDelivery?: "sending" | "sent" | "failed";
   activationExpiresAt?: number;
+  /** Invalidates owner credential views when a staff password changes. */
+  passwordRevision?: number;
   role: AdminStaffRole;
   outlet: string;
   active: boolean;

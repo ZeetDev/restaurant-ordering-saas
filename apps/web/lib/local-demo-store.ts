@@ -16,6 +16,11 @@ import { validateLiveCredentials } from "./auth/validation";
 import { effectiveStaffPanels, saveStaffMember } from "./admin-access";
 import { inspectAuthLink } from "./auth-preview";
 import {
+  decryptStaffPassword,
+  encryptStaffPassword,
+  type StaffPasswordRecord,
+} from "./local-staff-password-vault";
+import {
   freshManualSetup,
   manualOnboardingDestination,
   manualSetupSchema,
@@ -47,6 +52,7 @@ type Account = {
   username?: string;
   lastPanel?: StaffPanel;
   passwordHash: string;
+  ownerCredential?: StaffPasswordRecord;
   workspaceId: string;
   staffId: string;
 };
@@ -220,6 +226,7 @@ export function manageLocalStaffAccess(
   delete data.staffCodes?.[key];
   let receipt: StaffSetupReceipt = { username, revision: member.revision };
   if (parsed.action === "issue") {
+    if (savedAccount) delete savedAccount.ownerCredential;
     const code = randomBytes(10)
       .toString("hex")
       .toUpperCase()
@@ -334,6 +341,7 @@ export async function createLocalStaffAccess(
     password: credentials.password,
     revision: credentials.revision,
     delivery: "manual",
+    passwordRevision: credentials.passwordRevision,
   };
 }
 
@@ -394,6 +402,8 @@ async function completeGeneratedStaffAccess(
     };
     data.accounts.push(account);
   }
+  account.ownerCredential = encryptStaffPassword(dataPath(), account, password);
+  member.passwordRevision = (member.passwordRevision ?? 0) + 1;
   member.accessReady = true;
   member.activationDelivery = undefined;
   member.activationExpiresAt = undefined;
@@ -407,6 +417,7 @@ async function completeGeneratedStaffAccess(
     username: member.username,
     password,
     revision: member.revision,
+    passwordRevision: member.passwordRevision,
     token: session,
     name: member.name,
     destination: memberDestination(member.role),
@@ -441,6 +452,11 @@ export async function changeLocalAccountPassword(
   const latest = sessionAccess(data, token);
   if (!latest || latest.account.passwordHash !== access.account.passwordHash) return;
   latest.account.passwordHash = hash;
+  if (latest.member.role !== "owner") {
+    latest.account.ownerCredential = encryptStaffPassword(dataPath(), latest.account, password);
+    latest.member.passwordRevision = (latest.member.passwordRevision ?? 0) + 1;
+    latest.workspace.revision++;
+  }
   revokeStaffSessions(data, latest.account.workspaceId, latest.member.id);
   clearAttempts(data, "change-password", latest.account.id);
   const session = issueSession(data, latest.account);
@@ -515,6 +531,8 @@ export async function redeemLocalStaffCode(
     };
     data.accounts.push(account);
   }
+  account.ownerCredential = encryptStaffPassword(dataPath(), account, password);
+  member.passwordRevision = (member.passwordRevision ?? 0) + 1;
   member.accessReady = true;
   member.revision++;
   workspace.revision++;
@@ -562,6 +580,26 @@ export function localDemoIdentity(token?: string) {
     role: member.role,
     panels: effectiveStaffPanels(member),
     workspaceId: account.workspaceId,
+  };
+}
+
+/** Credential reads are separate from workspace snapshots and restricted to the owner. */
+export function localStaffCredentials(token: string | undefined, staffId: string) {
+  const data = readDemo();
+  const access = sessionAccess(data, token);
+  if (!access || access.member.role !== "owner")
+    throw new Error("Only the restaurant owner can view staff passwords.");
+  const member = access.workspace.state.staff.find((candidate) => candidate.id === staffId);
+  if (!member?.active || member.role === "owner" || member.accessReady === false) return;
+  const account = data.accounts.find(
+    (candidate) =>
+      candidate.workspaceId === access.account.workspaceId && candidate.staffId === member.id,
+  );
+  if (!account) return;
+  return {
+    username: account.username ?? account.email,
+    password: decryptStaffPassword(dataPath(), account, account.ownerCredential) ?? null,
+    passwordRevision: member.passwordRevision ?? 0,
   };
 }
 
@@ -705,6 +743,11 @@ export async function redeemLocalLink(
   } else {
     account = { id: randomUUID(), email, passwordHash, workspaceId, staffId: member.id };
     data.accounts.push(account);
+  }
+  if (member.role !== "owner") {
+    account.ownerCredential = encryptStaffPassword(dataPath(), account, password);
+    const savedMember = workspace.state.staff.find((candidate) => candidate.id === member.id)!;
+    savedMember.passwordRevision = (savedMember.passwordRevision ?? 0) + 1;
   }
   const session = issueSession(data, account, previousToken);
   saveDemo(data);

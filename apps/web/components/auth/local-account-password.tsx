@@ -16,10 +16,12 @@ export function LocalAccountPassword({
   name,
   username,
   destination,
+  staffManaged,
 }: {
   name: string;
   username: string;
   destination: string;
+  staffManaged: boolean;
 }) {
   const [values, setValues] = useState({ currentPassword: "", password: "", confirmation: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -83,6 +85,11 @@ export function LocalAccountPassword({
           <Typography as="h2" variant="S2">
             Change password
           </Typography>
+          {staffManaged && (
+            <Typography variant="B2" tone="muted">
+              Your restaurant owner can view your current staff password.
+            </Typography>
+          )}
           <AuthValidationSummary errors={errors} prefix="account" submission={submission} />
           {(["currentPassword", "password", "confirmation"] as const).map((key) => (
             <AuthField

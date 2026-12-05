@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -14,6 +14,7 @@ import {
   createLocalStaffAccess,
   localDemoIdentity,
   localLinkAvailable,
+  localStaffCredentials,
   localWorkspace,
   manageLocalStaffAccess,
   redeemLocalStaffCode,
@@ -219,6 +220,7 @@ test("generated passwords support manual sharing and email activation without st
     };
     const manual = await createLocalStaffAccess(owner.token, person);
     assert.equal(manual.delivery, "manual");
+    assert.equal(localStaffCredentials(owner.token, person.id).password, manual.password);
     assert.ok(manual.password.length >= 20);
     assert.equal(sent.length, 0);
     assert.equal(localDemoIdentity(owner.token).role, "owner");
@@ -266,6 +268,7 @@ test("generated passwords support manual sharing and email activation without st
     assert.ok(activationToken.length === 64);
     assert.ok(!readFileSync(diskPath, "utf8").includes(activationToken));
     assert.equal(member().accessReady, false);
+    assert.equal(localStaffCredentials(owner.token, person.id), undefined);
     // Opening/reading the email never activates. Only this explicit command can consume it.
     const results = await Promise.all([
       activateLocalStaff(activationToken),
@@ -279,6 +282,9 @@ test("generated passwords support manual sharing and email activation without st
     assert.equal(await signInLocalAccount(manual.username, manual.password), undefined);
     assert.ok(await signInLocalAccount(activated.username, activated.password));
     assert.ok(!readFileSync(diskPath, "utf8").includes(activated.password));
+    assert.equal(localStaffCredentials(owner.token, person.id).password, activated.password);
+    const beforePasswordChange = localWorkspace(owner.token).revision;
+    const passwordRevision = member().passwordRevision;
     const chosenPassword = "MyOwnRestaurantPassword2026!";
     assert.equal(
       await changeLocalAccountPassword(activated.token, "wrong", chosenPassword),
@@ -294,6 +300,10 @@ test("generated passwords support manual sharing and email activation without st
     assert.ok(localDemoIdentity(changedSession));
     assert.equal(await signInLocalAccount(activated.username, activated.password), undefined);
     assert.ok(await signInLocalAccount(activated.username, chosenPassword));
+    assert.equal(localStaffCredentials(owner.token, person.id).password, chosenPassword);
+    assert.equal(member().passwordRevision, passwordRevision + 1);
+    assert.ok(localWorkspace(owner.token).revision > beforePasswordChange);
+    assert.ok(!readFileSync(diskPath, "utf8").includes(chosenPassword));
 
     fetchMock.mock.mockImplementation(async (_url, request) => {
       sent.push({ body: JSON.parse(request.body), headers: request.headers });
@@ -356,6 +366,116 @@ test("generated passwords support manual sharing and email activation without st
       if (value === undefined) delete process.env[key];
       else process.env[key] = value;
     }
+    process.chdir(previousDirectory);
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("only the workspace owner can retrieve current encrypted staff passwords", async () => {
+  const previousDirectory = process.cwd();
+  const directory = mkdtempSync(join(tmpdir(), "table-service-owner-credentials-"));
+  process.chdir(directory);
+  try {
+    const ownerPassword = "SampleOwnerPassword2026!";
+    const owner = await registerLocalOwner("Owner", "vault-owner@example.test", ownerPassword);
+    const other = await registerLocalOwner(
+      "Other Owner",
+      "other-vault@example.test",
+      ownerPassword,
+    );
+    const person = {
+      id: randomUUID(),
+      name: "Multi Panel Staff",
+      panels: ["manager", "kitchen", "floor", "cashier"],
+      expectedRevision: 0,
+      action: "issue-manual",
+    };
+    const created = await createLocalStaffAccess(owner.token, person);
+    const staff = await signInLocalAccount(created.username, created.password);
+    assert.equal(localStaffCredentials(owner.token, person.id).password, created.password);
+    assert.throws(() => localStaffCredentials(staff.token, person.id), /Only the restaurant owner/);
+    assert.throws(() => localStaffCredentials(undefined, person.id), /Only the restaurant owner/);
+    assert.equal(localStaffCredentials(other.token, person.id), undefined);
+    assert.equal(
+      localStaffCredentials(owner.token, localDemoIdentity(owner.token).staffId),
+      undefined,
+    );
+
+    const diskPath = join(directory, ".local-demo", "data.json");
+    const keyPath = join(directory, ".local-demo", "staff-credentials.key");
+    const diskText = readFileSync(diskPath, "utf8");
+    const disk = JSON.parse(diskText);
+    const account = disk.accounts.find((entry) => entry.username === created.username);
+    const originalRecord = structuredClone(account.ownerCredential);
+    assert.equal(readFileSync(keyPath).length, 32);
+    assert.ok(account.ownerCredential.ciphertext);
+    assert.ok(!diskText.includes(created.password));
+    assert.ok(!JSON.stringify(localWorkspace(owner.token)).includes("ownerCredential"));
+    assert.ok(!JSON.stringify(localWorkspace(staff.token)).includes(created.password));
+    assert.equal(
+      disk.accounts.find((entry) => entry.email === "vault-owner@example.test").ownerCredential,
+      undefined,
+    );
+    localStaffCredentials(owner.token, person.id);
+    assert.equal(readFileSync(diskPath, "utf8"), diskText, "reads do not modify the workspace");
+
+    // A record from another account/current password cannot be substituted.
+    const second = await createLocalStaffAccess(owner.token, {
+      ...person,
+      id: randomUUID(),
+      name: "Second Staff",
+    });
+    const current = JSON.parse(readFileSync(diskPath, "utf8"));
+    const first = current.accounts.find((entry) => entry.username === created.username);
+    first.ownerCredential = current.accounts.find(
+      (entry) => entry.username === second.username,
+    ).ownerCredential;
+    writeFileSync(diskPath, JSON.stringify(current));
+    assert.equal(localStaffCredentials(owner.token, person.id).password, null);
+    first.ownerCredential = { ...originalRecord, tag: Buffer.alloc(16).toString("base64url") };
+    writeFileSync(diskPath, JSON.stringify(current));
+    assert.equal(localStaffCredentials(owner.token, person.id).password, null);
+    delete first.ownerCredential;
+    writeFileSync(diskPath, JSON.stringify(current));
+    assert.equal(
+      localStaffCredentials(owner.token, person.id).password,
+      null,
+      "legacy hashes remain sign-in compatible",
+    );
+    assert.ok(await signInLocalAccount(created.username, created.password));
+
+    // A password change creates the missing record and invalidates old views/sessions.
+    const chosen = "StaffChosenPassword2026!";
+    const changed = await changeLocalAccountPassword(staff.token, created.password, chosen);
+    assert.ok(changed);
+    assert.equal(localStaffCredentials(owner.token, person.id).password, chosen);
+    assert.equal(localDemoIdentity(staff.token), undefined);
+    assert.ok(!readFileSync(diskPath, "utf8").includes(chosen));
+    renameSync(keyPath, keyPath + ".saved");
+    assert.equal(localStaffCredentials(owner.token, person.id).password, null);
+    assert.ok(
+      await signInLocalAccount(created.username, chosen),
+      "sign-in still uses its independent hash",
+    );
+    renameSync(keyPath + ".saved", keyPath);
+    assert.equal(localStaffCredentials(owner.token, person.id).password, chosen);
+
+    const member = localWorkspace(owner.token).state.staff.find((entry) => entry.id === person.id);
+    const reset = await createLocalStaffAccess(owner.token, {
+      ...person,
+      expectedRevision: member.revision,
+    });
+    assert.notEqual(reset.password, chosen);
+    assert.equal(localStaffCredentials(owner.token, person.id).password, reset.password);
+    assert.equal(await signInLocalAccount(created.username, chosen), undefined);
+    const latest = localWorkspace(owner.token).state.staff.find((entry) => entry.id === person.id);
+    applyLocalWorkspaceCommand(owner.token, localWorkspace(owner.token).scope, randomUUID(), {
+      type: "adminStaffSave",
+      draft: { ...latest, active: false },
+      expectedRevision: latest.revision,
+    });
+    assert.equal(localStaffCredentials(owner.token, person.id), undefined);
+  } finally {
     process.chdir(previousDirectory);
     rmSync(directory, { recursive: true, force: true });
   }

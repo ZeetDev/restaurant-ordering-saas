@@ -24,6 +24,7 @@ export default async function AccountPasswordPage() {
         name={member.name}
         username={member.username ?? member.contact}
         destination={destination}
+        staffManaged={member.role !== "owner"}
       />
     </AuthShell>
   );

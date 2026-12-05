@@ -135,6 +135,7 @@ export function saveStaffMember(
     revision: expectedRevision + 1,
     setupRequests: current?.setupRequests ?? 0,
     accessReady: current ? current.accessReady !== false : false,
+    passwordRevision: current?.passwordRevision,
     lastActive: current?.lastActive ?? "Not signed in · preview",
   };
   return current

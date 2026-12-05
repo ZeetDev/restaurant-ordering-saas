@@ -9,8 +9,12 @@ import { Typography } from "@workspace/ui/components/m3e/typography";
 
 import { effectiveStaffPanels } from "@/lib/admin-access";
 import { flushLocalWorkspace } from "@/lib/local-workspace-client";
-import type { ManagedStaffInput, StaffSetupReceipt } from "@/lib/staff-credentials";
-import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
+import type {
+  ManagedStaffInput,
+  StaffOwnerCredentials,
+  StaffSetupReceipt,
+} from "@/lib/staff-credentials";
+import { useRestaurantPreview, useRestaurantPreviewScope } from "@/lib/use-restaurant-preview";
 
 import { AdminConfirm } from "@/components/admin/admin-confirm";
 import { GeneratedStaffCredentials } from "@/components/auth/generated-staff-credentials";
@@ -31,12 +35,19 @@ export function LocalStaffAccess({
   email?: string;
 }) {
   const state = useRestaurantPreview();
+  const scope = useRestaurantPreviewScope();
   const member = state.staff.find((entry) => entry.id === id);
   const recipient = email ?? member?.accessEmail ?? "";
   const { feedback } = useHaptics();
   const lock = useRef(false);
   const [busy, setBusy] = useState(false);
   const [receipt, setReceipt] = useState<StaffSetupReceipt>();
+  const [storedCredentials, setStoredCredentials] = useState<{
+    key: string;
+    value: StaffOwnerCredentials | null;
+    error?: string;
+  }>();
+  const [credentialRequest, setCredentialRequest] = useState(0);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [confirm, setConfirm] = useState<"issue" | "issue-manual" | "revoke" | null>(null);
@@ -53,8 +64,49 @@ export function LocalStaffAccess({
     receipt &&
     receipt.username === member?.username &&
     receipt.revision === member?.revision &&
+    receipt.passwordRevision === member?.passwordRevision &&
     !changed;
   const username = member?.username ?? receipt?.username;
+  const canReadCredentials = !!(scope && member?.username && member.active && member.accessReady);
+  const credentialKey = JSON.stringify([
+    scope,
+    id,
+    member?.username,
+    member?.passwordRevision,
+    member?.active,
+    member?.accessReady,
+  ]);
+  useEffect(() => {
+    if (!canReadCredentials) return;
+    const controller = new AbortController();
+    void (async () => {
+      try {
+        const response = await fetch("/api/local-staff-access", {
+          method: "POST",
+          cache: "no-store",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "credentials", id }),
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error("Couldn’t load the current staff password.");
+        const value = (await response.json()) as StaffOwnerCredentials | null;
+        if (!controller.signal.aborted) setStoredCredentials({ key: credentialKey, value });
+      } catch {
+        if (!controller.signal.aborted)
+          setStoredCredentials({
+            key: credentialKey,
+            value: null,
+            error: "Couldn’t load the current staff password.",
+          });
+      }
+    })();
+    return () => controller.abort();
+  }, [canReadCredentials, credentialKey, credentialRequest, id]);
+  const currentCredentials =
+    storedCredentials?.key === credentialKey ? storedCredentials : undefined;
+  const password = canReadCredentials
+    ? (currentCredentials?.value?.password ?? (receiptCurrent ? receipt.password : undefined))
+    : undefined;
 
   async function save(action: ManagedStaffInput["action"]) {
     if (lock.current) return;
@@ -114,7 +166,7 @@ export function LocalStaffAccess({
 
   return (
     <section className="grid min-w-0 gap-3" aria-label="Staff sign-in access" aria-busy={busy}>
-      {username && !(receiptCurrent && receipt.password) && (
+      {username && !password && (
         <div className="grid gap-1">
           <Typography variant="Caption" tone="muted">
             Staff username
@@ -131,9 +183,42 @@ export function LocalStaffAccess({
           </Typography>
         </div>
       )}
-      {receiptCurrent && receipt.password && (
-        <GeneratedStaffCredentials username={receipt.username} password={receipt.password} />
+      {username && password && (
+        <GeneratedStaffCredentials
+          key={`${username}:${member?.passwordRevision}`}
+          username={username}
+          password={password}
+          ownerView
+        />
       )}
+      {canReadCredentials &&
+        !password &&
+        (currentCredentials?.error ? (
+          <div className="grid gap-2">
+            <Typography variant="B2" tone="error" role="alert">
+              {currentCredentials.error}
+            </Typography>
+            <div>
+              <Button
+                type="button"
+                variant="text"
+                onClick={() => {
+                  feedback("tap");
+                  setStoredCredentials(undefined);
+                  setCredentialRequest((value) => value + 1);
+                }}
+              >
+                Retry password lookup
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <Typography variant="B2" tone="muted" role="status">
+            {currentCredentials
+              ? "Reset staff access once to make the password available here."
+              : "Loading current password…"}
+          </Typography>
+        ))}
       {member?.activationDelivery && !member.accessReady && (
         <Typography variant="B2" tone="muted">
           {member.accessEmail ? `Invitation for ${member.accessEmail}. ` : ""}

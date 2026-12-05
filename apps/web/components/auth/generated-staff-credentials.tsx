@@ -10,9 +10,11 @@ import { Typography } from "@workspace/ui/components/m3e/typography";
 export function GeneratedStaffCredentials({
   username,
   password,
+  ownerView = false,
 }: {
   username: string;
   password: string;
+  ownerView?: boolean;
 }) {
   const { feedback } = useHaptics();
   const [notice, setNotice] = useState("");
@@ -54,7 +56,11 @@ export function GeneratedStaffCredentials({
           </div>
         ))}
       </dl>
-      <Typography variant="B2">Save these details now. The password is shown once.</Typography>
+      <Typography variant="B2">
+        {ownerView
+          ? "Current password. Updates here when this person changes it."
+          : "Save these sign-in details. Your restaurant owner can also view the current password."}
+      </Typography>
       <div>
         <Button type="button" variant="tonal" onClick={() => void copy()}>
           <Icon name="content_copy" aria-hidden="true" />
