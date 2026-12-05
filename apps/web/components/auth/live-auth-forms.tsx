@@ -37,7 +37,7 @@ import { AuthResendButton } from "./auth-resend-button";
 import { AuthBackLink, AuthHeading } from "./auth-shell";
 import { AuthNotice } from "./auth-snackbar";
 
-type LiveAuthProps = { configured?: boolean; message?: string; local?: boolean };
+type LiveAuthProps = { configured?: boolean; message?: string; local?: boolean; api?: boolean };
 type AuthAction = (state: AuthActionState, data: FormData) => Promise<AuthActionState>;
 const initialState: AuthActionState = { submission: 0 };
 const authLinkClass = "inline-flex min-h-11 items-center rounded-full px-2";
@@ -147,6 +147,7 @@ export function LiveSignInForm({
   message,
   next = "/workspace",
   local = false,
+  api = false,
 }: LiveAuthProps & { next?: string }) {
   const auth = useLiveAuth(signInAction);
   const [email, setEmail] = useState("");
@@ -198,7 +199,7 @@ export function LiveSignInForm({
             autoCapitalize="none"
             spellCheck={false}
             required
-            maxLength={120}
+            maxLength={api ? 254 : 120}
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             disabled={!configured || busy}
@@ -210,7 +211,7 @@ export function LiveSignInForm({
           <PasswordInput
             leftIcon={<Icon name="lock" />}
             id="live-sign-in-password"
-            placeholder="RiverTable2026!"
+            placeholder={api ? "Your password" : "RiverTable2026!"}
             name="password"
             autoComplete="current-password"
             required
@@ -275,7 +276,12 @@ export function LiveSignInForm({
   );
 }
 
-export function LiveSignUpForm({ configured = true, message, local = false }: LiveAuthProps) {
+export function LiveSignUpForm({
+  configured = true,
+  message,
+  local = false,
+  api = false,
+}: LiveAuthProps) {
   const auth = useLiveAuth(signUpAction);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -286,7 +292,7 @@ export function LiveSignUpForm({ configured = true, message, local = false }: Li
   if (auth.state.success && !local)
     return (
       <AuthResult>
-        <LiveVerifyEmailForm initialEmail={email} linkRequested configured={configured} />
+        <LiveVerifyEmailForm api={api} initialEmail={email} linkRequested configured={configured} />
       </AuthResult>
     );
   return (
@@ -324,7 +330,7 @@ export function LiveSignUpForm({ configured = true, message, local = false }: Li
             name="name"
             autoComplete="name"
             required
-            maxLength={80}
+            maxLength={api ? 100 : 80}
             value={name}
             onChange={(event) => setName(event.target.value)}
             disabled={!configured || busy}
@@ -343,7 +349,7 @@ export function LiveSignUpForm({ configured = true, message, local = false }: Li
             autoCapitalize="none"
             spellCheck={false}
             required
-            maxLength={120}
+            maxLength={api ? 254 : 120}
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             disabled={!configured || busy}
@@ -355,16 +361,16 @@ export function LiveSignUpForm({ configured = true, message, local = false }: Li
           id="live-sign-up-password"
           label="Password"
           error={errors.password}
-          hint="12–128 characters with a letter and number."
+          hint={api ? "8–128 characters." : "12–128 characters with a letter and number."}
         >
           <PasswordInput
             leftIcon={<Icon name="lock" />}
             id="live-sign-up-password"
-            placeholder="RiverTable2026!"
+            placeholder={api ? "Your password" : "RiverTable2026!"}
             name="password"
             autoComplete="new-password"
             required
-            minLength={12}
+            minLength={api ? 8 : 12}
             maxLength={128}
             value={password}
             onChange={(event) => setPassword(event.target.value)}
@@ -381,7 +387,7 @@ export function LiveSignUpForm({ configured = true, message, local = false }: Li
           <PasswordInput
             leftIcon={<Icon name="lock" />}
             id="live-sign-up-confirmation"
-            placeholder="RiverTable2026!"
+            placeholder={api ? "Your password" : "RiverTable2026!"}
             name="confirmation"
             visibilityLabel="password confirmation"
             autoComplete="new-password"
@@ -413,7 +419,7 @@ export function LiveSignUpForm({ configured = true, message, local = false }: Li
   );
 }
 
-export function LiveForgotPasswordForm({ configured = true, message }: LiveAuthProps) {
+export function LiveForgotPasswordForm({ configured = true, message, api = false }: LiveAuthProps) {
   const [state, submit, pending] = useActionState(forgotPasswordAction, initialState);
   useAuthSuccess(state);
   const [email, setEmail] = useState("");
@@ -511,7 +517,7 @@ export function LiveForgotPasswordForm({ configured = true, message }: LiveAuthP
             autoCapitalize="none"
             spellCheck={false}
             required
-            maxLength={120}
+            maxLength={api ? 254 : 120}
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             disabled={!configured || pending}
@@ -531,6 +537,7 @@ export function LiveResetPasswordForm({
   configured = true,
   message,
   sessionReady = true,
+  api = false,
   localLink,
 }: LiveAuthProps & {
   sessionReady?: boolean;
@@ -547,8 +554,12 @@ export function LiveResetPasswordForm({
       <AuthResult>
         <AuthHeading icon="check" title="Password updated" />
         <div className="grid">
-          <Button size="md" nativeButton={false} render={<Link href="/workspace" />}>
-            Continue to restaurant
+          <Button
+            size="md"
+            nativeButton={false}
+            render={<Link href={api ? "/sign-in" : "/workspace"} />}
+          >
+            {api ? "Sign in" : "Continue to restaurant"}
           </Button>
         </div>
       </AuthResult>
@@ -598,16 +609,16 @@ export function LiveResetPasswordForm({
           id="live-reset-password"
           label="New password"
           error={errors.password}
-          hint="12–128 characters with a letter and number."
+          hint={api ? "8–128 characters." : "12–128 characters with a letter and number."}
         >
           <PasswordInput
             leftIcon={<Icon name="lock" />}
             id="live-reset-password"
-            placeholder="RiverTable2026!"
+            placeholder={api ? "Your password" : "RiverTable2026!"}
             name="password"
             autoComplete="new-password"
             required
-            minLength={12}
+            minLength={api ? 8 : 12}
             maxLength={128}
             value={password}
             onChange={(event) => setPassword(event.target.value)}
@@ -624,7 +635,7 @@ export function LiveResetPasswordForm({
           <PasswordInput
             leftIcon={<Icon name="lock" />}
             id="live-reset-confirmation"
-            placeholder="RiverTable2026!"
+            placeholder={api ? "Your password" : "RiverTable2026!"}
             name="confirmation"
             visibilityLabel="password confirmation"
             autoComplete="new-password"
@@ -650,19 +661,24 @@ export function LiveVerifyEmailForm({
   configured = true,
   message,
   initialEmail = "",
+  api = false,
   linkRequested = false,
 }: LiveAuthProps & { initialEmail?: string; linkRequested?: boolean }) {
   const [state, submit, pending] = useActionState(resendVerificationAction, initialState);
   const [email, setEmail] = useState(initialEmail);
   const errors = state.errors ?? {};
-  const sent = state.success || (linkRequested && !state.message && !state.errors);
+  const sent = state.success || (linkRequested && (api || (!state.message && !state.errors)));
   return (
     <>
       <AuthHeading
         icon="mail"
         title={sent ? "Check your email" : "Verify your email"}
         description={
-          sent ? "Open the verification link in your inbox." : "Get a verification link by email."
+          sent
+            ? api && !linkRequested
+              ? "If verification is needed, you’ll receive a link."
+              : "Open the verification link in your inbox."
+            : "Get a verification link by email."
         }
       />
       {!configured && <LiveAuthUnavailable />}
@@ -693,7 +709,7 @@ export function LiveVerifyEmailForm({
               autoCapitalize="none"
               spellCheck={false}
               required
-              maxLength={120}
+              maxLength={api ? 254 : 120}
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               disabled={!configured || pending}
@@ -702,15 +718,24 @@ export function LiveVerifyEmailForm({
             />
           </AuthField>
         )}
-        <Button
-          size="md"
-          type="submit"
-          variant={sent ? "outline" : "default"}
-          disabled={!configured || pending}
-          aria-busy={pending}
-        >
-          {pending ? "Sending link…" : sent ? "Send link again" : "Send verification link"}
-        </Button>
+        {api && sent ? (
+          <AuthResendButton
+            type="submit"
+            retryAt={state.retryAt}
+            pending={pending}
+            disabled={!configured}
+          />
+        ) : (
+          <Button
+            size="md"
+            type="submit"
+            variant={sent ? "outline" : "default"}
+            disabled={!configured || pending}
+            aria-busy={pending}
+          >
+            {pending ? "Sending link…" : sent ? "Send link again" : "Send verification link"}
+          </Button>
+        )}
       </form>
       <Typography variant="Caption" tone="muted">
         {sent ? "No email? Check spam or resend." : "Already verified? You can sign in."}

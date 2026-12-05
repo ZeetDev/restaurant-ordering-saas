@@ -1,6 +1,6 @@
 import { authConfigurationStatus } from "@/lib/auth/config";
 import { safeAuthDestination } from "@/lib/auth/redirects";
-import { localDemoMode, previewMode } from "@/lib/deployment-mode";
+import { localDemoMode, nestAuthMode, previewMode } from "@/lib/deployment-mode";
 import { localDemoAllowed } from "@/lib/local-demo-session";
 import { publicPageMetadata } from "@/lib/page-metadata";
 
@@ -26,6 +26,9 @@ export default async function SignInPage({
     const messages: Record<string, string> = {
       "auth-failed": "Couldn’t sign in. Try again.",
       "confirmation-failed": "Link invalid or expired. Request a new one.",
+      "google-unavailable": "Google sign-in is unavailable. Sign in with email or try again.",
+      "google-cancelled": "Google sign-in was cancelled.",
+      "sign-out-incomplete": "Signed out here. The account service couldn’t confirm revocation.",
       configuration: "Sign-in unavailable. Try again later.",
     };
     return (
@@ -36,6 +39,7 @@ export default async function SignInPage({
             localDemoMode ? await localDemoAllowed() : authConfigurationStatus().configured
           }
           local={localDemoMode}
+          api={nestAuthMode}
           message={typeof query.error === "string" ? messages[query.error] : undefined}
         />
       </AuthShell>

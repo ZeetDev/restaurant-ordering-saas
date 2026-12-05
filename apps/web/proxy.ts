@@ -1,7 +1,8 @@
 import { type NextRequest, NextResponse } from "next/server";
 
+import { nestAuthProxy } from "@/lib/auth/nest-proxy";
 import { isProtectedAppPath } from "@/lib/auth/redirects";
-import { localDemoCookieName, localDemoMode } from "@/lib/deployment-mode";
+import { localDemoCookieName, localDemoMode, nestAuthMode } from "@/lib/deployment-mode";
 import { updateSupabaseSession } from "@/lib/supabase/proxy";
 
 export async function proxy(request: NextRequest) {
@@ -18,6 +19,7 @@ export async function proxy(request: NextRequest) {
     }
     return NextResponse.next();
   }
+  if (nestAuthMode) return nestAuthProxy(request);
   return updateSupabaseSession(request);
 }
 

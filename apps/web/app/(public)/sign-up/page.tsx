@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { authConfigurationStatus } from "@/lib/auth/config";
-import { localDemoMode, previewMode } from "@/lib/deployment-mode";
+import { localDemoMode, nestAuthMode, previewMode } from "@/lib/deployment-mode";
 import { localDemoAllowed } from "@/lib/local-demo-session";
 
 import { AuthShell } from "@/components/auth/auth-shell";
@@ -19,7 +19,7 @@ export default async function SignUpPage() {
       ) : previewMode ? (
         <OwnerSignupForm />
       ) : (
-        <LiveSignUpForm configured={authConfigurationStatus().configured} />
+        <LiveSignUpForm api={nestAuthMode} configured={authConfigurationStatus().configured} />
       )}
     </AuthShell>
   );

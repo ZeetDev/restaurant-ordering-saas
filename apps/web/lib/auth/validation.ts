@@ -8,11 +8,22 @@ export function authField(form: FormData, name: string) {
 export function validateLiveCredentials(
   input: { email: string; password?: string; name?: string; confirmation?: string },
   kind: "sign-in" | "sign-up" | "recovery" | "password",
+  api = false,
 ) {
   const errors: Record<string, string> = {};
-  if (kind === "sign-up" && (!input.name?.trim() || input.name.trim().length > 80))
-    errors.name = input.name?.trim() ? "Use 80 characters or fewer." : "Enter your name.";
-  if (kind !== "password" && !z.string().email().max(120).safeParse(input.email.trim()).success)
+  const nameLimit = api ? 100 : 80;
+  if (kind === "sign-up" && (!input.name?.trim() || input.name.trim().length > nameLimit))
+    errors.name = input.name?.trim()
+      ? "Use " + nameLimit + " characters or fewer."
+      : "Enter your name.";
+  if (
+    kind !== "password" &&
+    !z
+      .string()
+      .email()
+      .max(api ? 254 : 120)
+      .safeParse(input.email.trim()).success
+  )
     errors.email = "Enter a valid email address.";
   if (kind === "recovery") return errors;
   const password = input.password ?? "";
@@ -21,12 +32,13 @@ export function validateLiveCredentials(
       errors.password = password ? "Use 128 characters or fewer." : "Enter your password.";
   } else {
     if (
-      password.length < 12 ||
+      password.length < (api ? 8 : 12) ||
       password.length > 128 ||
-      !/[a-z]/i.test(password) ||
-      !/\d/.test(password)
+      (!api && (!/[a-z]/i.test(password) || !/\d/.test(password)))
     )
-      errors.password = "Use 12–128 characters with a letter and number.";
+      errors.password = api
+        ? "Use 8–128 characters."
+        : "Use 12–128 characters with a letter and number.";
     if (!input.confirmation || input.confirmation !== password)
       errors.confirmation = "Passwords must match.";
   }

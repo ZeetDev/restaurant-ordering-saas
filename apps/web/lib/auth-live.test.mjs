@@ -142,6 +142,7 @@ function compile(file, dependencies, extras = {}) {
       module: ts.ModuleKind.CommonJS,
       esModuleInterop: true,
       target: ts.ScriptTarget.ES2022,
+      jsx: ts.JsxEmit.ReactJSX,
     },
   }).outputText;
   runInNewContext(code, {
@@ -162,6 +163,7 @@ function actionHarness({
   configured = true,
   origin = configuration.appUrl,
   local,
+  nest = false,
 } = {}) {
   const calls = [];
   const methods = new Proxy(auth, {
@@ -184,7 +186,13 @@ function actionHarness({
       },
     },
     "../supabase/server": { createSupabaseServerClient: async () => ({ auth: methods }) },
-    "../deployment-mode": { localDemoMode: !!local },
+    "../deployment-mode": { localDemoMode: !!local, nestAuthMode: nest },
+    "./nest-actions": {
+      nestAuthAction: async (_previous, operation, fields) => {
+        calls.push({ method: operation, args: [fields] });
+        return { success: true };
+      },
+    },
     "../local-demo-session": {
       localDemoAllowed: async () => true,
       localDemoToken: async () => undefined,
@@ -192,9 +200,10 @@ function actionHarness({
     },
     "../local-demo-store": local ?? {},
     "./config": {
-      isLiveMode: () => true,
+      isLiveMode: () => !nest,
       authConfigurationStatus: () => ({ configured, message: "Not configured" }),
       getAuthConfig: () => configuration,
+      getNestAuthConfig: () => configuration,
     },
     "./redirects": { safeAuthDestination },
     "./validation": { authField, validateLiveCredentials, validateLocalSignIn },
@@ -207,6 +216,71 @@ function form(values) {
   for (const [key, value] of Object.entries(values)) body.set(key, value);
   return body;
 }
+
+test("Nest-backed forms select only the Nest adapter and submit documented auth fields", async () => {
+  const { actions, calls } = actionHarness({ nest: true });
+  const email = "owner@example.test";
+  const password = "StrongPass";
+  const credentials = form({
+    name: "Owner",
+    email,
+    password,
+    confirmation: password,
+    next: "//foreign.test",
+  });
+  await actions.signUpAction({}, credentials);
+  await actions.signInAction({}, credentials);
+  await actions.resendVerificationAction({}, credentials);
+  await actions.verifyNestEmailAction({});
+  await actions.forgotPasswordAction({}, credentials);
+  await actions.updatePasswordAction({}, credentials);
+
+  assert.deepEqual(
+    calls.map(({ method, args }) => [method, args[0] ? { ...args[0] } : undefined]),
+    [
+      ["register", { name: "Owner", email, password }],
+      ["login", { email, password }],
+      ["resend-verification", { email }],
+      ["verify-email", undefined],
+      ["forgot-password", { email }],
+      ["reset-password", { password }],
+    ],
+  );
+  await assert.rejects(actions.googleSignInAction({}, credentials), { redirect: "/auth/google" });
+});
+
+test("landing page links signed-in users to their authorized entry point", async () => {
+  async function landing({ mode, nestSession = null, localDestination, supabaseUser = null }) {
+    const { default: HomePage } = compile("../app/(public)/page.tsx", {
+      "react/jsx-runtime": { jsx: (_type, props) => props },
+      "@/data/static/public-site": { publicProduct: { name: "Table Service" } },
+      "@/components/public/public-home": { PublicHome: () => {} },
+      "@/lib/deployment-mode": {
+        localDemoMode: mode === "local",
+        nestAuthMode: mode === "nest",
+        previewMode: mode === "preview" || mode === "local",
+      },
+      "@/lib/auth/nest-session": { getNestSessionAccess: async () => nestSession },
+      "@/lib/auth/nest-transport": { NestAuthError: Error },
+      "@/lib/local-demo-session": {
+        localDemoAllowed: async () => true,
+        localDemoToken: async () => "test-session",
+      },
+      "@/lib/local-demo-store": { localDemoDestination: () => localDestination },
+      "@/lib/supabase/server": { getVerifiedUser: async () => supabaseUser },
+    });
+    return (await HomePage()).workspaceHref;
+  }
+
+  assert.equal(
+    await landing({ mode: "nest", nestSession: { user: { id: "owner" } } }),
+    "/workspace",
+  );
+  assert.equal(await landing({ mode: "nest" }), undefined);
+  assert.equal(await landing({ mode: "local", localDestination: "/kitchen" }), "/kitchen");
+  assert.equal(await landing({ mode: "live", supabaseUser: { id: "owner" } }), "/workspace");
+  assert.equal(await landing({ mode: "preview", supabaseUser: { id: "owner" } }), undefined);
+});
 
 test("the legacy team bookmark opens staff in preview and the team section in live mode", () => {
   for (const [previewMode, expected] of [

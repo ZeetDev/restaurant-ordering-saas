@@ -1,5 +1,5 @@
 import { authConfigurationStatus } from "@/lib/auth/config";
-import { localDemoMode, previewMode } from "@/lib/deployment-mode";
+import { localDemoMode, nestAuthMode, previewMode } from "@/lib/deployment-mode";
 import { publicPageMetadata } from "@/lib/page-metadata";
 
 import { AuthBackLink, AuthHeading, AuthShell } from "@/components/auth/auth-shell";
@@ -29,6 +29,7 @@ export default async function ForgotPasswordPage({
         <PasswordRecoveryForm />
       ) : (
         <LiveForgotPasswordForm
+          api={nestAuthMode}
           configured={authConfigurationStatus().configured}
           message={
             query.error === "link-unavailable"

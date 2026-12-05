@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import Autoplay from "embla-carousel-autoplay";
 
 import { useHaptics } from "@workspace/ui/behavior/haptics";
 import { Badge } from "@workspace/ui/components/m3e/badge";
@@ -27,6 +26,7 @@ import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Shape, type ShapeName } from "@workspace/ui/components/m3e/shape";
 import { Typography } from "@workspace/ui/components/m3e/typography";
 import { cn } from "@workspace/ui/lib/m3e/cn";
+import Autoplay from "embla-carousel-autoplay";
 
 import { publicFlowSteps } from "@/data/static/public-site";
 
@@ -96,13 +96,17 @@ function FlowStepNavButton({
   );
 }
 
+type AccountAction = { href: string; label: string; signedIn: boolean };
+
 /** Completion moment after the how-it-works story — invite setup without noise. */
 function FlowFinalePanel({
   prefersReducedMotion,
-  onCreateAccount,
+  accountAction,
+  onAccountAction,
 }: {
   prefersReducedMotion: boolean;
-  onCreateAccount: () => void;
+  accountAction: AccountAction;
+  onAccountAction: () => void;
 }) {
   const [shapeReady, setShapeReady] = useState(prefersReducedMotion);
 
@@ -146,25 +150,26 @@ function FlowFinalePanel({
         </div>
 
         <DialogTitle className="max-w-[22ch] whitespace-pre-line text-on-primary">
-          {"Set up\nyour business"}
+          {accountAction.signedIn ? "Your workspace" : "Set up\nyour business"}
         </DialogTitle>
 
         <DialogDescription className="max-w-md text-pretty text-on-primary/85">
-          You have seen how Table Service runs a visit from menu to payment. Create your account
-          next and set up your café, restaurant or food stall in a few steps.
+          {accountAction.signedIn
+            ? "Return to your restaurant workspace."
+            : "Create an account to set up your café, restaurant or food stall."}
         </DialogDescription>
       </div>
 
       <DialogFooter className="mt-0 w-full shrink-0 justify-center gap-5 sm:justify-center">
         <Button
           nativeButton={false}
-          render={<Link href="/sign-up" />}
+          render={<Link href={accountAction.href} />}
           size="md"
           variant="elevated"
           className="bg-on-primary font-semibold text-primary shadow-elevation-2 hover:bg-on-primary/92 hover:shadow-elevation-3"
-          onClick={onCreateAccount}
+          onClick={onAccountAction}
         >
-          Create account
+          {accountAction.label}
         </Button>
       </DialogFooter>
     </>
@@ -231,7 +236,13 @@ function CarouselEdgeFades() {
   );
 }
 
-export function ServiceExample({ className }: { className?: string }) {
+export function ServiceExample({
+  className,
+  accountAction,
+}: {
+  className?: string;
+  accountAction: AccountAction;
+}) {
   const { feedback: hapticFeedback } = useHaptics();
   const [openStep, setOpenStep] = useState<number | null>(null);
   const prefersReducedMotion = useSyncExternalStore(
@@ -443,7 +454,7 @@ export function ServiceExample({ className }: { className?: string }) {
                   variant="ghost"
                   size="icon"
                   aria-label="Back to last step"
-                  className="absolute top-(--dialog-padding) left-(--dialog-padding) before:hidden bg-on-primary/15 text-on-primary hover:bg-on-primary/25"
+                  className="absolute top-(--dialog-padding) left-(--dialog-padding) bg-on-primary/15 text-on-primary before:hidden hover:bg-on-primary/25"
                   onClick={() => {
                     hapticFeedback("selection");
                     setOpenStep(stepCount - 1);
@@ -475,7 +486,8 @@ export function ServiceExample({ className }: { className?: string }) {
               {isFinale ? (
                 <FlowFinalePanel
                   prefersReducedMotion={prefersReducedMotion}
-                  onCreateAccount={() => hapticFeedback("tap")}
+                  accountAction={accountAction}
+                  onAccountAction={() => hapticFeedback("tap")}
                 />
               ) : activeStep ? (
                 <>

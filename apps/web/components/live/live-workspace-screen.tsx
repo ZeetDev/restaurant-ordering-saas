@@ -23,7 +23,7 @@ import { ProductBrand } from "@/components/public/product-brand";
 
 import { businessCountries, businessTypes } from "@/data/static/business-locales";
 
-function LiveSignOut() {
+export function LiveSignOut() {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState("");
   return (
@@ -75,7 +75,13 @@ export function LiveWorkspaceLoadError() {
     </main>
   );
 }
-export function LiveWorkspaceScreen({ workspace }: { workspace: LiveWorkspace | null }) {
+export function LiveWorkspaceScreen({
+  workspace,
+  api = false,
+}: {
+  workspace: LiveWorkspace | null;
+  api?: boolean;
+}) {
   const business = workspace?.restaurant;
   const owner = workspace?.member.role === "owner";
   return (
@@ -148,7 +154,7 @@ export function LiveWorkspaceScreen({ workspace }: { workspace: LiveWorkspace | 
                 payment collection will become available after service activation and verification.
               </NativeM3AlertDescription>
             </NativeM3Alert>
-            {owner && (
+            {owner && !api && (
               <section id="team">
                 <h2 className="text-headline-small font-bold">Your team</h2>
                 <ul className="mt-5 divide-y divide-border">
@@ -236,8 +242,9 @@ export function LiveWorkspaceScreen({ workspace }: { workspace: LiveWorkspace | 
                     </ul>
                   ) : (
                     <p className="mt-4 text-body-medium text-muted-foreground">
-                      Your saved items will appear here. Add your first item from the menu step
-                      whenever you’re ready.
+                      {api
+                        ? "No saved menu items yet."
+                        : "Your saved items will appear here. Add your first item from the menu step whenever you’re ready."}
                     </p>
                   )}
                 </section>

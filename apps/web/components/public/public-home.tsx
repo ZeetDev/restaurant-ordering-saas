@@ -76,8 +76,9 @@ function getReducedMotionServerSnapshot() {
   return false;
 }
 
-export function PublicHome() {
+export function PublicHome({ workspaceHref }: { workspaceHref?: string }) {
   const haptics = useHaptics();
+  const workspaceLabel = "Open workspace";
   // const { resolvedTheme, setTheme } = useTheme();
   const prefersReducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
@@ -140,11 +141,11 @@ export function PublicHome() {
           */}
           <Button
             nativeButton={false}
-            render={<Link href="/sign-in" />}
+            render={<Link href={workspaceHref ?? "/sign-in"} />}
             variant="filled"
             onClick={() => haptics.feedback("tap")}
           >
-            Sign in
+            {workspaceHref ? "Workspace" : "Sign in"}
           </Button>
         </PageContainer>
 
@@ -201,13 +202,13 @@ export function PublicHome() {
             <div className="mx-auto mt-7 grid w-full max-w-md grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5">
               <Button
                 nativeButton={false}
-                render={<Link href="/sign-up" />}
+                render={<Link href={workspaceHref ?? "/sign-up"} />}
                 size="md"
                 variant="filled"
                 className="w-full min-w-0"
                 onClick={() => haptics.feedback("tap")}
               >
-                Create account
+                {workspaceHref ? workspaceLabel : "Create account"}
               </Button>
               <Button
                 nativeButton={false}
@@ -237,7 +238,13 @@ export function PublicHome() {
             <Typography as="h2" variant="S1" id="setup-heading" className="mb-4">
               How it works
             </Typography>
-            <ServiceExample />
+            <ServiceExample
+              accountAction={{
+                href: workspaceHref ?? "/sign-up",
+                label: workspaceHref ? workspaceLabel : "Create account",
+                signedIn: !!workspaceHref,
+              }}
+            />
           </PageContainer>
         </main>
       </div>

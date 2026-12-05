@@ -571,6 +571,30 @@ function sessionAccess(data: DemoData, token?: string) {
   return { account, workspace, member };
 }
 
+function accountDestination({
+  account,
+  workspace,
+  member,
+}: NonNullable<ReturnType<typeof sessionAccess>>) {
+  const { details, setup } = workspace.state.localOnboarding ?? {};
+  return member.role === "owner" && (setup || details) && !setup?.onboardingCompleted
+    ? manualOnboardingDestination(
+        setup ?? freshManualSetup(),
+        details ?? emptyOnboardingBusinessDetails,
+      )
+    : memberDestination(
+        account.lastPanel && effectiveStaffPanels(member).includes(account.lastPanel)
+          ? account.lastPanel
+          : member.role,
+      );
+}
+
+export function localDemoDestination(token?: string) {
+  if (!token) return;
+  const access = sessionAccess(readDemo(), token);
+  return access ? accountDestination(access) : undefined;
+}
+
 export function localDemoIdentity(token?: string) {
   const access = sessionAccess(readDemo(), token);
   if (!access) return;
@@ -670,18 +694,7 @@ export async function signInLocalAccount(email: string, password: string, previo
   const member = workspace?.state.staff.find((entry) => entry.id === account.staffId);
   if (!workspace) return;
   if (!member?.active || member.accessReady === false) return;
-  const { details, setup } = workspace.state.localOnboarding ?? {};
-  const destination =
-    member.role === "owner" && (setup || details) && !setup?.onboardingCompleted
-      ? manualOnboardingDestination(
-          setup ?? freshManualSetup(),
-          details ?? emptyOnboardingBusinessDetails,
-        )
-      : memberDestination(
-          account.lastPanel && effectiveStaffPanels(member).includes(account.lastPanel)
-            ? account.lastPanel
-            : member.role,
-        );
+  const destination = accountDestination({ account, workspace, member });
   clearAttempts(data, "sign-in", email);
   const token = issueSession(data, account, previousToken);
   saveDemo(data);

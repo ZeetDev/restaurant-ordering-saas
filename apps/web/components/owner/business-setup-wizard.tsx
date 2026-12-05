@@ -47,6 +47,7 @@ type Props = {
   requestedStep: string;
   preview: boolean;
   storageIssue?: string;
+  readOnlyMenu?: boolean;
   run: (command: BusinessSetupCommand, version: number) => Promise<BusinessSetupSnapshot>;
   reload: () => Promise<BusinessSetupSnapshot>;
 };
@@ -61,6 +62,7 @@ export function BusinessSetupWizard({
   run,
   reload,
   storageIssue,
+  readOnlyMenu = false,
 }: Props) {
   const router = useRouter();
   const [saved, setSaved] = useState(initial);
@@ -98,12 +100,14 @@ export function BusinessSetupWizard({
   const section = businessSetupSteps.find((entry) => entry.id === step)!;
   const index = businessSetupSteps.findIndex((entry) => entry.id === step);
   const disabled = busy || imageBusy;
-  const hasItemDraft = !!(
-    editing ||
-    menuDraft.name.trim() ||
-    menuDraft.price.trim() ||
-    JSON.stringify(menuDraft.details) !== JSON.stringify(emptyBusinessMenuDraft.details)
-  );
+  const hasItemDraft =
+    !readOnlyMenu &&
+    !!(
+      editing ||
+      menuDraft.name.trim() ||
+      menuDraft.price.trim() ||
+      JSON.stringify(menuDraft.details) !== JSON.stringify(emptyBusinessMenuDraft.details)
+    );
   const draft = () => ({ profile, menuDraft, menuEditingId: editing, tableRows: rows });
   function validate(next: Record<string, string>) {
     setErrors(next);
@@ -146,7 +150,7 @@ export function BusinessSetupWizard({
     }
   }
   async function navigate(next: BusinessSetupSnapshot["step"]) {
-    if (disabled) return;
+    if (disabled || next === step) return;
     if (step === "restaurant" && next !== "restaurant") {
       const profileErrors = validateBusinessProfile(profile);
       const restaurantErrors = Object.fromEntries(
@@ -179,8 +183,7 @@ export function BusinessSetupWizard({
     showStep(next);
   }
   async function saveExit() {
-    if (await execute({ type: "progress", step, draft: draft() }))
-      router.push("/admin");
+    if (await execute({ type: "progress", step, draft: draft() })) router.push("/admin");
   }
   async function saveItem(itemDraft: BusinessMenuDraft) {
     if (!validate(validateBusinessMenu(itemDraft, profile.currency))) return;
@@ -245,14 +248,16 @@ export function BusinessSetupWizard({
       <div className="flex flex-wrap gap-3">
         {step === "menu" && (
           <>
-            <Button
-              type="button"
-              disabled={disabled}
-              onClick={() => void navigate("tables")}
-              variant={"ghost"}
-            >
-              Set up later
-            </Button>
+            {!readOnlyMenu && (
+              <Button
+                type="button"
+                disabled={disabled}
+                onClick={() => void navigate("tables")}
+                variant={"ghost"}
+              >
+                Set up later
+              </Button>
+            )}
             <Button
               type="button"
               disabled={disabled}
@@ -573,15 +578,18 @@ export function BusinessSetupWizard({
                       <SetupValue value={saved.menu.length} />
                     </span>
                   </Typography>
-                  <Button aria-haspopup="dialog" disabled={disabled} onClick={openItemEditor}>
-                    <Icon name="add" aria-hidden="true" />
-                    {hasItemDraft ? "Resume item draft" : "Create item"}
-                  </Button>
+                  {!readOnlyMenu && (
+                    <Button aria-haspopup="dialog" disabled={disabled} onClick={openItemEditor}>
+                      <Icon name="add" aria-hidden="true" />
+                      {hasItemDraft ? "Resume item draft" : "Create item"}
+                    </Button>
+                  )}
                 </div>
                 {!saved.menu.length ? (
                   <Typography variant="B2" tone="muted" className="mt-4">
-                    Your first item will appear here. Start with a bestseller or an everyday
-                    favourite.
+                    {readOnlyMenu
+                      ? "No saved menu items. You can continue to tables."
+                      : "Your first item will appear here. Start with a bestseller or an everyday favourite."}
                   </Typography>
                 ) : (
                   <ul className="mt-4 divide-y divide-border">
@@ -653,27 +661,31 @@ export function BusinessSetupWizard({
                                   ? "Available"
                                   : "Sold out"}
                             </Badge>
-                            <Button
-                              type="button"
-                              disabled={disabled}
-                              onClick={() => editItem(item)}
-                              aria-haspopup="dialog"
-                              aria-label={`Edit ${item.name}`}
-                              variant={"ghost"}
-                            >
-                              <Icon name="edit" aria-hidden="true" />
-                              Edit
-                            </Button>
-                            <Button
-                              type="button"
-                              disabled={disabled}
-                              onClick={() => setRemove(item)}
-                              aria-label={`Remove ${item.name}`}
-                              variant={"ghost"}
-                            >
-                              <Icon name="delete" aria-hidden="true" />
-                              Remove
-                            </Button>
+                            {!readOnlyMenu && (
+                              <>
+                                <Button
+                                  type="button"
+                                  disabled={disabled}
+                                  onClick={() => editItem(item)}
+                                  aria-haspopup="dialog"
+                                  aria-label={`Edit ${item.name}`}
+                                  variant={"ghost"}
+                                >
+                                  <Icon name="edit" aria-hidden="true" />
+                                  Edit
+                                </Button>
+                                <Button
+                                  type="button"
+                                  disabled={disabled}
+                                  onClick={() => setRemove(item)}
+                                  aria-label={`Remove ${item.name}`}
+                                  variant={"ghost"}
+                                >
+                                  <Icon name="delete" aria-hidden="true" />
+                                  Remove
+                                </Button>
+                              </>
+                            )}
                           </div>
                         </li>
                       ))}

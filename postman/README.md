@@ -12,6 +12,36 @@ Import [restaurant-ordering-api.postman_collection.json](restaurant-ordering-api
 
 Use the Test Results tab to see the expected HTTP status and any response checks. Run requests in workflow order. The collection also contains cleanup requests and operations that require an emailed token or browser OAuth sign-in, so running every request in sequence will require manual setup. Keep credentials and tokens in local values or Postman Vault.
 
+## Next.js auth integration
+
+To select the NestJS auth API in the web app, set these values in
+`apps/web/.env.local` and restart Next.js. Use the actual API port.
+
+```dotenv
+NEXT_PUBLIC_APP_MODE=live
+AUTH_PROVIDER=nest
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+NEST_AUTH_API_URL=http://localhost:8000
+```
+
+Set the API's `FRONTEND_URL` to the same origin as `NEXT_PUBLIC_APP_URL`. For
+Google, configure `GOOGLE_CALLBACK_URL` and Google's authorized redirect URI
+to `<frontend origin>/auth/google/callback`. The Next.js handlers relay the
+state cookie to the API and confirm identity through `/auth/me`. Use HTTPS in
+hosted environments. The auth API origin is read on the server.
+
+NestJS authentication opens `/workspace`. New owners and owners with an
+unfinished draft continue at `/onboarding`. Returning owners open `/admin`.
+The entry route looks up setup and memberships using the verified NestJS session.
+The setup wizard saves restaurant details, progress, and tables through NestJS.
+Its menu step shows the saved catalog for reference.
+Concurrent refreshes are coalesced within a web process. Multiple web
+instances rely on the NestJS refresh-token reuse grace window. Keep that
+backend setting enabled for concurrent tabs and rolling deployments.
+Use the API's email links verbatim. Configure reverse proxies and monitoring
+to redact the initial verification, reset, and Google callback query strings.
+The verification and reset pages redirect immediately to clean URLs.
+
 ## Keep the collection up to date
 
 The collection comes from the same NestJS OpenAPI document as Swagger. After generating Prisma Client, run `pnpm postman:watch` while editing API routes to regenerate the collection as changes are saved. For a one-time refresh, run `pnpm postman:generate`. These commands require neither a running API nor a database connection.

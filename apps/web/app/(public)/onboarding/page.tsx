@@ -2,10 +2,11 @@ import { redirect } from "next/navigation";
 
 import type { Metadata } from "next";
 
-import { localDemoMode, previewMode } from "@/lib/deployment-mode";
+import { localDemoMode, nestAuthMode, previewMode } from "@/lib/deployment-mode";
 import { requireLocalDemoIdentity } from "@/lib/local-demo-session";
 
 import { LiveBusinessOnboardingPage } from "@/components/live/live-business-onboarding-page";
+import { NestWorkspacePage } from "@/components/live/nest-workspace-page";
 import { BusinessDetailsOnboarding } from "@/components/owner/business-details-onboarding";
 import { LocalOnboardingBoundary } from "@/components/owner/local-onboarding-boundary";
 import { ManualSetupOnboarding } from "@/components/owner/manual-setup-onboarding";
@@ -23,6 +24,10 @@ export default async function OnboardingPage({
   const { step, table } = await searchParams;
   if (localDemoMode && (await requireLocalDemoIdentity("/onboarding")).role !== "owner")
     redirect("/admin");
+  if (nestAuthMode)
+    return (
+      <NestWorkspacePage mode="onboarding" requestedStep={typeof step === "string" ? step : ""} />
+    );
   if (!previewMode)
     return <LiveBusinessOnboardingPage requestedStep={typeof step === "string" ? step : ""} />;
   const manual =

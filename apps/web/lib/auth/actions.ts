@@ -4,7 +4,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { validateBusinessLocale } from "../business-money";
-import { localDemoMode } from "../deployment-mode";
+import { localDemoMode, nestAuthMode } from "../deployment-mode";
 import {
   clearLocalDemoToken,
   localDemoAllowed,
@@ -20,7 +20,7 @@ import {
 } from "../local-demo-store";
 import { createSupabaseServerClient } from "../supabase/server";
 
-import { authConfigurationStatus, getAuthConfig, isLiveMode } from "./config";
+import { authConfigurationStatus, getAuthConfig, getNestAuthConfig, isLiveMode } from "./config";
 import { safeAuthDestination } from "./redirects";
 import type { AuthActionState } from "./types";
 import { authField, validateLiveCredentials, validateLocalSignIn } from "./validation";
@@ -30,11 +30,12 @@ function result(previous: AuthActionState, values: AuthActionState): AuthActionS
 }
 
 async function readyForAuth() {
-  if (!isLiveMode()) return "Sign-in unavailable in this preview.";
+  if (!isLiveMode() && !nestAuthMode) return "Sign-in unavailable in this preview.";
   const configuration = authConfigurationStatus();
   if (!configuration.configured) return configuration.message;
   const origin = (await headers()).get("origin");
-  if (origin !== getAuthConfig().appUrl) return "Open the official website to continue.";
+  if (origin !== (nestAuthMode ? getNestAuthConfig() : getAuthConfig()).appUrl)
+    return "Open the official website to continue.";
   return "";
 }
 
@@ -52,7 +53,7 @@ export async function signInAction(
   const password = authField(form, "password");
   const errors = localDemoMode
     ? validateLocalSignIn({ email, password })
-    : validateLiveCredentials({ email, password }, "sign-in");
+    : validateLiveCredentials({ email, password }, "sign-in", nestAuthMode);
   if (Object.keys(errors).length) return result(previous, { errors });
   if (localDemoMode) {
     try {
@@ -75,6 +76,8 @@ export async function signInAction(
       return unavailable(previous, "Couldn’t open your saved account. Try again.");
     }
   }
+  if (nestAuthMode)
+    return (await import("./nest-actions")).nestAuthAction(previous, "login", { email, password });
   try {
     const client = await createSupabaseServerClient();
     const { error } = await client.auth.signInWithPassword({ email, password });
@@ -106,7 +109,11 @@ export async function signUpAction(
   const name = authField(form, "name").trim();
   const password = authField(form, "password");
   const confirmation = authField(form, "confirmation");
-  const errors = validateLiveCredentials({ email, name, password, confirmation }, "sign-up");
+  const errors = validateLiveCredentials(
+    { email, name, password, confirmation },
+    "sign-up",
+    nestAuthMode,
+  );
   if (Object.keys(errors).length) return result(previous, { errors });
   if (localDemoMode) {
     try {
@@ -121,6 +128,12 @@ export async function signUpAction(
       return unavailable(previous, "Couldn’t save your account. Try again.");
     }
   }
+  if (nestAuthMode)
+    return (await import("./nest-actions")).nestAuthAction(previous, "register", {
+      email,
+      name,
+      password,
+    });
   let verifiedSession = false;
   try {
     const client = await createSupabaseServerClient();
@@ -159,6 +172,7 @@ export async function googleSignInAction(
 ): Promise<AuthActionState> {
   const problem = await readyForAuth();
   if (problem) return unavailable(previous, problem);
+  if (nestAuthMode) redirect("/auth/google");
   const config = getAuthConfig();
   const country = authField(form, "country");
   const currency = authField(form, "currency");
@@ -207,8 +221,10 @@ export async function forgotPasswordAction(
   const problem = await readyForAuth();
   if (problem) return unavailable(previous, problem);
   const email = authField(form, "email").trim().toLowerCase();
-  const errors = validateLiveCredentials({ email }, "recovery");
+  const errors = validateLiveCredentials({ email }, "recovery", nestAuthMode);
   if (Object.keys(errors).length) return result(previous, { errors });
+  if (nestAuthMode)
+    return (await import("./nest-actions")).nestAuthAction(previous, "forgot-password", { email });
   try {
     const client = await createSupabaseServerClient();
     const { error } = await client.auth.resetPasswordForEmail(email, {
@@ -235,7 +251,11 @@ export async function updatePasswordAction(
   if (problem) return unavailable(previous, problem);
   const password = authField(form, "password");
   const confirmation = authField(form, "confirmation");
-  const errors = validateLiveCredentials({ email: "", password, confirmation }, "password");
+  const errors = validateLiveCredentials(
+    { email: "", password, confirmation },
+    "password",
+    nestAuthMode,
+  );
   if (Object.keys(errors).length) return result(previous, { errors });
   if (localDemoMode) {
     const kind = authField(form, "kind");
@@ -259,6 +279,10 @@ export async function updatePasswordAction(
     // Setting the cookie rerenders the invite route, whose single-use link is now consumed.
     redirect(destination, "replace");
   }
+  if (nestAuthMode)
+    return (await import("./nest-actions")).nestAuthAction(previous, "reset-password", {
+      password,
+    });
   try {
     const client = await createSupabaseServerClient();
     const verified = await client.auth.getUser();
@@ -319,8 +343,12 @@ export async function resendVerificationAction(
   const problem = await readyForAuth();
   if (problem) return unavailable(previous, problem);
   const email = authField(form, "email").trim().toLowerCase();
-  const errors = validateLiveCredentials({ email }, "recovery");
+  const errors = validateLiveCredentials({ email }, "recovery", nestAuthMode);
   if (Object.keys(errors).length) return result(previous, { errors });
+  if (nestAuthMode)
+    return (await import("./nest-actions")).nestAuthAction(previous, "resend-verification", {
+      email,
+    });
   try {
     const client = await createSupabaseServerClient();
     const { error } = await client.auth.resend({
@@ -341,6 +369,11 @@ export async function resendVerificationAction(
   });
 }
 
+export async function verifyNestEmailAction(previous: AuthActionState): Promise<AuthActionState> {
+  if (!nestAuthMode) return unavailable(previous, "Email verification unavailable.");
+  return (await import("./nest-actions")).nestAuthAction(previous, "verify-email");
+}
+
 /** A POST-only Server Action; no logout link or GET endpoint changes the session. */
 export async function signOutAction() {
   if (localDemoMode) {
@@ -356,6 +389,10 @@ export async function signOutAction() {
   }
   const problem = await readyForAuth();
   if (problem) redirect("/sign-in?error=configuration");
+  if (nestAuthMode) {
+    const revoked = await (await import("./nest-session")).endNestSession();
+    redirect(revoked ? "/sign-in" : "/sign-in?error=sign-out-incomplete");
+  }
   try {
     const client = await createSupabaseServerClient();
     const { error } = await client.auth.signOut();

@@ -1,4 +1,4 @@
-import { previewMode } from "../deployment-mode";
+import { nestAuthMode, previewMode } from "../deployment-mode";
 
 export type AuthConfig = { supabaseUrl: string; publishableKey: string; appUrl: string };
 type AuthEnvironment = {
@@ -14,7 +14,7 @@ export function getAppMode() {
 }
 
 export function isLiveMode() {
-  return getAppMode() === "live";
+  return getAppMode() === "live" && !nestAuthMode;
 }
 
 function safeOrigin(value: string | undefined, production: boolean) {
@@ -68,6 +68,7 @@ export function parseAuthConfig(environment: AuthEnvironment): AuthConfig {
 }
 
 export function getAuthConfig() {
+  if (nestAuthMode) throw new Error("Supabase is unavailable in API auth mode.");
   return parseAuthConfig({
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
@@ -77,9 +78,19 @@ export function getAuthConfig() {
   });
 }
 
+export function getNestAuthConfig() {
+  if (!nestAuthMode) throw new Error("API authentication is disabled.");
+  const production = process.env.NODE_ENV === "production";
+  const appUrl = safeOrigin(process.env.NEXT_PUBLIC_APP_URL, production);
+  const apiUrl = safeOrigin(process.env.NEST_AUTH_API_URL, production);
+  if (appUrl === apiUrl) throw new Error("Use a separate NestJS API origin.");
+  return { apiUrl, appUrl, secure: appUrl.startsWith("https:") };
+}
+
 export function authConfigurationStatus() {
   try {
-    getAuthConfig();
+    if (nestAuthMode) getNestAuthConfig();
+    else getAuthConfig();
     return { configured: true, message: "" };
   } catch {
     return {
