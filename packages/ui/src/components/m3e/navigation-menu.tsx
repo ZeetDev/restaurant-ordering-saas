@@ -56,7 +56,7 @@ function NavigationMenuItem({
 }
 
 const navigationMenuTriggerStyle = cva(
-  "group/navigation-menu-trigger state-layer inline-flex h-10 w-max items-center justify-center rounded-full px-4 text-label-large text-on-surface-variant focus-ring transition-shape disabled:pointer-events-none disabled:opacity-38 data-popup-open:bg-secondary-container data-popup-open:text-on-secondary-container data-open:bg-secondary-container data-open:text-on-secondary-container",
+  "group/navigation-menu-trigger state-layer inline-flex h-control-compact w-max items-center justify-center rounded-control-round px-control-padding-inline-standard text-control-label text-on-surface-variant focus-ring transition-shape disabled:pointer-events-none disabled:opacity-38 data-popup-open:bg-secondary-container data-popup-open:text-on-secondary-container data-open:bg-secondary-container data-open:text-on-secondary-container",
 );
 
 function NavigationMenuTrigger({
@@ -128,7 +128,7 @@ function NavigationMenuLink({ className, ...props }: NavigationMenuPrimitive.Lin
     <NavigationMenuPrimitive.Link
       data-slot="navigation-menu-link"
       className={cn(
-        "state-layer flex items-center gap-2 rounded-md p-3 text-label-large text-on-surface focus-ring-inset transition-shape data-[active=true]:bg-secondary-container data-[active=true]:text-on-secondary-container [&_svg:not([class*='size-'])]:size-5",
+        "state-layer flex items-center gap-control-icon-gap rounded-md px-control-padding-inline-compact py-3 text-control-label text-on-surface focus-ring-inset transition-shape data-[active=true]:bg-secondary-container data-[active=true]:text-on-secondary-container [&_svg:not([class*='size-'])]:size-control-icon-compact",
         className,
       )}
       {...props}

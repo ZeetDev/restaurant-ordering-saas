@@ -62,7 +62,12 @@ function NavItem({
   const ctx = React.useContext(NavContext);
   const layout = layoutProp ?? ctx.layout;
   const horizontal = layout === "horizontal";
-  const glyph = typeof icon === "string" ? <Icon name={icon} fill="auto" size={24} /> : icon;
+  const glyph =
+    typeof icon === "string" ? (
+      <Icon name={icon} fill="auto" className="size-control-icon-standard" />
+    ) : (
+      icon
+    );
 
   const badgeNode =
     badge != null && badge !== false ? (
@@ -82,20 +87,24 @@ function NavItem({
     ) : null;
 
   const indicatorState =
-    "group-data-active/nav-item:bg-secondary-container group-focus-visible/nav-item:outline-3 group-focus-visible/nav-item:outline-offset-2 group-focus-visible/nav-item:outline-secondary";
+    "group-data-active/nav-item:bg-secondary-container group-focus-visible/nav-item:outline-(length:--outline-width-control-focus) group-focus-visible/nav-item:outline-offset-(--outline-offset-control-focus) group-focus-visible/nav-item:outline-control-focus-ring";
 
   const content = horizontal ? (
     // icon and label share one pill (bar: 40dp, rail: 56dp)
     <span
       className={cn(
-        "relative flex items-center gap-2 rounded-full px-4",
-        ctx.rail ? (ctx.compact ? "h-10 w-full" : "h-14 w-full") : "h-10",
+        "relative flex items-center gap-control-icon-gap rounded-control-round px-control-padding-inline-standard",
+        ctx.rail
+          ? ctx.compact
+            ? "h-control-compact w-full"
+            : "h-control-standard w-full"
+          : "h-control-compact",
       )}
     >
       <span
         aria-hidden
         className={cn(
-          "pointer-events-none absolute inset-0 overflow-hidden rounded-full transition-[background-color] duration-75 ease-out group-hover/nav-item:bg-on-surface/8 group-data-active/nav-item:motion-effects-fast",
+          "pointer-events-none absolute inset-0 overflow-hidden rounded-control-round transition-[background-color] duration-75 ease-out group-hover/nav-item:bg-on-surface/[calc(var(--opacity-control-hover)*100%)] group-data-active/nav-item:motion-effects-fast",
           indicatorState,
           "group-data-active/nav-item:group-hover/nav-item:bg-[color-mix(in_srgb,var(--md-sys-color-on-secondary-container)_8%,var(--md-sys-color-secondary-container))]",
         )}
@@ -107,7 +116,7 @@ function NavItem({
         {badgeNode}
       </span>
       {label != null && (
-        <span className="relative max-w-full truncate text-label-large text-on-surface-variant transition-colors motion-effects-fast group-data-active/nav-item:text-on-secondary-container">
+        <span className="relative max-w-full truncate text-control-label text-on-surface-variant transition-colors motion-effects-fast group-data-active/nav-item:text-on-secondary-container">
           {label}
         </span>
       )}
@@ -127,7 +136,7 @@ function NavItem({
         </span>
         <span
           aria-hidden
-          className="pointer-events-none absolute inset-0 rounded-full transition-colors motion-effects-fast group-hover/nav-item:bg-on-surface/8 group-data-active/nav-item:group-hover/nav-item:bg-transparent"
+          className="pointer-events-none absolute inset-0 rounded-control-round transition-colors motion-effects-fast group-hover/nav-item:bg-on-surface/[calc(var(--opacity-control-hover)*100%)] group-data-active/nav-item:group-hover/nav-item:bg-transparent"
         />
         <span className="relative">{glyph}</span>
         {badgeNode}

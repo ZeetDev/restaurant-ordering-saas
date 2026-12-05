@@ -286,6 +286,7 @@
   --outline-offset-control-focus: 2px;
   --opacity-control-hover: var(--md-sys-state-hover-opacity);
   --opacity-control-pressed: var(--md-sys-state-pressed-opacity);
+  --opacity-control-disabled: 0.38;
 }
 
 /* Resolve M3 colors where the control is rendered, including theme scopes. */
@@ -301,7 +302,7 @@
   );
   --color-control-text-disabled: color-mix(
     in oklab,
-    var(--md-sys-color-on-surface) 38%,
+    var(--md-sys-color-on-surface) calc(var(--opacity-control-disabled) * 100%),
     transparent
   );
   --color-control-focus-ring: var(--md-sys-color-secondary);

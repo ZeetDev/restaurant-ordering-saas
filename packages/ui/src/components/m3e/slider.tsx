@@ -118,7 +118,7 @@ function SliderContents({
           {/* active */}
           <span
             className={cn(
-              "absolute rounded-xs bg-primary group-data-disabled/slider:bg-on-surface/38",
+              "absolute rounded-xs bg-primary group-data-disabled/slider:bg-on-surface/[calc(var(--opacity-control-disabled)*100%)]",
               "group-data-horizontal/slider:inset-y-0 group-data-horizontal/slider:inset-s-0 group-data-horizontal/slider:inset-e-(--slider-gap)",
               "group-data-vertical/slider:inset-x-0 group-data-vertical/slider:top-(--slider-gap) group-data-vertical/slider:bottom-0",
               range &&
@@ -148,7 +148,7 @@ function SliderContents({
         <span
           aria-hidden
           className={cn(
-            "pointer-events-none absolute size-1 rounded-full bg-primary group-data-disabled/slider:bg-on-surface/38 group-data-horizontal/slider:inset-e-1.5 group-data-horizontal/slider:top-1/2 group-data-horizontal/slider:-translate-y-1/2 group-data-vertical/slider:top-1.5 group-data-vertical/slider:left-1/2 group-data-vertical/slider:-translate-x-1/2",
+            "pointer-events-none absolute size-1 rounded-full bg-primary group-data-disabled/slider:bg-on-surface/[calc(var(--opacity-control-disabled)*100%)] group-data-horizontal/slider:inset-e-1.5 group-data-horizontal/slider:top-1/2 group-data-horizontal/slider:-translate-y-1/2 group-data-vertical/slider:top-1.5 group-data-vertical/slider:left-1/2 group-data-vertical/slider:-translate-x-1/2",
             atMax && "hidden",
           )}
         />
@@ -224,7 +224,7 @@ function SliderThumb({
             setDismissed(null);
           }
         }}
-        className="z-1 block shrink-0 cursor-grab rounded-full bg-primary transition-[width,height] motion-spatial-fast select-none group-data-dragging/slider:cursor-grabbing group-data-horizontal/slider:h-11 group-data-horizontal/slider:w-1 group-data-vertical/slider:h-1 group-data-vertical/slider:w-11 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-secondary group-data-horizontal/slider:data-dragging:w-0.5 group-data-vertical/slider:data-dragging:h-0.5 data-disabled:bg-on-surface/38"
+        className="z-1 block shrink-0 cursor-grab rounded-full bg-primary transition-[width,height] motion-spatial-fast select-none group-data-dragging/slider:cursor-grabbing group-data-horizontal/slider:h-11 group-data-horizontal/slider:w-1 group-data-vertical/slider:h-1 group-data-vertical/slider:w-11 has-focus-visible:outline-(length:--outline-width-control-focus) has-focus-visible:outline-offset-(--outline-offset-control-focus) has-focus-visible:outline-control-focus-ring group-data-horizontal/slider:data-dragging:w-0.5 group-data-vertical/slider:data-dragging:h-0.5 data-disabled:bg-on-surface/[calc(var(--opacity-control-disabled)*100%)]"
         {...props}
       />
       {showValueLabel && (
@@ -249,7 +249,7 @@ function SliderThumb({
                 aria-hidden
                 role="presentation"
                 data-slot="slider-value-label"
-                className="flex min-h-11 min-w-12 items-center justify-center rounded-full bg-inverse-surface px-3 text-label-large text-inverse-on-surface transition-[opacity,transform] motion-spatial-fast data-ending-style:scale-50 data-ending-style:opacity-0 data-starting-style:scale-50 data-starting-style:opacity-0"
+                className="flex min-h-11 min-w-12 items-center justify-center rounded-control-round bg-inverse-surface px-control-padding-inline-compact text-control-label text-inverse-on-surface transition-[opacity,transform] motion-spatial-fast data-ending-style:scale-50 data-ending-style:opacity-0 data-starting-style:scale-50 data-starting-style:opacity-0"
               >
                 <SliderPrimitive.Value render={<span aria-hidden />}>
                   {(formatted) => formatted[index]}
