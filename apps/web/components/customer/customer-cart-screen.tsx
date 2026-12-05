@@ -274,11 +274,11 @@ export function CustomerCartScreen({
         !checkout?.orderId &&
         (checkout?.paymentStatus === "pending" || checkout?.paymentStatus === "paid")
       ) {
-        router.push(`/r/${restaurantSlug}/payment`);
+        router.push(`/r/${restaurantSlug}/checkout`);
         return;
       }
       saveCheckout(createCheckout(data, restaurantSlug, cart, itemInstructions, checkoutDetails));
-      startNavigation(() => router.push(`/r/${restaurantSlug}/payment`));
+      startNavigation(() => router.push(`/r/${restaurantSlug}/checkout`));
     } catch (cause) {
       setCheckoutError(
         cause instanceof Error ? cause.message : "Please review your cart before continuing.",

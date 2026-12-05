@@ -419,13 +419,9 @@ export function CashierDashboard() {
                     <label className="sr-only" htmlFor="cashier-dashboard-search">
                       Search table or visit
                     </label>
-                    <Icon
-                      name="search"
-                      aria-hidden="true"
-                      className="pointer-events-none absolute top-3.5 left-4 size-5 text-muted-foreground"
-                    />
                     <Input
                       id="cashier-dashboard-search"
+                      leftIcon={<Icon name="search" />}
                       type="search"
                       placeholder="Search table or visit…"
                       value={search}

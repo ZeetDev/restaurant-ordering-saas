@@ -85,6 +85,7 @@ test("auth redirects strip privilege selectors and reject external and encoded p
   ])
     assert.equal(safeAuthDestination(value), "/admin");
   assert.equal(safeAuthDestination("/workspace?staff=owner&preview=demo#token"), "/admin");
+  assert.equal(safeAuthDestination("/workspace/team?staff=owner#token"), "/workspace/team");
   assert.equal(
     safeAuthDestination("/onboarding?step=tables&role=owner"),
     "/onboarding?step=tables",
@@ -207,6 +208,23 @@ function form(values) {
   return body;
 }
 
+test("the legacy team bookmark opens staff in preview and the team section in live mode", () => {
+  for (const [previewMode, expected] of [
+    [true, "/admin/staff"],
+    [false, "/admin#team"],
+  ]) {
+    const { default: page } = compile("../app/(public)/workspace/team/page.tsx", {
+      "next/navigation": {
+        redirect(destination) {
+          throw { redirect: destination };
+        },
+      },
+      "@/lib/deployment-mode": { previewMode },
+    });
+    assert.throws(page, { redirect: expected });
+  }
+});
+
 test("local auth opens onboarding for a new owner and resumes saved setup before an admin return path", async () => {
   const { actions } = actionHarness({
     local: {
@@ -229,6 +247,28 @@ test("local auth opens onboarding for a new owner and resumes saved setup before
     form({ ...credentials, next: "/workspace/team" }),
   );
   assert.equal(signedIn.destination, "/onboarding?step=contact");
+});
+
+test("completed local owners can return to the team link while staff open their assigned panel", async () => {
+  for (const [role, destination, expected] of [
+    ["owner", "/admin", "/workspace/team"],
+    ["kitchen", "/kitchen", "/kitchen"],
+  ]) {
+    const { actions } = actionHarness({
+      local: {
+        signInLocalAccount: async () => ({ token: "test-session", destination, role }),
+      },
+    });
+    const signedIn = await actions.signInAction(
+      {},
+      form({
+        email: "team@example.test",
+        password: "ExamplePassword2026!",
+        next: "/workspace/team",
+      }),
+    );
+    assert.equal(signedIn.destination, expected);
+  }
 });
 
 test("redeeming a local staff invite redirects before the consumed link can rerender", async () => {

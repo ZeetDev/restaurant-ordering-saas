@@ -17,13 +17,13 @@ import { cn } from "../../lib/m3e/cn";
  * The label floats while focused or filled (`:placeholder-shown` tracks it).
  */
 const fieldVariants = cva(
-  "group/tf relative flex min-h-14 w-full items-center text-body-large text-on-surface transition-shape",
+  "group/tf relative flex min-h-control-standard w-full items-center text-control-value text-on-surface transition-shape",
   {
     variants: {
       variant: {
         outlined: "",
         filled:
-          "rounded-t-xs bg-surface-container-highest hover:bg-[color-mix(in_srgb,var(--md-sys-color-on-surface)_8%,var(--md-sys-color-surface-container-highest))]",
+          "rounded-t-control-field bg-surface-container-highest hover:bg-[color-mix(in_srgb,var(--md-sys-color-on-surface)_8%,var(--md-sys-color-surface-container-highest))]",
       },
     },
     defaultVariants: { variant: "outlined" },
@@ -78,18 +78,18 @@ function TextField({
     "group-focus-within/tf:top-[2px] group-has-[:is(input,textarea):not(:placeholder-shown)]/tf:top-[2px] " +
     "supports-[text-box-trim:trim-both]:group-focus-within/tf:top-0! " +
     "supports-[text-box-trim:trim-both]:group-has-[:is(input,textarea):not(:placeholder-shown)]/tf:top-0! " +
-    "group-focus-within/tf:text-body-small group-has-[:is(input,textarea):not(:placeholder-shown)]/tf:text-body-small";
+    "group-focus-within/tf:text-control-supporting group-has-[:is(input,textarea):not(:placeholder-shown)]/tf:text-control-supporting";
 
   // outline color: rest, hover, focus, error
   const edge = error
-    ? "border-error group-hover/tf:border-on-error-container group-focus-within/tf:border-error"
-    : "border-outline group-hover/tf:border-on-surface group-focus-within/tf:border-primary";
+    ? "border-control-outline-error group-hover/tf:border-on-error-container group-focus-within/tf:border-control-outline-error"
+    : "border-control-outline group-hover/tf:border-control-outline-hover group-focus-within/tf:border-control-outline-focus";
 
   const inputClass = cn(
-    "peer w-full min-w-0 flex-1 bg-transparent text-body-large text-on-surface caret-primary outline-none placeholder:text-on-surface-variant placeholder:opacity-0 focus:placeholder:opacity-100 disabled:cursor-not-allowed",
-    label && !outlined ? "pt-6 pb-2" : "py-4",
-    !leadingIcon && !prefix && "pl-4",
-    !trailingIcon && !suffix && "pr-4",
+    "peer w-full min-w-0 flex-1 bg-transparent text-control-value text-on-surface caret-primary outline-none placeholder:text-on-surface-variant placeholder:opacity-0 focus:placeholder:opacity-100 disabled:cursor-not-allowed",
+    label && !outlined ? "pt-6 pb-control-padding-block-standard" : "py-control-padding-block-wide",
+    !leadingIcon && !prefix && "pl-control-padding-inline-standard",
+    !trailingIcon && !suffix && "pr-control-padding-inline-standard",
     error && "caret-error",
     multiline && "field-sizing-content resize-none",
     className,
@@ -145,7 +145,7 @@ function TextField({
             <span
               className={cn(
                 edge,
-                "w-3 shrink-0 rounded-l-xs border-y border-l group-focus-within/tf:border-y-2 group-focus-within/tf:border-l-2",
+                "w-3 shrink-0 rounded-l-control-field border-y border-l group-focus-within/tf:border-y-2 group-focus-within/tf:border-l-2",
               )}
             />
             {label && (
@@ -156,7 +156,7 @@ function TextField({
                   "group-has-[:is(input,textarea):not(:placeholder-shown)]/tf:max-w-full",
                 )}
               >
-                <span className="invisible block px-1 text-body-small whitespace-nowrap">
+                <span className="invisible block px-1 text-control-supporting whitespace-nowrap">
                   {label}
                 </span>
               </span>
@@ -164,7 +164,7 @@ function TextField({
             <span
               className={cn(
                 edge,
-                "min-w-0 flex-1 rounded-r-xs border-y border-r group-focus-within/tf:border-y-2 group-focus-within/tf:border-r-2",
+                "min-w-0 flex-1 rounded-r-control-field border-y border-r group-focus-within/tf:border-y-2 group-focus-within/tf:border-r-2",
               )}
             />
           </div>
@@ -182,7 +182,7 @@ function TextField({
         )}
 
         {leadingIcon && (
-          <span className="flex shrink-0 items-center pr-4 pl-3 text-on-surface-variant [&_svg]:size-6">
+          <span className="flex shrink-0 items-center pr-4 pl-3 text-on-surface-variant [&_svg]:size-control-icon-standard">
             {leadingIcon}
           </span>
         )}
@@ -198,7 +198,7 @@ function TextField({
           <label
             htmlFor={inputId}
             className={cn(
-              "pointer-events-none absolute top-1/2 -translate-y-1/2 overflow-x-clip overflow-y-visible text-body-large text-ellipsis whitespace-nowrap text-on-surface-variant transition-all duration-150 ease-emphasized",
+              "pointer-events-none absolute top-1/2 -translate-y-1/2 overflow-x-clip overflow-y-visible text-control-value text-ellipsis whitespace-nowrap text-on-surface-variant transition-all duration-150 ease-emphasized",
               // center glyphs, not the line box (multiline aligns on line 1).
               // Only the inline axis is clipped (for the ellipsis): with the box
               // trimmed to the cap height, clipping both would cut ascenders.
@@ -214,7 +214,7 @@ function TextField({
                     "group-focus-within/tf:left-4 group-has-[:is(input,textarea):not(:placeholder-shown)]/tf:left-4",
                     "group-focus-within/tf:right-10 group-has-[:is(input,textarea):not(:placeholder-shown)]/tf:right-10",
                   )
-                : "group-focus-within/tf:top-4 group-focus-within/tf:text-body-small group-has-[:is(input,textarea):not(:placeholder-shown)]/tf:top-4 group-has-[:is(input,textarea):not(:placeholder-shown)]/tf:text-body-small",
+                : "group-focus-within/tf:top-4 group-focus-within/tf:text-control-supporting group-has-[:is(input,textarea):not(:placeholder-shown)]/tf:top-4 group-has-[:is(input,textarea):not(:placeholder-shown)]/tf:text-control-supporting",
               "group-focus-within/tf:text-primary group-hover/tf:text-on-surface",
               error &&
                 "text-error group-focus-within/tf:text-error group-hover/tf:text-on-error-container",
@@ -232,7 +232,7 @@ function TextField({
         {trailingIcon && (
           <span
             className={cn(
-              "flex shrink-0 items-center pr-3 pl-4 text-on-surface-variant [&_svg]:size-6",
+              "flex shrink-0 items-center pr-3 pl-4 text-on-surface-variant [&_svg]:size-control-icon-standard",
               error && "text-error",
             )}
           >
@@ -243,7 +243,10 @@ function TextField({
       {support && (
         <p
           id={supportId}
-          className={cn("px-4 text-body-small text-on-surface-variant", error && "text-error")}
+          className={cn(
+            "px-control-padding-inline-standard text-control-supporting text-on-surface-variant",
+            error && "text-error",
+          )}
         >
           {support}
         </p>

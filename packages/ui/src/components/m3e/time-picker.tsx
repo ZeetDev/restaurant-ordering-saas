@@ -2,6 +2,7 @@
 
 import * as React from "react";
 
+import { hapticFeedback } from "../../behavior/haptics";
 import { cn } from "../../lib/m3e/cn";
 
 import { Button } from "./button";
@@ -202,7 +203,7 @@ function TimePicker({
                   if (hour24 ? n <= 23 : n >= 1 && n <= 12) setHour(n);
                 }}
               />
-              <span className="text-body-small text-on-surface-variant">Hour</span>
+              <span className="text-control-supporting text-on-surface-variant">Hour</span>
             </div>
           )}
           <span
@@ -236,7 +237,7 @@ function TimePicker({
                   if (!Number.isNaN(n) && n <= 59) commit({ ...value, minutes: n });
                 }}
               />
-              <span className="text-body-small text-on-surface-variant">Minute</span>
+              <span className="text-control-supporting text-on-surface-variant">Minute</span>
             </div>
           )}
         </div>
@@ -246,7 +247,7 @@ function TimePicker({
             role="radiogroup"
             aria-label="AM or PM"
             className={cn(
-              "flex w-13 flex-col overflow-hidden rounded-sm border border-outline",
+              "flex w-13 flex-col overflow-hidden rounded-sm border-(length:--border-width-control) border-control-outline",
               mode === "dial" ? "h-20" : "h-18",
             )}
           >
@@ -258,13 +259,17 @@ function TimePicker({
                   role="radio"
                   aria-checked={on}
                   type="button"
-                  onClick={() => setPeriod(p === "PM")}
+                  onClick={() => {
+                    if (on) return;
+                    hapticFeedback("selection");
+                    setPeriod(p === "PM");
+                  }}
                   className={cn(
-                    "flex-1 cursor-pointer text-title-medium focus-ring-inset transition-colors motion-effects-fast outline-none",
+                    "flex-1 cursor-pointer text-control-label-large focus-ring-inset transition-colors motion-effects-fast outline-none",
                     on
                       ? "bg-tertiary-container text-on-tertiary-container"
                       : "text-on-surface-variant hover:bg-on-surface/8",
-                    p === "AM" && "border-b border-outline",
+                    p === "AM" && "border-b-(length:--border-width-control) border-control-outline",
                   )}
                 >
                   {p}
@@ -307,7 +312,7 @@ function TimePicker({
             setDragging(false);
           }}
           onPointerCancel={() => setDragging(false)}
-          className="relative touch-none self-center rounded-full bg-surface-container-highest outline-none select-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+          className="relative touch-none self-center rounded-control-round bg-surface-container-highest outline-none select-none focus-visible:outline-(length:--outline-width-control-focus) focus-visible:outline-offset-(--outline-offset-control-focus) focus-visible:outline-control-focus-ring"
           style={{ width: DIAL, height: DIAL }}
         >
           {/* track and handle turn together about the centre */}
@@ -376,6 +381,7 @@ function TimePicker({
           aria-label={mode === "dial" ? "Switch to text input" : "Switch to dial"}
           className="text-on-surface-variant"
           onClick={() => {
+            hapticFeedback("selection");
             const next = mode === "dial" ? "input" : "dial";
             setInnerMode(next);
             onModeChange?.(next);

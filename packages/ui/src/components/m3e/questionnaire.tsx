@@ -162,7 +162,7 @@ function QuestionnaireInput({
       <QuestionnairePrimitive.Input
         data-slot="questionnaire-input"
         className={cn(
-          "h-14 w-full min-w-0 rounded-xs border border-outline bg-transparent px-3 py-1 text-body-large focus-ring transition-[color,box-shadow,background-color] outline-none disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-38 aria-invalid:border-error sm:min-h-0 md:text-body-medium",
+          "h-control-standard w-full min-w-0 rounded-control-field border-(length:--border-width-control) border-control-outline bg-transparent px-control-padding-inline-compact py-control-padding-block-compact text-control-value focus-ring transition-[color,box-shadow,background-color] outline-none disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-38 aria-invalid:border-control-outline-error sm:min-h-0 md:text-control-value-compact",
           "selection:bg-primary selection:text-on-primary placeholder:text-on-surface-variant",
           className,
         )}

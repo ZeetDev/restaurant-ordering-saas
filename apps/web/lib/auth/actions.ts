@@ -67,7 +67,7 @@ export async function signInAction(
       const destination =
         session.role === "owner" &&
         !session.destination.startsWith("/onboarding") &&
-        (next.startsWith("/onboarding") || next === "/admin#team")
+        (next.startsWith("/onboarding") || next === "/workspace/team")
           ? next
           : session.destination;
       return result(previous, { success: true, destination });

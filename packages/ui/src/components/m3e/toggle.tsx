@@ -14,7 +14,7 @@ import { Ripple } from "./ripple";
  * Base UI marks the selected state with `data-pressed`.
  */
 const toggleVariants = cva(
-  "group/toggle state-layer relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-(--btn-r) border border-transparent text-label-large whitespace-nowrap focus-ring transition-shape outline-none select-none disabled:pointer-events-none disabled:bg-on-surface/10! disabled:text-on-surface/38! data-press:rounded-(--btn-r-pressed) data-pressed:rounded-(--btn-r-selected) data-pressed:data-press:rounded-(--btn-r-pressed) [&_svg]:pointer-events-none [&_svg]:shrink-0 [&>*:not([data-slot=ripple])]:relative [&>*:not([data-slot=ripple])]:z-1",
+  "group/toggle state-layer relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-control-icon-gap overflow-hidden rounded-(--btn-r) border-(length:--border-width-control) border-transparent text-control-label whitespace-nowrap focus-ring transition-shape outline-none select-none disabled:pointer-events-none disabled:bg-on-surface/10! disabled:text-control-text-disabled! data-press:rounded-(--btn-r-pressed) data-pressed:rounded-(--btn-r-selected) data-pressed:data-press:rounded-(--btn-r-pressed) [&_svg]:pointer-events-none [&_svg]:shrink-0 [&>*:not([data-slot=ripple])]:relative [&>*:not([data-slot=ripple])]:z-1",
   {
     variants: {
       variant: {
@@ -31,11 +31,11 @@ const toggleVariants = cva(
           "bg-surface-container-low text-primary shadow-elevation-1 data-pressed:bg-primary data-pressed:text-on-primary",
       },
       size: {
-        xs: "h-8 min-w-8 px-3 [--btn-h2:16px] [--btn-r-pressed:var(--radius-sm)] [--btn-r-selected:var(--radius-md)] [--btn-r:16px] [&_svg:not([class*='size-'])]:size-5",
-        sm: "h-10 min-w-10 px-4 [--btn-h2:20px] [--btn-r-pressed:var(--radius-sm)] [--btn-r-selected:var(--radius-md)] [--btn-r:20px] [&_svg:not([class*='size-'])]:size-5",
+        xs: "h-8 min-w-8 px-control-padding-inline-compact [--btn-h2:16px] [--btn-r-pressed:var(--radius-sm)] [--btn-r-selected:var(--radius-md)] [--btn-r:16px] [&_svg:not([class*='size-'])]:size-control-icon-compact",
+        sm: "h-control-compact min-w-control-compact px-control-padding-inline-standard [--btn-h2:calc(var(--spacing-control-compact)/2)] [--btn-r-pressed:var(--radius-sm)] [--btn-r-selected:var(--radius-md)] [--btn-r:var(--btn-h2)] [&_svg:not([class*='size-'])]:size-control-icon-compact",
         default:
-          "h-10 min-w-10 px-4 [--btn-h2:20px] [--btn-r-pressed:var(--radius-sm)] [--btn-r-selected:var(--radius-md)] [--btn-r:20px] [&_svg:not([class*='size-'])]:size-5",
-        md: "h-14 min-w-14 px-6 text-title-medium [--btn-h2:28px] [--btn-r-pressed:var(--radius-md)] [--btn-r-selected:var(--radius-lg)] [--btn-r:28px] [&_svg:not([class*='size-'])]:size-6",
+          "h-control-compact min-w-control-compact px-control-padding-inline-standard [--btn-h2:calc(var(--spacing-control-compact)/2)] [--btn-r-pressed:var(--radius-sm)] [--btn-r-selected:var(--radius-md)] [--btn-r:var(--btn-h2)] [&_svg:not([class*='size-'])]:size-control-icon-compact",
+        md: "h-control-standard min-w-control-standard px-control-padding-inline-wide text-control-label-large [--btn-h2:calc(var(--spacing-control-standard)/2)] [--btn-r-pressed:var(--radius-md)] [--btn-r-selected:var(--radius-lg)] [--btn-r:var(--btn-h2)] [&_svg:not([class*='size-'])]:size-control-icon-standard",
         lg: "h-24 min-w-24 px-12 text-headline-small [--btn-h2:48px] [--btn-r-pressed:var(--radius-lg)] [--btn-r-selected:var(--radius-2xl)] [--btn-r:48px] [&_svg:not([class*='size-'])]:size-8",
       },
       shape: {

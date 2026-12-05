@@ -135,7 +135,7 @@ export function CustomerOrdersScreen({ restaurantSlug }: { restaurantSlug: strin
                   <Button
                     nativeButton={false}
                     role="link"
-                    render={<Link href={`${base}/payment`} />}
+                    render={<Link href={`${base}/checkout`} />}
                     variant={"outline"}
                   >
                     Resume checkout

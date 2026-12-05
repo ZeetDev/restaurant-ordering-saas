@@ -64,11 +64,11 @@ function Textarea({
         data-slot="textarea"
         className={cn(
           inputVariants({ variant }),
-          "flex resize-none p-4",
+          "flex resize-none px-control-padding-inline-standard py-control-padding-block-wide",
           fillHeight
             ? "field-sizing-fixed min-h-0 flex-1 overflow-x-hidden overflow-y-auto wrap-anywhere"
             : "field-sizing-content h-auto min-h-24",
-          hasLeftIcon && "pl-12",
+          hasLeftIcon && "pl-control-padding-with-icon-standard",
           className,
           "pb-9",
         )}
@@ -88,8 +88,8 @@ function Textarea({
           data-slot="textarea-left-icon"
           aria-hidden="true"
           className={cn(
-            "pointer-events-none absolute top-4 left-4 inline-flex size-6 items-center justify-center text-on-surface-variant *:size-full",
-            props.disabled && "text-on-surface/38",
+            "pointer-events-none absolute top-control-padding-block-wide left-control-padding-inline-standard inline-flex size-control-icon-standard items-center justify-center text-on-surface-variant *:size-full",
+            props.disabled && "text-control-text-disabled",
           )}
         >
           {leftIcon}

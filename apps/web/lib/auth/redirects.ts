@@ -20,7 +20,6 @@ export function safeAuthDestination(input: unknown, fallback = "/admin") {
     if (target.origin !== "https://auth.invalid" || !destinations.has(target.pathname))
       return fallback;
     if (target.pathname === "/workspace") return "/admin";
-    if (target.pathname === "/workspace/team") return "/admin#team";
     if (target.pathname !== "/onboarding") return target.pathname;
     const step = target.searchParams.get("step");
     return step && ["restaurant", "menu", "tables", "team", "review"].includes(step)

@@ -281,13 +281,9 @@ export function KitchenAvailability() {
                 Search menu
               </label>
               <div className="relative">
-                <Icon
-                  name="search"
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-3.5 left-4 size-5 text-muted-foreground"
-                />
                 <Input
                   id={searchId}
+                  leftIcon={<Icon name="search" />}
                   type="search"
                   value={query}
                   placeholder="Search menu items…"

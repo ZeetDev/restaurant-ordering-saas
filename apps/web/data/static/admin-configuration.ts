@@ -170,7 +170,7 @@ export const adminConfigurationLinks = [
   {
     kind: "checklist",
     title: "Go-live checklist",
-    href: "/admin/setup/checklist",
+    href: "/admin/setup",
     description: "Record preview reviews and see live-service requirements.",
     group: "Restaurant setup",
   },
@@ -209,9 +209,5 @@ export const adminConfigurationHeaders: Record<string, { title: string; descript
   "/admin/settings": {
     title: "Settings overview",
     description: "Find restaurant, menu, payment, team and device settings.",
-  },
-  "/admin/setup/checklist": {
-    title: "Go-live checklist",
-    description: "Review saved design versions and see the remaining live-service requirements.",
   },
 };

@@ -110,6 +110,7 @@ export function AdminTables() {
           Search tables
           <Input
             type="search"
+            leftIcon={<Icon name="search" />}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Number, name, label or area"

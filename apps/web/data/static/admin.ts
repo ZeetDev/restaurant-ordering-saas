@@ -61,10 +61,10 @@ export const adminNavigation = [
   {
     href: "/admin/setup",
     label: "Restaurant setup",
-    title: "Restaurant setup",
+    title: "Go-live checklist",
     icon: "setup",
-    description: "Prepare your restaurant for a smooth service.",
-    preview: "Restaurant profile, ordering rules and the go-live checklist will live here.",
+    description: "Review saved design versions and see the remaining live-service requirements.",
+    preview: "Record a review of your restaurant setup before launch.",
   },
   {
     href: "/admin/settings",

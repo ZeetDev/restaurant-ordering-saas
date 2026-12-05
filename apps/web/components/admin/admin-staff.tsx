@@ -83,6 +83,7 @@ export function AdminStaff() {
           Search staff
           <Input
             type="search"
+            leftIcon={<Icon name="search" />}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Name, username, email or phone"

@@ -16,7 +16,7 @@ function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="input-group"
       role="group"
       className={cn(
-        "group/input-group relative flex h-14 w-full min-w-0 items-center rounded-xs border border-outline bg-transparent text-body-large transition-shape outline-none hover:border-on-surface in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-data-[align=block-end]:rounded-md has-data-[align=block-start]:rounded-md has-[[data-slot=input-group-control]:focus-visible]:border-primary has-[[data-slot=input-group-control]:focus-visible]:shadow-[inset_0_0_0_1px_var(--md-sys-color-primary)] has-[[data-slot][aria-invalid=true]]:border-error has-[textarea]:rounded-xs has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[textarea]:h-auto has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pr-2 has-[>[data-align=inline-start]]:[&>input]:pl-2",
+        "group/input-group relative flex h-control-standard w-full min-w-0 items-center rounded-control-field border-(length:--border-width-control) border-control-outline bg-transparent text-control-value transition-shape outline-none hover:border-control-outline-hover in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-data-[align=block-end]:rounded-md has-data-[align=block-start]:rounded-md has-[[data-slot=input-group-control]:focus-visible]:border-control-outline-focus has-[[data-slot=input-group-control]:focus-visible]:shadow-[inset_0_0_0_1px_var(--md-sys-color-primary)] has-[[data-slot][aria-invalid=true]]:border-control-outline-error has-[textarea]:rounded-control-field has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[textarea]:h-auto has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pr-2 has-[>[data-align=inline-start]]:[&>input]:pl-2",
         className,
       )}
       {...props}
@@ -25,16 +25,18 @@ function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 const inputGroupAddonVariants = cva(
-  "flex h-auto cursor-text items-center justify-center gap-2 py-2 text-label-large text-on-surface-variant select-none group-data-[disabled=true]/input-group:opacity-38 **:data-[slot=kbd]:px-1.5 [&>svg:not([class*='size-'])]:size-6",
+  "flex h-auto cursor-text items-center justify-center gap-control-icon-gap py-control-padding-block-standard text-control-label text-on-surface-variant select-none group-data-[disabled=true]/input-group:opacity-38 **:data-[slot=kbd]:px-1.5 [&>svg:not([class*='size-'])]:size-control-icon-standard",
   {
     variants: {
       align: {
-        "inline-start": "order-first pl-3 has-[>button]:ml-1 has-[>kbd]:ml-[-0.15rem]",
-        "inline-end": "order-last pr-3 has-[>button]:mr-1 has-[>kbd]:mr-[-0.15rem]",
+        "inline-start":
+          "order-first pl-control-padding-inline-compact has-[>button]:ml-1 has-[>kbd]:ml-[-0.15rem]",
+        "inline-end":
+          "order-last pr-control-padding-inline-compact has-[>button]:mr-1 has-[>kbd]:mr-[-0.15rem]",
         "block-start":
-          "order-first w-full justify-start px-3 pt-3 group-has-[>input]/input-group:pt-3 [.border-b]:pb-3",
+          "order-first w-full justify-start px-control-padding-inline-compact pt-3 group-has-[>input]/input-group:pt-3 [.border-b]:pb-3",
         "block-end":
-          "order-last w-full justify-start px-3 pb-3 group-has-[>input]/input-group:pb-3 [.border-t]:pt-3",
+          "order-last w-full justify-start px-control-padding-inline-compact pb-3 group-has-[>input]/input-group:pb-3 [.border-t]:pt-3",
       },
     },
     defaultVariants: {
@@ -66,14 +68,14 @@ function InputGroupAddon({
 }
 
 const inputGroupButtonVariants = cva(
-  "flex items-center gap-2 rounded-full text-label-large shadow-none",
+  "flex items-center gap-control-icon-gap rounded-control-round text-control-label shadow-none",
   {
     variants: {
       size: {
-        xs: "h-8 gap-1 px-3 [&>svg:not([class*='size-'])]:size-4",
+        xs: "h-8 gap-1 px-control-padding-inline-compact [&>svg:not([class*='size-'])]:size-4",
         sm: "",
         "icon-xs": "size-8 p-0 has-[>svg]:p-0",
-        "icon-sm": "size-10 p-0 has-[>svg]:p-0",
+        "icon-sm": "size-control-compact p-0 has-[>svg]:p-0",
       },
     },
     defaultVariants: {
@@ -107,7 +109,7 @@ function InputGroupText({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
       className={cn(
-        "flex items-center gap-2 text-body-medium text-on-surface-variant [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
+        "flex items-center gap-control-icon-gap text-control-value-compact text-on-surface-variant [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}
@@ -133,7 +135,7 @@ function InputGroupTextarea({ className, ...props }: React.ComponentProps<"texta
     <Textarea
       data-slot="input-group-control"
       className={cn(
-        "flex-1 resize-none rounded-none border-0 bg-transparent py-2 shadow-none! ring-0 focus-visible:ring-0 aria-invalid:ring-0 dark:bg-transparent",
+        "flex-1 resize-none rounded-none border-0 bg-transparent py-control-padding-block-standard shadow-none! ring-0 focus-visible:ring-0 aria-invalid:ring-0 dark:bg-transparent",
         className,
       )}
       {...props}

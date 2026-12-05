@@ -171,13 +171,9 @@ export function AdminMenuManagement() {
             Search menu items
           </label>
           <div className="relative">
-            <Icon
-              name="search"
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground"
-            />
             <Input
               id="admin-menu-search"
+              leftIcon={<Icon name="search" />}
               type="search"
               value={search}
               onChange={(event) => changeFilter({ search: event.target.value })}

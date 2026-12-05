@@ -227,13 +227,9 @@ export function FloorStaffReadyQueue() {
               <label htmlFor={`${queueId}-search`} className="sr-only">
                 Search table, order, or item
               </label>
-              <Icon
-                name="search"
-                aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground"
-              />
               <Input
                 id={`${queueId}-search`}
+                leftIcon={<Icon name="search" />}
                 type="search"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}

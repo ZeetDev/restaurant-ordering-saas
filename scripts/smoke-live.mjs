@@ -26,6 +26,8 @@ const checks = [
   ["/reset-password", 307],
   ["/service?staff=aarav-owner", 404],
   ["/admin", 307],
+  ["/admin/setup", 307],
+  ["/admin/setup/checklist", 308],
   ["/kitchen", 307],
   ["/floor-staff", 307],
   ["/cashier", 307],
@@ -33,7 +35,9 @@ const checks = [
   ["/design-system/checkout", 404],
   ["/qr-preview/spice-garden/1", 404],
   ["/r/spice-garden", 503],
+  ["/r/spice-garden/checkout?step=paid", 503],
   ["/r/spice-garden/payment?preview=success", 503],
+  ["/r/spice-garden/place-order", 503],
   ["/auth/callback", [307, 503]],
   ["/auth/confirm", [307, 503]],
   ["/images/auth/google-g.png", 200],
@@ -54,6 +58,8 @@ const results = await Promise.allSettled(
       const target = new URL(response.headers.get("location"), base);
       assert.equal(target.pathname, "/sign-in", `${path}: sign-in must precede private work`);
     }
+    if (path === "/admin/setup/checklist")
+      assert.equal(response.headers.get("location"), "/admin/setup");
     if (response.status === 307 || path.startsWith("/r/"))
       assert.match(response.headers.get("cache-control") ?? "", /no-store/, path);
     if (["/sign-in", "/sign-up", "/session-expired", "/access-denied"].includes(path)) {
@@ -61,9 +67,9 @@ const results = await Promise.allSettled(
       assert.doesNotMatch(html, /Design preview|Demo password|Choose a preview/, path);
       if (path === "/sign-in") assert.match(html, /Continue with Google/, path);
       if (path === "/sign-up") {
-        assert.match(html, /Where will you serve\?/, path);
-        assert.match(html, /Choose country/, path);
-        assert.match(html, /Choose currency/, path);
+        assert.match(html, /Create your account/, path);
+        assert.match(html, /name="email"/, path);
+        assert.match(html, /name="confirmation"/, path);
       }
     }
     return `${path}: ${response.status}`;

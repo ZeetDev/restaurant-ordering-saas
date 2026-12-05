@@ -309,6 +309,7 @@ export function CashierPaymentHistory({ initialReceiptId }: { initialReceiptId?:
               Search receipt, table, visit or reference
               <Input
                 type="search"
+                leftIcon={<Icon name="search" />}
                 value={query}
                 onChange={(event) => {
                   setQuery(event.target.value);

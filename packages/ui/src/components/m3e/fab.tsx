@@ -16,7 +16,7 @@ import { Ripple } from "./ripple";
  * Elevation 3 (lowered: 1), hover +1 level.
  */
 const fabVariants = cva(
-  "group/fab state-layer relative inline-flex shrink-0 cursor-pointer items-center justify-center overflow-hidden whitespace-nowrap shadow-elevation-3 focus-ring transition-shape outline-none select-none hover:shadow-elevation-4 disabled:pointer-events-none disabled:bg-on-surface/10 disabled:text-on-surface/38 disabled:shadow-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&>*:not([data-slot=ripple])]:relative",
+  "group/fab state-layer relative inline-flex shrink-0 cursor-pointer items-center justify-center overflow-hidden whitespace-nowrap shadow-elevation-3 focus-ring transition-shape outline-none select-none hover:shadow-elevation-4 disabled:pointer-events-none disabled:bg-on-surface/10 disabled:text-control-text-disabled disabled:shadow-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&>*:not([data-slot=ripple])]:relative",
   {
     variants: {
       color: {
@@ -29,8 +29,9 @@ const fabVariants = cva(
         surface: "bg-surface-container-high text-primary",
       },
       size: {
-        sm: "size-10 rounded-md [--icon-size:24px] [&_svg:not([class*='size-'])]:size-6",
-        default: "size-14 rounded-lg [--icon-size:24px] [&_svg:not([class*='size-'])]:size-6",
+        sm: "size-control-compact rounded-md [--icon-size:var(--spacing-control-icon-standard)] [&_svg:not([class*='size-'])]:size-control-icon-standard",
+        default:
+          "size-control-standard rounded-lg [--icon-size:var(--spacing-control-icon-standard)] [&_svg:not([class*='size-'])]:size-control-icon-standard",
         md: "size-20 rounded-xl [--icon-size:28px] [&_svg:not([class*='size-'])]:size-7",
         lg: "size-24 rounded-2xl [--icon-size:32px] [&_svg:not([class*='size-'])]:size-8",
       },
@@ -48,8 +49,9 @@ const fabVariants = cva(
 );
 
 const extendedFabSizes = {
-  sm: "h-14 gap-2 rounded-lg px-4 text-title-medium [&_svg:not([class*='size-'])]:size-6",
-  default: "h-14 gap-2 rounded-lg px-4 text-title-medium [&_svg:not([class*='size-'])]:size-6",
+  sm: "h-control-standard gap-control-icon-gap rounded-lg px-control-padding-inline-standard text-control-label-large [&_svg:not([class*='size-'])]:size-control-icon-standard",
+  default:
+    "h-control-standard gap-control-icon-gap rounded-lg px-control-padding-inline-standard text-control-label-large [&_svg:not([class*='size-'])]:size-control-icon-standard",
   md: "h-20 gap-4 rounded-xl px-6.5 text-title-large [&_svg:not([class*='size-'])]:size-7",
   lg: "h-24 gap-5 rounded-2xl px-7 text-headline-small [&_svg:not([class*='size-'])]:size-8",
 } as const;

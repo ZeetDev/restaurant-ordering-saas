@@ -4,6 +4,7 @@ import * as React from "react";
 
 import type { DateRange, Matcher } from "react-day-picker";
 
+import { hapticFeedback } from "../../behavior/haptics";
 import { cn } from "../../lib/m3e/cn";
 
 import { Button } from "./button";
@@ -279,7 +280,7 @@ function PickerBody({
           isRange ? "h-32" : "h-30",
         )}
       >
-        <DialogTitle className="text-label-large text-on-surface-variant">
+        <DialogTitle className="text-control-label text-on-surface-variant">
           {title ?? (isRange ? "Select dates" : "Select date")}
         </DialogTitle>
         <div className="flex items-end justify-between gap-2">
@@ -363,14 +364,25 @@ function PickerBody({
               }}
             />
           ) : isRange ? (
-            <Calendar {...calendarProps} mode="range" selected={range} onSelect={setRange} />
+            <Calendar
+              {...calendarProps}
+              mode="range"
+              selected={range}
+              onSelect={(next) => {
+                hapticFeedback("selection");
+                setRange(next);
+              }}
+            />
           ) : (
             <Calendar
               {...calendarProps}
               mode="single"
               required
               selected={single}
-              onSelect={setSingle}
+              onSelect={(next) => {
+                hapticFeedback("selection");
+                setSingle(next);
+              }}
             />
           )}
         </>
@@ -380,6 +392,7 @@ function PickerBody({
             label={isRange ? "Start date" : "Date"}
             placeholder="mm/dd/yyyy"
             supportingText="mm/dd/yyyy"
+            leadingIcon={<Icon name="calendar_today" />}
             inputMode="numeric"
             ref={firstField}
             value={texts[0]}
@@ -392,6 +405,7 @@ function PickerBody({
               label="End date"
               placeholder="mm/dd/yyyy"
               supportingText="mm/dd/yyyy"
+              leadingIcon={<Icon name="calendar_today" />}
               inputMode="numeric"
               value={texts[1]}
               error={invalidDateText(texts[1]) || backwards}
@@ -551,6 +565,7 @@ function DatePicker({
                 <Button
                   variant="ghost"
                   size="icon"
+                  disabled={disabled}
                   aria-label="Choose date"
                   className="text-on-surface-variant"
                 />
@@ -575,6 +590,7 @@ function DatePicker({
           disabled={disabledDates}
           className="p-3"
           onSelect={(next) => {
+            hapticFeedback("selection");
             commit(next);
             setOpen(false);
           }}

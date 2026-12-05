@@ -7,6 +7,7 @@ import { runInNewContext } from "node:vm";
 import ts from "typescript";
 
 import { cn } from "./m3e/cn.ts";
+import { parsePriceInput } from "./price-input.ts";
 
 const require = createRequire(new URL("../../package.json", import.meta.url));
 const { createElement } = require("react");
@@ -20,6 +21,8 @@ runInNewContext(compiled, {
   exports,
   require(specifier) {
     if (specifier === "../../lib/m3e/cn") return { cn };
+    if (specifier === "../../lib/price-input") return { parsePriceInput };
+    if (specifier === "./icon") return { Icon: () => null };
     return require(specifier);
   },
 });
@@ -70,11 +73,17 @@ for (const variant of ["outlined", "filled"]) {
         assert.equal((html.match(/<input\b/g) ?? []).length, 1);
         assert.equal((html.match(/<svg\b/g) ?? []).length, Number(left) + Number(right));
         const inputClass = html.match(/<input[^>]*class="([^"]*)"/)[1];
-        assert.match(inputClass, size === "sm" ? /\bh-10\b/ : /\bh-14\b/);
-        assert.match(inputClass, variant === "filled" ? /\brounded-t-xs\b/ : /\brounded-xs\b/);
-        if (left) assert.match(inputClass, size === "sm" ? /\bpl-10\b/ : /\bpl-12\b/);
-        if (right) assert.match(inputClass, size === "sm" ? /\bpr-10\b/ : /\bpr-12\b/);
-        if (!left && !right) assert.equal(tree.type === "div", false);
+        const scale = size === "sm" ? "compact" : "standard";
+        assert.ok(inputClass.split(" ").includes(`h-control-${scale}`));
+        assert.match(
+          inputClass,
+          variant === "filled" ? /\brounded-t-control-field\b/ : /\brounded-control-field\b/,
+        );
+        if (left)
+          assert.ok(inputClass.split(" ").includes(`pl-control-padding-with-icon-${scale}`));
+        if (right)
+          assert.ok(inputClass.split(" ").includes(`pr-control-padding-with-icon-${scale}`));
+        assert.equal(html.includes('data-slot="input-with-icons"'), left || right);
         assert.doesNotMatch(html, /leftIcon=|rightIcon=|hasLeftIcon=|hasRightIcon=/i);
       }
     });
@@ -97,7 +106,7 @@ test("icon slots preserve input refs, native form props and error/disabled seman
     "aria-invalid": true,
     "aria-describedby": "email-error",
   });
-  const [input, left, right] = tree.props.children;
+  const [input, left, right] = tree.type(tree.props).props.children;
   assert.equal(input.props.ref, ref);
   assert.equal(input.props.onChange, onChange);
   const html = renderToStaticMarkup(tree);
@@ -110,23 +119,24 @@ test("icon slots preserve input refs, native form props and error/disabled seman
   for (const slot of [left, right]) {
     assert.equal(slot.props["aria-hidden"], "true");
     assert.match(slot.props.className, /pointer-events-none/);
-    assert.match(slot.props.className, /text-on-surface\/38/);
+    assert.match(slot.props.className, /text-control-text-disabled/);
   }
 });
 
 test("plain and input-group consumers keep the same element and custom native attributes", () => {
-  const input = Input({
+  const tree = Input({
     leftIcon: null,
     rightIcon: false,
     "data-slot": "input-group-control",
     className: "flex-1 border-0",
     readOnly: true,
   });
+  const input = tree.type(tree.props);
   assert.equal(input.props["data-slot"], "input-group-control");
   assert.equal(input.props.readOnly, true);
   assert.match(input.props.className, /flex-1/);
   assert.match(input.props.className, /border-0/);
-  assert.equal(input.props.className.includes("pl-12"), false);
+  assert.equal(input.props.className.includes("pl-control-padding-with-icon"), false);
 });
 
 test("textarea icons preserve address placeholder, native form attributes and accessible error linkage", () => {
@@ -161,7 +171,7 @@ test("textarea icons preserve address placeholder, native form attributes and ac
     assert.doesNotMatch(html, /leftIcon=/i);
     if (leftIcon) {
       assert.match(html, /data-slot="textarea-left-icon" aria-hidden="true"/);
-      assert.match(html, /\bpl-12\b/);
+      assert.match(html, /\bpl-control-padding-with-icon-standard\b/);
     }
   }
 });

@@ -49,6 +49,7 @@ export function AdminRecordFilterBar({
           Search records
           <Input
             type="search"
+            leftIcon={<Icon name="search" />}
             value={filters.query}
             onChange={(event) => onChange({ query: event.target.value })}
             placeholder="Order / receipt, table or visit"

@@ -1,6 +1,6 @@
 # Customer checkout
 
-The cart’s **Place order** button opens `/r/[restaurantSlug]/payment`.
+The cart’s **Place order** button opens `/r/[restaurantSlug]/checkout`.
 It does not submit an order or clear the cart.
 
 ## Paths

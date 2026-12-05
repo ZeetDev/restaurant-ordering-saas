@@ -59,18 +59,18 @@ function CommandInput({
 }: React.ComponentProps<typeof CommandPrimitive.Input>) {
   return (
     <div data-slot="command-input-wrapper" className="p-1 pb-0">
-      <InputGroup className="h-14 rounded-full border-none bg-surface-container-highest">
+      <InputGroup className="rounded-control-round border-none bg-surface-container-highest">
         <CommandPrimitive.Input
           aria-label="Search commands"
           data-slot="command-input"
           className={cn(
-            "w-full text-label-large outline-hidden disabled:cursor-not-allowed disabled:opacity-38",
+            "w-full text-control-label outline-hidden disabled:cursor-not-allowed disabled:opacity-38",
             className,
           )}
           {...props}
         />
         <InputGroupAddon>
-          <SearchIcon className="size-5 shrink-0 text-on-surface-variant" />
+          <SearchIcon className="size-control-icon-compact shrink-0 text-on-surface-variant" />
         </InputGroupAddon>
       </InputGroup>
     </div>

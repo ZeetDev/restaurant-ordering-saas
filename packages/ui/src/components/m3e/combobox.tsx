@@ -37,7 +37,7 @@ function ComboboxTrigger({ className, children, ...props }: ComboboxPrimitive.Tr
     <ComboboxPrimitive.Trigger
       aria-label={children ? undefined : "Show options"}
       data-slot="combobox-trigger"
-      className={cn("[&_svg:not([class*='size-'])]:size-5", className)}
+      className={cn("[&_svg:not([class*='size-'])]:size-control-icon-compact", className)}
       {...props}
     >
       {children}
@@ -218,7 +218,7 @@ function ComboboxChips({
     <ComboboxPrimitive.Chips
       data-slot="combobox-chips"
       className={cn(
-        "flex min-h-14 flex-wrap items-center gap-2 rounded-xs border border-outline bg-transparent px-3 py-2 text-body-large text-on-surface transition-shape outline-none focus-within:border-primary focus-within:shadow-[inset_0_0_0_1px_var(--md-sys-color-primary)] hover:border-on-surface has-aria-invalid:border-error has-data-[slot=combobox-chip]:not-has-data-[slot=combobox-leading-icon]:px-2",
+        "flex min-h-control-standard flex-wrap items-center gap-control-icon-gap rounded-control-field border-(length:--border-width-control) border-control-outline bg-transparent px-control-padding-inline-compact py-control-padding-block-standard text-control-value text-on-surface transition-shape outline-none focus-within:border-control-outline-focus focus-within:shadow-[inset_0_0_0_1px_var(--md-sys-color-primary)] hover:border-control-outline-hover has-aria-invalid:border-control-outline-error has-data-[slot=combobox-chip]:not-has-data-[slot=combobox-leading-icon]:px-2",
         className,
       )}
       {...props}
@@ -263,7 +263,7 @@ function ComboboxChipsInput({ className, ...props }: ComboboxPrimitive.Input.Pro
     <ComboboxPrimitive.Input
       data-slot="combobox-chip-input"
       className={cn(
-        "min-w-24 flex-1 bg-transparent py-1 text-body-large outline-none placeholder:text-on-surface-variant",
+        "min-w-24 flex-1 bg-transparent py-control-padding-block-compact text-control-value outline-none placeholder:text-on-surface-variant",
         className,
       )}
       {...props}

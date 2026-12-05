@@ -14,7 +14,7 @@ proposals in this original increment and records current verification limits.
 | 14 · Ordering & Visit Rules  | `/admin/setup/ordering`         | Apply preview ordering controls and review visit safeguards.            |
 | 15 · Notifications & Devices | `/admin/settings/notifications` | Save role alerts, register browsers and run local device checks.        |
 | 16 · Settings Overview       | `/admin/settings`               | Open grouped configuration, team and operational destinations.          |
-| 17 · Go-live Checklist       | `/admin/setup/checklist`        | Review nine current versions with QR and local device evidence.         |
+| 17 · Go-live Checklist       | `/admin/setup`                  | Review nine current versions with QR and local device evidence.         |
 | Setup navigation hub         | `/admin/setup`                  | Open the same grouped setup destinations.                               |
 
 These remain functional design previews for the browser-local Spice Garden

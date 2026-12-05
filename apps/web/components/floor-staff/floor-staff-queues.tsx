@@ -108,13 +108,9 @@ export function FloorStaffBillQueue() {
               <label htmlFor="bill-queue-search" className="sr-only">
                 Search table or visit
               </label>
-              <Icon
-                name="search"
-                aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground"
-              />
               <Input
                 id="bill-queue-search"
+                leftIcon={<Icon name="search" />}
                 type="search"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}

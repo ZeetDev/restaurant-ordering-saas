@@ -364,6 +364,7 @@ export function CashierUnpaidVisits({ initialVisitId }: { initialVisitId?: strin
               Search table or visit
               <Input
                 value={query}
+                leftIcon={<Icon name="search" />}
                 onChange={(event) => setQuery(event.target.value)}
                 onKeyDown={(event) => {
                   if (event.key === "Enter") setOpening((n) => n + 1);

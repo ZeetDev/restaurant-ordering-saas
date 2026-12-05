@@ -2,6 +2,7 @@
 
 import * as React from "react";
 
+import { hapticFeedback } from "../../behavior/haptics";
 import { cn } from "../../lib/m3e/cn";
 
 import { Button } from "./button";
@@ -118,11 +119,16 @@ function SearchView({
   const full = variant === "fullscreen";
   const sm = size === "sm" && !full;
   const header = (
-    <div className={cn("flex items-center gap-1 px-1", full ? "h-18" : sm ? "h-11" : "h-14")}>
+    <div
+      className={cn(
+        "flex items-center gap-1 px-1",
+        full ? "h-18" : sm ? "h-11" : "h-control-standard",
+      )}
+    >
       <span
         className={cn(
           "flex shrink-0 items-center justify-center text-on-surface",
-          sm ? "size-10" : "size-12",
+          sm ? "size-control-compact" : "size-12",
         )}
       >
         {full && open ? (
@@ -201,17 +207,23 @@ function SearchView({
             }
           }
         }}
-        className="h-full min-w-0 flex-1 bg-transparent text-body-large text-on-surface caret-primary outline-none placeholder:text-on-surface-variant [&::-webkit-search-cancel-button]:hidden"
+        className="h-full min-w-0 flex-1 bg-transparent text-control-value text-on-surface caret-primary outline-none placeholder:text-on-surface-variant [&::-webkit-search-cancel-button]:hidden"
       />
       <div className="flex shrink-0 items-center gap-1 pr-1 text-on-surface-variant">
         {value && (
-          <span className={cn("flex items-center justify-center", sm ? "size-10" : "size-12")}>
+          <span
+            className={cn(
+              "flex items-center justify-center",
+              sm ? "size-control-compact" : "size-12",
+            )}
+          >
             <Button
               variant="text"
               size="icon"
               aria-label="Clear"
               className="text-on-surface-variant"
               onClick={() => {
+                hapticFeedback("selection");
                 setValue("");
                 input.current?.focus();
               }}
@@ -224,7 +236,7 @@ function SearchView({
           <span
             className={cn(
               "flex items-center justify-center",
-              sm ? "h-10 min-w-10" : "h-12 min-w-12",
+              sm ? "h-control-compact min-w-control-compact" : "h-12 min-w-12",
             )}
           >
             {trailing}
@@ -241,7 +253,7 @@ function SearchView({
       aria-label={`${ariaLabel} suggestions`}
       data-slot="search-results"
       className={cn(
-        "overflow-y-auto overscroll-contain border-t border-outline",
+        "overflow-y-auto overscroll-contain border-t-(length:--border-width-control) border-control-outline",
         full ? "h-[calc(100dvh-4.5rem)]" : "max-h-80",
       )}
     >
@@ -261,8 +273,8 @@ function SearchView({
             open
               ? "fixed inset-0 z-50 bg-surface-container-high"
               : outlined
-                ? "relative rounded-full border border-outline bg-surface"
-                : "relative rounded-full bg-surface-container-high shadow-elevation-3",
+                ? "relative rounded-control-round border-(length:--border-width-control) border-control-outline bg-surface"
+                : "relative rounded-control-round bg-surface-container-high shadow-elevation-3",
             "transition-shape motion-spatial-default",
             className,
           )}
@@ -285,7 +297,7 @@ function SearchView({
         className={cn(
           "relative w-full overflow-hidden rounded-2xl transition-shape motion-spatial-default",
           outlined
-            ? "border border-outline bg-surface"
+            ? "border-(length:--border-width-control) border-control-outline bg-surface"
             : "bg-surface-container-high shadow-elevation-3",
           className,
         )}
@@ -326,9 +338,9 @@ function SearchBar({
       type="button"
       data-slot="search-bar"
       className={cn(
-        "state-layer relative flex h-14 w-full cursor-text items-center gap-1 overflow-hidden rounded-full px-1 text-left text-body-large focus-ring outline-none",
+        "state-layer relative flex h-control-standard w-full cursor-text items-center gap-1 overflow-hidden rounded-control-round px-1 text-left text-control-value focus-ring outline-none",
         outlined
-          ? "border border-outline bg-surface"
+          ? "border-(length:--border-width-control) border-control-outline bg-surface"
           : "bg-surface-container-high shadow-elevation-3",
         className,
       )}
@@ -391,7 +403,7 @@ function SearchResult({
       }}
       data-slot="search-result"
       className={cn(
-        "state-layer relative flex h-14 w-full cursor-pointer items-center gap-4 px-4 text-left text-body-large text-on-surface focus-ring-inset outline-none",
+        "state-layer relative flex h-control-standard w-full cursor-pointer items-center gap-4 px-control-padding-inline-standard text-left text-control-value text-on-surface focus-ring-inset outline-none",
         context?.activeId === id && "bg-on-surface/8",
         className,
       )}

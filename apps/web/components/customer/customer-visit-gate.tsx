@@ -217,7 +217,7 @@ export function CustomerVisitGate({
   }
 
   const recoveringPayment =
-    pathname === `${base}/payment` &&
+    pathname === `${base}/checkout` &&
     !!checkout &&
     ["pending", "paid"].includes(checkout.paymentStatus);
   if (visit.status === "ordering-paused" && !supportingRoute && !recoveringPayment) {

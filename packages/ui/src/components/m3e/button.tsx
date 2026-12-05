@@ -18,7 +18,7 @@ import { Ripple } from "./ripple";
  *   --btn-r-selected corner of a selected toggle (round ↔ square swap)
  */
 const buttonVariants = cva(
-  "group/button state-layer relative inline-flex shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-(--btn-r) border border-transparent whitespace-nowrap focus-ring transition-shape outline-none select-none button-disabled:pointer-events-none button-disabled:cursor-default button-disabled:border-transparent! button-disabled:bg-on-surface/10! button-disabled:text-on-surface/38! button-disabled:shadow-none! aria-invalid:border-error data-press:rounded-(--btn-r-pressed) [&_svg]:pointer-events-none [&_svg]:shrink-0 [&>*:not([data-slot=ripple])]:relative [&>*:not([data-slot=ripple])]:z-1",
+  "group/button state-layer relative inline-flex shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-(--btn-r) border-(length:--border-width-control) border-transparent whitespace-nowrap focus-ring transition-shape outline-none select-none button-disabled:pointer-events-none button-disabled:cursor-default button-disabled:border-transparent! button-disabled:bg-on-surface/10! button-disabled:text-control-text-disabled! button-disabled:shadow-none! aria-invalid:border-control-outline-error data-press:rounded-(--btn-r-pressed) [&_svg]:pointer-events-none [&_svg]:shrink-0 [&>*:not([data-slot=ripple])]:relative [&>*:not([data-slot=ripple])]:z-1",
   {
     variants: {
       variant: {
@@ -29,7 +29,7 @@ const buttonVariants = cva(
         elevated:
           "bg-surface-container-low text-primary shadow-elevation-1 hover:shadow-elevation-2 data-press:shadow-elevation-1",
         outlined:
-          "border-outline-variant bg-transparent text-on-surface-variant button-disabled:border-on-surface/12!",
+          "border-outline-variant bg-transparent text-on-surface-variant button-disabled:border-control-outline-disabled!",
         text: "bg-transparent text-primary button-disabled:bg-transparent!",
         /* shadcn names */
         default: "bg-primary text-on-primary hover:shadow-elevation-1 data-press:shadow-none",
@@ -38,28 +38,28 @@ const buttonVariants = cva(
         tertiary:
           "bg-tertiary-container text-on-tertiary-container hover:shadow-elevation-1 data-press:shadow-none",
         outline:
-          "border-outline-variant bg-transparent text-on-surface-variant button-disabled:border-on-surface/12! aria-expanded:bg-on-surface-variant/8",
+          "border-outline-variant bg-transparent text-on-surface-variant button-disabled:border-control-outline-disabled! aria-expanded:bg-on-surface-variant/8",
         ghost:
           "bg-transparent text-on-surface-variant button-disabled:bg-transparent! aria-expanded:bg-on-surface-variant/8",
         destructive: "bg-error text-on-error hover:shadow-elevation-1 data-press:shadow-none",
         link: "bg-transparent text-primary underline-offset-4 before:hidden hover:underline button-disabled:bg-transparent!",
       },
       size: {
-        xs: "h-8 gap-2 px-4 text-label-large [--btn-h2:16px] [--btn-r-pressed:var(--radius-sm)] [--btn-r-square:var(--radius-md)] [--btn-r:16px] has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3 [&_svg:not([class*='size-'])]:size-5",
-        sm: "h-10 gap-2 px-4 text-label-large [--btn-h2:20px] [--btn-r-pressed:var(--radius-sm)] [--btn-r-square:var(--radius-md)] [--btn-r:20px] has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3 [&_svg:not([class*='size-'])]:size-5",
+        xs: "h-8 gap-control-icon-gap px-control-padding-inline-standard text-control-label [--btn-h2:16px] [--btn-r-pressed:var(--radius-sm)] [--btn-r-square:var(--radius-md)] [--btn-r:16px] has-data-[icon=inline-end]:pr-control-padding-inline-compact has-data-[icon=inline-start]:pl-control-padding-inline-compact [&_svg:not([class*='size-'])]:size-control-icon-compact",
+        sm: "h-control-compact gap-control-icon-gap px-control-padding-inline-standard text-control-label [--btn-h2:calc(var(--spacing-control-compact)/2)] [--btn-r-pressed:var(--radius-sm)] [--btn-r-square:var(--radius-md)] [--btn-r:var(--btn-h2)] has-data-[icon=inline-end]:pr-control-padding-inline-compact has-data-[icon=inline-start]:pl-control-padding-inline-compact [&_svg:not([class*='size-'])]:size-control-icon-compact",
         default:
-          "h-10 gap-2 px-4 text-label-large [--btn-h2:20px] [--btn-r-pressed:var(--radius-sm)] [--btn-r-square:var(--radius-md)] [--btn-r:20px] has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3 [&_svg:not([class*='size-'])]:size-5",
-        md: "h-14 gap-2 px-6 text-title-medium [--btn-h2:28px] [--btn-r-pressed:var(--radius-md)] [--btn-r-square:var(--radius-lg)] [--btn-r:28px] has-data-[icon=inline-end]:pr-5 has-data-[icon=inline-start]:pl-5 [&_svg:not([class*='size-'])]:size-6",
+          "h-control-compact gap-control-icon-gap px-control-padding-inline-standard text-control-label [--btn-h2:calc(var(--spacing-control-compact)/2)] [--btn-r-pressed:var(--radius-sm)] [--btn-r-square:var(--radius-md)] [--btn-r:var(--btn-h2)] has-data-[icon=inline-end]:pr-control-padding-inline-compact has-data-[icon=inline-start]:pl-control-padding-inline-compact [&_svg:not([class*='size-'])]:size-control-icon-compact",
+        md: "h-control-standard gap-control-icon-gap px-control-padding-inline-wide text-control-label-large [--btn-h2:calc(var(--spacing-control-standard)/2)] [--btn-r-pressed:var(--radius-md)] [--btn-r-square:var(--radius-lg)] [--btn-r:var(--btn-h2)] has-data-[icon=inline-end]:pr-5 has-data-[icon=inline-start]:pl-5 [&_svg:not([class*='size-'])]:size-control-icon-standard",
         lg: "h-24 gap-3 px-12 text-headline-small [--btn-h2:48px] [--btn-r-pressed:var(--radius-lg)] [--btn-r-square:var(--radius-2xl)] [--btn-r:48px] data-[variant=outline]:border-2 data-[variant=outlined]:border-2 [&_svg:not([class*='size-'])]:size-8",
         xl: "h-34 gap-4 px-16 text-headline-large [--btn-h2:68px] [--btn-r-pressed:var(--radius-lg)] [--btn-r-square:var(--radius-2xl)] [--btn-r:68px] data-[variant=outline]:border-3 data-[variant=outlined]:border-3 [&_svg:not([class*='size-'])]:size-10",
         /* icon buttons */
         "icon-xs":
-          "size-8 [--btn-h2:16px] [--btn-r-pressed:var(--radius-sm)] [--btn-r-square:var(--radius-md)] [--btn-r:16px] [&_svg:not([class*='size-'])]:size-5",
+          "size-8 [--btn-h2:16px] [--btn-r-pressed:var(--radius-sm)] [--btn-r-square:var(--radius-md)] [--btn-r:16px] [&_svg:not([class*='size-'])]:size-control-icon-compact",
         "icon-sm":
-          "size-10 [--btn-h2:20px] [--btn-r-pressed:var(--radius-sm)] [--btn-r-square:var(--radius-md)] [--btn-r:20px] [&_svg:not([class*='size-'])]:size-6",
-        icon: "size-10 [--btn-h2:20px] [--btn-r-pressed:var(--radius-sm)] [--btn-r-square:var(--radius-md)] [--btn-r:20px] [&_svg:not([class*='size-'])]:size-6",
+          "size-control-compact [--btn-h2:calc(var(--spacing-control-compact)/2)] [--btn-r-pressed:var(--radius-sm)] [--btn-r-square:var(--radius-md)] [--btn-r:var(--btn-h2)] [&_svg:not([class*='size-'])]:size-control-icon-standard",
+        icon: "size-control-compact [--btn-h2:calc(var(--spacing-control-compact)/2)] [--btn-r-pressed:var(--radius-sm)] [--btn-r-square:var(--radius-md)] [--btn-r:var(--btn-h2)] [&_svg:not([class*='size-'])]:size-control-icon-standard",
         "icon-md":
-          "size-14 [--btn-h2:28px] [--btn-r-pressed:var(--radius-md)] [--btn-r-square:var(--radius-lg)] [--btn-r:28px] [&_svg:not([class*='size-'])]:size-6",
+          "size-control-standard [--btn-h2:calc(var(--spacing-control-standard)/2)] [--btn-r-pressed:var(--radius-md)] [--btn-r-square:var(--radius-lg)] [--btn-r:var(--btn-h2)] [&_svg:not([class*='size-'])]:size-control-icon-standard",
         "icon-lg":
           "size-24 [--btn-h2:48px] [--btn-r-pressed:var(--radius-lg)] [--btn-r-square:var(--radius-2xl)] [--btn-r:48px] [&_svg:not([class*='size-'])]:size-8",
         "icon-xl":

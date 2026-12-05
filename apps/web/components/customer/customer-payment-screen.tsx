@@ -88,7 +88,7 @@ export function CustomerPaymentScreen({
   const operationLock = useRef(false);
   const pollLock = useRef(false);
   const base = `/r/${restaurantSlug}`;
-  const paymentHref = `${base}/payment`;
+  const checkoutHref = `${base}/checkout`;
   const restrictedMethods = customerDesignPreview && requestedStep === "restricted";
   let step: PaymentStep = steps.includes(requestedStep as PaymentStep)
     ? (requestedStep as PaymentStep)
@@ -143,14 +143,14 @@ export function CustomerPaymentScreen({
     : step === "options"
       ? `${base}/cart`
       : step === "summary" || step === "counter"
-        ? paymentHref
+        ? checkoutHref
         : step === "more" || step === "upi-id"
-          ? `${paymentHref}?step=upi`
-          : `${paymentHref}?step=summary`;
+          ? `${checkoutHref}?step=upi`
+          : `${checkoutHref}?step=summary`;
 
   function go(next: PaymentStep) {
     setError("");
-    router.push(next === "options" ? paymentHref : `${paymentHref}?step=${next}`);
+    router.push(next === "options" ? checkoutHref : `${checkoutHref}?step=${next}`);
   }
 
   useEffect(() => {
@@ -183,7 +183,7 @@ export function CustomerPaymentScreen({
           updateCheckout(result);
           setError("");
           setAnnouncement("Payment confirmed. Your order has not been sent yet.");
-          router.replace(`${paymentHref}?step=paid`);
+          router.replace(`${checkoutHref}?step=paid`);
         }
       } catch (cause) {
         if (!disposed)
@@ -200,7 +200,7 @@ export function CustomerPaymentScreen({
       disposed = true;
       window.clearInterval(interval);
     };
-  }, [checkout, isOnline, paymentHref, router, updateCheckout]);
+  }, [checkout, isOnline, checkoutHref, router, updateCheckout]);
 
   async function run(action: "send" | "pay" | "token" | "check") {
     if (!checkout || operationLock.current || !isOnline) return;

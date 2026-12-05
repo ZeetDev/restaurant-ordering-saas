@@ -12,10 +12,33 @@ const TYPE_ROLES = ["display", "headline", "title", "body", "label"];
 const TYPE_SIZES = ["large", "medium", "small"];
 const typeScale = [
   ...TYPE_ROLES.flatMap((r) => TYPE_SIZES.flatMap((s) => [`${r}-${s}`, `${r}-${s}-emphasized`])),
+  "control-label",
+  "control-label-large",
+  "control-value",
+  "control-value-compact",
+  "control-supporting",
 ];
 
 export const cn: ReturnType<typeof createCn> = createCn({
   extend: {
+    theme: {
+      spacing: [
+        "control-compact",
+        "control-standard",
+        "control-padding-inline-compact",
+        "control-padding-inline-standard",
+        "control-padding-inline-wide",
+        "control-padding-block-compact",
+        "control-padding-block-standard",
+        "control-padding-block-wide",
+        "control-icon-compact",
+        "control-icon-standard",
+        "control-icon-gap",
+        "control-padding-with-icon-compact",
+        "control-padding-with-icon-standard",
+      ],
+      radius: ["control-field", "control-round"],
+    },
     classGroups: {
       "font-size": [{ text: typeScale }],
       shadow: [

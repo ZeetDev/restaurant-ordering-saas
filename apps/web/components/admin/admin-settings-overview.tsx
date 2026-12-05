@@ -25,7 +25,7 @@ import { useAdminEdits } from "./admin-preview-provider";
 import { AdminRecordsLoading } from "./admin-record-controls";
 import { AdminPanelHeading } from "./admin-ui";
 
-export function AdminSettingsOverview({ setup = false }: { setup?: boolean }) {
+export function AdminSettingsOverview() {
   const state = useRestaurantPreview();
   const ready = useRestaurantPreviewReady();
   const { acknowledge } = useActivity();
@@ -35,9 +35,7 @@ export function AdminSettingsOverview({ setup = false }: { setup?: boolean }) {
   return (
     <div className="grid min-w-0 gap-6">
       <NativeM3Alert variant={"info"} role={"status"}>
-        <NativeM3AlertTitle>
-          {setup ? "Restaurant setup workspace" : "Settings overview"}
-        </NativeM3AlertTitle>
+        <NativeM3AlertTitle>Settings overview</NativeM3AlertTitle>
         <NativeM3AlertDescription>
           Manage shared preview settings, menu, tables and team from one place. Live service
           requires deployed authentication, restaurant data and verified payments.

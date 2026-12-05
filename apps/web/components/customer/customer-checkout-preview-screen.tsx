@@ -153,7 +153,7 @@ export function CustomerCheckoutPreviewScreen() {
       );
     } else {
       restoreCheckoutPreview(checkout);
-      router.push(`/r/checkout-preview/payment?step=${id === "counter-paid" ? "paid" : id}`);
+      router.push(`/r/checkout-preview/checkout?step=${id === "counter-paid" ? "paid" : id}`);
     }
   }
   const scenarios = [...customerCheckoutScenarios, ...customerVisitPreviewScenarios];

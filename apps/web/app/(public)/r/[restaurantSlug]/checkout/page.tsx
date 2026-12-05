@@ -2,9 +2,9 @@ import { pageMetadata } from "@/lib/page-metadata";
 
 import { CustomerPaymentScreen } from "@/components/customer/customer-payment-screen";
 
-export const metadata = pageMetadata("Payment", "Customer ordering");
+export const metadata = pageMetadata("Checkout", "Customer ordering");
 
-export default async function CustomerPaymentPage({
+export default async function CustomerCheckoutPage({
   params,
   searchParams,
 }: {

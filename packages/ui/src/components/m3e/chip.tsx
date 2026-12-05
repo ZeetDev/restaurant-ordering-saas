@@ -20,17 +20,17 @@ import { Ripple } from "./ripple";
  *   selected: secondary-container, no outline
  */
 const chipVariants = cva(
-  "group/chip state-layer relative inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-sm px-4 text-label-large whitespace-nowrap text-on-surface-variant focus-ring transition-shape outline-none select-none disabled:pointer-events-none disabled:opacity-38 has-data-[slot=chip-leading]:pl-2 has-data-[slot=chip-trailing]:pr-2 **:data-[slot=chip-leading]:text-primary [&>*:not([data-slot=ripple])]:relative",
+  "group/chip state-layer relative inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-control-icon-gap overflow-hidden rounded-sm px-control-padding-inline-standard text-control-label whitespace-nowrap text-on-surface-variant focus-ring transition-shape outline-none select-none disabled:pointer-events-none disabled:opacity-38 has-data-[slot=chip-leading]:pl-2 has-data-[slot=chip-trailing]:pr-2 **:data-[slot=chip-leading]:text-primary [&>*:not([data-slot=ripple])]:relative",
   {
     variants: {
       variant: {
-        flat: "border border-outline-variant",
+        flat: "border-(length:--border-width-control) border-outline-variant",
         elevated: "bg-surface-container-low shadow-elevation-1",
       },
       size: {
         default: "",
-        md: "h-10 px-5 has-data-[slot=chip-leading]:pl-3 has-data-[slot=chip-trailing]:pr-3",
-        lg: "h-14 px-6 text-title-medium has-data-[slot=chip-leading]:pl-4 has-data-[slot=chip-trailing]:pr-4",
+        md: "h-control-compact px-5 has-data-[slot=chip-leading]:pl-control-padding-inline-compact has-data-[slot=chip-trailing]:pr-control-padding-inline-compact",
+        lg: "h-control-standard px-control-padding-inline-wide text-control-label-large has-data-[slot=chip-leading]:pl-control-padding-inline-standard has-data-[slot=chip-trailing]:pr-control-padding-inline-standard",
       },
     },
     defaultVariants: { variant: "flat", size: "default" },
@@ -46,13 +46,19 @@ type ChipBaseProps = VariantProps<typeof chipVariants> & {
 };
 
 /** icons step up with the height: 18dp at 32, 20 at 40, 24 at 56 */
-const iconSizeOf = (size: ChipBaseProps["size"]) => (size === "lg" ? 24 : size === "md" ? 20 : 18);
+const chipIconClasses = {
+  default: "size-[18px]",
+  md: "size-control-icon-compact",
+  lg: "size-control-icon-standard",
+} as const;
+
+const iconClassOf = (size: ChipBaseProps["size"]) => chipIconClasses[size ?? "default"];
 
 function leading(icon: React.ReactNode, size: ChipBaseProps["size"]) {
   if (!icon) return null;
   return (
     <span data-slot="chip-leading" className="inline-flex">
-      {typeof icon === "string" ? <Icon name={icon} size={iconSizeOf(size)} /> : icon}
+      {typeof icon === "string" ? <Icon name={icon} className={iconClassOf(size)} /> : icon}
     </span>
   );
 }
@@ -104,10 +110,10 @@ function FilterChip({
       >
         <span className="flex overflow-hidden">
           <span className="hidden group-data-pressed:flex">
-            <Icon name="check" size={iconSizeOf(size)} />
+            <Icon name="check" className={iconClassOf(size)} />
           </span>
           <span className="flex group-data-pressed:hidden">
-            {typeof icon === "string" ? <Icon name={icon} size={iconSizeOf(size)} /> : icon}
+            {typeof icon === "string" ? <Icon name={icon} className={iconClassOf(size)} /> : icon}
           </span>
         </span>
       </span>
@@ -141,9 +147,9 @@ function InputChip({
           data-slot="chip-trailing"
           aria-label={removeLabel}
           onClick={onRemove}
-          className="state-layer relative -mr-1 inline-grid size-6 cursor-pointer place-items-center rounded-full focus-ring"
+          className="state-layer relative -mr-1 inline-grid size-control-icon-standard cursor-pointer place-items-center rounded-control-round focus-ring"
         >
-          <Icon name="close" size={iconSizeOf(size)} />
+          <Icon name="close" className={iconClassOf(size)} />
         </button>
       )}
     </span>

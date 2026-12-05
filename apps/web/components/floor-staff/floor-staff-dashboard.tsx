@@ -910,13 +910,9 @@ export function FloorStaffDashboard() {
                   <label className="sr-only" htmlFor="floor-table-search">
                     Search table or visit
                   </label>
-                  <Icon
-                    name="search"
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-3.5 left-4 size-5 text-muted-foreground"
-                  />
                   <Input
                     id="floor-table-search"
+                    leftIcon={<Icon name="search" />}
                     placeholder="Search table or visit…"
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}

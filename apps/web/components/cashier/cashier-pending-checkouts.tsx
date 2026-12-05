@@ -141,7 +141,7 @@ export function CashierPendingCheckouts() {
                 {table?.number === 7 ? (
                   <Button
                     nativeButton={false}
-                    render={<Link href="/r/spice-garden/payment" />}
+                    render={<Link href="/r/spice-garden/checkout" />}
                     disabled={!active}
                     variant={"outline"}
                   >

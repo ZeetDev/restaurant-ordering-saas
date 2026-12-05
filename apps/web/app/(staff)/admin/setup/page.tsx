@@ -1,8 +1,9 @@
 import { pageMetadata } from "@/lib/page-metadata";
 
-import { AdminSettingsOverview } from "@/components/admin/admin-settings-overview";
-export const metadata = pageMetadata("Restaurant setup", "Admin");
+import { AdminLaunchChecklist } from "@/components/admin/admin-launch-checklist";
+
+export const metadata = pageMetadata("Go-live checklist", "Admin");
 
 export default function AdminSetupPage() {
-  return <AdminSettingsOverview setup />;
+  return <AdminLaunchChecklist />;
 }

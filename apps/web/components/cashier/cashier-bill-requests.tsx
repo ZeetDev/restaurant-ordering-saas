@@ -188,13 +188,9 @@ export function CashierBillRequests({ initialBillId }: { initialBillId?: string 
                 <label htmlFor="bill-search" className="sr-only">
                   Search by table or visit
                 </label>
-                <Icon
-                  name="search"
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-4 left-4 size-4 text-muted-foreground"
-                />
                 <Input
                   id="bill-search"
+                  leftIcon={<Icon name="search" />}
                   type="search"
                   placeholder="Search table or visit…"
                   value={query}

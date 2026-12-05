@@ -83,15 +83,15 @@ function SelectTrigger({
       data-size={size}
       data-variant={variant}
       className={cn(
-        "group/select-trigger flex w-fit min-w-40 items-center justify-between gap-2 text-body-large whitespace-nowrap text-on-surface transition-shape outline-none disabled:cursor-not-allowed data-placeholder:text-on-surface-variant data-[size=default]:h-14 data-[size=sm]:h-10 data-[size=sm]:text-body-medium *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
+        "group/select-trigger flex w-fit min-w-40 items-center justify-between gap-control-icon-gap text-control-value whitespace-nowrap text-on-surface transition-shape outline-none disabled:cursor-not-allowed data-placeholder:text-on-surface-variant data-[size=default]:h-control-standard data-[size=sm]:h-control-compact data-[size=sm]:text-control-value-compact *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-control-icon-compact",
         filled
-          ? "rounded-t-xs border-b border-on-surface-variant bg-surface-container-highest hover:border-on-surface focus-visible:border-primary focus-visible:shadow-[inset_0_-1px_0_0_var(--md-sys-color-primary)] disabled:border-on-surface/12 disabled:text-on-surface/38 aria-invalid:border-error data-popup-open:border-primary data-popup-open:shadow-[inset_0_-1px_0_0_var(--md-sys-color-primary)]"
-          : "rounded-xs border border-outline bg-transparent hover:border-on-surface focus-visible:border-primary focus-visible:shadow-[inset_0_0_0_1px_var(--md-sys-color-primary)] disabled:border-on-surface/12 disabled:text-on-surface/38 aria-invalid:border-error data-popup-open:border-primary data-popup-open:shadow-[inset_0_0_0_1px_var(--md-sys-color-primary)]",
+          ? "rounded-t-control-field border-b border-on-surface-variant bg-surface-container-highest hover:border-control-outline-hover focus-visible:border-control-outline-focus focus-visible:shadow-[inset_0_-1px_0_0_var(--md-sys-color-primary)] disabled:border-control-outline-disabled disabled:text-control-text-disabled aria-invalid:border-control-outline-error data-popup-open:border-control-outline-focus data-popup-open:shadow-[inset_0_-1px_0_0_var(--md-sys-color-primary)]"
+          : "rounded-control-field border-(length:--border-width-control) border-control-outline bg-transparent hover:border-control-outline-hover focus-visible:border-control-outline-focus focus-visible:shadow-[inset_0_0_0_1px_var(--md-sys-color-primary)] disabled:border-control-outline-disabled disabled:text-control-text-disabled aria-invalid:border-control-outline-error data-popup-open:border-control-outline-focus data-popup-open:shadow-[inset_0_0_0_1px_var(--md-sys-color-primary)]",
         label && filled
           ? size === "sm"
-            ? "px-3 pt-4 pb-1"
-            : "px-4 pt-6 pb-2"
-          : "px-4 py-2 data-[size=sm]:px-3",
+            ? "px-control-padding-inline-compact pt-4 pb-control-padding-block-compact"
+            : "px-control-padding-inline-standard pt-6 pb-control-padding-block-standard"
+          : "px-control-padding-inline-standard py-control-padding-block-standard data-[size=sm]:px-control-padding-inline-compact",
         label && "relative",
         leadingIcon && "*:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:flex-1",
         className,
@@ -120,7 +120,7 @@ function SelectTrigger({
       {children}
       <SelectPrimitive.Icon
         render={
-          <ArrowDropDownIcon className="pointer-events-none size-5 text-on-surface-variant transition-transform motion-spatial-fast group-data-popup-open/select-trigger:rotate-180" />
+          <ArrowDropDownIcon className="pointer-events-none size-control-icon-compact text-on-surface-variant transition-transform motion-spatial-fast group-data-popup-open/select-trigger:rotate-180" />
         }
       />
     </SelectPrimitive.Trigger>
@@ -129,7 +129,10 @@ function SelectTrigger({
   return (
     <span data-slot="select-field" className="inline-flex w-fit flex-col gap-1">
       {trigger}
-      <span data-slot="select-supporting" className="px-4 text-body-small text-on-surface-variant">
+      <span
+        data-slot="select-supporting"
+        className="px-control-padding-inline-standard text-control-supporting text-on-surface-variant"
+      >
         {supporting}
       </span>
     </span>

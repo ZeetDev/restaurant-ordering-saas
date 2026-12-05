@@ -189,14 +189,10 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
               <label htmlFor="token-search" className="sr-only">
                 Search token, table or visit
               </label>
-              <Icon
-                name="search"
-                className="pointer-events-none absolute top-4 left-4 size-4 text-muted-foreground"
-                aria-hidden="true"
-              />
               <Input
                 id="token-search"
                 type="search"
+                leftIcon={<Icon name="search" />}
                 placeholder="Search token, table or visit…"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}

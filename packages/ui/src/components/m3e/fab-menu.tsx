@@ -155,13 +155,13 @@ function FabMenuTrigger({
           size: "default",
         }),
         "transition-[border-radius,background-color,color,box-shadow,width] motion-spatial-fast",
-        open && "rounded-[28px]",
+        open && "rounded-[calc(var(--spacing-control-standard)/2)]",
         className,
       )}
       {...props}
     >
       <Ripple />
-      <span className="relative grid size-6 place-items-center">
+      <span className="relative grid size-control-icon-standard place-items-center">
         <span
           className={cn(
             "absolute transition-[opacity,transform] motion-effects-default",
@@ -176,7 +176,7 @@ function FabMenuTrigger({
             open ? "scale-100 opacity-100" : "scale-50 -rotate-90 opacity-0",
           )}
         >
-          <Icon name="close" size={20} />
+          <Icon name="close" className="size-control-icon-compact" />
         </span>
       </span>
       {children}

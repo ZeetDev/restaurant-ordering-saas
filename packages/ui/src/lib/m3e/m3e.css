@@ -238,6 +238,75 @@
   --ease-effects-slow: var(--md-sys-motion-spring-slow-effects);
 }
 
+/* Shared control tokens based on the existing M3E variants. */
+@theme static {
+  /* Height, minimum height, and square icon button size */
+  --spacing-control-compact: 2.5rem;
+  --spacing-control-standard: 3.5rem;
+
+  /* Control typography */
+  --text-control-label: var(--text-label-large);
+  --text-control-label--line-height: var(--text-label-large--line-height);
+  --text-control-label--font-weight: var(--text-label-large--font-weight);
+  --text-control-label-large: var(--text-title-medium);
+  --text-control-label-large--line-height: var(--text-title-medium--line-height);
+  --text-control-label-large--font-weight: var(--text-title-medium--font-weight);
+  --text-control-value: var(--text-body-large);
+  --text-control-value--line-height: var(--text-body-large--line-height);
+  --text-control-value--font-weight: var(--text-body-large--font-weight);
+  --text-control-value-compact: var(--text-body-medium);
+  --text-control-value-compact--line-height: var(--text-body-medium--line-height);
+  --text-control-value-compact--font-weight: var(--text-body-medium--font-weight);
+  --text-control-supporting: var(--text-body-small);
+  --text-control-supporting--line-height: var(--text-body-small--line-height);
+  --text-control-supporting--font-weight: var(--text-body-small--font-weight);
+
+  /* Internal padding */
+  --spacing-control-padding-inline-compact: 0.75rem;
+  --spacing-control-padding-inline-standard: 1rem;
+  --spacing-control-padding-inline-wide: 1.5rem;
+  --spacing-control-padding-block-compact: 0.25rem;
+  --spacing-control-padding-block-standard: 0.5rem;
+  --spacing-control-padding-block-wide: 1rem;
+
+  /* Icon size, content gap, and padding reserved for a field icon */
+  --spacing-control-icon-compact: 1.25rem;
+  --spacing-control-icon-standard: 1.5rem;
+  --spacing-control-icon-gap: 0.5rem;
+  --spacing-control-padding-with-icon-compact: 2.5rem;
+  --spacing-control-padding-with-icon-standard: 3rem;
+
+  /* Shape and outline */
+  --radius-control-field: var(--md-sys-shape-corner-extra-small);
+  --radius-control-round: var(--md-sys-shape-corner-full);
+  --border-width-control: 1px;
+
+  /* Focus indicator and state layer metrics */
+  --outline-width-control-focus: 3px;
+  --outline-offset-control-focus: 2px;
+  --opacity-control-hover: var(--md-sys-state-hover-opacity);
+  --opacity-control-pressed: var(--md-sys-state-pressed-opacity);
+}
+
+/* Resolve M3 colors where the control is rendered, including theme scopes. */
+@theme static inline {
+  --color-control-outline: var(--md-sys-color-outline);
+  --color-control-outline-hover: var(--md-sys-color-on-surface);
+  --color-control-outline-focus: var(--md-sys-color-primary);
+  --color-control-outline-error: var(--md-sys-color-error);
+  --color-control-outline-disabled: color-mix(
+    in oklab,
+    var(--md-sys-color-on-surface) 12%,
+    transparent
+  );
+  --color-control-text-disabled: color-mix(
+    in oklab,
+    var(--md-sys-color-on-surface) 38%,
+    transparent
+  );
+  --color-control-focus-ring: var(--md-sys-color-secondary);
+}
+
 /* M3 Expressive type scale, generated from Compose TypeScaleTokens
    (emphasized styles are the M3E heavier twins) */
 @theme {

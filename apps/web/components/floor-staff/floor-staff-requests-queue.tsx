@@ -116,13 +116,9 @@ export function FloorStaffRequestsQueue() {
               <label htmlFor="service-request-search" className="sr-only">
                 Search requests
               </label>
-              <Icon
-                name="search"
-                aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground"
-              />
               <Input
                 id="service-request-search"
+                leftIcon={<Icon name="search" />}
                 type="search"
                 placeholder="Search table or request"
                 value={search}
