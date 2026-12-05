@@ -1,15 +1,8 @@
 "use client";
 
 import { type ComponentProps, type ReactNode } from "react";
-import Link from "next/link";
 
-import { hapticFeedback } from "@workspace/ui/behavior/haptics";
 import { AppBar } from "@workspace/ui/components/m3e/app-bar";
-import { Button } from "@workspace/ui/components/m3e/button";
-
-import { localDemoMode } from "@/lib/deployment-mode";
-
-import { LocalSignOut } from "@/components/auth/local-sign-out";
 
 export function StaffHeader({
   title,
@@ -35,25 +28,9 @@ export function StaffHeader({
         title={title}
         subtitle={description}
         leading={navigationTrigger}
-        trailing={
-          localDemoMode ? (
-            <>
-              {actions}
-              <Button
-                variant="text"
-                nativeButton={false}
-                render={<Link href="/account/password" />}
-                onClick={() => hapticFeedback("selection")}
-              >
-                Your account
-              </Button>
-              <LocalSignOut />
-            </>
-          ) : (
-            actions
-          )
-        }
+        trailing={<div className="hidden lg:contents">{actions}</div>}
       ></AppBar>
+      <div className="flex flex-wrap items-center gap-2 px-4 pb-3 lg:hidden">{actions}</div>
       {context}
     </>
   );

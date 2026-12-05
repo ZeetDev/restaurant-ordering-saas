@@ -102,11 +102,16 @@ function panelLinks(actorId, current = "manage", ready = true, staff = adminStaf
       return new Proxy({}, { get: (_, key) => String(key) });
     },
   });
-  const tree = exports.RolePanelLinks({ memberId: "aarav-owner", current });
-  if (!tree) return [];
-  return tree.props.children.props.children.map(({ props }) => ({
+  const tree = exports.RolePanelLinks({
+    memberId: "aarav-owner",
+    restaurantName: "Spice Garden",
+    current,
+  });
+  if (tree.type !== "DropdownMenu") return [];
+  const group = tree.props.children[1].props.children;
+  return group.props.children[1].map(({ props }) => ({
     href: props.render.props.href,
-    active: props["aria-current"] === "true",
+    active: props["aria-current"] === "page",
   }));
 }
 

@@ -1,24 +1,21 @@
 import { pageMetadata } from "@/lib/page-metadata";
 
+import { DesignSystemHeader } from "@/components/design-system/design-system-header";
 import { PriceInputShowcase } from "@/components/design-system/price-input-showcase";
 import { DesignSystemNav } from "@/components/design-system-nav";
 import { PageContainer } from "@/components/layout/page-container";
 
 export const metadata = pageMetadata("Price input", "Design system");
-
 export default function PriceInputPage() {
   return (
-    <main className="min-h-dvh bg-surface text-on-surface">
-      <PageContainer className="space-y-8 py-10 sm:py-14">
-        <header className="max-w-2xl space-y-3">
-          <h1 className="text-headline-large">Price input</h1>
-          <p className="text-body-large text-on-surface-variant">
-            Enter a price in full or use shorthand like 1th, 1.25m, or 1 lakh.
-          </p>
-        </header>
-        <DesignSystemNav current="price-input" />
+    <PageContainer as="main" className="grid gap-6 py-8 sm:gap-8 sm:py-10">
+      <DesignSystemHeader
+        title="Price input"
+        description="Localized amounts, shorthand entry, and formatted prices."
+      />
+      <DesignSystemNav current="price-input">
         <PriceInputShowcase />
-      </PageContainer>
-    </main>
+      </DesignSystemNav>
+    </PageContainer>
   );
 }

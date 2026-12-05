@@ -1,0 +1,288 @@
+// @icons widgets
+export const designSystemPages = [
+  { id: "m3e", label: "Components", href: "/design-system/m3e", icon: "widgets" },
+  { id: "typography", label: "Typography", href: "/design-system/typography", icon: "text_fields" },
+  { id: "colors", label: "Theme", href: "/design-system/colors", icon: "palette" },
+  { id: "snackbar", label: "Snackbars", href: "/design-system/snackbar", icon: "notifications" },
+  { id: "price-input", label: "Price input", href: "/design-system/price-input", icon: "payments" },
+] as const;
+
+export type DesignSystemPageId = (typeof designSystemPages)[number]["id"];
+
+export const componentFamilies = [
+  { id: "actions", label: "Actions", icon: "touch_app" },
+  { id: "fields", label: "Fields", icon: "edit_note" },
+  { id: "search", label: "Search & entry", icon: "search" },
+  { id: "navigation", label: "Navigation", icon: "menu" },
+  { id: "feedback", label: "Feedback", icon: "check_circle" },
+  { id: "resources", label: "Resources", icon: "grid_view" },
+] as const;
+
+type ComponentEntry = {
+  id: string;
+  label: string;
+  family: (typeof componentFamilies)[number]["id"];
+  description: string;
+  groups: string[];
+  prefixes: string[];
+  section?: string;
+};
+
+export const componentCatalog: ComponentEntry[] = [
+  {
+    id: "buttons",
+    label: "Buttons",
+    family: "actions",
+    description: "All six sizes, appearances, and shapes.",
+    groups: ["Button sizes", "Button appearances"],
+    prefixes: ["Button"],
+  },
+  {
+    id: "icon-buttons",
+    label: "Icon buttons",
+    family: "actions",
+    description: "Every size in narrow, default, and wide widths.",
+    groups: ["Icon buttons"],
+    prefixes: ["icon-", "icon ·"],
+  },
+  {
+    id: "split-buttons",
+    label: "Split buttons",
+    family: "actions",
+    description: "Primary actions with a connected options menu.",
+    groups: ["Split buttons"],
+    prefixes: ["SplitButton"],
+  },
+  {
+    id: "toggles",
+    label: "Toggles",
+    family: "actions",
+    description: "Size, appearance, selection, and shape changes.",
+    groups: ["Toggle sizes and appearances"],
+    prefixes: ["Toggle ·"],
+  },
+  {
+    id: "toggle-groups",
+    label: "Toggle groups",
+    family: "actions",
+    description: "Connected and spaced groups with native selection.",
+    groups: ["Toggle groups"],
+    prefixes: ["ToggleGroup"],
+  },
+  {
+    id: "chips",
+    label: "Chips",
+    family: "actions",
+    description: "Action, filter, and removable chips in every size.",
+    groups: ["Chips"],
+    prefixes: ["Chip", "FilterChip", "InputChip"],
+  },
+  {
+    id: "fabs",
+    label: "Floating actions",
+    family: "actions",
+    description: "Standard, extended, collapsed, and expandable actions.",
+    groups: ["Floating action buttons", "Extended and expandable floating actions"],
+    prefixes: ["Fab", "ExtendedFab"],
+  },
+  {
+    id: "inputs",
+    label: "Inputs",
+    family: "fields",
+    description: "Outlined, filled, and price inputs in both sizes.",
+    groups: ["Inputs and prices"],
+    prefixes: ["Input ·"],
+  },
+  {
+    id: "input-groups",
+    label: "Input groups",
+    family: "fields",
+    description: "Fields with leading content and embedded actions.",
+    groups: ["Input groups"],
+    prefixes: ["InputGroup"],
+  },
+  {
+    id: "selects",
+    label: "Selects",
+    family: "fields",
+    description: "Fixed choices with compact and standard triggers.",
+    groups: ["Select triggers"],
+    prefixes: ["Select ·"],
+  },
+  {
+    id: "text-fields",
+    label: "Text fields",
+    family: "fields",
+    description: "Floating labels, outlined and filled fields, and multiline entry.",
+    groups: ["Field variants"],
+    prefixes: ["TextField"],
+  },
+  {
+    id: "textareas",
+    label: "Textareas",
+    family: "fields",
+    description: "Growing fields, character counts, and fill-height behavior.",
+    groups: ["Field variants"],
+    prefixes: ["Textarea"],
+  },
+  {
+    id: "input-icons",
+    label: "Input icon placement",
+    family: "fields",
+    description: "Leading, trailing, and paired icons in both input sizes.",
+    groups: [],
+    prefixes: [],
+    section: "input-icons",
+  },
+  {
+    id: "search",
+    label: "Search bars",
+    family: "search",
+    description: "Compact, docked, and fullscreen search with live suggestions.",
+    groups: ["Search bars and views"],
+    prefixes: ["Search"],
+  },
+  {
+    id: "comboboxes",
+    label: "Comboboxes",
+    family: "search",
+    description: "Searchable lists and filtered selections.",
+    groups: ["Interactive examples"],
+    prefixes: ["Combobox", "SearchableSelect"],
+  },
+  {
+    id: "commands",
+    label: "Command palettes",
+    family: "search",
+    description: "Keyboard search, matching actions, and disabled choices.",
+    groups: ["Interactive examples"],
+    prefixes: ["Command"],
+  },
+  {
+    id: "otp",
+    label: "Verification codes",
+    family: "search",
+    description: "Code slots, grouping, and keyboard entry.",
+    groups: ["Entry examples"],
+    prefixes: ["InputOTP"],
+  },
+  {
+    id: "questionnaire",
+    label: "Questionnaire",
+    family: "search",
+    description: "A focused text-entry step with a visible prompt.",
+    groups: ["Entry examples"],
+    prefixes: ["Questionnaire"],
+  },
+  {
+    id: "multi-select",
+    label: "Multi-select",
+    family: "search",
+    description: "Create, select, rename, and reorder tags.",
+    groups: [],
+    prefixes: [],
+    section: "multi-select",
+  },
+  {
+    id: "menus",
+    label: "Menus",
+    family: "navigation",
+    description: "Dropdown, context, menubar, and navigation menus.",
+    groups: ["Menus"],
+    prefixes: ["DropdownMenu", "ContextMenu", "Menubar", "NavigationMenu"],
+  },
+  {
+    id: "tabs",
+    label: "Tabs",
+    family: "navigation",
+    description: "All tab treatments, compact segments, and vertical layouts.",
+    groups: ["Tabs"],
+    prefixes: ["Tabs"],
+  },
+  {
+    id: "navigation-bars",
+    label: "Bars and rails",
+    family: "navigation",
+    description: "Adaptive destinations in horizontal, vertical, and compact layouts.",
+    groups: ["Navigation bars and rails"],
+    prefixes: ["Navigation"],
+  },
+  {
+    id: "sidebars",
+    label: "Sidebars",
+    family: "navigation",
+    description: "Menu buttons, collapsed states, and nested destinations.",
+    groups: ["Sidebar menu buttons"],
+    prefixes: ["Sidebar"],
+  },
+  {
+    id: "accordions",
+    label: "Accordions",
+    family: "navigation",
+    description: "Expandable sections with native keyboard interaction.",
+    groups: ["Variants and interactions"],
+    prefixes: ["Accordion"],
+  },
+  {
+    id: "items",
+    label: "List items",
+    family: "navigation",
+    description: "Interactive rows in every size and surface variant.",
+    groups: ["Variants and interactions"],
+    prefixes: ["Item ·"],
+  },
+  {
+    id: "labels",
+    label: "Labels and messages",
+    family: "feedback",
+    description: "Field labels, supporting descriptions, legends, and errors.",
+    groups: ["Labels and field messages"],
+    prefixes: ["Label", "Field"],
+  },
+  {
+    id: "selection",
+    label: "Selection controls",
+    family: "feedback",
+    description: "Checkboxes, radio buttons, and switches with their native states.",
+    groups: ["Checkboxes, radio buttons, and switches"],
+    prefixes: ["Checkbox", "Radio", "Switch"],
+  },
+  {
+    id: "sliders",
+    label: "Sliders",
+    family: "feedback",
+    description: "Single values, ranges, vertical controls, and value feedback.",
+    groups: ["Sliders"],
+    prefixes: ["Slider"],
+  },
+  {
+    id: "icon-picker",
+    label: "Icon picker",
+    family: "resources",
+    description: "Search the bundled Material Symbols Rounded collection.",
+    groups: [],
+    prefixes: [],
+    section: "icon-picker",
+  },
+  {
+    id: "examples",
+    label: "Compositions",
+    family: "resources",
+    description: "Cards, dialogs, loading feedback, and complete form examples.",
+    groups: [],
+    prefixes: [],
+    section: "examples",
+  },
+  {
+    id: "library",
+    label: "Installed library",
+    family: "resources",
+    description: "The complete inventory of installed M3E modules.",
+    groups: [],
+    prefixes: [],
+  },
+];
+
+export function componentHref(id: string) {
+  return `/design-system/m3e/${id}`;
+}

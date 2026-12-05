@@ -18,6 +18,7 @@ import {
   ComboboxList,
   ComboboxSeparator,
 } from "./combobox";
+import { InputGroupAddon } from "./input-group";
 import { usePortalContainer } from "./portal-container";
 import { Ripple } from "./ripple";
 import {
@@ -234,9 +235,10 @@ type SearchableSelectGroup = {
 
 type SearchableSelectProps = Pick<
   React.ComponentProps<typeof ComboboxInput>,
-  "id" | "placeholder" | "aria-describedby" | "aria-invalid"
+  "id" | "placeholder" | "aria-label" | "aria-describedby" | "aria-invalid"
 > & {
   groups: readonly SearchableSelectGroup[];
+  leadingIcon?: React.ReactNode;
   value: string;
   onValueChange: (value: string) => void;
   allowCreate?: boolean;
@@ -247,6 +249,7 @@ type SearchableSelectProps = Pick<
 
 function SearchableSelect({
   groups,
+  leadingIcon,
   value,
   onValueChange,
   allowCreate = false,
@@ -323,7 +326,9 @@ function SearchableSelect({
           disabled={disabled}
           maxLength={maxOptionLength}
           onFocus={(event) => event.currentTarget.select()}
-        />
+        >
+          {leadingIcon && <InputGroupAddon align="inline-start">{leadingIcon}</InputGroupAddon>}
+        </ComboboxInput>
         <ComboboxContent>
           <ComboboxEmpty>No matching options</ComboboxEmpty>
           <ComboboxList>

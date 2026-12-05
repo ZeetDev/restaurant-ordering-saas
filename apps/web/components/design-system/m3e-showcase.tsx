@@ -27,6 +27,8 @@ import { Typography } from "@workspace/ui/components/m3e/typography";
 
 import { multiSelectDemoOptions } from "@/data/static/multi-select";
 
+import { ShowcaseSection } from "./m3e-control-specimen";
+
 export function M3eShowcase() {
   const [notifications, setNotifications] = useState(true);
   const [checked, setChecked] = useState(false);
@@ -37,9 +39,14 @@ export function M3eShowcase() {
     "material-symbols:local-cafe-rounded",
   );
   return (
-    <div className="mt-10 grid gap-10 lg:grid-cols-2">
-      <section id="icon-picker" className="lg:col-span-2" aria-labelledby="icon-picker-title">
-        <Typography as="h2" variant="H2" id="icon-picker-title">
+    <div className="grid min-w-0 gap-8 lg:grid-cols-2">
+      <ShowcaseSection
+        component="icon-picker"
+        id="icon-picker"
+        className="lg:col-span-2"
+        aria-labelledby="icon-picker-title"
+      >
+        <Typography as="h3" variant="S2" id="icon-picker-title">
           Icon picker
         </Typography>
         <Typography className="mt-2" tone="muted">
@@ -63,15 +70,20 @@ export function M3eShowcase() {
             onValueChange={setCategoryIcon}
           />
         </div>
-      </section>
-      <section id="multi-select" className="lg:col-span-2" aria-labelledby="multi-select-title">
-        <h2 id="multi-select-title" className="text-headline-small">
+      </ShowcaseSection>
+      <ShowcaseSection
+        component="multi-select"
+        id="multi-select"
+        className="lg:col-span-2"
+        aria-labelledby="multi-select-title"
+      >
+        <Typography as="h3" variant="S2" id="multi-select-title">
           Multi-select tags
-        </h2>
-        <p className="mt-3 text-body-large text-on-surface-variant">
+        </Typography>
+        <Typography variant="B2" tone="muted" className="mt-3">
           Create and select tags. Drag the left handle to reorder, or open a tag’s menu to rename,
           color or delete it.
-        </p>
+        </Typography>
         <div className="mt-6 grid items-start gap-6 sm:grid-cols-2">
           <MultiSelect
             label="Tags"
@@ -107,11 +119,15 @@ export function M3eShowcase() {
             creatable={false}
           />
         </div>
-      </section>
-      <section className="lg:col-span-2" aria-labelledby="m3e-input-icons">
-        <h2 id="m3e-input-icons" className="text-headline-small">
+      </ShowcaseSection>
+      <ShowcaseSection
+        component="input-icons"
+        className="lg:col-span-2"
+        aria-labelledby="m3e-input-icons"
+      >
+        <Typography as="h3" variant="S2" id="m3e-input-icons">
           Input icons
-        </h2>
+        </Typography>
         <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {(["outlined", "filled"] as const).flatMap((variant) =>
             (["default", "sm"] as const).flatMap((size) =>
@@ -144,14 +160,14 @@ export function M3eShowcase() {
             ),
           )}
         </div>
-      </section>
-      <section aria-labelledby="m3e-actions">
-        <h2 id="m3e-actions" className="text-headline-small">
+      </ShowcaseSection>
+      <ShowcaseSection component="examples" aria-labelledby="m3e-actions">
+        <Typography as="h3" variant="S2" id="m3e-actions">
           Actions and feedback
-        </h2>
-        <p className="mt-3 text-body-large text-on-surface-variant">
+        </Typography>
+        <Typography variant="B2" tone="muted" className="mt-3">
           Press a button to see Material&apos;s shape change and ripple.
-        </p>
+        </Typography>
         <div className="mt-6 flex flex-wrap gap-3">
           <Button>Filled action</Button>
           <Button variant={"secondary"}>Tonal action</Button>
@@ -183,11 +199,11 @@ export function M3eShowcase() {
             </DialogContent>
           </Dialog>
         </div>
-      </section>
-      <section aria-labelledby="m3e-fields">
-        <h2 id="m3e-fields" className="text-headline-small">
+      </ShowcaseSection>
+      <ShowcaseSection component="examples" aria-labelledby="m3e-fields">
+        <Typography as="h3" variant="S2" id="m3e-fields">
           Fields and selection
-        </h2>
+        </Typography>
         <div className="mt-6 grid gap-6">
           <TextField
             label="Restaurant name"
@@ -209,11 +225,15 @@ export function M3eShowcase() {
             <FilterChip size="md">Quick bites</FilterChip>
           </div>
         </div>
-      </section>
-      <section className="lg:col-span-2" aria-labelledby="m3e-surfaces">
-        <h2 id="m3e-surfaces" className="text-headline-small">
+      </ShowcaseSection>
+      <ShowcaseSection
+        component="examples"
+        className="lg:col-span-2"
+        aria-labelledby="m3e-surfaces"
+      >
+        <Typography as="h3" variant="S2" id="m3e-surfaces">
           Surfaces and navigation
-        </h2>
+        </Typography>
         <Tabs defaultValue="filled">
           <TabsList aria-label="Surface examples">
             <TabsTrigger value="filled">Filled</TabsTrigger>
@@ -234,7 +254,7 @@ export function M3eShowcase() {
             </TabsContent>
           ))}
         </Tabs>
-      </section>
+      </ShowcaseSection>
     </div>
   );
 }

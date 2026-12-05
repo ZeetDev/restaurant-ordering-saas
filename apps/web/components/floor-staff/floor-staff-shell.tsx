@@ -1,11 +1,7 @@
 "use client";
 
-import { type ReactNode, useEffect, useId, useState } from "react";
+import { type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-
-import { useActivity } from "@workspace/ui/behavior/activity";
-import { Button } from "@workspace/ui/components/m3e/button";
-import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import { FloorStaffHeader } from "@/components/floor-staff/floor-staff-header";
 import {
@@ -15,11 +11,7 @@ import {
 import { FloorStaffSidebar } from "@/components/floor-staff/floor-staff-sidebar";
 import { AppFooter } from "@/components/layout/app-footer";
 import { StaffAppShell } from "@/components/layout/app-shell";
-import {
-  NavigationDrawer,
-  NavigationDrawerPanel,
-  NavigationDrawerTrigger,
-} from "@/components/layout/navigation-drawer";
+import { StaffSidebarTrigger } from "@/components/layout/staff-sidebar";
 import { RestaurantRoleAlerts } from "@/components/restaurant-role-alerts";
 import { useDedicatedActor } from "@/components/service/dedicated-workspace-boundary";
 
@@ -37,31 +29,16 @@ export function FloorStaffShell({ children }: { children: ReactNode }) {
 }
 
 function FloorStaffShellContent({ children }: { children: ReactNode }) {
-  const { unseen } = useActivity();
   const { readyCount, requestCount, online } = useFloorStaffPreview();
   const pathname = usePathname();
-  const [navigationOpen, setNavigationOpen] = useState(false);
-  const [sidebarExpanded, setSidebarExpanded] = useState(true);
-  const sidebarId = useId();
   const currentPage = floorStaffNavigation.find((item) => {
     const href = `/floor-staff${item.segment ? `/${item.segment}` : ""}`;
     return pathname === href || (item.segment && pathname.startsWith(`${href}/`));
   });
 
-  useEffect(() => {
-    const desktop = window.matchMedia("(min-width: 1024px)");
-    const closeOnDesktop = () => {
-      if (desktop.matches) setNavigationOpen(false);
-    };
-    desktop.addEventListener("change", closeOnDesktop);
-    return () => desktop.removeEventListener("change", closeOnDesktop);
-  }, []);
-
   return (
-    <NavigationDrawer open={navigationOpen} onOpenChange={setNavigationOpen}>
+    <>
       <StaffAppShell
-        sidebarExpanded={sidebarExpanded}
-        sidebarId={sidebarId}
         sidebar={<FloorStaffSidebar pathname={pathname} />}
         header={
           <FloorStaffHeader
@@ -76,50 +53,7 @@ function FloorStaffShellContent({ children }: { children: ReactNode }) {
                   : (currentPage?.label ?? floorStaffHeaderPreview.title)
             }
             description={currentPage?.description ?? floorStaffHeaderPreview.description}
-            navigationTrigger={
-              <>
-                <Button
-                  aria-label={
-                    sidebarExpanded
-                      ? "Hide sidebar"
-                      : unseen.length
-                        ? "Show sidebar, new activity"
-                        : "Show sidebar"
-                  }
-                  title={sidebarExpanded ? "Hide sidebar" : "Show sidebar"}
-                  aria-expanded={sidebarExpanded}
-                  aria-controls={sidebarId}
-                  onClick={() => setSidebarExpanded((expanded) => !expanded)}
-                  variant={"outline"}
-                  size={"icon"}
-                >
-                  <span className="relative">
-                    {sidebarExpanded ? (
-                      <Icon name="left_panel_close" aria-hidden="true" className="size-5" />
-                    ) : (
-                      <Icon name="left_panel_open" aria-hidden="true" className="size-5" />
-                    )}
-                    {!sidebarExpanded && (
-                      <span className="absolute -top-1 -right-1 flex">
-                        <FloorActivityBadge compact></FloorActivityBadge>
-                      </span>
-                    )}
-                  </span>
-                </Button>
-                <NavigationDrawerTrigger
-                  label={
-                    unseen.length ? "Open floor navigation, new activity" : "Open floor navigation"
-                  }
-                >
-                  <span className="relative">
-                    <Icon name="menu" aria-hidden="true" className="size-5" />
-                    <span className="absolute -top-1 -right-1 flex">
-                      <FloorActivityBadge compact></FloorActivityBadge>
-                    </span>
-                  </span>
-                </NavigationDrawerTrigger>
-              </>
-            }
+            navigationTrigger={<StaffSidebarTrigger activity={<FloorActivityBadge compact />} />}
           />
         }
         footer={
@@ -131,11 +65,6 @@ function FloorStaffShellContent({ children }: { children: ReactNode }) {
         <RestaurantRoleAlerts role="floor" active={online} />
         {children}
       </StaffAppShell>
-      <NavigationDrawerPanel
-        closeIcon={<Icon name="close" aria-hidden="true" className="size-5" />}
-      >
-        <FloorStaffSidebar pathname={pathname} mobile onNavigate={() => setNavigationOpen(false)} />
-      </NavigationDrawerPanel>
-    </NavigationDrawer>
+    </>
   );
 }

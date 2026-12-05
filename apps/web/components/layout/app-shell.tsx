@@ -1,31 +1,38 @@
 "use client";
 
-import { type ComponentProps, type ReactNode } from "react";
+import { type ComponentProps, type ReactNode, useEffect } from "react";
+import { usePathname } from "next/navigation";
 
-import { SideSheet } from "@workspace/ui/components/m3e/side-sheet";
+import { Sidebar, useSidebar } from "@workspace/ui/components/m3e/sidebar";
 
 export function StaffAppShell({
   children,
   footer,
   header,
   sidebar,
-  sidebarExpanded = true,
-  sidebarId,
+  active = true,
   ...props
 }: Omit<ComponentProps<"div">, "className" | "style"> & {
   sidebar: ReactNode;
   header?: ReactNode;
   footer?: ReactNode;
-  sidebarExpanded?: boolean;
-  sidebarId?: string;
+  active?: boolean;
 }) {
+  const pathname = usePathname();
+  const { isMobile, setOpenMobile } = useSidebar();
+  useEffect(() => {
+    setOpenMobile(false);
+  }, [pathname, isMobile, active, setOpenMobile]);
   return (
-    <div {...props} data-slot="staff-app-shell" className="min-h-dvh lg:flex">
-      <div className="hidden lg:block">
-        <SideSheet side="left" open={sidebarExpanded} id={sidebarId}>
-          {sidebar}
-        </SideSheet>
-      </div>
+    <div {...props} data-slot="staff-app-shell" className="flex min-h-dvh w-full">
+      <Sidebar
+        collapsible="icon"
+        finalFocus={() =>
+          document.querySelector<HTMLButtonElement>("[data-staff-navigation-trigger]") ?? true
+        }
+      >
+        {sidebar}
+      </Sidebar>
       <div className="min-w-0 flex-1">
         {header}
         <main>{children}</main>
