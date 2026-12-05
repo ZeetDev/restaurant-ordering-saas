@@ -36,7 +36,7 @@ function ItemSeparator({ className, ...props }: React.ComponentProps<typeof Sepa
 }
 
 const itemVariants = cva(
-  "group/item relative flex w-full flex-wrap items-center rounded-lg border text-body-large text-on-surface focus-ring transition-shape [a]:state-layer [a]:cursor-pointer [button]:state-layer [button]:cursor-pointer",
+  "group/item relative flex w-full flex-wrap items-center rounded-lg border text-control-value text-on-surface focus-ring transition-shape [a]:state-layer [a]:cursor-pointer [button]:state-layer [button]:cursor-pointer",
   {
     variants: {
       variant: {
@@ -48,8 +48,8 @@ const itemVariants = cva(
           "rounded-xs border-transparent bg-surface first:rounded-t-lg last:rounded-b-lg only:rounded-lg hover:rounded-md has-focus-visible:rounded-lg data-press:rounded-lg data-selected:rounded-lg data-selected:bg-secondary-container data-selected:text-on-secondary-container",
       },
       size: {
-        default: "min-h-14 gap-3 px-4 py-2.5",
-        sm: "min-h-12 gap-3 px-3 py-2",
+        default: "min-h-control-standard gap-3 px-control-padding-inline-standard py-2.5",
+        sm: "min-h-12 gap-3 px-control-padding-inline-compact py-control-padding-block-standard",
         xs: "gap-2.5 px-3 py-2.5 in-data-[slot=dropdown-menu-content]:p-0",
       },
     },
@@ -134,7 +134,7 @@ function ItemTitle({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="item-title"
       className={cn(
-        "line-clamp-1 flex w-fit items-center gap-2 text-body-large text-on-surface underline-offset-4",
+        "line-clamp-1 flex w-fit items-center gap-control-icon-gap text-control-value text-on-surface underline-offset-4",
         className,
       )}
       {...props}

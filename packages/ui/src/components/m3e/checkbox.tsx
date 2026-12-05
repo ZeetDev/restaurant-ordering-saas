@@ -13,10 +13,10 @@ function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
       data-slot="checkbox"
       className={cn(
         "peer group/checkbox state-layer-circle relative flex size-4.5 shrink-0 cursor-pointer items-center justify-center rounded-[2px] border-2 border-on-surface-variant text-on-primary transition-shape outline-none state-layer-on-surface",
-        "after:absolute after:-inset-3.75 focus-visible:outline-3 focus-visible:outline-offset-11 focus-visible:outline-secondary",
+        "after:absolute after:-inset-3.75 focus-visible:outline-(length:--outline-width-control-focus) focus-visible:outline-offset-11 focus-visible:outline-control-focus-ring",
         "data-indeterminate:border-primary data-indeterminate:bg-primary data-checked:border-primary data-checked:bg-primary data-checked:state-layer-primary",
-        "aria-invalid:border-error aria-invalid:state-layer-error aria-invalid:data-checked:border-error aria-invalid:data-checked:bg-error",
-        "data-disabled:cursor-not-allowed data-disabled:border-on-surface/38 data-disabled:data-checked:border-transparent data-disabled:data-checked:bg-on-surface/38",
+        "aria-invalid:border-control-outline-error aria-invalid:state-layer-error aria-invalid:data-checked:border-control-outline-error aria-invalid:data-checked:bg-error",
+        "data-disabled:cursor-not-allowed data-disabled:border-on-surface/[calc(var(--opacity-control-disabled)*100%)] data-disabled:data-checked:border-transparent data-disabled:data-checked:bg-on-surface/[calc(var(--opacity-control-disabled)*100%)]",
         className,
       )}
       {...props}

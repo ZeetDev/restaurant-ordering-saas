@@ -55,7 +55,7 @@ const tabsListVariants = cva(
         variant: "segmented",
         size: "sm",
         className:
-          "group-data-horizontal/tabs:h-10 [&>[data-slot=tabs-trigger]]:px-4 group-data-vertical/tabs:[&>[data-slot=tabs-trigger]]:min-h-8",
+          "group-data-horizontal/tabs:h-control-compact [&>[data-slot=tabs-trigger]]:px-control-padding-inline-standard group-data-vertical/tabs:[&>[data-slot=tabs-trigger]]:min-h-8",
       },
     ],
     defaultVariants: {
@@ -93,8 +93,8 @@ function TabsIndicator({ className, ...props }: TabsPrimitive.Indicator.Props) {
         "pointer-events-none absolute z-0 transition-[left,width,top,height] motion-spatial-default",
         // primary: under the label, 3dp, rounded top
         "group-data-[variant=default]/tabs-list:bg-primary group-data-[variant=primary]/tabs-list:bg-primary",
-        "group-data-horizontal/tabs:group-data-[variant=default]/tabs-list:bottom-0 group-data-horizontal/tabs:group-data-[variant=default]/tabs-list:left-[calc(var(--active-tab-left)+16px)] group-data-horizontal/tabs:group-data-[variant=default]/tabs-list:h-0.75 group-data-horizontal/tabs:group-data-[variant=default]/tabs-list:w-[max(24px,calc(var(--active-tab-width)-32px))] group-data-horizontal/tabs:group-data-[variant=default]/tabs-list:rounded-t-[3px]",
-        "group-data-horizontal/tabs:group-data-[variant=primary]/tabs-list:bottom-0 group-data-horizontal/tabs:group-data-[variant=primary]/tabs-list:left-[calc(var(--active-tab-left)+16px)] group-data-horizontal/tabs:group-data-[variant=primary]/tabs-list:h-0.75 group-data-horizontal/tabs:group-data-[variant=primary]/tabs-list:w-[max(24px,calc(var(--active-tab-width)-32px))] group-data-horizontal/tabs:group-data-[variant=primary]/tabs-list:rounded-t-[3px]",
+        "group-data-horizontal/tabs:group-data-[variant=default]/tabs-list:bottom-0 group-data-horizontal/tabs:group-data-[variant=default]/tabs-list:left-[calc(var(--active-tab-left)+var(--spacing-control-padding-inline-standard))] group-data-horizontal/tabs:group-data-[variant=default]/tabs-list:h-0.75 group-data-horizontal/tabs:group-data-[variant=default]/tabs-list:w-[max(24px,calc(var(--active-tab-width)-2*var(--spacing-control-padding-inline-standard)))] group-data-horizontal/tabs:group-data-[variant=default]/tabs-list:rounded-t-[3px]",
+        "group-data-horizontal/tabs:group-data-[variant=primary]/tabs-list:bottom-0 group-data-horizontal/tabs:group-data-[variant=primary]/tabs-list:left-[calc(var(--active-tab-left)+var(--spacing-control-padding-inline-standard))] group-data-horizontal/tabs:group-data-[variant=primary]/tabs-list:h-0.75 group-data-horizontal/tabs:group-data-[variant=primary]/tabs-list:w-[max(24px,calc(var(--active-tab-width)-2*var(--spacing-control-padding-inline-standard)))] group-data-horizontal/tabs:group-data-[variant=primary]/tabs-list:rounded-t-[3px]",
         // secondary / line: full tab width, 2dp
         "group-data-[variant=line]/tabs-list:bg-primary group-data-[variant=secondary]/tabs-list:bg-primary",
         "group-data-horizontal/tabs:group-data-[variant=line]/tabs-list:bottom-0 group-data-horizontal/tabs:group-data-[variant=line]/tabs-list:left-(--active-tab-left) group-data-horizontal/tabs:group-data-[variant=line]/tabs-list:h-0.5 group-data-horizontal/tabs:group-data-[variant=line]/tabs-list:w-(--active-tab-width)",
@@ -115,13 +115,13 @@ function TabsTrigger({ className, children, ...props }: TabsPrimitive.Tab.Props)
     <TabsPrimitive.Tab
       data-slot="tabs-trigger"
       className={cn(
-        "state-layer relative z-1 inline-flex flex-1 cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-lg px-4 text-title-small whitespace-nowrap text-on-surface-variant focus-ring-inset transition-shape select-none state-layer-on-surface disabled:pointer-events-none disabled:opacity-38 has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3 data-active:state-layer-primary [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
-        "group-data-horizontal/tabs:my-1 group-data-horizontal/tabs:h-10",
+        "state-layer relative z-1 inline-flex flex-1 cursor-pointer items-center justify-center gap-control-icon-gap overflow-hidden rounded-lg px-control-padding-inline-standard text-title-small whitespace-nowrap text-on-surface-variant focus-ring-inset transition-shape select-none state-layer-on-surface disabled:pointer-events-none disabled:opacity-38 has-data-[icon=inline-end]:pr-control-padding-inline-compact has-data-[icon=inline-start]:pl-control-padding-inline-compact data-active:state-layer-primary [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-control-icon-compact",
+        "group-data-horizontal/tabs:my-1 group-data-horizontal/tabs:h-control-compact",
         "group-data-vertical/tabs:my-0.5 group-data-vertical/tabs:mr-1 group-data-vertical/tabs:min-h-11 group-data-vertical/tabs:w-auto group-data-vertical/tabs:justify-start",
         "group-data-[variant=default]/tabs-list:data-active:text-primary group-data-[variant=primary]/tabs-list:data-active:text-primary",
         "group-data-[variant=line]/tabs-list:data-active:text-on-surface group-data-[variant=secondary]/tabs-list:data-active:text-on-surface",
         "group-data-horizontal/tabs:group-data-[variant=segmented]/tabs-list:my-0 group-data-horizontal/tabs:group-data-[variant=segmented]/tabs-list:h-full",
-        "group-data-[variant=segmented]/tabs-list:rounded-full group-data-[variant=segmented]/tabs-list:px-6 group-data-[variant=segmented]/tabs-list:text-label-large group-data-[variant=segmented]/tabs-list:data-active:text-on-secondary-container",
+        "group-data-[variant=segmented]/tabs-list:rounded-control-round group-data-[variant=segmented]/tabs-list:px-control-padding-inline-wide group-data-[variant=segmented]/tabs-list:text-control-label group-data-[variant=segmented]/tabs-list:data-active:text-on-secondary-container",
         className,
       )}
       {...props}

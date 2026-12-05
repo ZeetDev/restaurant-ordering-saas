@@ -449,7 +449,7 @@ function SidebarMenuItem({ className, ...props }: React.ComponentProps<"li">) {
 }
 
 const sidebarMenuButtonVariants = cva(
-  "peer/menu-button group/menu-button state-layer relative flex w-full cursor-pointer items-center gap-3 overflow-hidden rounded-full px-4 text-left text-label-large text-on-surface-variant focus-ring-inset transition-shape [transition-property:width,height,padding,background-color,color,border-radius] group-has-data-[sidebar=menu-action]/menu-item:pr-10 group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:h-8! group-data-[collapsible=icon]:w-14! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0! disabled:pointer-events-none disabled:opacity-38 aria-disabled:pointer-events-none aria-disabled:opacity-38 data-open:bg-on-surface/8 data-active:bg-secondary-container data-active:text-on-secondary-container [&_svg]:size-6 [&_svg]:shrink-0 data-active:[&_svg]:text-on-secondary-container [&>span:last-child]:truncate group-data-[collapsible=icon]:[&>span:last-child]:hidden",
+  "peer/menu-button group/menu-button state-layer relative flex w-full cursor-pointer items-center gap-3 overflow-hidden rounded-control-round px-control-padding-inline-standard text-left text-control-label text-on-surface-variant focus-ring-inset transition-shape [transition-property:width,height,padding,background-color,color,border-radius] group-has-data-[sidebar=menu-action]/menu-item:pr-10 group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:h-8! group-data-[collapsible=icon]:w-14! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0! disabled:pointer-events-none disabled:opacity-38 aria-disabled:pointer-events-none aria-disabled:opacity-38 data-open:bg-on-surface/8 data-active:bg-secondary-container data-active:text-on-secondary-container [&_svg]:size-control-icon-standard [&_svg]:shrink-0 data-active:[&_svg]:text-on-secondary-container [&>span:last-child]:truncate group-data-[collapsible=icon]:[&>span:last-child]:hidden",
   {
     variants: {
       variant: {
@@ -457,9 +457,9 @@ const sidebarMenuButtonVariants = cva(
         outline: "border border-outline-variant bg-transparent",
       },
       size: {
-        default: "h-14",
-        sm: "h-10 text-label-medium [&_svg]:size-5",
-        lg: "h-16 px-3 text-title-small group-data-[collapsible=icon]:p-0!",
+        default: "h-control-standard",
+        sm: "h-control-compact text-label-medium [&_svg]:size-control-icon-compact",
+        lg: "h-16 px-control-padding-inline-compact text-title-small group-data-[collapsible=icon]:p-0!",
       },
     },
     defaultVariants: {
@@ -582,7 +582,10 @@ function SidebarMenuSkeleton({
     <div
       data-slot="sidebar-menu-skeleton"
       data-sidebar="menu-skeleton"
-      className={cn("flex h-14 items-center gap-3 rounded-full px-4", className)}
+      className={cn(
+        "flex h-control-standard items-center gap-3 rounded-control-round px-control-padding-inline-standard",
+        className,
+      )}
       {...props}
     >
       {showIcon && <Skeleton className="size-6 rounded-full" data-sidebar="menu-skeleton-icon" />}
@@ -638,7 +641,7 @@ function SidebarMenuSubButton({
     props: mergeProps<"a">(
       {
         className: cn(
-          "state-layer relative flex h-10 min-w-0 cursor-pointer items-center gap-2 overflow-hidden rounded-full px-4 text-on-surface-variant focus-ring-inset transition-shape group-data-[collapsible=icon]:hidden disabled:pointer-events-none disabled:opacity-38 aria-disabled:pointer-events-none aria-disabled:opacity-38 data-[size=md]:text-label-large data-[size=sm]:text-label-medium data-active:bg-secondary-container data-active:text-on-secondary-container data-active:[&_svg]:text-on-secondary-container [&>span:last-child]:truncate [&>svg]:size-5 [&>svg]:shrink-0",
+          "state-layer relative flex h-control-compact min-w-0 cursor-pointer items-center gap-control-icon-gap overflow-hidden rounded-control-round px-control-padding-inline-standard text-on-surface-variant focus-ring-inset transition-shape group-data-[collapsible=icon]:hidden disabled:pointer-events-none disabled:opacity-38 aria-disabled:pointer-events-none aria-disabled:opacity-38 data-[size=md]:text-control-label data-[size=sm]:text-label-medium data-active:bg-secondary-container data-active:text-on-secondary-container data-active:[&_svg]:text-on-secondary-container [&>span:last-child]:truncate [&>svg]:size-control-icon-compact [&>svg]:shrink-0",
           className,
         ),
       },

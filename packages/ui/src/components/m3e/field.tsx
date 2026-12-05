@@ -32,7 +32,7 @@ function FieldLegend({
       data-slot="field-legend"
       data-variant={variant}
       className={cn(
-        "mb-3 text-on-surface data-[variant=label]:text-label-large data-[variant=legend]:text-title-medium",
+        "mb-3 text-on-surface data-[variant=label]:text-control-label data-[variant=legend]:text-control-label-large",
         className,
       )}
       {...props}
@@ -53,20 +53,23 @@ function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-const fieldVariants = cva("group/field flex w-full gap-2 data-[invalid=true]:text-error", {
-  variants: {
-    orientation: {
-      vertical: "flex-col *:w-full [&>.sr-only]:w-auto",
-      horizontal:
-        "flex-row items-center has-[>[data-slot=field-content]]:items-start *:data-[slot=field-label]:flex-auto has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
-      responsive:
-        "flex-col *:w-full @md/field-group:flex-row @md/field-group:items-center @md/field-group:*:w-auto @md/field-group:has-[>[data-slot=field-content]]:items-start @md/field-group:*:data-[slot=field-label]:flex-auto [&>.sr-only]:w-auto @md/field-group:has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
+const fieldVariants = cva(
+  "group/field flex w-full gap-control-icon-gap data-[invalid=true]:text-error",
+  {
+    variants: {
+      orientation: {
+        vertical: "flex-col *:w-full [&>.sr-only]:w-auto",
+        horizontal:
+          "flex-row items-center has-[>[data-slot=field-content]]:items-start *:data-[slot=field-label]:flex-auto has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
+        responsive:
+          "flex-col *:w-full @md/field-group:flex-row @md/field-group:items-center @md/field-group:*:w-auto @md/field-group:has-[>[data-slot=field-content]]:items-start @md/field-group:*:data-[slot=field-label]:flex-auto [&>.sr-only]:w-auto @md/field-group:has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
+      },
+    },
+    defaultVariants: {
+      orientation: "vertical",
     },
   },
-  defaultVariants: {
-    orientation: "vertical",
-  },
-});
+);
 
 function Field({
   className,
@@ -99,7 +102,7 @@ function FieldLabel({ className, ...props }: React.ComponentProps<typeof Label>)
     <Label
       data-slot="field-label"
       className={cn(
-        "group/field-label peer/field-label flex w-fit gap-2 leading-snug group-data-[disabled=true]/field:opacity-38 has-data-checked:border-transparent has-data-checked:bg-secondary-container has-data-checked:text-on-secondary-container has-[>[data-slot=field]]:rounded-lg has-[>[data-slot=field]]:border has-[>[data-slot=field]]:border-outline-variant has-[>[data-slot=field]]:transition-shape has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-on-surface/8 has-[>[data-slot=field]]:has-focus-visible:outline-3 has-[>[data-slot=field]]:has-focus-visible:outline-offset-2 has-[>[data-slot=field]]:has-focus-visible:outline-secondary *:data-[slot=field]:p-4",
+        "group/field-label peer/field-label flex w-fit gap-control-icon-gap leading-snug group-data-[disabled=true]/field:opacity-(--opacity-control-disabled) has-data-checked:border-transparent has-data-checked:bg-secondary-container has-data-checked:text-on-secondary-container has-[>[data-slot=field]]:rounded-lg has-[>[data-slot=field]]:border has-[>[data-slot=field]]:border-outline-variant has-[>[data-slot=field]]:transition-shape has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-on-surface/[calc(var(--opacity-control-hover)*100%)] has-[>[data-slot=field]]:has-focus-visible:outline-(length:--outline-width-control-focus) has-[>[data-slot=field]]:has-focus-visible:outline-offset-(--outline-offset-control-focus) has-[>[data-slot=field]]:has-focus-visible:outline-control-focus-ring *:data-[slot=field]:p-4",
         "has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col",
         className,
       )}
@@ -113,7 +116,7 @@ function FieldTitle({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="field-label"
       className={cn(
-        "flex w-fit items-center gap-2 text-title-small text-on-surface group-data-[disabled=true]/field:opacity-38",
+        "flex w-fit items-center gap-control-icon-gap text-title-small text-on-surface group-data-[disabled=true]/field:opacity-(--opacity-control-disabled)",
         className,
       )}
       {...props}
@@ -126,7 +129,7 @@ function FieldDescription({ className, ...props }: React.ComponentProps<"p">) {
     <p
       data-slot="field-description"
       className={cn(
-        "text-left text-body-small text-on-surface-variant group-has-data-horizontal/field:text-balance [[data-variant=legend]+&]:-mt-1.5",
+        "text-left text-control-supporting text-on-surface-variant group-has-data-horizontal/field:text-balance [[data-variant=legend]+&]:-mt-1.5",
         "last:mt-0 nth-last-2:-mt-1",
         "[&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary",
         className,
@@ -204,7 +207,7 @@ function FieldError({
     <div
       role="alert"
       data-slot="field-error"
-      className={cn("text-body-small text-error", className)}
+      className={cn("text-control-supporting text-error", className)}
       {...props}
     >
       {content}
