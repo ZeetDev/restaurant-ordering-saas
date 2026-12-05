@@ -45,6 +45,8 @@ type NavItemProps = useRender.ComponentProps<"button"> & {
   active?: boolean;
   /** true = dot, number/string = counter */
   badge?: boolean | number | string;
+  /** Supporting content at the end of a horizontal destination, such as activity and workload. */
+  trailing?: React.ReactNode;
   /** override the layout inherited from the bar / rail */
   layout?: NavLayout;
 };
@@ -54,6 +56,7 @@ function NavItem({
   label,
   active,
   badge,
+  trailing,
   layout: layoutProp,
   className,
   render,
@@ -116,9 +119,12 @@ function NavItem({
         {badgeNode}
       </span>
       {label != null && (
-        <span className="relative max-w-full truncate text-control-label text-on-surface-variant transition-colors motion-effects-fast group-data-active/nav-item:text-on-secondary-container">
+        <span className="relative min-w-0 flex-1 truncate text-control-label text-on-surface-variant transition-colors motion-effects-fast group-data-active/nav-item:text-on-secondary-container">
           {label}
         </span>
+      )}
+      {trailing != null && (
+        <span className="relative ml-auto inline-flex shrink-0 items-center gap-2">{trailing}</span>
       )}
     </span>
   ) : (
@@ -239,6 +245,8 @@ type NavigationRailProps = React.ComponentProps<"nav"> & {
   modal?: boolean;
   /** 40dp items, for long lists (documentation, settings) */
   compact?: boolean;
+  /** A rail hosted inside a sidebar or drawer that owns its width, padding and scrolling. */
+  embedded?: boolean;
 };
 
 function NavigationRail({
@@ -247,6 +255,7 @@ function NavigationRail({
   narrow,
   modal,
   compact,
+  embedded = false,
   ...props
 }: NavigationRailProps) {
   return (
@@ -261,9 +270,22 @@ function NavigationRail({
         data-slot="navigation-rail"
         data-expanded={expanded || undefined}
         className={cn(
-          "flex h-full shrink-0 scrollbar-thin flex-col gap-1 overflow-x-hidden overflow-y-auto pt-11 pb-4 transition-[width] motion-spatial-default",
-          expanded ? "w-55 items-stretch px-4" : narrow ? "w-20 items-center" : "w-24 items-center",
-          modal && expanded ? "rounded-r-lg bg-surface-container shadow-elevation-2" : "bg-surface",
+          "flex shrink-0 flex-col gap-1 transition-[width] motion-spatial-default",
+          embedded
+            ? "w-full"
+            : "h-full scrollbar-thin overflow-x-hidden overflow-y-auto pt-11 pb-4",
+          expanded
+            ? embedded
+              ? "items-stretch"
+              : "w-55 items-stretch px-4"
+            : embedded
+              ? "items-center"
+              : narrow
+                ? "w-20 items-center"
+                : "w-24 items-center",
+          modal && expanded
+            ? "rounded-r-lg bg-surface-container shadow-elevation-2"
+            : !embedded && "bg-surface",
           className,
         )}
         {...props}

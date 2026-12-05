@@ -1,17 +1,10 @@
 "use client";
 
-import { type ReactNode, useEffect, useId, useState } from "react";
+import { type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 
-import { Button } from "@workspace/ui/components/m3e/button";
-import { Icon } from "@workspace/ui/components/m3e/icon";
-
 import { StaffAppShell } from "@/components/layout/app-shell";
-import {
-  NavigationDrawer,
-  NavigationDrawerPanel,
-  NavigationDrawerTrigger,
-} from "@/components/layout/navigation-drawer";
+import { StaffSidebarTrigger } from "@/components/layout/staff-sidebar";
 
 import { adminNavigation, getAdminPage } from "@/data/static/admin";
 import { adminConfigurationHeaders } from "@/data/static/admin-configuration";
@@ -85,21 +78,9 @@ function AdminWorkspace({ children }: { children: ReactNode }) {
                     : "Review individual account details and primary role responsibilities.",
                 }
               : page;
-  const [navigationOpen, setNavigationOpen] = useState(false);
-  const [sidebarExpanded, setSidebarExpanded] = useState(true);
-  const sidebarId = useId();
-
-  useEffect(() => {
-    const desktop = window.matchMedia("(min-width: 1024px)");
-    const closeOnDesktop = () => {
-      if (desktop.matches) setNavigationOpen(false);
-    };
-    desktop.addEventListener("change", closeOnDesktop);
-    return () => desktop.removeEventListener("change", closeOnDesktop);
-  }, []);
 
   return (
-    <NavigationDrawer open={navigationOpen} onOpenChange={setNavigationOpen}>
+    <>
       <a
         href="#admin-content"
         className="sr-only fixed top-3 left-3 z-50 rounded-full bg-primary px-5 py-3 text-primary-foreground focus:not-sr-only"
@@ -107,35 +88,8 @@ function AdminWorkspace({ children }: { children: ReactNode }) {
         Skip to content
       </a>
       <StaffAppShell
-        sidebarId={sidebarId}
-        sidebarExpanded={sidebarExpanded}
         sidebar={<AdminSidebar pathname={pathname} />}
-        header={
-          <AdminHeader
-            page={detailPage}
-            navigationTrigger={
-              <>
-                <Button
-                  aria-label={sidebarExpanded ? "Hide admin sidebar" : "Show admin sidebar"}
-                  aria-controls={sidebarId}
-                  aria-expanded={sidebarExpanded}
-                  onClick={() => setSidebarExpanded((value) => !value)}
-                  variant={"outline"}
-                  size={"icon"}
-                >
-                  {sidebarExpanded ? (
-                    <Icon name="left_panel_close" aria-hidden="true" className="size-5" />
-                  ) : (
-                    <Icon name="left_panel_open" aria-hidden="true" className="size-5" />
-                  )}
-                </Button>
-                <NavigationDrawerTrigger label="Open admin navigation">
-                  <Icon name="menu" aria-hidden="true" className="size-5" />
-                </NavigationDrawerTrigger>
-              </>
-            }
-          />
-        }
+        header={<AdminHeader page={detailPage} navigationTrigger={<StaffSidebarTrigger />} />}
         footer={<AdminFooter />}
       >
         <div
@@ -147,13 +101,6 @@ function AdminWorkspace({ children }: { children: ReactNode }) {
           {children}
         </div>
       </StaffAppShell>
-      <NavigationDrawerPanel
-        title="Admin navigation"
-        closeLabel="Close admin navigation"
-        closeIcon={<Icon name="close" aria-hidden="true" className="size-5" />}
-      >
-        <AdminSidebar pathname={pathname} mobile onNavigate={() => setNavigationOpen(false)} />
-      </NavigationDrawerPanel>
-    </NavigationDrawer>
+    </>
   );
 }

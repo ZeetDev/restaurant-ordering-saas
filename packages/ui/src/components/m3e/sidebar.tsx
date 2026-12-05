@@ -142,11 +142,13 @@ function Sidebar({
   className,
   children,
   dir,
+  finalFocus,
   ...props
 }: React.ComponentProps<"div"> & {
   side?: "left" | "right";
   variant?: "sidebar" | "floating" | "inset";
   collapsible?: "offcanvas" | "icon" | "none";
+  finalFocus?: React.ComponentProps<typeof SheetContent>["finalFocus"];
 }) {
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar();
 
@@ -170,10 +172,11 @@ function Sidebar({
       <Sheet open={openMobile} onOpenChange={setOpenMobile} {...props}>
         <SheetContent
           dir={dir}
+          finalFocus={finalFocus}
           data-sidebar="sidebar"
           data-slot="sidebar"
           data-mobile="true"
-          className="w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden"
+          className="w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground data-[side=left]:w-[min(var(--sidebar-width),calc(100vw-1rem))] data-[side=right]:w-[min(var(--sidebar-width),calc(100vw-1rem))] [&>button]:hidden"
           style={
             // custom properties: React's CSSProperties has no `--*` keys
             // oxlint-disable-next-line no-unsafe-type-assertion
@@ -336,7 +339,10 @@ function SidebarSeparator({ className, ...props }: React.ComponentProps<typeof S
     <Separator
       data-slot="sidebar-separator"
       data-sidebar="separator"
-      className={cn("mx-4 w-auto bg-outline-variant", className)}
+      className={cn(
+        "mx-4 w-auto bg-outline-variant data-[orientation=horizontal]:w-auto",
+        className,
+      )}
       {...props}
     />
   );

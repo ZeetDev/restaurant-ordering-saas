@@ -1,11 +1,7 @@
 "use client";
 
-import { type ReactNode, useEffect, useId, useState } from "react";
+import { type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-
-import { useActivity } from "@workspace/ui/behavior/activity";
-import { Button } from "@workspace/ui/components/m3e/button";
-import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import {
   CashierActivityBadge,
@@ -20,11 +16,7 @@ import {
 import { CashierSessionScreen } from "@/components/cashier/cashier-settings";
 import { CashierSidebar } from "@/components/cashier/cashier-sidebar";
 import { StaffAppShell } from "@/components/layout/app-shell";
-import {
-  NavigationDrawer,
-  NavigationDrawerPanel,
-  NavigationDrawerTrigger,
-} from "@/components/layout/navigation-drawer";
+import { StaffSidebarTrigger } from "@/components/layout/staff-sidebar";
 import { RestaurantRoleAlerts } from "@/components/restaurant-role-alerts";
 import { useDedicatedActor } from "@/components/service/dedicated-workspace-boundary";
 
@@ -43,29 +35,13 @@ export function CashierShell({ children }: { children: ReactNode }) {
 
 function CashierShellContent({ children }: { children: ReactNode }) {
   const { session, preferences } = useCashierPreview();
-  const { unseen } = useActivity();
   const pathname = usePathname();
   const page = getCashierPage(pathname) ?? cashierNavigation[0];
-  const [navigationOpen, setNavigationOpen] = useState(false);
-  const [sidebarExpanded, setSidebarExpanded] = useState(true);
-  const sidebarId = useId();
-
-  useEffect(() => {
-    const desktop = window.matchMedia("(min-width: 1024px)");
-    const closeOnDesktop = () => {
-      if (desktop.matches) setNavigationOpen(false);
-    };
-    desktop.addEventListener("change", closeOnDesktop);
-    return () => desktop.removeEventListener("change", closeOnDesktop);
-  }, []);
 
   return (
     <>
-      <div hidden={session !== "active"} inert={session !== "active"}>
-        <NavigationDrawer
-          open={navigationOpen && session === "active"}
-          onOpenChange={setNavigationOpen}
-        >
+      <div hidden={session !== "active"} inert={session !== "active"} className="min-w-0 flex-1">
+        <>
           <a
             href="#cashier-content"
             className="sr-only fixed top-3 left-3 z-50 rounded-full bg-primary px-5 py-3 text-primary-foreground focus:not-sr-only"
@@ -73,57 +49,14 @@ function CashierShellContent({ children }: { children: ReactNode }) {
             Skip to content
           </a>
           <StaffAppShell
-            sidebarExpanded={sidebarExpanded}
-            sidebarId={sidebarId}
+            active={session === "active"}
             sidebar={<CashierSidebar pathname={pathname} />}
             header={
               <CashierHeader
                 title={page.label}
                 description={page.description}
                 navigationTrigger={
-                  <>
-                    <Button
-                      aria-label={
-                        sidebarExpanded
-                          ? "Hide cashier sidebar"
-                          : unseen.length
-                            ? "Show cashier sidebar, new activity"
-                            : "Show cashier sidebar"
-                      }
-                      aria-controls={sidebarId}
-                      aria-expanded={sidebarExpanded}
-                      onClick={() => setSidebarExpanded((value) => !value)}
-                      variant={"outline"}
-                      size={"icon"}
-                    >
-                      <span className="relative">
-                        {sidebarExpanded ? (
-                          <Icon name="left_panel_close" aria-hidden="true" className="size-5" />
-                        ) : (
-                          <Icon name="left_panel_open" aria-hidden="true" className="size-5" />
-                        )}
-                        {!sidebarExpanded && (
-                          <span className="absolute -top-1 -right-1 flex">
-                            <CashierActivityBadge compact />
-                          </span>
-                        )}
-                      </span>
-                    </Button>
-                    <NavigationDrawerTrigger
-                      label={
-                        unseen.length
-                          ? "Open cashier navigation, new activity"
-                          : "Open cashier navigation"
-                      }
-                    >
-                      <span className="relative">
-                        <Icon name="menu" aria-hidden="true" className="size-5" />
-                        <span className="absolute -top-1 -right-1 flex">
-                          <CashierActivityBadge compact />
-                        </span>
-                      </span>
-                    </NavigationDrawerTrigger>
-                  </>
+                  <StaffSidebarTrigger activity={<CashierActivityBadge compact />} />
                 }
               />
             }
@@ -139,18 +72,7 @@ function CashierShellContent({ children }: { children: ReactNode }) {
               {children}
             </div>
           </StaffAppShell>
-          <NavigationDrawerPanel
-            title="Cashier navigation"
-            closeLabel="Close cashier navigation"
-            closeIcon={<Icon name="close" aria-hidden="true" className="size-5" />}
-          >
-            <CashierSidebar
-              pathname={pathname}
-              mobile
-              onNavigate={() => setNavigationOpen(false)}
-            />
-          </NavigationDrawerPanel>
-        </NavigationDrawer>
+        </>
       </div>
       {session !== "active" && <CashierSessionScreen />}
     </>

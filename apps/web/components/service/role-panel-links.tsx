@@ -1,10 +1,23 @@
 "use client";
 
+import { type ReactNode } from "react";
 import Link from "next/link";
 
 import { hapticFeedback } from "@workspace/ui/behavior/haptics";
-import { Button } from "@workspace/ui/components/m3e/button";
-import { ButtonGroup } from "@workspace/ui/components/m3e/button-group";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "@workspace/ui/components/m3e/dropdown-menu";
+import { Icon } from "@workspace/ui/components/m3e/icon";
+import {
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from "@workspace/ui/components/m3e/sidebar";
 
 import { localDemoMode } from "@/lib/deployment-mode";
 import { canOpenRolePanel, canSwitchRolePanels } from "@/lib/service-workspace";
@@ -14,34 +27,64 @@ import { rolePanels } from "@/data/static/role-panels";
 
 import { useDedicatedActor } from "./dedicated-workspace-boundary";
 
-/** Keep the signed-in identity while switching between assigned panels. */
+/** Switch only between the signed-in person's assigned panels. */
 export function RolePanelLinks({
   memberId,
+  restaurantName,
   current,
   onNavigate,
+  children,
 }: {
   memberId: string;
+  restaurantName: string;
   current: (typeof rolePanels)[number]["permission"];
   onNavigate?: () => void;
+  children: ReactNode;
 }) {
   const actorId = useDedicatedActor();
   const state = useRestaurantPreview();
   const ready = useRestaurantPreviewReady();
   const member = state.staff.find((entry) => entry.id === (actorId ?? memberId));
-  if (!ready || !canSwitchRolePanels(member) || !member) return null;
+  const currentPanel = rolePanels.find((panel) => panel.permission === current)!;
+  if (!ready || !canSwitchRolePanels(member) || !member)
+    return (
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <SidebarMenuButton
+            size="lg"
+            render={<Link href={currentPanel.href} />}
+            onClick={onNavigate}
+            aria-label={`${restaurantName}, ${currentPanel.label} workspace`}
+          >
+            {children}
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      </SidebarMenu>
+    );
   return (
-    <nav aria-label="Switch panel" className="@container">
-      <ButtonGroup className="grid w-full grid-cols-1 rounded-xl bg-surface-container @min-[11rem]:grid-cols-2 @min-[20rem]:grid-cols-[repeat(4,auto)]">
-        {rolePanels
-          .filter((panel) => canOpenRolePanel(member, panel.permission))
-          .map((panel) => {
-            const active = panel.permission === current;
-            return (
-              <Button
+    <DropdownMenu
+      onOpenChange={(open) => {
+        if (open) hapticFeedback("selection");
+      }}
+    >
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <DropdownMenuTrigger
+            render={<SidebarMenuButton size="lg" />}
+            aria-label={`Switch panel, ${currentPanel.label} workspace, ${restaurantName}`}
+          >
+            {children}
+          </DropdownMenuTrigger>
+        </SidebarMenuItem>
+      </SidebarMenu>
+      <DropdownMenuContent side="bottom" align="start">
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>Switch panel</DropdownMenuLabel>
+          {rolePanels
+            .filter((panel) => canOpenRolePanel(member, panel.permission))
+            .map((panel) => (
+              <DropdownMenuItem
                 key={panel.permission}
-                nativeButton={false}
-                variant={active ? "tonal" : "ghost"}
-                aria-current={active ? "true" : undefined}
                 render={
                   <Link
                     href={
@@ -49,19 +92,29 @@ export function RolePanelLinks({
                         ? panel.href
                         : `${panel.href}?staff=${encodeURIComponent(member.id)}`
                     }
-                    role="link"
-                    onNavigate={() => {
-                      if (!active) hapticFeedback("selection");
-                      onNavigate?.();
-                    }}
                   />
                 }
+                aria-current={panel.permission === current ? "page" : undefined}
+                onClick={onNavigate}
               >
+                <Icon
+                  name={
+                    panel.permission === "manage"
+                      ? "dashboard"
+                      : panel.permission === "kitchen"
+                        ? "chef_hat"
+                        : panel.permission === "floor"
+                          ? "room_service"
+                          : "payments"
+                  }
+                  fill={panel.permission === current}
+                />
                 {panel.label}
-              </Button>
-            );
-          })}
-      </ButtonGroup>
-    </nav>
+                {panel.permission === current && <Icon name="check" className="ml-auto" />}
+              </DropdownMenuItem>
+            ))}
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
