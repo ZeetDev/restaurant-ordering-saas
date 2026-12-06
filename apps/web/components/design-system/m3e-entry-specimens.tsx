@@ -93,10 +93,16 @@ function CourseSelect({
   );
 }
 
-function GroupedFieldExample({ size }: { size: (typeof inputGroupButtonSizes)[number] }) {
+function GroupedFieldExample({
+  size,
+  fieldSize = "default",
+}: {
+  size: (typeof inputGroupButtonSizes)[number];
+  fieldSize?: (typeof fieldSizes)[number];
+}) {
   const [value, setValue] = useState("");
   return (
-    <InputGroup>
+    <InputGroup size={fieldSize}>
       <InputGroupAddon>
         <InputGroupText>{searchIcon}</InputGroupText>
       </InputGroupAddon>
@@ -129,7 +135,7 @@ function SearchExample({
   outlined,
 }: {
   variant?: "docked" | "fullscreen";
-  size?: "default" | "sm";
+  size?: (typeof fieldSizes)[number];
   outlined?: boolean;
 }) {
   const [value, setValue] = useState("");
@@ -197,9 +203,11 @@ export function M3eFieldSpecimens() {
         ])}
       </SpecimenGroup>
       <SpecimenGroup title="Input groups" wide>
-        <Specimen name="InputGroup" measure='[data-slot="input-group"]'>
-          <GroupedFieldExample size="icon-xs" />
-        </Specimen>
+        {fieldSizes.map((size) => (
+          <Specimen key={size} name={`InputGroup · ${size}`} measure='[data-slot="input-group"]'>
+            <GroupedFieldExample size="icon-xs" fieldSize={size} />
+          </Specimen>
+        ))}
         {inputGroupButtonSizes.map((size) => (
           <Specimen
             key={size}
@@ -235,33 +243,44 @@ export function M3eFieldSpecimens() {
         )}
       </SpecimenGroup>
       <SpecimenGroup title="Field variants" wide>
-        {fieldAppearances.flatMap((variant) => [
-          <Specimen key={`field-${variant}`} name={`TextField · ${variant}`} measure="input">
-            <TextField
-              variant={variant}
-              label="Dish name"
-              placeholder="Mushroom pasta"
-              leadingIcon={dishIcon}
-            />
-          </Specimen>,
+        {fieldSizes.flatMap((size) =>
+          fieldAppearances.flatMap((variant) => [
+            <Specimen
+              key={`field-${size}-${variant}`}
+              name={`TextField · ${size} · ${variant}`}
+              measure="input"
+            >
+              <TextField
+                size={size}
+                variant={variant}
+                label="Dish name"
+                placeholder="Mushroom pasta"
+                leadingIcon={dishIcon}
+              />
+            </Specimen>,
+            <Specimen
+              key={`multi-${size}-${variant}`}
+              name={`TextField · ${size} · ${variant} · multiline`}
+              measure="textarea"
+              note="Grows with content."
+            >
+              <TextField
+                size={size}
+                variant={variant}
+                multiline
+                label="Kitchen note"
+                placeholder="Extra lemon on the side"
+                leadingIcon={noteIcon}
+              />
+            </Specimen>,
+          ]),
+        )}
+        {fieldAppearances.map((variant) => (
           <Specimen
-            key={`multi-${variant}`}
-            name={`TextField · ${variant} · multiline`}
-            measure="textarea"
-          >
-            <TextField
-              variant={variant}
-              multiline
-              label="Kitchen note"
-              placeholder="Extra lemon on the side"
-              leadingIcon={noteIcon}
-            />
-          </Specimen>,
-          <Specimen
-            key={`area-${variant}`}
+            key={variant}
             name={`Textarea · ${variant}`}
             measure="textarea"
-            note="Grows with content."
+            note="Grows with content. Drag the bottom edge to resize."
           >
             <Textarea
               variant={variant}
@@ -270,8 +289,8 @@ export function M3eFieldSpecimens() {
               leftIcon={noteIcon}
               maxLength={160}
             />
-          </Specimen>,
-        ])}
+          </Specimen>
+        ))}
         <Specimen
           name="Textarea · fill height"
           measure="textarea"
@@ -291,12 +310,13 @@ export function M3eFieldSpecimens() {
   );
 }
 
-function SearchableCourseExample() {
+function SearchableCourseExample({ size = "default" }: { size?: (typeof fieldSizes)[number] }) {
   const [value, setValue] = useState("");
   return (
     <div className="w-full">
       <SearchableSelect
-        id="gallery-searchable-course"
+        id={`gallery-searchable-course-${size}`}
+        size={size}
         aria-label="Course search"
         leadingIcon={searchIcon}
         groups={[{ label: "Courses", items: galleryCourses.map(({ label }) => label) }]}
@@ -362,48 +382,64 @@ export function M3eSearchSpecimens() {
         ))}
       </SpecimenGroup>
       <SpecimenGroup title="Interactive examples" wide>
-        <Specimen
-          name="ComboboxInput"
-          measure='[data-slot="input-group"]'
-          note="Open the list to try ComboboxItem."
-        >
-          <div className="w-full">
-            <Combobox items={galleryDishes} onValueChange={sampleSelection}>
-              <ComboboxInput aria-label="Find a dish by name" placeholder="Find a dish" showClear>
-                <InputGroupAddon align="inline-start">{searchIcon}</InputGroupAddon>
-              </ComboboxInput>
-              <ComboboxContent>
-                <ComboboxList>
-                  {(dish: string) => (
-                    <ComboboxItem key={dish} value={dish}>
-                      {dish}
-                    </ComboboxItem>
-                  )}
-                </ComboboxList>
-              </ComboboxContent>
-            </Combobox>
-          </div>
-        </Specimen>
-        <Specimen name="SearchableSelect" measure='[data-slot="input-group"]'>
-          <SearchableCourseExample />
-        </Specimen>
-        <Specimen name="CommandInput" measure='[data-slot="input-group"]'>
-          <Command>
-            <CommandInput placeholder="Find a menu action" />
-            <CommandList>
-              <CommandEmpty>No matching actions</CommandEmpty>
-              <CommandItem onSelect={sampleSelection}>
-                <Icon name="add" />
-                Add a dish
-              </CommandItem>
-              <CommandItem onSelect={sampleSelection}>
-                <Icon name="edit" />
-                Edit prices
-              </CommandItem>
-              <CommandItem disabled>Publish menu</CommandItem>
-            </CommandList>
-          </Command>
-        </Specimen>
+        {fieldSizes.flatMap((size) => [
+          <Specimen
+            key={`combo-${size}`}
+            name={`ComboboxInput · ${size}`}
+            measure='[data-slot="input-group"]'
+            note="Open the list to try ComboboxItem."
+          >
+            <div className="w-full">
+              <Combobox items={galleryDishes} onValueChange={sampleSelection}>
+                <ComboboxInput
+                  size={size}
+                  aria-label="Find a dish by name"
+                  placeholder="Find a dish"
+                  showClear
+                >
+                  <InputGroupAddon align="inline-start">{searchIcon}</InputGroupAddon>
+                </ComboboxInput>
+                <ComboboxContent>
+                  <ComboboxList>
+                    {(dish: string) => (
+                      <ComboboxItem key={dish} value={dish}>
+                        {dish}
+                      </ComboboxItem>
+                    )}
+                  </ComboboxList>
+                </ComboboxContent>
+              </Combobox>
+            </div>
+          </Specimen>,
+          <Specimen
+            key={`select-${size}`}
+            name={`SearchableSelect · ${size}`}
+            measure='[data-slot="input-group"]'
+          >
+            <SearchableCourseExample size={size} />
+          </Specimen>,
+          <Specimen
+            key={`command-${size}`}
+            name={`CommandInput · ${size}`}
+            measure='[data-slot="input-group"]'
+          >
+            <Command>
+              <CommandInput size={size} placeholder="Find a menu action" />
+              <CommandList>
+                <CommandEmpty>No matching actions</CommandEmpty>
+                <CommandItem onSelect={sampleSelection}>
+                  <Icon name="add" />
+                  Add a dish
+                </CommandItem>
+                <CommandItem onSelect={sampleSelection}>
+                  <Icon name="edit" />
+                  Edit prices
+                </CommandItem>
+                <CommandItem disabled>Publish menu</CommandItem>
+              </CommandList>
+            </Command>
+          </Specimen>,
+        ])}
         <Specimen name="CommandItem" measure='[data-slot="command-item"]'>
           <Command>
             <CommandList aria-label="Menu actions">
@@ -416,20 +452,27 @@ export function M3eSearchSpecimens() {
         </Specimen>
       </SpecimenGroup>
       <SpecimenGroup title="Entry examples" wide>
-        <Specimen name="InputOTPSlot" measure='[data-slot="input-otp-slot"]' scanWidth>
-          <InputOTP
-            maxLength={4}
-            aria-label="Four-digit example code"
-            placeholder="1234"
-            inputMode="numeric"
+        {fieldSizes.map((size) => (
+          <Specimen
+            key={size}
+            name={`InputOTPSlot · ${size}`}
+            measure='[data-slot="input-otp-slot"]'
+            scanWidth
           >
-            <InputOTPGroup aria-label="Verification code digits">
-              {[0, 1, 2, 3].map((index) => (
-                <InputOTPSlot key={index} index={index} />
-              ))}
-            </InputOTPGroup>
-          </InputOTP>
-        </Specimen>
+            <InputOTP
+              maxLength={4}
+              aria-label="Four-digit example code"
+              placeholder="1234"
+              inputMode="numeric"
+            >
+              <InputOTPGroup aria-label="Verification code digits">
+                {[0, 1, 2, 3].map((index) => (
+                  <InputOTPSlot key={index} index={index} size={size} />
+                ))}
+              </InputOTPGroup>
+            </InputOTP>
+          </Specimen>
+        ))}
         <Specimen name="InputOTPSeparator" measure='[data-slot="input-otp-slot"]' scanWidth>
           <InputOTP
             maxLength={4}
@@ -448,18 +491,25 @@ export function M3eSearchSpecimens() {
             </InputOTPGroup>
           </InputOTP>
         </Specimen>
-        <Specimen name="QuestionnaireInput" measure='[data-slot="questionnaire-input"]'>
-          <Questionnaire defaultItem="dish" onSubmit={(event) => event.preventDefault()}>
-            <QuestionnaireItem name="dish">
-              <QuestionnaireTitle>What would you like to add?</QuestionnaireTitle>
-              <QuestionnaireInput
-                aria-label="Dish to add"
-                placeholder="Lemon tart"
-                leadingIcon={dishIcon}
-              />
-            </QuestionnaireItem>
-          </Questionnaire>
-        </Specimen>
+        {fieldSizes.map((size) => (
+          <Specimen
+            key={size}
+            name={`QuestionnaireInput · ${size}`}
+            measure='[data-slot="questionnaire-input"]'
+          >
+            <Questionnaire defaultItem="dish" onSubmit={(event) => event.preventDefault()}>
+              <QuestionnaireItem name="dish">
+                <QuestionnaireTitle>What would you like to add?</QuestionnaireTitle>
+                <QuestionnaireInput
+                  size={size}
+                  aria-label="Dish to add"
+                  placeholder="Lemon tart"
+                  leadingIcon={dishIcon}
+                />
+              </QuestionnaireItem>
+            </Questionnaire>
+          </Specimen>
+        ))}
       </SpecimenGroup>
     </>
   );

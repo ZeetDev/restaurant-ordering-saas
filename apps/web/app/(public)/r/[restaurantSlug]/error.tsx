@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 
 import { Button } from "@workspace/ui/components/m3e/button";
 import { Icon } from "@workspace/ui/components/m3e/icon";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 
 import { CustomerStateScreen } from "@/components/customer/customer-state-screen";
 
@@ -43,9 +44,9 @@ export default function CustomerOrderingError({
       title="We couldn’t load this page"
       tone="error"
     >
-      <p className={"text-body-medium"}>
+      <Typography variant="B2">
         If the problem continues, show this screen to a member of staff.
-      </p>
+      </Typography>
     </CustomerStateScreen>
   );
 }

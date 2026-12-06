@@ -45,25 +45,27 @@ export function CustomerAppShell({
   children,
   header,
   bottomNavigation,
-  bottomNavigationExpanded = false,
   ...props
 }: Omit<ComponentProps<"div">, "className" | "style"> & {
   header?: ReactNode;
   bottomNavigation?: ReactNode;
-  bottomNavigationExpanded?: boolean;
 }) {
   return (
-    <div {...props} data-slot="customer-app-shell" className="mx-auto min-h-dvh w-full max-w-205">
-      <header className="sticky top-0 z-30 pt-[env(safe-area-inset-top)]">{header}</header>
-      <main
-        className={bottomNavigation ? (bottomNavigationExpanded ? "pb-48" : "pb-24") : undefined}
-      >
-        {children}
-      </main>
+    <div
+      {...props}
+      data-slot="customer-app-shell"
+      className="mx-auto flex min-h-dvh w-full max-w-205 flex-col bg-surface text-on-surface"
+    >
+      {header ? (
+        <header className="sticky top-0 z-30 border-b border-outline-variant bg-surface pt-[env(safe-area-inset-top)]">
+          {header}
+        </header>
+      ) : null}
+      <main className="min-w-0 flex-1">{children}</main>
       {bottomNavigation ? (
-        <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-205 pb-[env(safe-area-inset-bottom)]">
+        <footer className="sticky bottom-0 z-30 border-t border-outline-variant bg-surface-container pb-[env(safe-area-inset-bottom)]">
           {bottomNavigation}
-        </div>
+        </footer>
       ) : null}
     </div>
   );

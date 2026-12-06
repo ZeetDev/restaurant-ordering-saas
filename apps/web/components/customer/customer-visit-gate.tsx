@@ -4,8 +4,10 @@ import { type ReactNode, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { hapticFeedback } from "@workspace/ui/behavior/haptics";
 import { Button } from "@workspace/ui/components/m3e/button";
 import { Icon } from "@workspace/ui/components/m3e/icon";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 
 import {
   finishCustomerPreview,
@@ -67,6 +69,7 @@ export function CustomerVisitGate({
   }, []);
 
   async function checkConnection() {
+    hapticFeedback("tap");
     const connected = navigator.onLine;
     setIsOnline(connected);
     setAnnouncement(connected ? "Connection restored." : "Still offline. Your progress is safe.");
@@ -74,6 +77,7 @@ export function CustomerVisitGate({
 
   async function checkVisit() {
     if (isChecking) return;
+    hapticFeedback("tap");
     setIsChecking(true);
     setAnnouncement("");
     try {
@@ -108,10 +112,11 @@ export function CustomerVisitGate({
         title="You’re offline"
         tone="error"
       >
-        <p className={"text-body-medium"}>Nothing has been sent twice. It is safe to try again.</p>
-        <p className="sr-only" role="status" aria-live="polite">
-          {announcement}
-        </p>
+        {announcement ? (
+          <Typography variant="B2" role="status">
+            {announcement}
+          </Typography>
+        ) : null}
       </CustomerStateScreen>
     );
   }
@@ -147,13 +152,11 @@ export function CustomerVisitGate({
         title="This table will be ready shortly"
         tone="info"
       >
-        <p className={"text-body-medium"}>
-          If you have just arrived, ask staff to prepare this table for a new visit. Previous orders
-          and bills stay private.
-        </p>
-        <p className="mt-2 text-body-small text-muted-foreground" role="status" aria-live="polite">
-          {announcement}
-        </p>
+        {announcement ? (
+          <Typography variant="B2" role="status">
+            {announcement}
+          </Typography>
+        ) : null}
       </CustomerStateScreen>
     );
   }
@@ -191,10 +194,10 @@ export function CustomerVisitGate({
         title="You’re all settled"
         tone="success"
       >
-        <p className={"text-body-medium"}>
+        <Typography variant="B2">
           Open your orders to show an order or payment reference to staff before finishing your
           visit.
-        </p>
+        </Typography>
       </CustomerStateScreen>
     );
   }
@@ -209,9 +212,9 @@ export function CustomerVisitGate({
         title="This visit is no longer active"
         tone="neutral"
       >
-        <p className={"text-body-medium"}>
+        <Typography variant="B2">
           Still at the table? Ask a member of staff to reopen the visit before ordering again.
-        </p>
+        </Typography>
       </CustomerStateScreen>
     );
   }
@@ -231,16 +234,12 @@ export function CustomerVisitGate({
             </ActionLink>
           </>
         }
-        description="The kitchen isn’t accepting new orders right now. Your cart and submitted orders are unchanged."
+        description="The kitchen has paused new orders. You can still track your orders and ask staff for help."
         icon={<Icon name="pause" className="size-8" />}
         statusLabel="Ordering paused"
         title="Ordering will resume soon"
         tone="warning"
-      >
-        <p className={"text-body-medium"}>
-          You can still check an existing order or contact the table team.
-        </p>
-      </CustomerStateScreen>
+      />
     );
   }
 

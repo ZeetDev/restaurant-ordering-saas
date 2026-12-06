@@ -36,28 +36,23 @@ const tabsListVariants = cva(
     variants: {
       variant: {
         default:
-          "w-full border-outline-variant group-data-horizontal/tabs:h-12 group-data-horizontal/tabs:border-b group-data-vertical/tabs:border-r",
+          "w-full border-outline-variant group-data-horizontal/tabs:h-[calc(var(--tab-height)+0.5rem)] group-data-horizontal/tabs:border-b group-data-vertical/tabs:border-r",
         primary:
-          "w-full border-outline-variant group-data-horizontal/tabs:h-12 group-data-horizontal/tabs:border-b group-data-vertical/tabs:border-r",
+          "w-full border-outline-variant group-data-horizontal/tabs:h-[calc(var(--tab-height)+0.5rem)] group-data-horizontal/tabs:border-b group-data-vertical/tabs:border-r",
         secondary:
-          "w-full border-outline-variant group-data-horizontal/tabs:h-12 group-data-horizontal/tabs:border-b group-data-vertical/tabs:border-r",
-        line: "w-full border-outline-variant group-data-horizontal/tabs:h-12 group-data-horizontal/tabs:border-b group-data-vertical/tabs:border-r",
+          "w-full border-outline-variant group-data-horizontal/tabs:h-[calc(var(--tab-height)+0.5rem)] group-data-horizontal/tabs:border-b group-data-vertical/tabs:border-r",
+        line: "w-full border-outline-variant group-data-horizontal/tabs:h-[calc(var(--tab-height)+0.5rem)] group-data-horizontal/tabs:border-b group-data-vertical/tabs:border-r",
         segmented:
-          "w-fit gap-0.5 rounded-full bg-surface-container p-1 group-data-horizontal/tabs:h-12 group-data-vertical/tabs:rounded-3xl",
+          "w-fit gap-0.5 rounded-full bg-surface-container p-1 group-data-horizontal/tabs:h-[calc(var(--tab-height)+0.5rem)] group-data-vertical/tabs:rounded-3xl",
       },
       size: {
-        default: "",
-        sm: "",
+        xs: "[--tab-height:var(--spacing-control-xs)]",
+        sm: "[--tab-height:var(--spacing-control-sm)]",
+        md: "[--tab-height:var(--spacing-control-md)]",
+        lg: "[--tab-height:var(--spacing-control-lg)]",
+        default: "[--tab-height:var(--spacing-control-md)]",
       },
     },
-    compoundVariants: [
-      {
-        variant: "segmented",
-        size: "sm",
-        className:
-          "group-data-horizontal/tabs:h-control-compact [&>[data-slot=tabs-trigger]]:px-control-padding-inline-standard group-data-vertical/tabs:[&>[data-slot=tabs-trigger]]:min-h-8",
-      },
-    ],
     defaultVariants: {
       variant: "default",
       size: "default",
@@ -116,11 +111,11 @@ function TabsTrigger({ className, children, ...props }: TabsPrimitive.Tab.Props)
       data-slot="tabs-trigger"
       className={cn(
         "state-layer relative z-1 inline-flex flex-1 cursor-pointer items-center justify-center gap-control-icon-gap overflow-hidden rounded-lg px-control-padding-inline-standard text-title-small whitespace-nowrap text-on-surface-variant focus-ring-inset transition-shape select-none state-layer-on-surface disabled:pointer-events-none disabled:opacity-38 has-data-[icon=inline-end]:pr-control-padding-inline-compact has-data-[icon=inline-start]:pl-control-padding-inline-compact data-active:state-layer-primary [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-control-icon-compact",
-        "group-data-horizontal/tabs:my-1 group-data-horizontal/tabs:h-control-compact",
-        "group-data-vertical/tabs:my-0.5 group-data-vertical/tabs:mr-1 group-data-vertical/tabs:min-h-11 group-data-vertical/tabs:w-auto group-data-vertical/tabs:justify-start",
+        "group-data-horizontal/tabs:my-1 group-data-horizontal/tabs:h-(--tab-height)",
+        "group-data-vertical/tabs:my-0.5 group-data-vertical/tabs:mr-1 group-data-vertical/tabs:min-h-(--tab-height) group-data-vertical/tabs:w-auto group-data-vertical/tabs:justify-start",
         "group-data-[variant=default]/tabs-list:data-active:text-primary group-data-[variant=primary]/tabs-list:data-active:text-primary",
         "group-data-[variant=line]/tabs-list:data-active:text-on-surface group-data-[variant=secondary]/tabs-list:data-active:text-on-surface",
-        "group-data-horizontal/tabs:group-data-[variant=segmented]/tabs-list:my-0 group-data-horizontal/tabs:group-data-[variant=segmented]/tabs-list:h-full",
+        "group-data-horizontal/tabs:group-data-[variant=segmented]/tabs-list:my-0 group-data-horizontal/tabs:group-data-[variant=segmented]/tabs-list:h-(--tab-height)",
         "group-data-[variant=segmented]/tabs-list:rounded-control-round group-data-[variant=segmented]/tabs-list:px-control-padding-inline-wide group-data-[variant=segmented]/tabs-list:text-control-label group-data-[variant=segmented]/tabs-list:data-active:text-on-secondary-container",
         className,
       )}

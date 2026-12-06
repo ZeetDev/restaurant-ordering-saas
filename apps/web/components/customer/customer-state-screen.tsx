@@ -2,11 +2,9 @@
 
 import { type ReactNode, useEffect, useRef } from "react";
 
-import {
-  Card as NativeM3Card,
-  CardContent as NativeM3CardContent,
-} from "@workspace/ui/components/m3e/card";
 import { Icon } from "@workspace/ui/components/m3e/icon";
+import { Shape } from "@workspace/ui/components/m3e/shape";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 
 import { CustomerAppShell } from "@/components/layout/app-shell";
 
@@ -15,12 +13,12 @@ import { useCustomerIdentity } from "./customer-activity";
 type StateTone = "brand" | "success" | "warning" | "error" | "info" | "neutral";
 
 const toneClasses: Record<StateTone, string> = {
-  brand: "bg-secondary-container text-primary",
+  brand: "bg-primary-container text-on-primary-container",
   success: "bg-secondary-container text-on-secondary-container",
   warning: "bg-tertiary-container text-on-tertiary-container",
   error: "bg-error-container text-on-error-container",
-  info: "bg-secondary-container text-secondary",
-  neutral: "bg-muted text-foreground",
+  info: "bg-primary-container text-on-primary-container",
+  neutral: "bg-surface-container text-on-surface",
 };
 
 export function CustomerStateScreen({
@@ -31,6 +29,7 @@ export function CustomerStateScreen({
   statusLabel,
   title,
   tone = "brand",
+  bottomNavigation,
 }: {
   actions?: ReactNode;
   children?: ReactNode;
@@ -39,61 +38,63 @@ export function CustomerStateScreen({
   statusLabel?: string;
   title: string;
   tone?: StateTone;
+  bottomNavigation?: ReactNode;
 }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const restaurant = useCustomerIdentity();
 
   useEffect(() => {
-    window.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0, behavior: "instant" });
     headingRef.current?.focus({ preventScroll: true });
   }, [title]);
 
   return (
-    <div className="min-h-dvh bg-muted/45">
-      <CustomerAppShell>
+    <div className="min-h-dvh bg-surface-container">
+      <CustomerAppShell bottomNavigation={bottomNavigation}>
         <section
           aria-labelledby="customer-state-heading"
-          className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-5 py-[max(3rem,env(safe-area-inset-top))] sm:px-6 sm:py-16"
+          className="mx-auto grid w-full max-w-xl gap-5 px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] min-[375px]:px-5 sm:px-6 sm:pt-[max(2.5rem,env(safe-area-inset-top))]"
         >
-          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-body-small text-muted-foreground">
-            <Icon name="location_on" aria-hidden="true" className="size-3.5 text-primary" />
-            <span className="font-semibold text-foreground">{restaurant.tableLabel}</span>
-            <span aria-hidden="true">·</span>
+          <Typography
+            variant="B2"
+            tone="muted"
+            className="flex flex-wrap items-center gap-x-2 gap-y-1"
+          >
+            <Icon name="location_on" size={16} />
+            <span>{restaurant.tableLabel}</span>
             <span>{restaurant.name}</span>
-          </p>
-
-          <div className="flex flex-1 flex-col justify-center py-10">
-            <span
+          </Typography>
+          <div
+            className={`grid justify-items-start gap-3 rounded-3xl p-5 sm:p-7 ${toneClasses[tone]}`}
+          >
+            <Shape
+              name={tone === "success" ? "6-sided-cookie" : "4-sided-cookie"}
               aria-hidden="true"
-              className={`grid size-20 place-items-center rounded-full ${toneClasses[tone]}`}
+              className="mb-1 grid size-16 place-items-center bg-surface-container-low text-primary motion-reduce:transition-none sm:size-20"
             >
               {icon}
-            </span>
-            {statusLabel ? (
-              <p className="mt-6 text-body-small font-semibold text-muted-foreground uppercase">
-                {statusLabel}
-              </p>
-            ) : null}
-            <h1
+            </Shape>
+            {statusLabel ? <Typography variant="S3">{statusLabel}</Typography> : null}
+            <Typography
+              as="h1"
+              variant="H1"
               id="customer-state-heading"
               ref={headingRef}
               tabIndex={-1}
-              className="mt-3 text-headline-small font-bold text-balance outline-none"
+              className="wrap-anywhere text-pretty outline-none"
             >
               {title}
-            </h1>
-            <p className={"text-body-medium"}>{description}</p>
-
-            {children ? (
-              <NativeM3Card variant={"outlined"}>
-                <NativeM3CardContent>{children}</NativeM3CardContent>
-              </NativeM3Card>
-            ) : null}
-
-            {actions ? (
-              <div className="mt-7 grid gap-3 sm:grid-cols-2 sm:*:only:col-span-2">{actions}</div>
-            ) : null}
+            </Typography>
+            <Typography variant="B1" className="max-w-prose">
+              {description}
+            </Typography>
           </div>
+          {children ? (
+            <div className="grid gap-2 rounded-2xl bg-surface-container-low p-4 sm:p-5">
+              {children}
+            </div>
+          ) : null}
+          {actions ? <div className="flex flex-wrap items-center gap-2.5">{actions}</div> : null}
         </section>
       </CustomerAppShell>
     </div>

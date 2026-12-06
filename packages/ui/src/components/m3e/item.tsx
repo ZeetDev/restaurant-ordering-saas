@@ -7,6 +7,7 @@ import { useRender } from "@base-ui/react/use-render";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "../../lib/m3e/cn";
+import { controlMinimums } from "../../lib/m3e/control-sizes";
 
 import { Separator } from "./separator";
 
@@ -48,9 +49,11 @@ const itemVariants = cva(
           "rounded-xs border-transparent bg-surface first:rounded-t-lg last:rounded-b-lg only:rounded-lg hover:rounded-md has-focus-visible:rounded-lg data-press:rounded-lg data-selected:rounded-lg data-selected:bg-secondary-container data-selected:text-on-secondary-container",
       },
       size: {
-        default: "min-h-control-standard gap-3 px-control-padding-inline-standard py-2.5",
-        sm: "min-h-12 gap-3 px-control-padding-inline-compact py-control-padding-block-standard",
-        xs: "gap-2.5 px-3 py-2.5 in-data-[slot=dropdown-menu-content]:p-0",
+        xs: `${controlMinimums.xs} gap-control-icon-gap px-control-padding-inline-compact py-0`,
+        sm: `${controlMinimums.sm} gap-control-icon-gap px-control-padding-inline-compact py-control-padding-block-compact`,
+        md: `${controlMinimums.md} gap-control-icon-gap px-control-padding-inline-standard py-control-padding-block-compact`,
+        lg: `${controlMinimums.lg} gap-control-icon-gap px-control-padding-inline-standard py-control-padding-block-compact`,
+        default: `${controlMinimums.default} gap-control-icon-gap px-control-padding-inline-standard py-control-padding-block-compact`,
       },
     },
     defaultVariants: {

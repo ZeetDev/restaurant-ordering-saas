@@ -1,36 +1,6 @@
-/** Featured dishes for the customer discovery carousel. */
-export const customerHomeBanners = [
-  {
-    id: "fresh-from-the-kitchen",
-    menuItemId: "paneer-tikka",
-    title: "Fresh off",
-    highlight: "the grill.",
-    dishLabel: "Charred paneer tikka",
-    buttonLabel: "Order now",
-    tone: "mint",
-    image: "/images/home/paneer-tikka-illustrated.png",
-    imageAlt: "Charred paneer tikka on a platter with mint chutney",
-  },
-  {
-    id: "made-for-sharing",
-    menuItemId: "butter-chicken",
-    title: "Comfort",
-    highlight: "served hot.",
-    dishLabel: "Butter chicken",
-    buttonLabel: "Try it now",
-    tone: "apricot",
-    image: "/images/home/butter-chicken-illustrated.png",
-    imageAlt: "Butter chicken in a copper serving bowl with cream and coriander",
-  },
-  {
-    id: "a-sweet-finish",
-    menuItemId: "gulab-jamun",
-    title: "End on a",
-    highlight: "sweet note.",
-    dishLabel: "Saffron gulab jamun",
-    buttonLabel: "Order dessert",
-    tone: "lilac",
-    image: "/images/home/gulab-jamun-illustrated.png",
-    imageAlt: "Gulab jamun in a bowl with saffron syrup, pistachios, and rose petals",
-  },
+/** Use current available menu records for the feature and reuse the local cutouts. */
+export const customerFeaturedDishes = [
+  { id: "paneer-tikka", image: "/images/home/paneer-tikka-illustrated.png" },
+  { id: "butter-chicken", image: "/images/home/butter-chicken-illustrated.png" },
+  { id: "gulab-jamun", image: "/images/home/gulab-jamun-illustrated.png" },
 ] as const;

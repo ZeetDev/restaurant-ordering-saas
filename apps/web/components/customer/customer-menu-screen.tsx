@@ -1,501 +1,488 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import Image from "next/image";
+import { useState } from "react";
 import Link from "next/link";
 
+import { hapticFeedback } from "@workspace/ui/behavior/haptics";
 import { QuantityControl } from "@workspace/ui/behavior/quantity-control";
 import { SlidingNumber } from "@workspace/ui/behavior/sliding-number";
-import { Badge } from "@workspace/ui/components/m3e/badge";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { FilterChip } from "@workspace/ui/components/m3e/chip";
 import { Icon } from "@workspace/ui/components/m3e/icon";
-import { Input } from "@workspace/ui/components/m3e/input";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/m3e/tabs";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "@workspace/ui/components/m3e/input-group";
+import { Shape } from "@workspace/ui/components/m3e/shape";
+import { ToggleGroup, ToggleGroupItem } from "@workspace/ui/components/m3e/toggle-group";
+import { Typography } from "@workspace/ui/components/m3e/typography";
+import { formatMoney } from "@workspace/ui/lib/currency";
 
 import { useCustomerCart, useCustomerMenu } from "@/lib/customer-cart";
-import { adjustCustomerCartQuantity } from "@/lib/customer-cart-summary";
+import { adjustCustomerCartQuantity, getCustomerCartSummary } from "@/lib/customer-cart-summary";
+import type { CustomerMealPlan } from "@/lib/customer-meal-plan";
 
 import { CustomerAppShell } from "@/components/layout/app-shell";
 
 import { customerCartPricing } from "@/data/static/customer-cart";
+import { customerFeaturedDishes } from "@/data/static/customer-home";
+import { customerMenu } from "@/data/static/customer-menu";
 import { type CustomerMenuData, type MenuItem } from "@/data/static/customer-menu";
 
 import { CustomerBottomBar } from "./customer-bottom-bar";
-import { CustomerHomeCarousel } from "./customer-home-carousel";
+import { CustomerMealPlanner } from "./customer-meal-planner";
+import { useCustomerMenuBrowse } from "./customer-menu-browse";
+import { CustomerMenuPhoto } from "./customer-menu-photo";
 import { CustomerTopBar } from "./customer-top-bar";
 
-type CustomerMenuScreenProps = {
-  data: CustomerMenuData;
-  restaurantSlug: string;
-};
+import styles from "./customer-menu-screen.module.css";
 
-type MenuView = "grid" | "list";
+const menuPrice = (price: number) => formatMoney(price).replace(/\.00$/, "");
+const dishLink = (base: string, id: string) => `${base}/items/${encodeURIComponent(id)}?from=menu`;
 
-const currency = new Intl.NumberFormat("en-IN", {
-  style: "currency",
-  currency: "INR",
-  maximumFractionDigits: 0,
-});
-
-const spiceBadgeVariants = {
-  Mild: "mild",
-  Medium: "medium",
-  Hot: "hot",
-} as const;
-
-function centerCategoryTab(tab: HTMLElement) {
-  const list = tab.closest<HTMLElement>('[role="tablist"]');
-  if (!list || list.scrollWidth <= list.clientWidth) return;
-  const tabBounds = tab.getBoundingClientRect();
-  const listBounds = list.getBoundingClientRect();
-  const left =
-    list.scrollLeft + tabBounds.left - listBounds.left - (list.clientWidth - tabBounds.width) / 2;
-  list.scrollTo({
-    left: Math.max(0, Math.min(left, list.scrollWidth - list.clientWidth)),
-    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-  });
+function FeaturedDish({ item, image, base }: { item: MenuItem; image: string; base: string }) {
+  return (
+    <section
+      aria-label="Featured dish"
+      className={`${styles.spotlight} min-w-0 overflow-hidden rounded-3xl bg-primary-container text-on-primary-container`}
+    >
+      <div className="z-1 min-w-0 py-4 ps-4 sm:py-6 sm:ps-6">
+        <Typography variant="S3" className="mb-1">
+          Featured dish
+        </Typography>
+        <Typography as="h2" variant="H2" className="wrap-anywhere text-pretty">
+          {item.name}
+        </Typography>
+        <Typography variant="B2" className="mt-1">
+          {menuPrice(item.basePrice ?? item.price)}
+        </Typography>
+        <Typography variant="B2" className="mt-2 hidden max-w-[26ch] min-[660px]:block">
+          {item.description}
+        </Typography>
+        <div className="mt-3">
+          <Button
+            nativeButton={false}
+            role="link"
+            render={<Link href={dishLink(base, item.id)} />}
+            size="sm"
+          >
+            View dish
+            <Icon name="arrow_forward" />
+          </Button>
+        </div>
+      </div>
+      <div className={styles.spotlightArt}>
+        <Shape
+          name="9-sided-cookie"
+          aria-hidden="true"
+          className="bg-on-primary-container/12 motion-reduce:transition-none"
+        />
+        <CustomerMenuPhoto
+          src={image}
+          alt={item.imageAlt}
+          className="object-contain"
+          sizes="(max-width: 420px) 46vw, (max-width: 820px) 48vw, 405px"
+          eager
+        />
+      </div>
+    </section>
+  );
 }
 
-function MenuItemCard({
+function MenuDish({
   item,
-  quantity,
-  eager,
-  restaurantSlug,
+  base,
   view,
-  onAdd,
-  onRemove,
+  quantity,
+  onChangeQuantity,
 }: {
   item: MenuItem;
+  base: string;
+  view: "photos" | "compact";
   quantity: number;
-  eager: boolean;
-  restaurantSlug: string;
-  view: MenuView;
-  onAdd: () => void;
-  onRemove: () => void;
+  onChangeQuantity: (delta: 1 | -1) => void;
 }) {
-  const [imageFailed, setImageFailed] = useState(false);
-  const itemHref = `/r/${restaurantSlug}/items/${item.id}?from=menu`;
-
-  const photo = item.image ? (
-    <div
-      data-slot="customer-menu-photo"
-      className={
-        view === "grid"
-          ? "relative aspect-4/3 w-full overflow-hidden rounded-md bg-muted"
-          : "relative aspect-square w-24 shrink-0 overflow-hidden rounded-md bg-muted min-[400px]:w-28"
-      }
-    >
-      {!imageFailed ? (
-        <Image
-          fill
-          alt={item.imageAlt}
-          className="object-contain p-2 transition-transform duration-200 ease-out group-hover/menu-card:scale-[1.02] motion-reduce:transition-none"
-          loading={eager ? "eager" : "lazy"}
-          sizes={view === "grid" ? "(max-width: 820px) 45vw, 360px" : "112px"}
-          src={item.image}
-          onError={() => setImageFailed(true)}
-        />
-      ) : (
-        <div className="grid size-full place-items-center text-center text-muted-foreground">
-          <span className="grid justify-items-center gap-1 text-body-small font-semibold">
-            <Icon name="hide_image" aria-hidden="true" className="size-5" />
-            Image unavailable
-          </span>
-        </div>
-      )}
-    </div>
-  ) : null;
-
-  const quantityControl = !item.available ? (
-    <Button disabled type="button" variant={"outline"}>
-      Sold out
-    </Button>
-  ) : item.optionGroups?.length ? (
-    <Button nativeButton={false} render={<Link href={itemHref} />} variant={"outline"}>
-      Choose options
-    </Button>
-  ) : quantity === 0 ? (
-    <Button
-      aria-label={`Add ${item.name}`}
-      onClick={onAdd}
-      type="button"
-      title={`Add ${item.name}`}
-      size={"icon"}
-    >
-      <Icon name="add" aria-hidden="true" />
-    </Button>
-  ) : (
-    <QuantityControl
-      label={item.name}
-      max={customerCartPricing.maximumItemQuantity}
-      value={quantity}
-      onValueChange={(nextQuantity) => {
-        if (nextQuantity > quantity) onAdd();
-        else onRemove();
-      }}
-    ></QuantityControl>
-  );
-
-  if (view === "grid") {
-    return (
+  const href = dishLink(base, item.id);
+  const configurable = !!item.optionGroups?.length;
+  return (
+    <li className="min-w-0">
       <article
-        data-slot="customer-menu-card"
-        className="group/menu-card relative flex h-full min-w-0 flex-col rounded-md border border-border/80 bg-card p-2.5 transition-[border-color,transform] duration-200 ease-out active:scale-[0.99] has-focus-visible:border-ring motion-reduce:transition-none"
+        className={`${styles.dish} relative h-full min-w-0 rounded-2xl bg-surface-container-low p-3 sm:p-4`}
       >
-        <Link
+        <Typography
+          as={Link}
+          href={href}
+          tone="link"
+          variant="S2"
           aria-label={`View ${item.name}`}
-          className="absolute inset-0 z-1 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-          href={itemHref}
+          className="absolute inset-0 z-1 rounded-2xl"
         />
-        {photo}
-        <div className="flex min-w-0 flex-1 flex-col px-0.5 pt-3 pb-0.5">
-          <h3 className={"text-label-large"}>{item.name}</h3>
-          <div className="mt-2 flex flex-wrap gap-1">
-            <Badge
-              variant={((value: string) =>
-                value === "success" ||
-                value === "info" ||
-                value === "vegetarian" ||
-                value === "mild"
-                  ? "secondary"
-                  : value === "warning" || value === "medium"
-                    ? "tertiary"
-                    : value === "hot" || value === "nonVegetarian"
-                      ? "destructive"
-                      : value === "neutral"
-                        ? "outline"
-                        : "default")(
-                item.dietaryLabel === "Vegetarian" ? "vegetarian" : "nonVegetarian",
-              )}
-            >
-              {item.dietaryLabel}
-            </Badge>
-            {item.customerLabel && <Badge variant={"outline"}>{item.customerLabel}</Badge>}
-          </div>
+        {item.image ? (
           <div
-            className={`mt-auto flex gap-2 pt-3 ${
-              quantity > 0 ? "flex-col items-start" : "items-end justify-between"
-            }`}
+            className={`${styles.dishImage} relative overflow-hidden rounded-xl bg-surface-container-high`}
           >
-            <p className={"text-label-large"}>{currency.format(item.price)}</p>
-            <div className={`relative z-10 ${quantity > 0 ? "self-end" : ""}`}>
-              {quantityControl}
-            </div>
+            <CustomerMenuPhoto
+              src={item.image}
+              alt={item.imageAlt}
+              className="object-contain p-1"
+              sizes={view === "photos" ? "(max-width: 671px) 28vw, 365px" : "132px"}
+            />
+          </div>
+        ) : null}
+        <div className={`${styles.dishInfo} min-w-0`}>
+          <Typography as="h3" variant="S2" className="mb-1 wrap-anywhere">
+            {item.name}
+          </Typography>
+          {view === "photos" && (
+            <Typography variant="B2" tone="muted" className="wrap-anywhere">
+              {item.description}
+            </Typography>
+          )}
+          <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
+            <Typography
+              as="span"
+              variant="Caption"
+              tone="muted"
+              className="inline-flex items-center gap-1"
+            >
+              <Icon name={item.dietaryLabel === "Vegetarian" ? "eco" : "restaurant"} size={14} />
+              {item.dietaryLabel}
+            </Typography>
+            {item.spiceLabel === "Hot" || item.customerLabel ? (
+              <Typography as="span" variant="Caption" tone="muted">
+                {item.spiceLabel === "Hot" ? "Hot" : item.customerLabel}
+              </Typography>
+            ) : null}
+          </div>
+        </div>
+        <div
+          className={`${styles.dishActions} flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1`}
+        >
+          <Typography as="span" variant="S2">
+            {menuPrice(item.basePrice ?? item.price)}
+          </Typography>
+          <div className="relative z-2">
+            {!item.available ? (
+              <Typography as="span" variant="S3" className="text-error">
+                Sold out
+              </Typography>
+            ) : configurable ? (
+              <Button
+                size="sm"
+                variant="tonal"
+                nativeButton={false}
+                role="link"
+                render={<Link href={href} />}
+                aria-label={`Choose options for ${item.name}`}
+              >
+                Options
+                <Icon name="chevron_right" />
+              </Button>
+            ) : quantity ? (
+              <QuantityControl
+                label={item.name}
+                max={customerCartPricing.maximumItemQuantity}
+                value={quantity}
+                onValueChange={(value) => onChangeQuantity(value > quantity ? 1 : -1)}
+              />
+            ) : (
+              <Button
+                aria-label={`Add ${item.name}`}
+                type="button"
+                variant="tonal"
+                size="icon-sm"
+                onClick={() => onChangeQuantity(1)}
+              >
+                <Icon name="add" />
+              </Button>
+            )}
           </div>
         </div>
       </article>
+    </li>
+  );
+}
+
+export function CustomerMenuScreen({
+  data: initialData,
+  restaurantSlug,
+}: {
+  data: CustomerMenuData;
+  restaurantSlug: string;
+}) {
+  const data = useCustomerMenu(initialData, restaurantSlug);
+  const { browse, changeBrowse } = useCustomerMenuBrowse(restaurantSlug);
+  const { cart, itemInstructions, setCart } = useCustomerCart(restaurantSlug);
+  const [announcement, setAnnouncement] = useState("");
+  const base = `/r/${restaurantSlug}`;
+  const { query, vegetarian, view } = browse;
+  const category = data.categories.find(({ id }) => id === browse.category);
+  const terms = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+
+  const visibleItems = data.items.filter((item) => {
+    if (item.visible === false || (category && !item.categoryIds.includes(category.id)))
+      return false;
+    if (vegetarian && item.dietaryLabel !== "Vegetarian") return false;
+    const text = [item.name, item.description, item.dietaryLabel, ...item.tags]
+      .join(" ")
+      .toLocaleLowerCase();
+    return terms.every((term) => text.includes(term));
+  });
+  const featuredItems =
+    !category && !terms.length && !vegetarian
+      ? visibleItems.filter((item) => item.available && item.image)
+      : [];
+  const featuredItem =
+    customerFeaturedDishes
+      .map(({ id }) => featuredItems.find((item) => item.id === id))
+      .find(Boolean) ?? featuredItems[0];
+  const useFixtureArt =
+    featuredItem &&
+    customerMenu.items.some(
+      ({ id, image }) => id === featuredItem.id && image === featuredItem.image,
+    );
+  const featuredImage =
+    (useFixtureArt && customerFeaturedDishes.find(({ id }) => id === featuredItem.id)?.image) ||
+    featuredItem?.image;
+  const sections =
+    category || terms.length
+      ? [
+          {
+            id: "results",
+            heading: terms.length ? "Search results" : category?.label,
+            items: visibleItems,
+          },
+        ]
+      : data.categories
+          .map((group) => ({
+            id: group.id,
+            heading: group.label,
+            items: visibleItems.filter(
+              (item) =>
+                (item.categoryIds.find(
+                  (id) => id !== "popular" && data.categories.some((entry) => entry.id === id),
+                ) ?? item.categoryIds[0]) === group.id,
+            ),
+          }))
+          .filter((group) => group.items.length > 0);
+  const { total } = getCustomerCartSummary(data.items, cart, data.billing);
+  const cartItemCount = Object.values(cart).reduce((sum, quantity) => sum + quantity, 0);
+
+  function updateQuantity(item: MenuItem, delta: 1 | -1) {
+    if (!item.available) return;
+    let quantity = 0;
+    setCart((current) => {
+      const next = adjustCustomerCartQuantity(current, item.id, delta);
+      quantity = next[item.id] ?? 0;
+      return next;
+    });
+    hapticFeedback("selection");
+    setAnnouncement(
+      quantity ? `${item.name}, quantity ${quantity}.` : `${item.name} removed from your cart.`,
     );
   }
 
-  return (
-    <article
-      data-slot="customer-menu-card"
-      className="group/menu-card relative flex min-w-0 items-start gap-3 rounded-md border border-border/80 bg-card p-3 transition-[border-color,transform] duration-200 ease-out active:scale-[0.99] has-focus-visible:border-ring motion-reduce:transition-none min-[400px]:gap-4"
-    >
-      <Link
-        aria-label={`View ${item.name}`}
-        className="absolute inset-0 z-1 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-        href={itemHref}
-      />
-      {photo}
-      <div data-slot="customer-menu-content" className="flex min-w-0 flex-1 flex-col self-stretch">
-        <h3 className={"text-label-large"}>{item.name}</h3>
-        <p className={"text-body-small"}>{item.description}</p>
-        <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          <Badge
-            variant={((value: string) =>
-              value === "success" || value === "info" || value === "vegetarian" || value === "mild"
-                ? "secondary"
-                : value === "warning" || value === "medium"
-                  ? "tertiary"
-                  : value === "hot" || value === "nonVegetarian"
-                    ? "destructive"
-                    : value === "neutral"
-                      ? "outline"
-                      : "default")(
-              item.dietaryLabel === "Vegetarian" ? "vegetarian" : "nonVegetarian",
-            )}
-          >
-            {item.dietaryLabel}
-          </Badge>
-          <Badge
-            variant={((value: string) =>
-              value === "success" || value === "info" || value === "vegetarian" || value === "mild"
-                ? "secondary"
-                : value === "warning" || value === "medium"
-                  ? "tertiary"
-                  : value === "hot" || value === "nonVegetarian"
-                    ? "destructive"
-                    : value === "neutral"
-                      ? "outline"
-                      : "default")(spiceBadgeVariants[item.spiceLabel])}
-          >
-            {item.spiceLabel}
-          </Badge>
-          {item.customerLabel && <Badge variant={"outline"}>{item.customerLabel}</Badge>}
-        </div>
-        <div
-          data-slot="customer-menu-actions"
-          className="mt-auto flex flex-wrap items-end justify-between gap-2 pt-3"
-        >
-          <p className={"text-label-large"}>{currency.format(item.price)}</p>
-          <div className="relative z-10">{quantityControl}</div>
-        </div>
-      </div>
-    </article>
-  );
-}
-
-function EmptyResults({ onClear }: { onClear: () => void }) {
-  return (
-    <div className="col-span-full grid min-h-72 place-items-center rounded-md border border-dashed border-border bg-card px-6 py-12 text-center">
-      <div className="grid justify-items-center">
-        <span className="grid size-14 place-items-center rounded-full bg-secondary-container text-on-secondary-container">
-          <Icon name="search_off" aria-hidden="true" className="size-6" />
-        </span>
-        <h3 className={"text-title-large"}>No dishes found</h3>
-        <p className={"text-body-medium"}>Try another dish, ingredient, or category.</p>
-        <Button onClick={onClear} type="button" variant={"outline"}>
-          Clear search
-        </Button>
-      </div>
-    </div>
-  );
-}
-
-export function CustomerMenuScreen({ data: initialData, restaurantSlug }: CustomerMenuScreenProps) {
-  const data = useCustomerMenu(initialData, restaurantSlug);
-  useEffect(() => {
-    function focusSearch() {
-      if (window.location.hash === "#menu-search") {
-        document.getElementById("menu-search")?.focus();
-      }
-    }
-    focusSearch();
-    window.addEventListener("hashchange", focusSearch);
-    return () => window.removeEventListener("hashchange", focusSearch);
-  }, []);
-  const [selectedCategory, setActiveCategory] = useState(data.categories[0]?.id ?? "popular");
-  const activeCategory = data.categories.some((category) => category.id === selectedCategory)
-    ? selectedCategory
-    : (data.categories[0]?.id ?? "");
-  const [query, setQuery] = useState("");
-  const [view, setView] = useState<MenuView>("grid");
-  const { cart, setCart } = useCustomerCart(restaurantSlug);
-  const [announcement, setAnnouncement] = useState("");
-
-  const normalizedQuery = query.trim().toLocaleLowerCase();
-  const activeCategoryData =
-    data.categories.find((category) => category.id === activeCategory) ?? data.categories[0];
-
-  const visibleItems = useMemo(
-    () =>
-      data.items.filter((item) => {
-        const matchesCategory = normalizedQuery || item.categoryIds.includes(activeCategory);
-        const searchableText = [item.name, item.description, ...item.tags]
-          .join(" ")
-          .toLocaleLowerCase();
-        const matchesQuery = !normalizedQuery || searchableText.includes(normalizedQuery);
-        return item.visible !== false && matchesCategory && matchesQuery;
-      }),
-    [activeCategory, data.items, normalizedQuery],
-  );
-
-  const { cartItemCount, cartTotal } = useMemo(
-    () =>
-      data.items.reduce(
-        (summary, item) => {
-          const quantity = cart[item.id] ?? 0;
-          return {
-            cartItemCount: summary.cartItemCount + quantity,
-            cartTotal: summary.cartTotal + item.price * quantity,
-          };
-        },
-        { cartItemCount: 0, cartTotal: 0 },
-      ),
-    [cart, data.items],
-  );
-
-  function updateItem(item: MenuItem, delta: 1 | -1) {
+  function addMeal(meal: CustomerMealPlan) {
+    let added = false;
     setCart((current) => {
-      const next = adjustCustomerCartQuantity(current, item.id, delta);
-      const nextQuantity = next[item.id] ?? 0;
-
-      setAnnouncement(
-        nextQuantity === 0
-          ? `${item.name} removed from your cart.`
-          : `${item.name} quantity ${nextQuantity}.`,
-      );
+      if (
+        meal.lines.some(
+          ({ item, quantity }) =>
+            (current[item.id] ?? 0) + quantity > customerCartPricing.maximumItemQuantity,
+        )
+      )
+        return current;
+      added = true;
+      const next = { ...current };
+      for (const { item, quantity } of meal.lines)
+        next[item.id] = (current[item.id] ?? 0) + quantity;
       return next;
     });
-  }
-
-  function clearSearch() {
-    setQuery("");
+    if (added) {
+      setAnnouncement("Suggested meal added to your cart.");
+      hapticFeedback("success");
+    }
+    return added;
   }
 
   return (
-    <div className="min-h-dvh bg-background">
+    <div className="min-h-dvh bg-surface-container">
       <CustomerAppShell
-        header={
-          <CustomerTopBar
-            restaurantName={data.restaurant.name}
-            restaurantSlug={restaurantSlug}
-            tableLabel={data.restaurant.tableLabel}
-          />
-        }
+        header={<CustomerTopBar restaurantSlug={restaurantSlug} />}
         bottomNavigation={
           <CustomerBottomBar
-            cartItemCount={cartItemCount}
-            cartTotal={cartTotal}
             restaurantSlug={restaurantSlug}
+            cartItemCount={cartItemCount}
+            cartTotal={total}
           />
         }
-        bottomNavigationExpanded={cartItemCount > 0}
       >
-        <section id="menu" aria-labelledby="menu-heading" className="mt-2 scroll-mt-24">
-          <div className="@container px-5 sm:px-6">
-            <div className="pt-2">
-              <h1 className={"text-headline-small"}>Good food, at your table.</h1>
-              <p className={"text-body-medium"}>{data.restaurant.descriptor}</p>
-            </div>
-
-            <div className="mt-5">
-              {data.restaurant.welcome && (
-                <p className="mb-4 text-body-medium text-muted-foreground">
-                  {data.restaurant.welcome}
-                </p>
-              )}
-              <CustomerHomeCarousel />
-            </div>
-
-            <label className="sr-only" htmlFor="menu-search">
+        <div
+          id="menu"
+          className="scroll-mt-24 space-y-5 px-4 pt-4 pb-8 min-[375px]:px-5 sm:space-y-6 sm:px-6 sm:pt-6"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Typography as="h1" variant="H1">
+              Menu
+            </Typography>
+            <CustomerMealPlanner
+              menu={data}
+              cart={cart}
+              itemInstructions={itemInstructions}
+              onAdd={addMeal}
+            />
+          </div>
+          <div className="space-y-3">
+            <Typography as="label" htmlFor="menu-search" className="sr-only">
               Search the menu
-            </label>
-            <div className="relative mt-4">
-              <Icon
-                name="search"
-                aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 left-4 z-10 size-5 -translate-y-1/2 text-muted-foreground"
-              />
-              <Input
-                autoComplete="off"
+            </Typography>
+            <InputGroup>
+              <InputGroupAddon>
+                <Icon name="search" />
+              </InputGroupAddon>
+              <InputGroupInput
                 id="menu-search"
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search the menu"
                 type="search"
+                placeholder="Search dishes or ingredients"
+                autoComplete="off"
+                className="[&::-webkit-search-cancel-button]:hidden"
                 value={query}
-              ></Input>
+                onChange={(event) => changeBrowse({ query: event.target.value })}
+              />
               {query ? (
-                <Button
-                  aria-label="Clear menu search"
-                  onClick={clearSearch}
-                  type="button"
-                  variant={"ghost"}
-                  size={"icon"}
-                >
-                  <Icon name="close" aria-hidden="true" />
-                </Button>
+                <InputGroupAddon align="inline-end">
+                  <InputGroupButton
+                    aria-label="Clear search"
+                    size="icon-sm"
+                    onClick={() => {
+                      changeBrowse({ query: "" });
+                      document.getElementById("menu-search")?.focus();
+                    }}
+                  >
+                    <Icon name="close" />
+                  </InputGroupButton>
+                </InputGroupAddon>
               ) : null}
+            </InputGroup>
+            <div
+              role="group"
+              aria-label="Menu categories"
+              className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 min-[375px]:-mx-5 min-[375px]:px-5 sm:-mx-6 sm:px-6"
+            >
+              {[{ id: null, label: "All dishes" }, ...data.categories].map(({ id, label }) => (
+                <FilterChip
+                  key={id ?? "all"}
+                  size="sm"
+                  pressed={(category?.id ?? null) === id}
+                  onPressedChange={(pressed) => {
+                    if (!pressed) return;
+                    changeBrowse({ category: id });
+                    hapticFeedback("selection");
+                  }}
+                >
+                  {label}
+                </FilterChip>
+              ))}
             </div>
           </div>
 
-          <Tabs
-            value={activeCategory}
-            onValueChange={(value) => {
-              if (typeof value === "string") setActiveCategory(value);
-            }}
-          >
-            <div className="px-5 sm:px-6">
-              <TabsList aria-label="Menu categories" variant={"segmented"}>
-                {data.categories.map((category) => (
-                  <TabsTrigger
-                    key={category.id}
-                    value={category.id}
-                    onFocus={(event) => centerCategoryTab(event.currentTarget)}
-                    onClick={(event) => centerCategoryTab(event.currentTarget)}
-                  >
-                    {category.label}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-            </div>
-            <TabsContent value={activeCategory}>
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <h2 id="menu-heading" className={"text-title-large"}>
-                    {normalizedQuery ? "Search results" : activeCategoryData?.heading}
-                  </h2>
-                  {normalizedQuery ? (
-                    <p className={"text-body-small"}>Results for “{query.trim()}”</p>
-                  ) : null}
-                </div>
-                <div className="flex shrink-0 items-center gap-2">
-                  <p className={"text-body-small"}>
-                    <span className="sr-only">{visibleItems.length}</span>
-                    <span aria-hidden="true" className="inline-flex align-middle">
-                      <SlidingNumber value={visibleItems.length} />
-                    </span>{" "}
-                    {visibleItems.length === 1 ? "dish" : "dishes"}
-                  </p>
-                  <div
-                    aria-label="Menu view"
-                    className="flex rounded-full bg-muted p-1"
-                    role="group"
-                  >
-                    <Button
-                      aria-label="Grid view"
-                      aria-pressed={view === "grid"}
-                      onClick={() => setView("grid")}
-                      title="Grid view"
-                      type="button"
-                      variant={"ghost"}
-                      size={"icon"}
-                    >
-                      <Icon name="grid_view" aria-hidden="true" />
-                    </Button>
-                    <Button
-                      aria-label="List view"
-                      aria-pressed={view === "list"}
-                      onClick={() => setView("list")}
-                      title="List view"
-                      type="button"
-                      variant={"ghost"}
-                      size={"icon"}
-                    >
-                      <Icon name="list" aria-hidden="true" />
-                    </Button>
-                  </div>
-                </div>
-              </div>
-              <div
-                className={`mt-4 grid items-stretch gap-3 sm:gap-4 ${
-                  view === "grid" ? "grid-cols-1 min-[360px]:grid-cols-2" : "grid-cols-1"
-                }`}
+          {featuredItem && featuredImage ? (
+            <FeaturedDish item={featuredItem} image={featuredImage} base={base} />
+          ) : null}
+
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <FilterChip
+              icon="eco"
+              size="sm"
+              pressed={vegetarian}
+              onPressedChange={(value) => {
+                changeBrowse({ vegetarian: value });
+                hapticFeedback("selection");
+              }}
+            >
+              Vegetarian
+            </FilterChip>
+            <ToggleGroup
+              aria-label="Dish layout"
+              spacing={0}
+              size="sm"
+              value={[view]}
+              onValueChange={(values) => {
+                const next = values[0];
+                if (next !== "photos" && next !== "compact") return;
+                changeBrowse({ view: next });
+                hapticFeedback("selection");
+              }}
+            >
+              <ToggleGroupItem value="photos" aria-label="Photo view">
+                <Icon name="grid_view" />
+              </ToggleGroupItem>
+              <ToggleGroupItem value="compact" aria-label="Compact list">
+                <Icon name="list" />
+              </ToggleGroupItem>
+            </ToggleGroup>
+          </div>
+
+          <span className="sr-only" role="status">
+            {visibleItems.length} {visibleItems.length === 1 ? "dish" : "dishes"}
+          </span>
+          {visibleItems.length === 0 ? (
+            <section className="grid justify-items-start gap-2 rounded-2xl bg-surface-container p-5">
+              <Icon name="search_off" className="text-primary" />
+              <Typography as="h2" variant="S1">
+                No dishes found
+              </Typography>
+              <Typography variant="B2" tone="muted">
+                Try another search or clear your filters.
+              </Typography>
+              <Button
+                variant="tonal"
+                size="sm"
+                onClick={() => changeBrowse({ query: "", category: null, vegetarian: false })}
               >
-                {visibleItems.length > 0 ? (
-                  visibleItems.map((item, index) => (
-                    <MenuItemCard
-                      eager={index < 2}
-                      item={item}
+                Clear filters
+              </Button>
+            </section>
+          ) : (
+            sections.map((section) => (
+              <section
+                key={section.id}
+                aria-labelledby={`menu-category-${section.id}`}
+                className="space-y-3"
+              >
+                <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+                  <Typography as="h2" id={`menu-category-${section.id}`} variant="S1">
+                    {section.heading}
+                  </Typography>
+                  <Typography as="div" variant="Caption" tone="muted">
+                    <span className="sr-only">{section.items.length}</span>
+                    <span aria-hidden="true">
+                      <SlidingNumber value={section.items.length} />
+                    </span>{" "}
+                    {section.items.length === 1 ? "dish" : "dishes"}
+                  </Typography>
+                </div>
+                <ul className={styles.rack} data-view={view}>
+                  {section.items.map((item) => (
+                    <MenuDish
                       key={item.id}
-                      onAdd={() => updateItem(item, 1)}
-                      onRemove={() => updateItem(item, -1)}
-                      quantity={cart[item.id] ?? 0}
-                      restaurantSlug={restaurantSlug}
+                      item={item}
+                      base={base}
                       view={view}
+                      quantity={cart[item.id] ?? 0}
+                      onChangeQuantity={(delta) => updateQuantity(item, delta)}
                     />
-                  ))
-                ) : (
-                  <EmptyResults onClear={clearSearch} />
-                )}
-              </div>
-            </TabsContent>
-          </Tabs>
-        </section>
-        <p aria-live="polite" className="sr-only" role="status">
+                  ))}
+                </ul>
+              </section>
+            ))
+          )}
+        </div>
+        <span className="sr-only" role="status">
           {announcement}
-        </p>
+        </span>
       </CustomerAppShell>
     </div>
   );

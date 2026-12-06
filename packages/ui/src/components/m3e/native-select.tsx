@@ -3,11 +3,12 @@
 import * as React from "react";
 
 import { cn } from "../../lib/m3e/cn";
+import { controlHeights, type ControlSize } from "../../lib/m3e/control-sizes";
 
 import { ArrowDropDownIcon } from "./symbols";
 
 type NativeSelectProps = Omit<React.ComponentProps<"select">, "size"> & {
-  size?: "sm" | "default";
+  size?: ControlSize;
 };
 
 function NativeSelect({ className, size = "default", ...props }: NativeSelectProps) {
@@ -23,7 +24,10 @@ function NativeSelect({ className, size = "default", ...props }: NativeSelectPro
       <select
         data-slot="native-select"
         data-size={size}
-        className="h-14 w-full min-w-0 appearance-none rounded-xs border border-outline bg-transparent py-1 pr-11 pl-4 text-body-large text-on-surface transition-shape outline-none select-none hover:border-on-surface focus-visible:border-primary focus-visible:shadow-[inset_0_0_0_1px_var(--md-sys-color-primary)] disabled:pointer-events-none disabled:cursor-not-allowed aria-invalid:border-error data-[size=sm]:h-10 data-[size=sm]:text-body-medium"
+        className={cn(
+          controlHeights[size],
+          "w-full min-w-0 appearance-none rounded-xs border border-outline bg-transparent py-1 pr-11 pl-4 text-body-large text-on-surface transition-shape outline-none select-none hover:border-on-surface focus-visible:border-primary focus-visible:shadow-[inset_0_0_0_1px_var(--md-sys-color-primary)] disabled:pointer-events-none disabled:cursor-not-allowed aria-invalid:border-error data-[size=sm]:text-body-medium",
+        )}
         {...props}
       />
       <ArrowDropDownIcon

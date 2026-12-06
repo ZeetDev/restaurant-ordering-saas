@@ -5,6 +5,7 @@ import * as React from "react";
 import { Questionnaire as QuestionnairePrimitive } from "@shadcn/react/questionnaire";
 
 import { cn } from "../../lib/m3e/cn";
+import { controlHeights, type ControlSize,controlValues } from "../../lib/m3e/control-sizes";
 
 import { type Button, buttonVariants } from "./button";
 import { CheckIcon } from "./symbols";
@@ -102,7 +103,7 @@ function QuestionnaireChoice({
     <QuestionnairePrimitive.Choice
       data-slot="questionnaire-choice"
       className={cn(
-        "group/questionnaire-choice relative flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-outline-variant px-4 py-3.5 text-start text-body-medium transition-colors outline-none select-none hover:bg-on-surface/8 has-[>input:focus-visible]:outline-control-focus has-[>input:focus-visible]:outline-offset-2 has-[>input:focus-visible]:outline-secondary data-invalid:border-error data-checked:border-primary/40 data-checked:bg-primary/10",
+        "group/questionnaire-choice relative flex min-h-control-standard cursor-pointer items-start gap-3 rounded-lg border border-outline-variant px-4 py-3.5 text-start text-body-medium transition-colors outline-none select-none hover:bg-on-surface/8 has-[>input:focus-visible]:outline-control-focus has-[>input:focus-visible]:outline-offset-2 has-[>input:focus-visible]:outline-secondary data-invalid:border-error data-checked:border-primary/40 data-checked:bg-primary/10",
         "data-disabled:pointer-events-none data-disabled:cursor-not-allowed data-disabled:opacity-38",
         className,
       )}
@@ -152,9 +153,13 @@ function QuestionnaireChoiceDescription({ className, ...props }: React.Component
 
 function QuestionnaireInput({
   className,
+  size = "default",
   leadingIcon,
   ...props
-}: React.ComponentProps<typeof QuestionnairePrimitive.Input> & { leadingIcon?: React.ReactNode }) {
+}: Omit<React.ComponentProps<typeof QuestionnairePrimitive.Input>, "size"> & {
+  leadingIcon?: React.ReactNode;
+  size?: ControlSize;
+}) {
   return (
     <div
       data-slot="questionnaire-input-wrapper"
@@ -171,8 +176,10 @@ function QuestionnaireInput({
       <QuestionnairePrimitive.Input
         data-slot="questionnaire-input"
         className={cn(
-          "h-control-standard w-full min-w-0 rounded-control-field border-(length:--border-width-control) border-control-outline bg-transparent px-control-padding-inline-compact py-control-padding-block-compact text-control-value focus-ring transition-[color,box-shadow,background-color] outline-none disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-38 aria-invalid:border-control-outline-error sm:min-h-0 md:text-control-value-compact",
+          "h-control-standard w-full min-w-0 rounded-control-field border-(length:--border-width-control) border-control-outline bg-transparent px-control-padding-inline-compact py-control-padding-block-compact text-control-value focus-ring transition-[color,box-shadow,background-color] outline-none disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-38 aria-invalid:border-control-outline-error sm:min-h-0",
           "selection:bg-primary selection:text-on-primary placeholder:text-on-surface-variant",
+          controlHeights[size],
+          controlValues[size],
           leadingIcon && "ps-control-padding-with-icon-standard",
           className,
         )}
@@ -200,7 +207,7 @@ function QuestionnaireActions({ className, ...props }: React.ComponentProps<"div
     <div
       data-slot="questionnaire-actions"
       className={cn(
-        "grid min-h-11 w-full grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 sm:min-h-9",
+        "grid min-h-control-standard w-full grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 sm:min-h-9",
         className,
       )}
       {...props}
@@ -223,7 +230,7 @@ function QuestionnairePrevious({
       data-variant={variant}
       className={cn(
         buttonVariants({ size, variant }),
-        "col-start-1 row-start-1 min-h-11 justify-self-start sm:min-h-0",
+        "col-start-1 row-start-1 min-h-control-standard justify-self-start sm:min-h-0",
         className,
       )}
       {...props}
@@ -248,7 +255,7 @@ function QuestionnaireSkip({
       data-variant={variant}
       className={cn(
         buttonVariants({ size, variant }),
-        "col-start-2 row-start-1 min-h-11 justify-self-end sm:min-h-0",
+        "col-start-2 row-start-1 min-h-control-standard justify-self-end sm:min-h-0",
         className,
       )}
       {...props}
@@ -273,7 +280,7 @@ function QuestionnaireNext({
       data-variant={variant}
       className={cn(
         buttonVariants({ size, variant }),
-        "col-start-3 row-start-1 min-h-11 justify-self-end sm:min-h-0",
+        "col-start-3 row-start-1 min-h-control-standard justify-self-end sm:min-h-0",
         className,
       )}
       {...props}
@@ -298,7 +305,7 @@ function QuestionnaireSubmit({
       data-variant={variant}
       className={cn(
         buttonVariants({ size, variant }),
-        "col-start-3 row-start-1 min-h-11 justify-self-end sm:min-h-0",
+        "col-start-3 row-start-1 min-h-control-standard justify-self-end sm:min-h-0",
         className,
       )}
       {...props}

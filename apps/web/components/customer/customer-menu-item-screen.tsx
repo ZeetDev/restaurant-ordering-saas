@@ -1,36 +1,30 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+import { hapticFeedback } from "@workspace/ui/behavior/haptics";
 import { QuantityControl } from "@workspace/ui/behavior/quantity-control";
 import { SlidingNumber } from "@workspace/ui/behavior/sliding-number";
 import { TextareaField } from "@workspace/ui/behavior/textarea-field";
+import { Alert, AlertDescription, AlertTitle } from "@workspace/ui/components/m3e/alert";
 import { Badge } from "@workspace/ui/components/m3e/badge";
 import { Button } from "@workspace/ui/components/m3e/button";
-import {
-  Card as NativeM3Card,
-  CardContent as NativeM3CardContent,
-} from "@workspace/ui/components/m3e/card";
-import {
-  Carousel,
-  CarouselContent as NativeM3CarouselContent,
-  CarouselItem as NativeM3CarouselItem,
-} from "@workspace/ui/components/m3e/carousel";
 import { Checkbox } from "@workspace/ui/components/m3e/checkbox";
 import {
   Field,
   FieldDescription,
-  FieldGroup,
   FieldLabel,
   FieldLegend,
   FieldSet,
 } from "@workspace/ui/components/m3e/field";
 import { Icon } from "@workspace/ui/components/m3e/icon";
 import { RadioGroup, RadioGroupItem } from "@workspace/ui/components/m3e/radio-group";
+import { formatMoney } from "@workspace/ui/lib/currency";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 
-import { useCustomerCart, useCustomerMenu } from "@/lib/customer-cart";
+import { useCustomerCart, useCustomerMenu, useCustomerSessionKey } from "@/lib/customer-cart";
 import { configuredItemId, normalizeMenuSelections } from "@/lib/menu-options";
 
 import { CustomerAppShell } from "@/components/layout/app-shell";
@@ -40,34 +34,21 @@ import { customerCartPricing } from "@/data/static/customer-cart";
 import { customerMenu, customerMenuItemDetails, type MenuItem } from "@/data/static/customer-menu";
 
 import { CustomerBackBar } from "./customer-back-bar";
-
-type CustomerMenuItemScreenProps = {
-  backDestinationLabel: string;
-  backHref: string;
-  item: MenuItem;
-  restaurantSlug: string;
-  returnToPrevious?: boolean;
-};
-
-const currency = new Intl.NumberFormat("en-IN", {
-  style: "currency",
-  currency: "INR",
-  maximumFractionDigits: 0,
-});
-
-const spiceBadgeVariants = {
-  Mild: "mild",
-  Medium: "medium",
-  Hot: "hot",
-} as const;
+import { useCustomerItemDraft } from "./customer-menu-browse";
+import { CustomerMenuPhoto } from "./customer-menu-photo";
+import { CustomerMoney } from "./customer-money";
 
 export function CustomerMenuItemScreen({
   backDestinationLabel,
   backHref,
   item: initialItem,
   restaurantSlug,
-  returnToPrevious = false,
-}: CustomerMenuItemScreenProps) {
+}: {
+  backDestinationLabel: string;
+  backHref: string;
+  item: MenuItem;
+  restaurantSlug: string;
+}) {
   const menu = useCustomerMenu(customerMenu, restaurantSlug);
   const resolved = menu.items.find((entry) => entry.id === initialItem.id) ?? initialItem;
   const item = resolved.configurationInvalid
@@ -79,362 +60,352 @@ export function CustomerMenuItemScreen({
   const router = useRouter();
   const [isNavigating, startNavigation] = useTransition();
   const { cart, setCart, itemInstructions, setItemInstructions } = useCustomerCart(restaurantSlug);
-  const [instructionDraft, setInstructions] = useState<string | null>(null);
-  const instructions = instructionDraft ?? itemInstructions[item.id] ?? "";
-  const cartQuantity = cart[item.id] ?? 0;
-  const [quantityDraft, setDraftQuantity] = useState<number | null>(null);
-  const draftQuantity = quantityDraft ?? Math.max(1, cartQuantity);
-  const [announcement, setAnnouncement] = useState("");
-  const [failedImages, setFailedImages] = useState<string[]>([]);
+  const scope = useCustomerSessionKey(restaurantSlug);
+  const { draft, updateDraft, clearDraft } = useCustomerItemDraft(`${scope}:${item.id}`);
+  const [photoIndex, setPhotoIndex] = useState(0);
+  const [error, setError] = useState<{ message: string; groupId?: string }>();
   const groups = item.optionGroups ?? [];
-  const [selectionDraft, setSelections] = useState<Record<string, string[]> | null>(null);
-  const selections = normalizeMenuSelections(groups, selectionDraft ?? item.optionSelections ?? {});
-  const basePrice =
-    item.price - (item.selectedOptions?.reduce((sum, option) => sum + option.price, 0) ?? 0);
-  const optionPrice = groups.reduce(
+  const selections = normalizeMenuSelections(
+    groups,
+    draft.selections ?? item.optionSelections ?? {},
+  );
+  const basePrice = item.basePrice ?? item.price;
+  const itemPrice = groups.reduce(
     (sum, group) =>
       sum +
       group.options
         .filter((option) => selections[group.id]?.includes(option.id))
         .reduce((total, option) => total + option.price, 0),
-    0,
+    basePrice,
   );
-  const [optionError, setOptionError] = useState("");
-  const images = item.images?.length
+  const cartQuantity = cart[item.id] ?? 0;
+  const quantity = draft.quantity ?? Math.max(1, cartQuantity);
+  const instructions =
+    item.allowInstructions === false ? "" : (draft.instructions ?? itemInstructions[item.id] ?? "");
+  const photos = item.images?.length
     ? item.images
     : item.image
       ? [{ src: item.image, alt: item.imageAlt }]
       : [];
-
-  const itemTotal = (basePrice + optionPrice) * draftQuantity;
-  const isEditing = cartQuantity > 0;
+  const photo = photos[photoIndex] ?? photos[0];
+  const itemTotal = itemPrice * quantity;
+  const base = `/r/${restaurantSlug}`;
 
   function saveItem() {
     if (!item.available || isNavigating) return;
-    const invalid = groups.find(
-      (group) =>
-        (selections[group.id]?.length ?? 0) < group.min ||
-        (selections[group.id]?.length ?? 0) > group.max ||
-        (selections[group.id] ?? []).some(
-          (id) => !group.options.some((option) => option.id === id),
-        ),
-    );
+    const invalid = groups.find((group) => (selections[group.id]?.length ?? 0) < group.min);
     if (invalid) {
-      setOptionError(
-        `Choose ${invalid.min === invalid.max ? invalid.min : `${invalid.min}–${invalid.max}`} option(s) for ${invalid.name}.`,
-      );
+      const range =
+        invalid.min === invalid.max ? String(invalid.min) : `${invalid.min}–${invalid.max}`;
+      setError({ message: `Choose ${range} for ${invalid.name}.`, groupId: invalid.id });
       document.getElementById(`options-${invalid.id}`)?.focus();
+      hapticFeedback("error");
       return;
     }
+
     const id = configuredItemId(item.baseItemId ?? item.id, selections);
-    const quantity = id === item.id ? draftQuantity : (cart[id] ?? 0) + draftQuantity;
-    if (quantity > customerCartPricing.maximumItemQuantity) {
-      setOptionError(
-        `Keep up to ${customerCartPricing.maximumItemQuantity} of the same configuration in your cart.`,
-      );
+    const nextQuantity = id === item.id ? quantity : (cart[id] ?? 0) + quantity;
+    if (nextQuantity > customerCartPricing.maximumItemQuantity) {
+      setError({
+        message: `You can add up to ${customerCartPricing.maximumItemQuantity} of the same dish and options.`,
+      });
+      hapticFeedback("error");
       return;
     }
     if (id !== item.id && cart[id] && (itemInstructions[id] ?? "") !== instructions.trim()) {
-      setOptionError(
-        "This configuration is already in your cart with a different note. Edit that cart line to preserve its instructions.",
-      );
+      setError({
+        message:
+          "This dish is already in your cart with a different note. Edit that cart line to keep its note.",
+      });
+      hapticFeedback("error");
       return;
     }
     setCart((current) => {
       const next = { ...current };
       delete next[item.id];
-      return { ...next, [id]: quantity };
+      next[id] = nextQuantity;
+      return next;
     });
-    setItemInstructions(id, item.allowInstructions === false ? "" : instructions.trim());
-    setAnnouncement(`${item.name} ${isEditing ? "updated" : "added"}. Quantity ${draftQuantity}.`);
-    startNavigation(() => {
-      router.push(`/r/${restaurantSlug}/cart?from=home`);
-    });
+    setItemInstructions(id, instructions.trim());
+    clearDraft();
+    hapticFeedback("success");
+    startNavigation(() => router.push(`${base}/cart?from=home`));
   }
 
   return (
-    <div className="min-h-dvh bg-background">
+    <div className="min-h-dvh bg-surface-container">
       <CustomerAppShell
         header={
           <CustomerBackBar
             pageTitle="Dish details"
-            searchHref={`/r/${restaurantSlug}#menu-search`}
             share={{
               title: item.name,
-              href: `/r/${restaurantSlug}/items/${encodeURIComponent(item.baseItemId ?? item.id)}`,
+              href: `${base}/items/${encodeURIComponent(item.baseItemId ?? item.id)}`,
             }}
             destinationLabel={backDestinationLabel}
             fallbackHref={backHref}
-            returnToPrevious={returnToPrevious}
           />
         }
       >
         <article
-          className="px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:px-6"
           aria-labelledby="dish-title"
+          className="space-y-6 px-4 pt-4 pb-6 min-[375px]:px-5 sm:px-6 sm:pt-6"
         >
-          <div className="space-y-6">
-            <NativeM3Card variant={"outlined"}>
-              <NativeM3CardContent>
-                <div
-                  className={`grid ${images.length ? "min-[768px]:grid-cols-2 min-[768px]:items-start" : ""}`}
-                >
-                  {images.length > 0 && (
-                    <Carousel aria-label={`${item.name} images`}>
-                      <NativeM3CarouselContent>
-                        {images
-                          .map((image, index) => ({
-                            id: `${item.id}-${index}`,
-                            label: image.alt,
-                            content: (
-                              <div className="relative aspect-3/2 overflow-hidden rounded-md bg-muted min-[768px]:aspect-square">
-                                {!failedImages.includes(image.src) ? (
-                                  <Image
-                                    fill
-                                    loading={index === 0 ? "eager" : "lazy"}
-                                    alt={image.alt}
-                                    className="scale-90 object-contain p-4 sm:p-5"
-                                    sizes="(max-width: 767px) calc(100vw - 60px), 370px"
-                                    src={image.src}
-                                    onError={() =>
-                                      setFailedImages((current) => [...current, image.src])
-                                    }
-                                  />
-                                ) : (
-                                  <div className="grid size-full place-items-center px-6 text-center text-muted-foreground">
-                                    <span className="grid justify-items-center gap-2 text-label-large font-semibold">
-                                      <Icon
-                                        name="hide_image"
-                                        aria-hidden="true"
-                                        className="size-6"
-                                      />
-                                      Image unavailable
-                                    </span>
-                                  </div>
-                                )}
-                              </div>
-                            ),
-                          }))
-                          .map((slide) => (
-                            <NativeM3CarouselItem key={slide.id} aria-label={slide.label}>
-                              {slide.content}
-                            </NativeM3CarouselItem>
-                          ))}
-                      </NativeM3CarouselContent>
-                    </Carousel>
-                  )}
-
-                  <div className="min-w-0 p-5 sm:p-6">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge
-                        variant={((value: string) =>
-                          value === "success" ||
-                          value === "info" ||
-                          value === "vegetarian" ||
-                          value === "mild"
-                            ? "secondary"
-                            : value === "warning" || value === "medium"
-                              ? "tertiary"
-                              : value === "hot" || value === "nonVegetarian"
-                                ? "destructive"
-                                : value === "neutral"
-                                  ? "outline"
-                                  : "default")(
-                          item.dietaryLabel === "Vegetarian" ? "vegetarian" : "nonVegetarian",
-                        )}
-                      >
-                        {item.dietaryLabel}
-                      </Badge>
-                      <Badge
-                        variant={((value: string) =>
-                          value === "success" ||
-                          value === "info" ||
-                          value === "vegetarian" ||
-                          value === "mild"
-                            ? "secondary"
-                            : value === "warning" || value === "medium"
-                              ? "tertiary"
-                              : value === "hot" || value === "nonVegetarian"
-                                ? "destructive"
-                                : value === "neutral"
-                                  ? "outline"
-                                  : "default")(spiceBadgeVariants[item.spiceLabel])}
-                      >
-                        {item.spiceLabel} spice
-                      </Badge>
-                      {item.customerLabel && (
-                        <Badge variant={"outline"}>{item.customerLabel}</Badge>
-                      )}
-                    </div>
-
-                    <h1 id="dish-title" className={"text-headline-small"}>
-                      {item.name}
-                    </h1>
-                    <p className={"text-title-large"}>{currency.format(item.price)}</p>
-                    <p className={"text-body-medium"}>{item.fullDescription || item.description}</p>
-
-                    <p className="mt-3 flex items-center gap-2 text-body-small text-muted-foreground">
-                      <Icon name="schedule" aria-hidden="true" className="size-4 shrink-0" />
-                      Usually ready in{" "}
-                      {item.estimatedPrepTime ?? customerMenuItemDetails.estimatedPrepTime}
-                    </p>
-
-                    <div className="mt-5 border-t border-border pt-5">
-                      <div className="flex flex-wrap items-center justify-between gap-4">
-                        <div>
-                          <h2 className={"text-title-large"}>Quantity</h2>
-                          <p className={"text-body-small"}>Choose how many to add.</p>
-                        </div>
-                        <QuantityControl
-                          disabled={!item.available}
-                          label={item.name}
-                          min={1}
-                          max={customerCartPricing.maximumItemQuantity}
-                          value={draftQuantity}
-                          onValueChange={(value) => {
-                            setDraftQuantity(value);
-                            setAnnouncement("");
-                          }}
-                        ></QuantityControl>
-                      </div>
-                    </div>
-
-                    {!item.available ? (
-                      <div className="mt-6 flex items-start gap-3 rounded-md bg-tertiary-container p-4 text-on-tertiary-container">
-                        <Icon name="error" aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
-                        <div>
-                          <h2 className={"text-label-large"}>Currently unavailable</h2>
-                          <p className={"text-body-small"}>
-                            This dish cannot be added right now. Please choose another favourite.
-                          </p>
-                        </div>
-                      </div>
-                    ) : null}
-                  </div>
+          <div
+            className={`grid gap-5 ${photo ? "min-[660px]:grid-cols-2 min-[660px]:items-center" : ""}`}
+          >
+            {photo ? (
+              <div className="min-w-0">
+                <div className="relative aspect-16/9 overflow-hidden rounded-3xl bg-primary-container min-[660px]:aspect-4/3">
+                  <CustomerMenuPhoto
+                    src={photo.src}
+                    alt={photo.alt}
+                    className="object-contain p-2 sm:p-3"
+                    sizes="(max-width: 659px) 95vw, 380px"
+                    eager
+                  />
                 </div>
-              </NativeM3CardContent>
-            </NativeM3Card>
+                {photos.length > 1 ? (
+                  <div className="mt-2 flex items-center justify-between gap-2">
+                    <Button
+                      variant="tonal"
+                      size="icon-sm"
+                      aria-label="Previous photo"
+                      disabled={photoIndex === 0}
+                      onClick={() => {
+                        setPhotoIndex((index) => index - 1);
+                        hapticFeedback("selection");
+                      }}
+                    >
+                      <Icon name="chevron_left" />
+                    </Button>
+                    <Typography variant="Caption" tone="muted" aria-live="polite">
+                      <span className="sr-only">{photoIndex + 1}</span>
+                      <span aria-hidden="true">
+                        <SlidingNumber value={photoIndex + 1} />
+                      </span>{" "}
+                      of {photos.length}
+                    </Typography>
+                    <Button
+                      variant="tonal"
+                      size="icon-sm"
+                      aria-label="Next photo"
+                      disabled={photoIndex >= photos.length - 1}
+                      onClick={() => {
+                        setPhotoIndex((index) => index + 1);
+                        hapticFeedback("selection");
+                      }}
+                    >
+                      <Icon name="chevron_right" />
+                    </Button>
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+            <div className="min-w-0">
+              <div className="mb-2 flex flex-wrap gap-1.5">
+                <Badge variant="secondary">{item.dietaryLabel}</Badge>
+                <Badge variant={item.spiceLabel === "Hot" ? "tertiary" : "outline"}>
+                  {item.spiceLabel} spice
+                </Badge>
+                {item.customerLabel ? <Badge variant="outline">{item.customerLabel}</Badge> : null}
+              </div>
+              <Typography
+                as="h1"
+                variant="H1"
+                id="dish-title"
+                className="wrap-anywhere text-pretty"
+              >
+                {item.name}
+              </Typography>
+              <Typography variant="S2" className="mt-1">
+                {formatMoney(basePrice)}
+              </Typography>
+              <Typography variant="B2" tone="muted" className="mt-2 wrap-anywhere">
+                {item.fullDescription || item.description}
+              </Typography>
+              <Typography variant="Caption" tone="muted" className="mt-3 flex items-center gap-1.5">
+                <Icon name="schedule" size={16} /> About{" "}
+                {item.estimatedPrepTime ?? customerMenuItemDetails.estimatedPrepTime}
+              </Typography>
+            </div>
+          </div>
 
-            {groups.map((group) => {
-              const singleRequired = group.max === 1 && group.min === 1;
-              const choose = (id: string, checked: boolean) => {
-                const ids = selections[group.id] ?? [];
-                setSelections({
-                  ...selections,
-                  [group.id]: checked
-                    ? group.max === 1
-                      ? [id]
-                      : [...ids, id]
-                    : ids.filter((entry) => entry !== id),
+          {item.available ? (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-surface-container p-4">
+                <Typography as="h2" variant="S1">
+                  Quantity
+                </Typography>
+                <QuantityControl
+                  label={item.name}
+                  min={1}
+                  max={customerCartPricing.maximumItemQuantity}
+                  value={quantity}
+                  onValueChange={(value) => {
+                    updateDraft({ quantity: value });
+                    setError(undefined);
+                    hapticFeedback("selection");
+                  }}
+                />
+              </div>
+
+              {groups.map((group) => {
+                const selected = selections[group.id] ?? [];
+                const choose = (id: string, checked: boolean) => {
+                  if (checked && group.max > 1 && selected.length >= group.max) return;
+                  updateDraft({
+                    selections: {
+                      ...selections,
+                      [group.id]: checked
+                        ? group.max === 1
+                          ? [id]
+                          : [...selected, id]
+                        : selected.filter((entry) => entry !== id),
+                    },
+                  });
+                  setError(undefined);
+                  hapticFeedback("selection");
+                };
+                const singleRequired = group.min === 1 && group.max === 1;
+                const choices = group.options.map((option) => {
+                  const id = `option-${group.id}-${option.id}`;
+                  return (
+                    <Field
+                      key={option.id}
+                      orientation="horizontal"
+                      className="flex-wrap justify-between gap-x-3 gap-y-1 py-2"
+                    >
+                      <div className="flex min-w-0 flex-1 items-center gap-3">
+                        {singleRequired ? (
+                          <RadioGroupItem id={id} value={option.id} />
+                        ) : (
+                          <Checkbox
+                            id={id}
+                            checked={selected.includes(option.id)}
+                            disabled={
+                              group.max > 1 &&
+                              selected.length >= group.max &&
+                              !selected.includes(option.id)
+                            }
+                            onCheckedChange={(checked) => choose(option.id, checked)}
+                          />
+                        )}
+                        <FieldLabel htmlFor={id} className="min-w-0 flex-1 wrap-anywhere">
+                          {option.name}
+                        </FieldLabel>
+                      </div>
+                      <Typography as="span" variant="Caption" tone="muted">
+                        {option.price ? `+${formatMoney(option.price)}` : "Included"}
+                      </Typography>
+                    </Field>
+                  );
                 });
-                setOptionError("");
-              };
-              const choices = group.options.map((option) => {
-                const id = `option-${group.id}-${option.id}`;
                 return (
-                  <Field key={option.id} orientation="horizontal">
-                    {singleRequired ? (
-                      <RadioGroupItem id={id} value={option.id} />
-                    ) : (
-                      <Checkbox
-                        id={id}
-                        checked={selections[group.id]?.includes(option.id) ?? false}
-                        onCheckedChange={(checked) => choose(option.id, checked)}
-                      />
-                    )}
-                    <FieldLabel htmlFor={id}>{option.name}</FieldLabel>
-                    <FieldDescription>
-                      {option.price ? `+${currency.format(option.price)}` : "Included"}
-                    </FieldDescription>
-                  </Field>
-                );
-              });
-              return (
-                <NativeM3Card key={group.id} variant="outlined">
-                  <NativeM3CardContent>
+                  <section
+                    key={group.id}
+                    className="rounded-2xl bg-surface-container-low p-4 sm:p-5"
+                  >
                     <FieldSet
                       id={`options-${group.id}`}
                       tabIndex={-1}
-                      aria-describedby={optionError ? "option-error" : undefined}
+                      className="scroll-mt-24"
+                      aria-describedby={error?.groupId === group.id ? "option-error" : undefined}
                     >
                       <FieldLegend>
-                        {group.name} · {group.min ? "Required" : "Optional"}
+                        <Typography as="span" variant="S1">
+                          {group.name}
+                        </Typography>
                       </FieldLegend>
                       <FieldDescription>
-                        {group.instruction} · Choose{" "}
-                        {group.min === group.max ? group.min : `${group.min}–${group.max}`}
+                        {group.instruction ||
+                          (group.min === group.max
+                            ? `Choose ${group.min}`
+                            : `Choose ${group.min ? `${group.min}–${group.max}` : `up to ${group.max}`}`)}
+                        {group.min ? " (required)" : " (optional)"}
                       </FieldDescription>
+                      {error?.groupId === group.id ? (
+                        <Typography id="option-error" role="alert" variant="B2" tone="error">
+                          {error.message}
+                        </Typography>
+                      ) : null}
                       {singleRequired ? (
                         <RadioGroup
                           name={`group-${group.id}`}
                           aria-label={group.name}
-                          value={selections[group.id]?.[0] ?? ""}
+                          value={selected[0] ?? ""}
                           onValueChange={(value) => choose(String(value), true)}
                         >
                           {choices}
                         </RadioGroup>
                       ) : (
-                        <FieldGroup>{choices}</FieldGroup>
+                        <div className="divide-y divide-outline-variant">{choices}</div>
                       )}
                     </FieldSet>
-                  </NativeM3CardContent>
-                </NativeM3Card>
-              );
-            })}
-            {optionError && (
-              <p id="option-error" role="alert" className="text-body-medium text-destructive">
-                {optionError}
-              </p>
-            )}
-            {item.allowInstructions !== false && (
-              <NativeM3Card variant={"outlined"}>
-                <NativeM3CardContent>
-                  <TextareaField
-                    id="item-instructions"
-                    label={<span className="text-title-large font-bold">Special instructions</span>}
-                    optional
-                    description="For allergies, please speak with our team."
-                    rows={4}
-                    placeholder="No garlic, please."
-                    maxLength={customerMenuItemDetails.instructionLimit}
-                    disabled={!item.available}
-                    value={instructions}
-                    onChange={(event) => {
-                      setInstructions(event.target.value);
-                      setAnnouncement("");
-                    }}
-                  ></TextareaField>
-                </NativeM3CardContent>
-              </NativeM3Card>
-            )}
-          </div>
+                  </section>
+                );
+              })}
+
+              {item.allowInstructions !== false ? (
+                <TextareaField
+                  id="item-instructions"
+                  label="Dish note"
+                  optional
+                  description="For allergies, speak to a member of staff."
+                  placeholder="e.g. No raw onion"
+                  leftIcon={<Icon name="edit_note" />}
+                  maxLength={customerMenuItemDetails.instructionLimit}
+                  value={instructions}
+                  onChange={(event) => updateDraft({ instructions: event.target.value })}
+                />
+              ) : null}
+              {error && !error.groupId ? (
+                <Typography role="alert" variant="B2" tone="error">
+                  {error.message}
+                </Typography>
+              ) : null}
+            </>
+          ) : (
+            <div className="grid gap-3">
+              <Alert variant="tertiary">
+                <Icon name="info" />
+                <AlertTitle>Sold out</AlertTitle>
+                <AlertDescription>Choose another dish from the menu.</AlertDescription>
+              </Alert>
+              <div>
+                <Button
+                  nativeButton={false}
+                  role="link"
+                  variant="outline"
+                  render={<Link href={base} />}
+                >
+                  Back to menu
+                </Button>
+              </div>
+            </div>
+          )}
         </article>
         {item.available ? (
           <BottomActionBar role="region" aria-label="Dish actions">
+            <div>
+              <Typography variant="Caption" tone="muted">
+                Item total
+              </Typography>
+              <Typography as="div" variant="S2">
+                <CustomerMoney value={itemTotal} />
+              </Typography>
+            </div>
             <Button
-              onClick={saveItem}
               type="button"
+              onClick={saveItem}
               disabled={isNavigating}
               aria-busy={isNavigating}
             >
-              {isNavigating ? (
-                "Opening cart…"
-              ) : (
-                <>
-                  <Icon name="shopping_bag" aria-hidden="true" />
-                  Continue to cart
-                  <span aria-hidden="true" className="inline-flex items-center tabular-nums">
-                    ₹<SlidingNumber locale="en-IN" useGrouping value={itemTotal} />
-                  </span>
-                  <span className="sr-only">for {currency.format(itemTotal)}</span>
-                </>
-              )}
+              <Icon name="shopping_bag" />
+              {isNavigating ? "Saving…" : cartQuantity ? "Save changes" : "Add to cart"}
             </Button>
           </BottomActionBar>
         ) : null}
-        <p aria-live="polite" className="sr-only" role="status">
-          {announcement}
-        </p>
       </CustomerAppShell>
     </div>
   );

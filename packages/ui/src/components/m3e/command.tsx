@@ -5,6 +5,7 @@ import * as React from "react";
 import { Command as CommandPrimitive } from "cmdk";
 
 import { cn } from "../../lib/m3e/cn";
+import { type ControlSize } from "../../lib/m3e/control-sizes";
 
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "./dialog";
 import { InputGroup, InputGroupAddon } from "./input-group";
@@ -55,11 +56,15 @@ function CommandDialog({
 
 function CommandInput({
   className,
+  size = "default",
   ...props
-}: React.ComponentProps<typeof CommandPrimitive.Input>) {
+}: Omit<React.ComponentProps<typeof CommandPrimitive.Input>, "size"> & { size?: ControlSize }) {
   return (
     <div data-slot="command-input-wrapper" className="p-1 pb-0">
-      <InputGroup className="rounded-control-round border-none bg-surface-container-highest">
+      <InputGroup
+        size={size}
+        className="rounded-control-round border-none bg-surface-container-highest"
+      >
         <CommandPrimitive.Input
           aria-label="Search commands"
           data-slot="command-input"
@@ -141,7 +146,7 @@ function CommandItem({
     <CommandPrimitive.Item
       data-slot="command-item"
       className={cn(
-        "group/command-item relative flex min-h-12 cursor-default items-center gap-3 rounded-md px-control-padding-inline-compact py-control-padding-block-standard text-control-value text-on-surface outline-hidden select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-38 data-selected:bg-on-surface/[calc(var(--md-sys-state-focus-opacity)*100%)] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-control-icon-compact",
+        "group/command-item relative flex min-h-control-standard cursor-default items-center gap-3 rounded-md px-control-padding-inline-compact py-control-padding-block-standard text-control-value text-on-surface outline-hidden select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-38 data-selected:bg-on-surface/[calc(var(--md-sys-state-focus-opacity)*100%)] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-control-icon-compact",
         className,
       )}
       {...props}

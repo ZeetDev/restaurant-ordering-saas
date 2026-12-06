@@ -6,15 +6,11 @@ import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "../../lib/m3e/cn";
+import { controlHeights, controlLabels, controlSquares } from "../../lib/m3e/control-sizes";
 
 import { Ripple } from "./ripple";
 
-/*
- * M3 Expressive FAB and extended FAB (Compose Fab / ExtendedFab tokens).
- *   FAB:           S 40 (12dp)  · 56 (16dp) · M 80 (20dp) · L 96 (28dp)
- *   Extended FAB:  S 56 (16dp)  · M 80 (20dp) · L 96 (28dp)
- * Elevation 3 (lowered: 1), hover +1 level.
- */
+/* M3E FABs use shared control sizes, with native elevation and interaction. */
 const fabVariants = cva(
   "group/fab state-layer relative inline-flex shrink-0 cursor-pointer items-center justify-center overflow-hidden whitespace-nowrap shadow-elevation-3 focus-ring transition-shape outline-none select-none hover:shadow-elevation-4 disabled:pointer-events-none disabled:bg-on-surface/10 disabled:text-control-text-disabled disabled:shadow-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&>*:not([data-slot=ripple])]:relative",
   {
@@ -29,11 +25,11 @@ const fabVariants = cva(
         surface: "bg-surface-container-high text-primary",
       },
       size: {
-        sm: "size-control-compact rounded-md [--icon-size:var(--spacing-control-icon-standard)] [&_svg:not([class*='size-'])]:size-control-icon-standard",
-        default:
-          "size-control-standard rounded-lg [--icon-size:var(--spacing-control-icon-standard)] [&_svg:not([class*='size-'])]:size-control-icon-standard",
-        md: "size-20 rounded-xl [--icon-size:28px] [&_svg:not([class*='size-'])]:size-7",
-        lg: "size-24 rounded-2xl [--icon-size:32px] [&_svg:not([class*='size-'])]:size-8",
+        xs: `${controlSquares.xs} rounded-lg [--icon-size:var(--spacing-control-icon-compact)] [&_svg:not([class*='size-'])]:size-control-icon-compact`,
+        sm: `${controlSquares.sm} rounded-lg [--icon-size:var(--spacing-control-icon-compact)] [&_svg:not([class*='size-'])]:size-control-icon-compact`,
+        md: `${controlSquares.md} rounded-lg [--icon-size:var(--spacing-control-icon-standard)] [&_svg:not([class*='size-'])]:size-control-icon-standard`,
+        lg: `${controlSquares.lg} rounded-lg [--icon-size:var(--spacing-control-icon-standard)] [&_svg:not([class*='size-'])]:size-control-icon-standard`,
+        default: `${controlSquares.default} rounded-lg [--icon-size:var(--spacing-control-icon-standard)] [&_svg:not([class*='size-'])]:size-control-icon-standard`,
       },
       lowered: {
         true: "shadow-elevation-1 hover:shadow-elevation-2",
@@ -49,11 +45,11 @@ const fabVariants = cva(
 );
 
 const extendedFabSizes = {
-  sm: "h-control-standard gap-control-icon-gap rounded-lg px-control-padding-inline-standard text-control-label-large [&_svg:not([class*='size-'])]:size-control-icon-standard",
-  default:
-    "h-control-standard gap-control-icon-gap rounded-lg px-control-padding-inline-standard text-control-label-large [&_svg:not([class*='size-'])]:size-control-icon-standard",
-  md: "h-20 gap-4 rounded-xl px-6.5 text-title-large [&_svg:not([class*='size-'])]:size-7",
-  lg: "h-24 gap-5 rounded-2xl px-7 text-headline-small [&_svg:not([class*='size-'])]:size-8",
+  xs: `${controlHeights.xs} ${controlLabels.xs} rounded-lg`,
+  sm: `${controlHeights.sm} ${controlLabels.sm} rounded-lg`,
+  md: `${controlHeights.md} ${controlLabels.md} rounded-lg`,
+  lg: `${controlHeights.lg} ${controlLabels.lg} rounded-lg`,
+  default: `${controlHeights.default} ${controlLabels.default} rounded-lg`,
 } as const;
 
 type FabProps = Omit<ButtonPrimitive.Props, "color"> &

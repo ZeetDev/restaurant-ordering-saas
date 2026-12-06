@@ -46,7 +46,6 @@ export default async function CustomerMenuItemPage({
       backHref={backDestination.href}
       item={item}
       restaurantSlug={restaurantSlug}
-      returnToPrevious={from === "menu" || from === "cart"}
     />
   );
 }

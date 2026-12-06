@@ -1,99 +1,79 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
 import { SlidingNumber } from "@workspace/ui/behavior/sliding-number";
 import { Button } from "@workspace/ui/components/m3e/button";
 import { Icon } from "@workspace/ui/components/m3e/icon";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 
 import { useCustomerCart } from "@/lib/customer-cart";
-import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
 
-type CustomerTopBarProps = {
-  cartSource?: "home" | "service";
-  restaurantName: string;
-  restaurantSlug: string;
-  tableLabel: string;
-  subtitle?: string;
-};
+import { useCustomerIdentity } from "./customer-activity";
 
 export function CustomerTopBar({
-  cartSource = "home",
-  restaurantName,
   restaurantSlug,
-  tableLabel,
-  subtitle = "Dine-in menu",
-}: CustomerTopBarProps) {
+  cartSource = "home",
+}: {
+  restaurantSlug: string;
+  cartSource?: "home" | "service";
+}) {
+  const { name, tableLabel, logo } = useCustomerIdentity();
   const { cart } = useCustomerCart(restaurantSlug);
-  const profile = useRestaurantPreview().adminSetupDrafts.profile.value;
-  restaurantName = restaurantSlug === "checkout-preview" ? restaurantName : profile.name;
-  const [hasScrolled, setHasScrolled] = useState(false);
   const count = Object.values(cart).reduce((sum, quantity) => sum + quantity, 0);
 
-  useEffect(() => {
-    const updateScrolledState = () => setHasScrolled(window.scrollY > 0);
-    updateScrolledState();
-    window.addEventListener("scroll", updateScrolledState, { passive: true });
-    return () => window.removeEventListener("scroll", updateScrolledState);
-  }, []);
-
   return (
-    <div
-      className={`flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4 transition-colors duration-200 ease-out sm:px-6 ${
-        hasScrolled ? "border-border" : "border-transparent"
-      }`}
-    >
-      <div className="flex min-w-0 flex-[1_1_12rem] items-center gap-3">
-        <Link
-          href={`/r/${restaurantSlug}`}
-          aria-label={`Open ${restaurantName} menu`}
-          className="grid size-12 shrink-0 place-items-center rounded-full bg-secondary-container text-primary outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-        >
-          {profile.logo && restaurantSlug !== "checkout-preview" ? (
+    <div className="flex items-center justify-between gap-2 px-4 py-2.5 min-[375px]:px-5 sm:px-6">
+      <div className="flex min-w-0 items-center gap-2.5">
+        <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-primary-container text-on-primary-container">
+          {logo ? (
             <Image
-              width={48}
-              height={48}
+              width={40}
+              height={40}
               unoptimized
-              src={profile.logo}
+              src={logo}
               alt=""
-              className="size-12 rounded-full object-contain"
+              className="object-contain"
             />
           ) : (
-            <Icon name="skillet" aria-hidden="true" className="size-6" />
+            <Icon name="skillet" />
           )}
-        </Link>
+        </span>
         <div className="min-w-0">
-          <p className="text-title-large/tight font-bold wrap-anywhere">{restaurantName}</p>
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-body-small">
-            <span className="inline-flex items-center gap-1 font-semibold text-on-secondary-container">
-              <Icon name="location_on" aria-hidden="true" className="size-3.5 text-primary" />
-              {tableLabel}
-            </span>
-            <span className="text-muted-foreground">{subtitle}</span>
-          </div>
+          <Typography
+            as={Link}
+            href={`/r/${restaurantSlug}`}
+            variant="S1"
+            tone="link"
+            className="block wrap-anywhere text-on-surface no-underline"
+          >
+            {name}
+          </Typography>
+          <Typography variant="Caption" tone="muted" className="flex items-center gap-1">
+            <Icon name="location_on" size={14} />
+            {tableLabel}
+          </Typography>
         </div>
       </div>
-      <Button
-        render={<Link href={`/r/${restaurantSlug}/cart?from=${cartSource}`} />}
-        nativeButton={false}
-        role="link"
-        aria-label={`View cart, ${count} ${count === 1 ? "item" : "items"}`}
-        variant={"outline"}
-      >
-        <Icon name="shopping_bag" aria-hidden="true" className="size-5" />
-        Cart
-        {count > 0 ? (
-          <span
-            aria-hidden="true"
-            className="grid min-h-5 min-w-5 shrink-0 place-items-center rounded-full bg-primary px-1 text-body-small font-bold text-primary-foreground tabular-nums"
-          >
-            <SlidingNumber value={Math.min(count, 99)} />
-            {count > 99 ? "+" : null}
-          </span>
-        ) : null}
-      </Button>
+      <div className="shrink-0">
+        <Button
+          nativeButton={false}
+          role="link"
+          render={<Link href={`/r/${restaurantSlug}/cart?from=${cartSource}`} />}
+          aria-label={`View cart, ${count} ${count === 1 ? "item" : "items"}`}
+          variant={count ? "tonal" : "outline"}
+          size="sm"
+        >
+          <Icon name="shopping_bag" />
+          Cart
+          {count > 0 && (
+            <span aria-hidden="true">
+              <SlidingNumber value={count} />
+            </span>
+          )}
+        </Button>
+      </div>
     </div>
   );
 }

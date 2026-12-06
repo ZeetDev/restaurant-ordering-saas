@@ -270,7 +270,7 @@ function FabMenuItem({ className, icon, children, onClick, ...props }: FabMenuIt
         setOpen(false);
       }}
       className={cn(
-        "state-layer relative inline-flex h-14 cursor-pointer items-center gap-2 overflow-hidden rounded-full bg-primary-container px-6 text-title-medium whitespace-nowrap text-on-primary-container shadow-elevation-3 focus-ring outline-none",
+        "state-layer relative inline-flex h-control-standard cursor-pointer items-center gap-2 overflow-hidden rounded-full bg-primary-container px-6 text-title-medium whitespace-nowrap text-on-primary-container shadow-elevation-3 focus-ring outline-none",
         "transition-[opacity,transform,box-shadow] [transition-delay:calc(var(--i,0)*35ms)] motion-spatial-default",
         open
           ? "translate-y-0 scale-100 opacity-100"

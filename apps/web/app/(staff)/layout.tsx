@@ -6,7 +6,7 @@ import type { CSSProperties } from "react";
 export default async function StaffLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const expanded = (await cookies()).get("sidebar_state")?.value !== "false";
   return (
-    <SidebarProvider defaultOpen={expanded} style={{ "--sidebar-width": "20rem" } as CSSProperties}>
+    <SidebarProvider defaultOpen={expanded} style={{ "--sidebar-width": "19rem" } as CSSProperties}>
       {children}
     </SidebarProvider>
   );

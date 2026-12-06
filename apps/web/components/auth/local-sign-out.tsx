@@ -9,7 +9,7 @@ import { toast } from "@workspace/ui/components/m3e/sonner";
 import { signOutAction } from "@/lib/auth/actions";
 import { flushLocalWorkspace } from "@/lib/local-workspace-client";
 
-export function LocalSignOut() {
+export function LocalSignOut({ fullWidth = false }: { fullWidth?: boolean }) {
   const [pending, setPending] = useState(false);
   async function signOut() {
     hapticFeedback("tap");
@@ -33,7 +33,14 @@ export function LocalSignOut() {
     }
   }
   return (
-    <Button variant="text" onClick={signOut} disabled={pending} aria-busy={pending}>
+    <Button
+      variant={fullWidth ? "filled" : "text"}
+      size={fullWidth ? "md" : "default"}
+      className={fullWidth ? "w-full" : undefined}
+      onClick={signOut}
+      disabled={pending}
+      aria-busy={pending}
+    >
       {pending ? "Signing out" : "Sign out"}
     </Button>
   );

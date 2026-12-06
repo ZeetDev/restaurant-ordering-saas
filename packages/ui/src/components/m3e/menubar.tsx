@@ -30,7 +30,7 @@ function Menubar({ className, ...props }: MenubarPrimitive.Props) {
     <MenubarPrimitive
       data-slot="menubar"
       className={cn(
-        "flex h-12 items-center gap-1 rounded-full bg-surface-container p-1",
+        "flex h-[calc(var(--spacing-control-standard)+0.5rem)] items-center gap-1 rounded-full bg-surface-container p-1",
         className,
       )}
       {...props}
@@ -55,7 +55,7 @@ function MenubarTrigger({ className, ...props }: React.ComponentProps<typeof Dro
     <DropdownMenuTrigger
       data-slot="menubar-trigger"
       className={cn(
-        "state-layer flex h-control-compact items-center rounded-control-round px-control-padding-inline-standard text-control-label text-on-surface-variant focus-ring select-none aria-expanded:bg-secondary-container aria-expanded:text-on-secondary-container",
+        "state-layer flex h-control-standard items-center rounded-control-round px-control-padding-inline-standard text-control-label text-on-surface-variant focus-ring select-none aria-expanded:bg-secondary-container aria-expanded:text-on-secondary-container",
         className,
       )}
       {...props}
@@ -97,7 +97,7 @@ function MenubarItem({
       data-inset={inset}
       data-variant={variant}
       className={cn(
-        "group/menubar-item relative min-h-11 gap-3 rounded-xs px-control-padding-inline-standard py-control-padding-block-standard text-control-value transition-shape first:rounded-t-md last:rounded-b-md focus:bg-on-surface/[calc(var(--md-sys-state-focus-opacity)*100%)] data-inset:pl-11 data-[variant=destructive]:text-error data-[variant=destructive]:focus:bg-error/10 data-disabled:opacity-38 [&_svg:not([class*='size-'])]:size-control-icon-compact data-[variant=destructive]:*:[svg]:text-error!",
+        "group/menubar-item relative min-h-control-standard gap-3 rounded-xs px-control-padding-inline-standard py-control-padding-block-standard text-control-value transition-shape first:rounded-t-md last:rounded-b-md focus:bg-on-surface/[calc(var(--md-sys-state-focus-opacity)*100%)] data-inset:pl-11 data-[variant=destructive]:text-error data-[variant=destructive]:focus:bg-error/10 data-disabled:opacity-38 [&_svg:not([class*='size-'])]:size-control-icon-compact data-[variant=destructive]:*:[svg]:text-error!",
         className,
       )}
       {...props}
@@ -119,7 +119,7 @@ function MenubarCheckboxItem({
       data-slot="menubar-checkbox-item"
       data-inset={inset}
       className={cn(
-        "relative flex min-h-11 cursor-default items-center gap-3 rounded-xs py-control-padding-block-standard pr-control-padding-inline-standard pl-11 text-control-value outline-hidden transition-shape select-none first:rounded-t-md last:rounded-b-md focus:bg-on-surface/[calc(var(--md-sys-state-focus-opacity)*100%)] data-inset:pl-11 data-checked:rounded-md data-checked:bg-tertiary-container data-checked:text-on-tertiary-container data-disabled:pointer-events-none data-disabled:opacity-38 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "relative flex min-h-control-standard cursor-default items-center gap-3 rounded-xs py-control-padding-block-standard pr-control-padding-inline-standard pl-11 text-control-value outline-hidden transition-shape select-none first:rounded-t-md last:rounded-b-md focus:bg-on-surface/[calc(var(--md-sys-state-focus-opacity)*100%)] data-inset:pl-11 data-checked:rounded-md data-checked:bg-tertiary-container data-checked:text-on-tertiary-container data-disabled:pointer-events-none data-disabled:opacity-38 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         className,
       )}
       checked={checked}
@@ -153,7 +153,7 @@ function MenubarRadioItem({
       data-slot="menubar-radio-item"
       data-inset={inset}
       className={cn(
-        "relative flex min-h-11 cursor-default items-center gap-3 rounded-xs py-control-padding-block-standard pr-control-padding-inline-standard pl-11 text-control-value outline-hidden transition-shape select-none first:rounded-t-md last:rounded-b-md focus:bg-on-surface/[calc(var(--md-sys-state-focus-opacity)*100%)] data-inset:pl-11 data-checked:rounded-md data-checked:bg-tertiary-container data-checked:text-on-tertiary-container data-disabled:pointer-events-none data-disabled:opacity-38 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-control-icon-compact",
+        "relative flex min-h-control-standard cursor-default items-center gap-3 rounded-xs py-control-padding-block-standard pr-control-padding-inline-standard pl-11 text-control-value outline-hidden transition-shape select-none first:rounded-t-md last:rounded-b-md focus:bg-on-surface/[calc(var(--md-sys-state-focus-opacity)*100%)] data-inset:pl-11 data-checked:rounded-md data-checked:bg-tertiary-container data-checked:text-on-tertiary-container data-disabled:pointer-events-none data-disabled:opacity-38 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-control-icon-compact",
         className,
       )}
       {...props}
@@ -231,7 +231,7 @@ function MenubarSubTrigger({
       data-slot="menubar-sub-trigger"
       data-inset={inset}
       className={cn(
-        "relative min-h-11 gap-3 rounded-xs px-control-padding-inline-standard py-control-padding-block-standard text-control-value transition-shape first:rounded-t-md last:rounded-b-md focus:bg-on-surface/[calc(var(--md-sys-state-focus-opacity)*100%)] data-inset:pl-11 data-open:bg-on-surface/10 [&_svg:not([class*='size-'])]:size-control-icon-compact",
+        "relative min-h-control-standard gap-3 rounded-xs px-control-padding-inline-standard py-control-padding-block-standard text-control-value transition-shape first:rounded-t-md last:rounded-b-md focus:bg-on-surface/[calc(var(--md-sys-state-focus-opacity)*100%)] data-inset:pl-11 data-open:bg-on-surface/10 [&_svg:not([class*='size-'])]:size-control-icon-compact",
         className,
       )}
       {...props}

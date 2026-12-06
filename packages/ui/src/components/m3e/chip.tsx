@@ -7,20 +7,20 @@ import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "../../lib/m3e/cn";
+import { controlHeights, controlLabels } from "../../lib/m3e/control-sizes";
 
 import { Icon } from "./icon";
 import { Ripple } from "./ripple";
 
 /*
  * M3 chips (Compose AssistChip / FilterChip / InputChip / SuggestionChip
- * tokens): 32dp, small (8dp) corners, label large, 18dp icons; the
- * expressive 40dp and 56dp sizes widen the padding and icon with them.
+ * tokens), using shared heights, padding, labels, and icons.
  *   flat:     1dp outline-variant outline
  *   elevated: surface-container-low, elevation 1
  *   selected: secondary-container, no outline
  */
 const chipVariants = cva(
-  "group/chip state-layer relative inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-control-icon-gap overflow-hidden rounded-sm px-control-padding-inline-standard text-control-label whitespace-nowrap text-on-surface-variant focus-ring transition-shape outline-none select-none disabled:pointer-events-none disabled:opacity-38 has-data-[slot=chip-leading]:pl-2 has-data-[slot=chip-trailing]:pr-2 **:data-[slot=chip-leading]:text-primary [&>*:not([data-slot=ripple])]:relative",
+  "group/chip state-layer relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-control-icon-gap overflow-hidden rounded-sm px-control-padding-inline-standard text-control-label whitespace-nowrap text-on-surface-variant focus-ring transition-shape outline-none select-none disabled:pointer-events-none disabled:opacity-38 has-data-[slot=chip-leading]:pl-2 has-data-[slot=chip-trailing]:pr-2 **:data-[slot=chip-leading]:text-primary [&>*:not([data-slot=ripple])]:relative",
   {
     variants: {
       variant: {
@@ -28,9 +28,11 @@ const chipVariants = cva(
         elevated: "bg-surface-container-low shadow-elevation-1",
       },
       size: {
-        default: "",
-        md: "h-control-compact px-5 has-data-[slot=chip-leading]:pl-control-padding-inline-compact has-data-[slot=chip-trailing]:pr-control-padding-inline-compact",
-        lg: "h-control-standard px-control-padding-inline-wide text-control-label-large has-data-[slot=chip-leading]:pl-control-padding-inline-standard has-data-[slot=chip-trailing]:pr-control-padding-inline-standard",
+        xs: `${controlHeights.xs} ${controlLabels.xs}`,
+        sm: `${controlHeights.sm} ${controlLabels.sm}`,
+        md: `${controlHeights.md} ${controlLabels.md}`,
+        lg: `${controlHeights.lg} ${controlLabels.lg}`,
+        default: `${controlHeights.default} ${controlLabels.default}`,
       },
     },
     defaultVariants: { variant: "flat", size: "default" },
@@ -45,11 +47,13 @@ type ChipBaseProps = VariantProps<typeof chipVariants> & {
   icon?: React.ReactNode;
 };
 
-/** icons step up with the height: 18dp at 32, 20 at 40, 24 at 56 */
+/** Icon geometry follows the shared control sizes. */
 const chipIconClasses = {
-  default: "size-[18px]",
-  md: "size-control-icon-compact",
+  xs: "size-control-icon-compact",
+  sm: "size-control-icon-compact",
+  md: "size-control-icon-standard",
   lg: "size-control-icon-standard",
+  default: "size-control-icon-standard",
 } as const;
 
 const iconClassOf = (size: ChipBaseProps["size"]) => chipIconClasses[size ?? "default"];

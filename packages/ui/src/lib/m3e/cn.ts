@@ -23,6 +23,10 @@ export const cn: ReturnType<typeof createCn> = createCn({
   extend: {
     theme: {
       spacing: [
+        "control-xs",
+        "control-sm",
+        "control-md",
+        "control-lg",
         "control-compact",
         "control-standard",
         "control-padding-inline-compact",

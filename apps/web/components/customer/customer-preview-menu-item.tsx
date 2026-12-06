@@ -46,7 +46,7 @@ export function CustomerPreviewMenuItem({
         icon={<Icon name="restaurant" className="size-8" />}
         tone="neutral"
         actions={
-          <Button nativeButton={false} render={<Link href={`/r/${restaurantSlug}`} />}>
+          <Button nativeButton={false} role="link" render={<Link href={`/r/${restaurantSlug}`} />}>
             Back to menu
           </Button>
         }
@@ -59,7 +59,6 @@ export function CustomerPreviewMenuItem({
       restaurantSlug={restaurantSlug}
       backDestinationLabel={from === "cart" ? "Cart" : "Menu"}
       backHref={backHref}
-      returnToPrevious={from === "cart" || from === "menu"}
     />
   );
 }

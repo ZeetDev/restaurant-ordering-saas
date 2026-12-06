@@ -10,7 +10,11 @@ import { usePreviewActivityScope, useRestaurantPreview } from "@/lib/use-restaur
 
 import { customerMenu } from "@/data/static/customer-menu";
 
-const CustomerIdentityContext = createContext({
+const CustomerIdentityContext = createContext<{
+  name: string;
+  tableLabel: string;
+  logo?: string;
+}>({
   name: customerMenu.restaurant.name,
   tableLabel: customerMenu.restaurant.tableLabel,
 });
@@ -37,6 +41,7 @@ export function CustomerActivityProvider({
       value={{
         name: menu.restaurant.name,
         tableLabel: menu.restaurant.tableLabel,
+        logo: menu.restaurant.logo,
       }}
     >
       <ActivityProvider

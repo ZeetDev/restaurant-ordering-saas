@@ -6,6 +6,7 @@ import { DragDropProvider } from "@dnd-kit/react";
 import { isSortable } from "@dnd-kit/react/sortable";
 
 import { useHaptics } from "../../behavior/haptics";
+import { type ControlSize } from "../../lib/m3e/control-sizes";
 import {
   type MultiSelectOption,
   multiSelectOptions,
@@ -31,6 +32,7 @@ import { FieldLabel } from "./field";
 import { MultiSelectOptionRow, tagColorProps } from "./multi-select-option";
 
 export type MultiSelectProps = {
+  size?: ControlSize;
   /** Available options. Created options are retained locally until unmount. */
   options: readonly string[];
   value: readonly string[];
@@ -60,6 +62,7 @@ export type MultiSelectProps = {
 /** Creatable tag selection composed entirely from native M3E combobox parts.
  * The parent owns selection; option creation never writes application data itself. */
 export function MultiSelect({
+  size = "default",
   options,
   value,
   onValueChange,
@@ -209,7 +212,7 @@ export function MultiSelect({
           feedback("selection");
         }}
       >
-        <ComboboxChips ref={anchor}>
+        <ComboboxChips ref={anchor} size={size}>
           {leadingIcon && (
             <span
               data-slot="combobox-leading-icon"

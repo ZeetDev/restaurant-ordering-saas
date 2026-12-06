@@ -16,6 +16,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@workspace/ui/components/m3e/sheet";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 
 import {
   describeServiceRequest,
@@ -97,14 +98,14 @@ export function GuestServiceCatalog({
 
   if (!catalog.enabled || !catalog.services.length)
     return (
-      <p className="rounded-2xl bg-surface-container-low p-5 text-body-medium text-on-surface-variant">
+      <Typography variant="B2" tone="muted" className="rounded-2xl bg-surface-container-low p-4">
         No online requests are available. Please speak with our team.
-      </p>
+      </Typography>
     );
 
   return (
     <>
-      <ul className="space-y-2">
+      <ul className="grid gap-3 min-[620px]:grid-cols-2">
         {catalog.services.map((service) => (
           <li key={service.id}>
             <Item
@@ -176,9 +177,9 @@ export function GuestServiceCatalog({
                   }}
                 />
                 {error && (
-                  <p role="alert" className="text-body-medium text-error">
+                  <Typography role="alert" variant="B2" tone="error">
                     {error}
-                  </p>
+                  </Typography>
                 )}
               </div>
               <SheetFooter>

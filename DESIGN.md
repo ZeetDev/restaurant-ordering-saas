@@ -85,7 +85,7 @@ The source of truth is `packages/ui/src/components/m3e/` and `packages/ui/src/li
 
 Native defaults are the foundation, not the complete screen design. Establish
 hierarchy through layout, content, surface roles, and supported component variants.
-Keep the native reset: no second visual component system, custom control scale,
+Keep the native reset: no second visual component system, page-specific control scale,
 or page-local replacement for a shared control. This document records the target
 direction; it does not claim every existing screen has already been redesigned.
 
@@ -338,7 +338,7 @@ Before building a screen or interaction, select its components deliberately:
    component exists, first look for a composition of existing M3E primitives and
    explain any remaining gap; do not silently replace it with bespoke controls.
 
-Import every common control directly from `@workspace/ui/components/m3e/*`. Buttons, badges, accordion, tabs, cards, fields, carousel, navigation, sheets, dialogs, and tables no longer have root compatibility wrappers. Use native variant and size APIs only. Native buttons default to 40 px, inputs to 56 px, and tabs use their native 48 px list and 40 px trigger dimensions. There is no product 40/44/48/52/56 scale or inherited tab-size adapter.
+Import every common control directly from `@workspace/ui/components/m3e/*`. Buttons, badges, accordion, tabs, cards, fields, carousel, navigation, sheets, dialogs, and tables no longer have root compatibility wrappers. Use native variant and size APIs only. Shared controls use `xs` 32 px, `sm` 40 px, `md` 48 px, and `lg` 56 px. `default` is an alias of `md` (48 px). The canonical Tailwind tokens are `--spacing-control-xs/sm/md/lg` in `m3e.css`, with shared native variant settings in `control-sizes.ts`. Existing `xl` and `icon-xl` button callers resolve to `lg` for compatibility. Single-line controls share these heights, padding, typography, and icon sizes. Content rows and multiline fields can grow. Textarea has one content-driven height with 8 px vertical padding, vertical resizing, and no size variants. Selection glyphs, badges, and page containers retain their purpose-specific geometry; switch targets use the shared heights around native tracks. Tab and menu containers include their control height plus their surrounding inset.
 
 Use the M3E `Select` from `@workspace/ui/components/m3e/select` for fixed-option
 dropdowns throughout the app. Use the searchable M3E `Combobox` for country and
@@ -373,7 +373,7 @@ Local development uses the server-backed demo accounts in `AGENTS.md`. Reuse
 the authentication forms and show an outcome only after the account or session
 has been saved. A locally created account signs in immediately.
 
-Authentication forms use the existing button `size="md"` (56 px) to match default
+Authentication forms use the existing button `size="md"` (48 px) to match default
 inputs and password fields. Apply it to form actions and Google entry buttons;
 retain native sizes for inline text actions and password visibility controls.
 Use the existing size variants and their variables; add no custom height scale.
@@ -425,6 +425,6 @@ M3E API and choose a supported equivalent when needed; explain material gaps.
 - Do preserve accessible names, keyboard behavior, reduced motion, submission locks, and explicit status labels.
 - Do keep activity state isolated by audience and acknowledge only on explicit activation/opening.
 - Do keep restaurant fixtures under `apps/web/data/static/` and never send real operations from previews.
-- Don't reintroduce generic Button/Badge/Tabs/Surface wrappers or custom product spacing and size tokens.
+- Don't reintroduce generic Button/Badge/Tabs/Surface wrappers or page-specific control size scales.
 - Don't confuse business behavior and responsive route composition with another component library.
 - Don't claim viewport or rendered accessibility verification from passing source checks alone.

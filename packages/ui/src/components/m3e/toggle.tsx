@@ -5,6 +5,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import type { ReactNode } from "react";
 
 import { cn } from "../../lib/m3e/cn";
+import { controlHeights, controlLabels } from "../../lib/m3e/control-sizes";
 
 import { Ripple } from "./ripple";
 
@@ -31,12 +32,11 @@ const toggleVariants = cva(
           "bg-surface-container-low text-primary shadow-elevation-1 data-pressed:bg-primary data-pressed:text-on-primary",
       },
       size: {
-        xs: "h-8 min-w-8 px-control-padding-inline-compact [--btn-h2:16px] [--btn-r-pressed:var(--radius-sm)] [--btn-r-selected:var(--radius-md)] [--btn-r:16px] [&_svg:not([class*='size-'])]:size-control-icon-compact",
-        sm: "h-control-compact min-w-control-compact px-control-padding-inline-standard [--btn-h2:calc(var(--spacing-control-compact)/2)] [--btn-r-pressed:var(--radius-sm)] [--btn-r-selected:var(--radius-md)] [--btn-r:var(--btn-h2)] [&_svg:not([class*='size-'])]:size-control-icon-compact",
-        default:
-          "h-control-compact min-w-control-compact px-control-padding-inline-standard [--btn-h2:calc(var(--spacing-control-compact)/2)] [--btn-r-pressed:var(--radius-sm)] [--btn-r-selected:var(--radius-md)] [--btn-r:var(--btn-h2)] [&_svg:not([class*='size-'])]:size-control-icon-compact",
-        md: "h-control-standard min-w-control-standard px-control-padding-inline-wide text-control-label-large [--btn-h2:calc(var(--spacing-control-standard)/2)] [--btn-r-pressed:var(--radius-md)] [--btn-r-selected:var(--radius-lg)] [--btn-r:var(--btn-h2)] [&_svg:not([class*='size-'])]:size-control-icon-standard",
-        lg: "h-24 min-w-24 px-12 text-headline-small [--btn-h2:48px] [--btn-r-pressed:var(--radius-lg)] [--btn-r-selected:var(--radius-2xl)] [--btn-r:48px] [&_svg:not([class*='size-'])]:size-8",
+        xs: `${controlHeights.xs} ${controlLabels.xs} min-w-(--control-height) [--btn-h2:calc(var(--control-height)/2)] [--btn-r-pressed:var(--radius-sm)] [--btn-r-selected:var(--radius-md)] [--btn-r:var(--btn-h2)]`,
+        sm: `${controlHeights.sm} ${controlLabels.sm} min-w-(--control-height) [--btn-h2:calc(var(--control-height)/2)] [--btn-r-pressed:var(--radius-sm)] [--btn-r-selected:var(--radius-md)] [--btn-r:var(--btn-h2)]`,
+        md: `${controlHeights.md} ${controlLabels.md} min-w-(--control-height) [--btn-h2:calc(var(--control-height)/2)] [--btn-r-pressed:var(--radius-sm)] [--btn-r-selected:var(--radius-md)] [--btn-r:var(--btn-h2)]`,
+        lg: `${controlHeights.lg} ${controlLabels.lg} min-w-(--control-height) [--btn-h2:calc(var(--control-height)/2)] [--btn-r-pressed:var(--radius-sm)] [--btn-r-selected:var(--radius-md)] [--btn-r:var(--btn-h2)]`,
+        default: `${controlHeights.default} ${controlLabels.default} min-w-(--control-height) [--btn-h2:calc(var(--control-height)/2)] [--btn-r-pressed:var(--radius-sm)] [--btn-r-selected:var(--radius-md)] [--btn-r:var(--btn-h2)]`,
       },
       shape: {
         round: "",

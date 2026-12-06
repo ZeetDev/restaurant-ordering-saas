@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode } from "react";
+import { type ReactNode, useCallback, useState } from "react";
 import Link from "next/link";
 
 import { hapticFeedback } from "@workspace/ui/behavior/haptics";
@@ -13,6 +13,7 @@ import {
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
@@ -52,6 +53,7 @@ export function StaffSidebar({
   context,
   items,
   utilities = [],
+  footerWidget,
   onLock,
 }: {
   panel: (typeof rolePanels)[number]["permission"];
@@ -59,14 +61,41 @@ export function StaffSidebar({
   context: string;
   items: StaffSidebarItem[];
   utilities?: StaffSidebarItem[];
+  footerWidget?: ReactNode;
   onLock?: () => void;
 }) {
   const { state, isMobile, setOpenMobile } = useSidebar();
   const collapsed = state === "collapsed" && !isMobile;
+  const [navigationScrolled, setNavigationScrolled] = useState(false);
+  const [moreBelow, setMoreBelow] = useState(false);
+  const observeScroll = useCallback((element: HTMLDivElement | null) => {
+    if (!element) return;
+    const update = () => {
+      setNavigationScrolled(element.scrollTop > 0);
+      setMoreBelow(element.scrollHeight - element.clientHeight - element.scrollTop > 1);
+    };
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    if (element.firstElementChild) observer.observe(element.firstElementChild);
+    element.addEventListener("scroll", update, { passive: true });
+    update();
+    return () => {
+      observer.disconnect();
+      element.removeEventListener("scroll", update);
+    };
+  }, []);
   const actorId = useDedicatedActor();
   const workspace = useRestaurantPreview();
-  const profile = workspace.adminSetupDrafts.profile.value;
+  const savedProfile = workspace.adminSetupDrafts.profile;
+  const details = localDemoMode ? workspace.localOnboarding.details : undefined;
+  const restaurantName =
+    savedProfile.revision > 0
+      ? savedProfile.value.name
+      : details?.name.trim() || (localDemoMode ? "Your restaurant" : savedProfile.value.name);
+  const outlet = localDemoMode && savedProfile.revision === 0 ? "" : savedProfile.value.outlet;
   const member = workspace.staff.find((entry) => entry.id === (actorId ?? memberId));
+  const accountName =
+    member?.role === "owner" && details?.ownerName.trim() ? details.ownerName.trim() : member?.name;
   const role = adminStaffRoles.find((entry) => entry.value === member?.role)?.label;
   const currentPanel = rolePanels.find((entry) => entry.permission === panel)!;
   function navigate() {
@@ -136,26 +165,24 @@ export function StaffSidebar({
   }
   return (
     <>
-      <SidebarHeader>
+      <SidebarHeader
+        className={`shrink-0 border-b ${navigationScrolled ? "border-outline-variant" : "border-transparent"}`}
+      >
         <div className="flex items-start gap-1">
           <div className="min-w-0 flex-1">
-            <RolePanelLinks
-              memberId={memberId}
-              restaurantName={profile.name}
-              current={panel}
-              onNavigate={navigate}
-            >
+            <div className="flex items-center gap-3 px-4 py-1">
               <Icon name="restaurant" />
-              <span className="grid min-w-0 flex-1 gap-1 text-left group-data-[collapsible=icon]:hidden">
-                <Typography as="span" variant="S2" className="truncate">
-                  {profile.name}
-                </Typography>
-                <Typography as="span" variant="Caption" tone="muted">
-                  {currentPanel.label} workspace
-                </Typography>
-              </span>
-              {!collapsed && canSwitchRolePanels(member) && <Icon name="expand_more" />}
-            </RolePanelLinks>
+              {!collapsed && (
+                <div className="min-w-0">
+                  <Typography variant="S2" className="wrap-anywhere">
+                    {restaurantName}
+                  </Typography>
+                  <Typography variant="Caption" tone="muted" className="mt-1">
+                    {currentPanel.label} workspace
+                  </Typography>
+                </div>
+              )}
+            </div>
           </div>
           {isMobile && (
             <Button
@@ -171,12 +198,12 @@ export function StaffSidebar({
             </Button>
           )}
         </div>
-        {!collapsed && (
+        {!collapsed && panel !== "manage" && !localDemoMode && (
           <div className="flex items-start gap-2 px-4 py-3 text-on-surface-variant">
             <Icon name="location_on" />
             <div className="min-w-0">
               <Typography variant="B2" className="wrap-anywhere">
-                {profile.outlet}
+                {outlet}
               </Typography>
               {context && (
                 <Typography variant="Caption" tone="muted" className="mt-1 wrap-anywhere">
@@ -187,74 +214,80 @@ export function StaffSidebar({
           </div>
         )}
       </SidebarHeader>
-      <SidebarSeparator />
-      <SidebarContent>
-        <SidebarGroup>{menu(items, `${currentPanel.label} navigation`)}</SidebarGroup>
-      </SidebarContent>
-      <SidebarFooter>
-        {utilities.length > 0 && <>{menu(utilities, `${currentPanel.label} tools`)}</>}
-        {onLock && (
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                onClick={() => {
-                  setOpenMobile(false);
-                  hapticFeedback("tap");
-                  onLock();
-                }}
-                aria-label="Lock station"
-                tooltip={{
-                  children: (
-                    <>
+      <div className="relative flex min-h-0 flex-1 flex-col">
+        <SidebarContent ref={observeScroll}>
+          <div className="flex shrink-0 flex-col gap-2">
+            {canSwitchRolePanels(member) && (
+              <SidebarGroup>
+                <SidebarGroupLabel>Panels</SidebarGroupLabel>
+                <RolePanelLinks memberId={memberId} current={panel} onNavigate={navigate} />
+              </SidebarGroup>
+            )}
+            {canSwitchRolePanels(member) && <SidebarSeparator />}
+            <SidebarGroup>
+              <SidebarGroupLabel>{currentPanel.label} workspace</SidebarGroupLabel>
+              {menu(items, `${currentPanel.label} navigation`)}
+            </SidebarGroup>
+            <SidebarSeparator />
+            <SidebarGroup className="shrink-0">
+              <SidebarGroupLabel>Account &amp; settings</SidebarGroupLabel>
+              {utilities.length > 0 && <>{menu(utilities, `${currentPanel.label} tools`)}</>}
+              {onLock && (
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      onClick={() => {
+                        setOpenMobile(false);
+                        hapticFeedback("tap");
+                        onLock();
+                      }}
+                      aria-label="Lock station"
+                      tooltip={{
+                        children: (
+                          <>
+                            <Icon name="lock" />
+                            Lock station
+                          </>
+                        ),
+                      }}
+                    >
                       <Icon name="lock" />
-                      Lock station
-                    </>
-                  ),
-                }}
-              >
-                <Icon name="lock" />
-                <Typography as="span" variant="S3">
-                  Lock station
-                </Typography>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        )}
-        <SidebarSeparator />
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              size="lg"
-              render={<Link href={localDemoMode ? "/account/password" : currentPanel.href} />}
-              onClick={navigate}
-              aria-label={`Your account${member ? `, ${member.name}` : ""}`}
-              tooltip={{
-                children: (
-                  <>
-                    <Icon name="person" />
-                    {member?.name ?? "Your account"}
-                  </>
-                ),
-              }}
-            >
-              <Icon name="person" />
-              <span className="grid min-w-0 flex-1 gap-1">
-                <Typography as="span" variant="S3" className="truncate">
-                  {member?.name ?? currentPanel.label}
-                </Typography>
-                <Typography as="span" variant="Caption" tone="muted">
-                  {role ?? currentPanel.label}
-                </Typography>
-              </span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-        {localDemoMode && !collapsed && (
-          <div className="flex justify-start px-2">
-            <LocalSignOut />
+                      <Typography as="span" variant="S3">
+                        Lock station
+                      </Typography>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              )}
+              <NavigationRail embedded expanded={!collapsed} narrow aria-label="Account">
+                <NavigationRailItem
+                  icon="person"
+                  label={collapsed ? undefined : (accountName ?? currentPanel.label)}
+                  trailing={
+                    collapsed ? undefined : (
+                      <Badge variant="outline">{role ?? currentPanel.label}</Badge>
+                    )
+                  }
+                  render={<Link href={localDemoMode ? "/account/password" : currentPanel.href} />}
+                  onClick={navigate}
+                  aria-label={`Your account${accountName ? `, ${accountName}` : ""}`}
+                />
+              </NavigationRail>
+            </SidebarGroup>
+            <SidebarFooter className="shrink-0">
+              {!collapsed && footerWidget}
+              {localDemoMode && !collapsed && <LocalSignOut fullWidth />}
+            </SidebarFooter>
           </div>
+        </SidebarContent>
+        {moreBelow && (
+          <div
+            data-slot="sidebar-scroll-hint"
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-linear-to-t from-sidebar to-transparent"
+          />
         )}
-      </SidebarFooter>
+      </div>
     </>
   );
 }

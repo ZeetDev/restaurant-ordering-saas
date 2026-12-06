@@ -18,7 +18,7 @@ export default async function CustomerCartPage({
   const backDestination =
     source === "service"
       ? { href: `/r/${restaurantSlug}/request-service`, label: "Service" }
-      : { href: `/r/${restaurantSlug}`, label: "Home" };
+      : { href: `/r/${restaurantSlug}`, label: "Menu" };
 
   return (
     <CustomerCartScreen

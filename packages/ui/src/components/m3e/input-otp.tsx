@@ -5,6 +5,7 @@ import * as React from "react";
 import { OTPInput, OTPInputContext } from "input-otp";
 
 import { cn } from "../../lib/m3e/cn";
+import { type ControlSize,controlSquares } from "../../lib/m3e/control-sizes";
 
 import { RemoveIcon } from "./symbols";
 
@@ -41,10 +42,12 @@ function InputOTPGroup({ className, ...props }: React.ComponentProps<"div">) {
 
 function InputOTPSlot({
   index,
+  size = "default",
   className,
   ...props
 }: React.ComponentProps<"div"> & {
   index: number;
+  size?: ControlSize;
 }) {
   const inputOTPContext = React.useContext(OTPInputContext);
   const { char, hasFakeCaret, isActive } = inputOTPContext?.slots[index] ?? {};
@@ -54,7 +57,8 @@ function InputOTPSlot({
       data-slot="input-otp-slot"
       data-active={isActive}
       className={cn(
-        "relative flex h-control-standard w-12 items-center justify-center rounded-md border-(length:--border-width-control) border-control-outline bg-transparent text-headline-small text-on-surface transition-shape outline-none aria-invalid:border-control-outline-error data-[active=true]:z-10 data-[active=true]:border-control-outline-focus data-[active=true]:shadow-[inset_0_0_0_1px_var(--md-sys-color-primary)] data-[active=true]:aria-invalid:border-control-outline-error",
+        "relative flex items-center justify-center rounded-md border-(length:--border-width-control) border-control-outline bg-transparent text-headline-small text-on-surface transition-shape outline-none aria-invalid:border-control-outline-error data-[active=true]:z-10 data-[active=true]:border-control-outline-focus data-[active=true]:shadow-[inset_0_0_0_1px_var(--md-sys-color-primary)] data-[active=true]:aria-invalid:border-control-outline-error",
+        controlSquares[size],
         className,
       )}
       {...props}

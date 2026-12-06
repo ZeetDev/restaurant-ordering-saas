@@ -101,7 +101,7 @@ function NavItem({
           ? ctx.compact
             ? "h-control-compact w-full"
             : "h-control-standard w-full"
-          : "h-control-compact",
+          : "h-control-standard",
       )}
     >
       <span
@@ -169,7 +169,7 @@ function NavItem({
               : "h-full min-w-0 flex-1 justify-center"
             : cn(
                 "flex-col justify-center gap-1 px-1",
-                ctx.rail ? "h-16 w-full" : "min-w-0 flex-1 py-1.5",
+                ctx.rail ? "h-control-lg w-full" : "min-w-0 flex-1 py-1.5",
               ),
           className,
         ),

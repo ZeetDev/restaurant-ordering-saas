@@ -90,6 +90,8 @@ function panelLinks(actorId, current = "manage", ready = true, staff = adminStaf
     require(name) {
       if (name === "react/jsx-runtime") return require(name);
       if (name === "next/link") return { __esModule: true, default: "Link" };
+      if (name === "@workspace/ui/components/m3e/sidebar")
+        return { useSidebar: () => ({ state: "expanded", isMobile: false }) };
       if (name === "@/lib/service-workspace") return { canOpenRolePanel, canSwitchRolePanels };
       if (name === "@/lib/deployment-mode") return { localDemoMode: false };
       if (name === "@/data/static/role-panels") return { rolePanels };
@@ -107,11 +109,10 @@ function panelLinks(actorId, current = "manage", ready = true, staff = adminStaf
     restaurantName: "Spice Garden",
     current,
   });
-  if (tree.type !== "DropdownMenu") return [];
-  const group = tree.props.children[1].props.children;
-  return group.props.children[1].map(({ props }) => ({
+  if (!tree) return [];
+  return tree.props.children.map(({ props }) => ({
     href: props.render.props.href,
-    active: props["aria-current"] === "page",
+    active: props.active,
   }));
 }
 

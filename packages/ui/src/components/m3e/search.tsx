@@ -4,6 +4,7 @@ import * as React from "react";
 
 import { hapticFeedback } from "../../behavior/haptics";
 import { cn } from "../../lib/m3e/cn";
+import { controlHeights, type ControlSize } from "../../lib/m3e/control-sizes";
 
 import { Button } from "./button";
 import { Icon } from "./icon";
@@ -12,15 +13,15 @@ import { Ripple } from "./ripple";
 /*
  * M3 search (Compose SearchBar / SearchView tokens, m3.material.io/components/search).
  *
- *   SearchBar  — 56dp full pill, surface-container-high, elevation 3; a
+ *   SearchBar  — shared-height pill, surface-container-high, elevation 3; a
  *                leading icon (search), Body Large input, trailing actions
  *                (avatar 30dp).
  *   SearchView — the bar opened into its results:
  *        docked      the bar grows downward into a container with extra-large
- *                    (28dp) corners; 56dp header, outline divider, results
- *        fullscreen  covers the window; 72dp header with a back arrow, no
+ *                    (28dp) corners; shared-height header, outline divider, results
+ *        fullscreen  covers the window; shared-height header with a back arrow, no
  *                    corners
- * `SearchResult` is a 56dp list row for suggestions and history.
+ * `SearchResult` is a shared-height list row for suggestions and history.
  */
 type SearchViewProps = Omit<React.ComponentProps<"div">, "onChange"> & {
   value?: string;
@@ -35,8 +36,8 @@ type SearchViewProps = Omit<React.ComponentProps<"div">, "onChange"> & {
   variant?: "docked" | "fullscreen";
   /** 1dp outline on surface instead of the elevated container */
   outlined?: boolean;
-  /** slim 44dp bar for dense headers */
-  size?: "default" | "sm";
+  /** Shared height in both docked and fullscreen modes. */
+  size?: ControlSize;
   onSubmit?: (value: string) => void;
   "aria-label"?: string;
 };
@@ -117,24 +118,19 @@ function SearchView({
     [activeId, close],
   );
   const full = variant === "fullscreen";
-  const sm = size === "sm" && !full;
+  const sm = size === "xs" || size === "sm";
   const header = (
-    <div
-      className={cn(
-        "flex items-center gap-1 px-1",
-        full ? "h-18" : sm ? "h-11" : "h-control-standard",
-      )}
-    >
+    <div className={cn("flex items-center gap-1 px-1", controlHeights[size])}>
       <span
         className={cn(
           "flex shrink-0 items-center justify-center text-on-surface",
-          sm ? "size-control-compact" : "size-12",
+          sm ? "size-control-xs" : "size-control-sm",
         )}
       >
         {full && open ? (
           <Button
             variant="text"
-            size="icon"
+            size={sm ? "icon-xs" : "icon-sm"}
             aria-label="Back"
             className="text-on-surface"
             onClick={() => {
@@ -214,12 +210,12 @@ function SearchView({
           <span
             className={cn(
               "flex items-center justify-center",
-              sm ? "size-control-compact" : "size-12",
+              sm ? "size-control-xs" : "size-control-sm",
             )}
           >
             <Button
               variant="text"
-              size="icon"
+              size={sm ? "icon-xs" : "icon-sm"}
               aria-label="Clear"
               className="text-on-surface-variant"
               onClick={() => {
@@ -236,7 +232,7 @@ function SearchView({
           <span
             className={cn(
               "flex items-center justify-center",
-              sm ? "h-control-compact min-w-control-compact" : "h-12 min-w-12",
+              sm ? "h-control-xs min-w-control-xs" : "h-control-sm min-w-control-sm",
             )}
           >
             {trailing}
@@ -325,6 +321,7 @@ function SearchBar({
   leading,
   trailing,
   outlined = false,
+  size = "default",
   ...props
 }: React.ComponentProps<"button"> & {
   placeholder?: string;
@@ -332,6 +329,7 @@ function SearchBar({
   trailing?: React.ReactNode;
   /** 1dp outline on surface instead of the elevated container */
   outlined?: boolean;
+  size?: ControlSize;
 }) {
   return (
     <button
@@ -339,6 +337,7 @@ function SearchBar({
       data-slot="search-bar"
       className={cn(
         "state-layer relative flex h-control-standard w-full cursor-text items-center gap-1 overflow-hidden rounded-control-round px-1 text-left text-control-value focus-ring outline-none",
+        controlHeights[size],
         outlined
           ? "border-(length:--border-width-control) border-control-outline bg-surface"
           : "bg-surface-container-high shadow-elevation-3",
@@ -347,7 +346,7 @@ function SearchBar({
       {...props}
     >
       <Ripple />
-      <span className="flex size-12 shrink-0 items-center justify-center text-on-surface">
+      <span className="flex size-control-xs shrink-0 items-center justify-center text-on-surface">
         {leading ?? <Icon name="search" />}
       </span>
       <span
@@ -361,7 +360,9 @@ function SearchBar({
       {trailing && (
         <span className="flex shrink-0 items-center gap-1 pr-1 text-on-surface-variant">
           {trailing && (
-            <span className="flex h-12 min-w-12 items-center justify-center">{trailing}</span>
+            <span className="flex h-control-xs min-w-control-xs items-center justify-center">
+              {trailing}
+            </span>
           )}
         </span>
       )}

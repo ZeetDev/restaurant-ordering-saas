@@ -5,11 +5,12 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "../../lib/m3e/cn";
+import { controlHeights, type ControlSize } from "../../lib/m3e/control-sizes";
 
 /*
  * M3 text field with a floating label (Compose Filled/OutlinedTextField
  * tokens):
- *   outlined — 56dp, extra-small corners, 1dp outline (on-surface on hover),
+ *   outlined — shared control height, extra-small corners, 1dp outline (on-surface on hover),
  *              2dp primary on focus; the label floats into a notch
  *   filled   — surface-container-highest, extra-small top corners, 1dp active
  *              indicator (2dp primary on focus); the label floats to the top
@@ -17,7 +18,7 @@ import { cn } from "../../lib/m3e/cn";
  * The label floats while focused or filled (`:placeholder-shown` tracks it).
  */
 const fieldVariants = cva(
-  "group/tf relative flex min-h-control-standard w-full items-center text-control-value text-on-surface transition-shape",
+  "group/tf relative flex w-full items-center text-control-value text-on-surface transition-shape",
   {
     variants: {
       variant: {
@@ -32,6 +33,7 @@ const fieldVariants = cva(
 
 type TextFieldProps = Omit<React.ComponentProps<"input">, "size" | "prefix"> &
   VariantProps<typeof fieldVariants> & {
+    size?: ControlSize;
     label?: React.ReactNode;
     supportingText?: React.ReactNode;
     error?: boolean;
@@ -48,6 +50,7 @@ type TextFieldProps = Omit<React.ComponentProps<"input">, "size" | "prefix"> &
 
 function TextField({
   variant = "outlined",
+  size = "default",
   label,
   supportingText,
   error,
@@ -68,7 +71,7 @@ function TextField({
   const autoId = React.useId();
   const inputId = id ?? autoId;
   const supportId = `${inputId}-support`;
-  const outlined = variant === "outlined";
+  const outlined = variant === "outlined" || size === "xs";
   const support = error && errorText ? errorText : supportingText;
 
   // floating: focused, or holding a value (the placeholder is not shown).
@@ -87,7 +90,9 @@ function TextField({
 
   const inputClass = cn(
     "peer w-full min-w-0 flex-1 bg-transparent text-control-value text-on-surface caret-primary outline-none placeholder:text-on-surface-variant placeholder:opacity-0 focus:placeholder:opacity-100 disabled:cursor-not-allowed",
-    label && !outlined ? "pt-6 pb-control-padding-block-standard" : "py-control-padding-block-wide",
+    multiline ? "py-control-padding-block-standard" : "h-full py-0",
+    label && !outlined && "pt-4 pb-0",
+    (size === "xs" || size === "sm") && "text-control-value-compact",
     !leadingIcon && !prefix && "pl-control-padding-inline-standard",
     !trailingIcon && !suffix && "pr-control-padding-inline-standard",
     error && "caret-error",
@@ -131,7 +136,8 @@ function TextField({
       <div
         className={cn(
           fieldVariants({ variant }),
-          multiline && "items-start",
+          controlHeights[size],
+          multiline && "h-auto min-h-control-lg items-start",
           disabled && "pointer-events-none opacity-38",
         )}
       >
@@ -214,7 +220,7 @@ function TextField({
                     "group-focus-within/tf:left-4 group-has-[:is(input,textarea):not(:placeholder-shown)]/tf:left-4",
                     "group-focus-within/tf:right-10 group-has-[:is(input,textarea):not(:placeholder-shown)]/tf:right-10",
                   )
-                : "group-focus-within/tf:top-4 group-focus-within/tf:text-control-supporting group-has-[:is(input,textarea):not(:placeholder-shown)]/tf:top-4 group-has-[:is(input,textarea):not(:placeholder-shown)]/tf:text-control-supporting",
+                : "group-focus-within/tf:top-2 group-focus-within/tf:text-control-supporting group-has-[:is(input,textarea):not(:placeholder-shown)]/tf:top-2 group-has-[:is(input,textarea):not(:placeholder-shown)]/tf:text-control-supporting",
               "group-focus-within/tf:text-primary group-hover/tf:text-on-surface",
               error &&
                 "text-error group-focus-within/tf:text-error group-hover/tf:text-on-error-container",

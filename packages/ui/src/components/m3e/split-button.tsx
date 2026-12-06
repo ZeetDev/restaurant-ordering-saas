@@ -17,44 +17,46 @@ import { Icon } from "./icon";
  */
 const splitSizes = {
   xs: {
-    height: 32,
     inner: "4px",
     pressed: "8px",
-    lead: "pl-control-padding-inline-compact pr-2.5",
-    trail: "w-8 px-0",
+    lead: "px-control-padding-inline-compact",
+    trail: "w-control-xs px-0",
     icon: 20,
   },
   sm: {
-    height: 40,
     inner: "4px",
-    pressed: "12px",
-    lead: "pl-control-padding-inline-standard pr-control-padding-inline-compact",
-    trail: "w-control-compact px-0",
-    icon: 22,
+    pressed: "8px",
+    lead: "px-control-padding-inline-compact",
+    trail: "w-control-sm px-0",
+    icon: 20,
   },
   md: {
-    height: 56,
     inner: "4px",
-    pressed: "12px",
-    lead: "px-control-padding-inline-wide",
-    trail: "w-control-standard px-0",
-    icon: 26,
+    pressed: "8px",
+    lead: "px-control-padding-inline-standard",
+    trail: "w-control-md px-0",
+    icon: 24,
   },
   lg: {
-    height: 96,
-    inner: "8px",
-    pressed: "20px",
-    lead: "px-12",
-    trail: "w-24 px-0",
-    icon: 38,
+    inner: "4px",
+    pressed: "8px",
+    lead: "px-control-padding-inline-wide",
+    trail: "w-control-lg px-0",
+    icon: 24,
+  },
+  default: {
+    inner: "4px",
+    pressed: "8px",
+    lead: "px-control-padding-inline-standard",
+    trail: "w-control-md px-0",
+    icon: 24,
   },
   xl: {
-    height: 136,
-    inner: "12px",
-    pressed: "20px",
-    lead: "px-16",
-    trail: "w-34 px-0",
-    icon: 50,
+    inner: "4px",
+    pressed: "8px",
+    lead: "px-control-padding-inline-wide",
+    trail: "w-control-lg px-0",
+    icon: 24,
   },
 } as const;
 
@@ -80,7 +82,7 @@ type SplitButtonProps = React.ComponentProps<"div"> &
 function SplitButton({
   className,
   variant = "default",
-  size = "sm",
+  size = "default",
   onAction,
   children,
   open,
@@ -91,7 +93,7 @@ function SplitButton({
   ...props
 }: SplitButtonProps) {
   const s = splitSizes[size];
-  const buttonSize = size === "sm" ? "default" : size;
+  const buttonSize = size;
   const trailing = (
     <Button
       variant={variant}

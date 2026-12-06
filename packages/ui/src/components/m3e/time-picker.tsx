@@ -157,8 +157,8 @@ function TimePicker({
 
   const box = (f: Field) =>
     cn(
-      "grid h-20 w-24 cursor-pointer place-items-center rounded-sm text-display-large tabular-nums focus-ring transition-colors motion-effects-fast outline-none",
-      mode === "input" && "h-18 text-display-medium",
+      "grid size-14 cursor-pointer place-items-center rounded-sm text-headline-small tabular-nums focus-ring transition-colors motion-effects-fast outline-none",
+      mode === "input" && "text-headline-small",
       field === f
         ? "bg-primary-container text-on-primary-container"
         : "bg-surface-container-highest text-on-surface",
@@ -194,7 +194,7 @@ function TimePicker({
               <input
                 inputMode="numeric"
                 aria-label="Hour"
-                className={cn(box("hours"), "w-24 text-center")}
+                className={cn(box("hours"), "w-control-lg text-center")}
                 value={pad(shownHours)}
                 onFocus={() => setField("hours")}
                 onChange={(e) => {
@@ -229,7 +229,7 @@ function TimePicker({
               <input
                 inputMode="numeric"
                 aria-label="Minute"
-                className={cn(box("minutes"), "w-24 text-center")}
+                className={cn(box("minutes"), "w-control-lg text-center")}
                 value={pad(value.minutes)}
                 onFocus={() => setField("minutes")}
                 onChange={(e) => {
@@ -247,8 +247,8 @@ function TimePicker({
             role="radiogroup"
             aria-label="AM or PM"
             className={cn(
-              "flex w-13 flex-col overflow-hidden rounded-sm border-(length:--border-width-control) border-control-outline",
-              mode === "dial" ? "h-20" : "h-18",
+              "flex h-control-lg overflow-hidden rounded-sm border-(length:--border-width-control) border-control-outline",
+              "w-auto",
             )}
           >
             {(["AM", "PM"] as const).map((p) => {
@@ -265,11 +265,11 @@ function TimePicker({
                     setPeriod(p === "PM");
                   }}
                   className={cn(
-                    "flex-1 cursor-pointer text-control-label-large focus-ring-inset transition-colors motion-effects-fast outline-none",
+                    "min-w-control-sm flex-1 cursor-pointer px-control-padding-inline-compact text-control-label focus-ring-inset transition-colors motion-effects-fast outline-none",
                     on
                       ? "bg-tertiary-container text-on-tertiary-container"
                       : "text-on-surface-variant hover:bg-on-surface/8",
-                    p === "AM" && "border-b-(length:--border-width-control) border-control-outline",
+                    p === "AM" && "border-r-(length:--border-width-control) border-control-outline",
                   )}
                 >
                   {p}
@@ -312,7 +312,7 @@ function TimePicker({
             setDragging(false);
           }}
           onPointerCancel={() => setDragging(false)}
-          className="relative touch-none self-center rounded-control-round bg-surface-container-highest outline-none select-none focus-visible:outline-(length:--outline-width-control-focus) focus-visible:outline-offset-(--outline-offset-control-focus) focus-visible:outline-control-focus-ring"
+          className="relative touch-none self-center rounded-control-round bg-surface-container-highest outline-none select-none focus-visible:outline-control-focus focus-visible:outline-offset-(--outline-offset-control-focus) focus-visible:outline-control-focus-ring"
           style={{ width: DIAL, height: DIAL }}
         >
           {/* track and handle turn together about the centre */}

@@ -238,11 +238,16 @@
   --ease-effects-slow: var(--md-sys-motion-spring-slow-effects);
 }
 
-/* Shared control tokens based on the existing M3E variants. */
+/* Shared control scale approved for every app surface. Default = md. */
 @theme static {
   /* Height, minimum height, and square icon button size */
-  --spacing-control-compact: 2.5rem;
-  --spacing-control-standard: 3.5rem;
+  --spacing-control-xs: 2rem;
+  --spacing-control-sm: 2.5rem;
+  --spacing-control-md: 3rem;
+  --spacing-control-lg: 3.5rem;
+  /* Compatibility names resolve through the canonical size tokens. */
+  --spacing-control-compact: var(--spacing-control-sm);
+  --spacing-control-standard: var(--spacing-control-md);
 
   /* Control typography */
   --text-control-label: var(--text-label-large);

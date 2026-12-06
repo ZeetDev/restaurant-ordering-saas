@@ -1,38 +1,24 @@
-"use client";
-
-import { type ReactNode, useState } from "react";
-import Image from "next/image";
+import type { ReactNode } from "react";
 import Link from "next/link";
 
-import {
-  Alert as NativeM3Alert,
-  AlertDescription as NativeM3AlertDescription,
-  AlertTitle as NativeM3AlertTitle,
-} from "@workspace/ui/components/m3e/alert";
 import { Button } from "@workspace/ui/components/m3e/button";
-import {
-  Card as NativeM3Card,
-  CardContent as NativeM3CardContent,
-} from "@workspace/ui/components/m3e/card";
-import {
-  Field,
-  FieldContent,
-  FieldDescription,
-  FieldLabel,
-} from "@workspace/ui/components/m3e/field";
+import { Field, FieldLabel } from "@workspace/ui/components/m3e/field";
 import { Icon } from "@workspace/ui/components/m3e/icon";
 import { RadioGroupItem } from "@workspace/ui/components/m3e/radio-group";
+import { Shape } from "@workspace/ui/components/m3e/shape";
 import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 import { formatMoney } from "@workspace/ui/lib/currency";
 
-import { type Checkout, type CheckoutLine } from "@/lib/customer-checkout";
+import type { Checkout } from "@/lib/customer-checkout";
 import { checkoutPreview } from "@/lib/customer-checkout-adapter";
-import { orderTaxLabel } from "@/lib/order-pricing";
 
 import { CustomerAppShell } from "@/components/layout/app-shell";
 
 import { CustomerBackBar } from "./customer-back-bar";
+import { CustomerMenuPhoto } from "./customer-menu-photo";
 import { CustomerMoney } from "./customer-money";
+import { CustomerPriceBreakdown } from "./customer-price-breakdown";
 
 export function CheckoutMoney({ value }: { value: number }) {
   return <CustomerMoney value={value} />;
@@ -50,7 +36,7 @@ export function CheckoutFrame({
   children: ReactNode;
 }) {
   return (
-    <div className="min-h-dvh bg-muted/45">
+    <div className="min-h-dvh bg-surface-container">
       <CustomerAppShell
         header={
           <CustomerBackBar
@@ -61,72 +47,61 @@ export function CheckoutFrame({
           />
         }
       >
-        {checkoutPreview ? (
-          <p className="px-5 pt-2 text-body-small text-muted-foreground sm:px-6">
-            Design preview · No real payments or orders
-          </p>
-        ) : null}
         {children}
       </CustomerAppShell>
     </div>
   );
 }
 
-export function CheckoutLoading() {
+export function CheckoutLoading({ label = "Restoring your order" }: { label?: string }) {
   return (
-    <div role="status" className="space-y-6 px-5 py-6 sm:px-6">
-      <span className="sr-only">Restoring your order</span>
-      <Skeleton></Skeleton>
-      <Skeleton></Skeleton>
-      <Skeleton></Skeleton>
-      <Skeleton></Skeleton>
+    <div role="status" className="space-y-4 px-4 py-5 min-[375px]:px-5 sm:px-6">
+      <span className="sr-only">{label}</span>
+      <Skeleton className="h-7 w-36" />
+      <Skeleton className="h-24 w-full rounded-3xl" />
+      <Skeleton className="h-16 w-full rounded-xl" />
+      <Skeleton className="h-16 w-full rounded-xl" />
     </div>
   );
 }
 
 export function MissingCheckout({
   restaurantSlug,
-  title = "Your cart is waiting",
-  description = "Add a few dishes from the menu, then choose how you’d like to pay.",
+  title = "Your cart is empty",
+  description = "Add dishes from the menu to start your order.",
 }: {
   restaurantSlug: string;
   title?: string;
   description?: string;
 }) {
   return (
-    <section className="mx-auto grid max-w-lg justify-items-center px-5 py-16 text-center sm:px-6">
-      <span className="grid size-20 place-items-center rounded-full bg-secondary-container text-primary">
-        <Icon name="shopping_bag" aria-hidden="true" className="size-8" />
-      </span>
-      <h1 className={"text-headline-small"}>{title}</h1>
-      <p className={"text-body-medium"}>{description}</p>
-      <Button nativeButton={false} role="link" render={<Link href={`/r/${restaurantSlug}`} />}>
-        Explore the menu
-      </Button>
+    <section className="grid gap-3 px-4 py-6 min-[375px]:px-5 sm:px-6">
+      <div className="grid justify-items-start gap-3 rounded-3xl bg-primary-container p-5 text-on-primary-container sm:p-7">
+        <Shape
+          name="6-sided-cookie"
+          aria-hidden="true"
+          className="grid size-16 place-items-center bg-surface-container-low text-primary motion-reduce:transition-none"
+        >
+          <Icon name="shopping_bag" size={30} />
+        </Shape>
+        <Typography as="h1" variant="H1">
+          {title}
+        </Typography>
+        <Typography variant="B2">{description}</Typography>
+        <Button nativeButton={false} role="link" render={<Link href={`/r/${restaurantSlug}`} />}>
+          Browse menu
+        </Button>
+      </div>
     </section>
-  );
-}
-
-export function CheckoutContext({ checkout }: { checkout: Checkout }) {
-  return (
-    <p className="mb-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-body-small text-muted-foreground">
-      <Icon name="location_on" aria-hidden="true" className="size-3.5 text-primary" />
-      <span className="font-semibold text-foreground">{checkout.tableLabel}</span>
-      <span aria-hidden="true">·</span>
-      <span>{checkout.restaurantName}</span>
-    </p>
   );
 }
 
 export function CheckoutPreviewNotice() {
   return checkoutPreview ? (
-    <NativeM3Alert variant={"default"} role={"status"}>
-      {<Icon name="science" className="size-4" />}
-      <NativeM3AlertTitle>{"Checkout preview"}</NativeM3AlertTitle>
-      <NativeM3AlertDescription>
-        This is a local preview. No money is charged and no real order is sent.
-      </NativeM3AlertDescription>
-    </NativeM3Alert>
+    <Typography variant="Caption" tone="muted" className="flex items-start gap-2">
+      <Icon name="science" size={16} />
+      Demo checkout. Payments and orders are simulated.
+    </Typography>
   ) : null;
 }
 
@@ -136,7 +111,6 @@ export function CheckoutChoice({
   title,
   description,
   leading,
-  badge,
   disabled = false,
 }: {
   name: string;
@@ -144,63 +118,47 @@ export function CheckoutChoice({
   title: string;
   description: string;
   leading?: ReactNode;
-  badge?: ReactNode;
   disabled?: boolean;
 }) {
+  const id = `${name}-${value}`;
   return (
-    <Field orientation="horizontal" data-disabled={disabled}>
-      <RadioGroupItem id={`${name}-${value}`} value={value} disabled={disabled} />
-      {leading && <span aria-hidden="true">{leading}</span>}
-      <FieldContent>
-        <FieldLabel htmlFor={`${name}-${value}`}>
-          {title}
-          {badge}
-        </FieldLabel>
-        <FieldDescription>{description}</FieldDescription>
-      </FieldContent>
-    </Field>
-  );
-}
-
-function CheckoutDish({ line }: { line: CheckoutLine }) {
-  const [failed, setFailed] = useState(false);
-  return (
-    <li className="flex items-start gap-3 py-4 first:pt-0 last:pb-0">
-      {line.image && (
-        <div className="relative size-14 shrink-0 overflow-hidden rounded-md bg-muted">
-          {failed ? (
-            <span className="grid size-full place-items-center text-muted-foreground">
-              <Icon name="hide_image" className="size-4" aria-hidden="true" />
-              <span className="sr-only">Image unavailable</span>
-            </span>
-          ) : (
-            <Image
-              fill
-              alt={line.imageAlt}
-              src={line.image}
-              sizes="56px"
-              className="object-contain p-1"
-              onError={() => setFailed(true)}
-            />
-          )}
-        </div>
-      )}
-      <div className="min-w-0 flex-1">
-        <p className={"text-label-large"}>{line.name}</p>
-        <p className={"text-body-small"}>
-          {line.quantity} × {formatMoney(line.price)}
-        </p>
-        {line.selectedOptions?.length ? (
-          <p className="mt-2 text-body-small text-muted-foreground">
-            {line.selectedOptions.map((option) => `${option.group}: ${option.name}`).join(" · ")}
-          </p>
+    <Field
+      orientation="horizontal"
+      data-disabled={disabled}
+      className="rounded-xl border border-outline-variant bg-surface-container-low px-3 has-data-checked:border-primary has-data-checked:bg-secondary-container sm:px-4"
+    >
+      <RadioGroupItem
+        id={id}
+        value={value}
+        disabled={disabled}
+        aria-labelledby={`${id}-title`}
+        aria-describedby={`${id}-description`}
+      />
+      <FieldLabel htmlFor={id} className="min-w-0 cursor-pointer items-center gap-3 py-3">
+        {leading ? (
+          <span
+            aria-hidden="true"
+            className="grid size-9 shrink-0 place-items-center rounded-lg bg-surface-container-high text-primary"
+          >
+            {leading}
+          </span>
         ) : null}
-        {line.instructions ? <p className={"text-body-small"}>{line.instructions}</p> : null}
-      </div>
-      <p className={"text-label-large"}>
-        <CheckoutMoney value={line.quantity * line.price} />
-      </p>
-    </li>
+        <span className="grid min-w-0 gap-0.5">
+          <Typography as="span" variant="S2" id={`${id}-title`} className="wrap-anywhere">
+            {title}
+          </Typography>
+          <Typography
+            as="span"
+            variant="B2"
+            id={`${id}-description`}
+            tone="muted"
+            className="wrap-anywhere"
+          >
+            {description}
+          </Typography>
+        </span>
+      </FieldLabel>
+    </Field>
   );
 }
 
@@ -212,49 +170,68 @@ export function CheckoutSummary({
   showItems?: boolean;
 }) {
   return (
-    <NativeM3Card variant={"outlined"}>
-      <NativeM3CardContent>
-        <h2 className={"text-title-large"}>Your order</h2>
-        <p className={"text-body-small"}>
-          {checkout.itemCount} {checkout.itemCount === 1 ? "item" : "items"} · {checkout.tableLabel}
-        </p>
-        {showItems ? (
-          <ul className="mt-5 divide-y divide-border" aria-label="Order items">
-            {checkout.lines.map((line) => (
-              <CheckoutDish key={line.id} line={line} />
-            ))}
-          </ul>
-        ) : null}
-        {checkout.instructions || checkout.needsCutlery ? (
-          <div className="mt-4 border-t border-border pt-4 text-body-small text-muted-foreground">
-            {checkout.instructions ? <p>Table note: {checkout.instructions}</p> : null}
-            {checkout.needsCutlery ? (
-              <p className={checkout.instructions ? "mt-1" : ""}>Cutlery requested</p>
-            ) : null}
-          </div>
-        ) : null}
-        <dl className="mt-5 space-y-3 border-t border-border pt-5">
-          {[
-            ["Item subtotal", checkout.subtotal],
-            [checkout.billingSettings?.chargeLabel ?? "Dine-in service fee", checkout.serviceFee],
-            ...(checkout.roundOff ? [["Round off", checkout.roundOff]] : []),
-            [orderTaxLabel(checkout.billingSettings), checkout.taxes],
-          ].map(([label, value]) => (
-            <div key={label} className="flex justify-between gap-4">
-              <dt className={"text-body-medium"}>{label}</dt>
-              <dd className={"text-body-medium"}>
-                <CheckoutMoney value={Number(value)} />
-              </dd>
-            </div>
+    <div className="min-w-0 space-y-4 rounded-2xl bg-surface-container p-4 text-on-surface sm:p-5">
+      <Typography as="h2" variant="S1">
+        Order summary
+      </Typography>
+      {showItems ? (
+        <ul className="divide-y divide-outline-variant" aria-label="Order items">
+          {checkout.lines.map((line) => (
+            <li key={line.id} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
+              {line.image ? (
+                <div className="relative size-12 shrink-0 overflow-hidden rounded-lg bg-surface-container-high">
+                  <CustomerMenuPhoto
+                    src={line.image}
+                    alt={line.imageAlt}
+                    sizes="48px"
+                    className="object-contain p-1"
+                  />
+                </div>
+              ) : null}
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+                  <Typography variant="S3" className="min-w-0 wrap-anywhere">
+                    {line.name}
+                  </Typography>
+                  <Typography as="div" variant="S3">
+                    <CheckoutMoney value={line.quantity * line.price} />
+                  </Typography>
+                </div>
+                <Typography variant="Caption" tone="muted">
+                  {line.quantity} × {formatMoney(line.price)}
+                </Typography>
+                {line.selectedOptions?.length ? (
+                  <Typography variant="B2" tone="muted" className="mt-1 wrap-anywhere">
+                    {line.selectedOptions.map((option) => option.name).join(", ")}
+                  </Typography>
+                ) : null}
+                {line.instructions ? (
+                  <Typography variant="B2" tone="muted" className="mt-1 wrap-anywhere">
+                    {line.instructions}
+                  </Typography>
+                ) : null}
+              </div>
+            </li>
           ))}
-          <div className="flex justify-between gap-4 border-t border-border pt-4">
-            <dt className={"text-title-large"}>Total</dt>
-            <dd className={"text-title-large"}>
-              <CheckoutMoney value={checkout.total} />
-            </dd>
-          </div>
-        </dl>
-      </NativeM3CardContent>
-    </NativeM3Card>
+        </ul>
+      ) : null}
+      {checkout.instructions || checkout.needsCutlery ? (
+        <div className="space-y-1 border-t border-outline-variant pt-3">
+          {checkout.instructions ? (
+            <Typography variant="B2" tone="muted" className="wrap-anywhere">
+              Table note: {checkout.instructions}
+            </Typography>
+          ) : null}
+          {checkout.needsCutlery ? (
+            <Typography variant="B2" tone="muted">
+              Cutlery requested
+            </Typography>
+          ) : null}
+        </div>
+      ) : null}
+      <div className={showItems ? "border-t border-outline-variant pt-3" : undefined}>
+        <CustomerPriceBreakdown prices={checkout} billing={checkout.billingSettings} />
+      </div>
+    </div>
   );
 }

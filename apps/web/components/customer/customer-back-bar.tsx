@@ -1,53 +1,32 @@
 "use client";
 
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 
 import { Button } from "@workspace/ui/components/m3e/button";
 import { Icon } from "@workspace/ui/components/m3e/icon";
+import { Typography } from "@workspace/ui/components/m3e/typography";
 
-type CustomerBackBarProps = {
-  pageTitle: string;
-  searchHref?: string;
-  serviceHref?: string;
-  share?: { title: string; href: string };
-  destinationLabel: string;
-  fallbackHref: string;
-  returnToPrevious?: boolean;
-  context?: ReactNode;
-  disabled?: boolean;
-};
+import { useCustomerIdentity } from "./customer-activity";
 
-/** Shared page header for focused customer ordering screens. */
 export function CustomerBackBar({
   pageTitle,
-  searchHref,
   serviceHref,
   share,
   destinationLabel,
   fallbackHref,
-  returnToPrevious = false,
   context,
-  disabled = false,
-}: CustomerBackBarProps) {
-  const router = useRouter();
-  const [hasScrolled, setHasScrolled] = useState(false);
+}: {
+  pageTitle: string;
+  serviceHref?: string;
+  share?: { title: string; href: string };
+  destinationLabel: string;
+  fallbackHref: string;
+  context?: ReactNode;
+}) {
+  const { tableLabel } = useCustomerIdentity();
   const [shareMessage, setShareMessage] = useState("");
   const [isSharing, setIsSharing] = useState(false);
-  const label = `Go to ${destinationLabel}`;
-
-  useEffect(() => {
-    const updateScrolledState = () => setHasScrolled(window.scrollY > 0);
-    updateScrolledState();
-    window.addEventListener("scroll", updateScrolledState, { passive: true });
-    return () => window.removeEventListener("scroll", updateScrolledState);
-  }, []);
-
-  function goBack() {
-    if (returnToPrevious) router.back();
-    else router.push(fallbackHref);
-  }
 
   async function sharePage() {
     if (!share || isSharing) return;
@@ -63,7 +42,7 @@ export function CustomerBackBar({
       }
     } catch (error) {
       if (!(error instanceof DOMException && error.name === "AbortError")) {
-        setShareMessage("Unable to share. Copy the link from your address bar.");
+        setShareMessage("Couldn’t share the link. You can copy it from the address bar.");
       }
     } finally {
       setIsSharing(false);
@@ -71,73 +50,60 @@ export function CustomerBackBar({
   }
 
   return (
-    <div
-      data-slot="customer-back-bar"
-      className={`border-b p-5 sm:p-6 ${hasScrolled ? "border-border" : "border-transparent"}`}
-    >
-      <div className="flex flex-wrap items-center gap-3">
+    <div className="px-4 py-2.5 min-[375px]:px-5 sm:px-6" data-slot="customer-back-bar">
+      <div className="flex items-center gap-2 sm:gap-3">
         <Button
-          aria-label={label}
-          disabled={disabled}
-          onClick={goBack}
-          title={label}
-          type="button"
-          variant={"outline"}
-          size={"icon"}
+          aria-label={`Go to ${destinationLabel}`}
+          render={<Link href={fallbackHref} />}
+          nativeButton={false}
+          role="link"
+          variant="ghost"
+          size="icon-sm"
         >
-          <Icon name="chevron_left" aria-hidden="true" className="size-5" />
+          <Icon name="arrow_back" />
         </Button>
-        <p className="min-w-[7ch] flex-1 text-title-large font-semibold wrap-break-word">
-          {pageTitle}
-        </p>
-        <div className="ml-auto flex shrink-0 items-center gap-2">
-          {context}
-          {searchHref ? (
-            <Button
-              aria-label="Search the menu"
-              title="Search the menu"
-              render={<Link href={searchHref} />}
-              nativeButton={false}
-              variant={"outline"}
-              size={"icon"}
-            >
-              <Icon name="search" aria-hidden="true" className="size-5" />
-            </Button>
-          ) : null}
-          {serviceHref ? (
-            <Button
-              aria-label="Request service"
-              title="Request service"
-              render={<Link href={serviceHref} />}
-              nativeButton={false}
-              variant={"outline"}
-              size={"icon"}
-            >
-              <Icon name="notifications" aria-hidden="true" className="size-5" />
-            </Button>
-          ) : null}
-          {share ? (
-            <Button
-              aria-label="Share this dish"
-              title="Share this dish"
-              type="button"
-              disabled={isSharing}
-              onClick={sharePage}
-              variant={"outline"}
-              size={"icon"}
-            >
-              <Icon name="share" aria-hidden="true" className="size-5" />
-            </Button>
-          ) : null}
+        <div className="min-w-0 flex-1">
+          <Typography variant="S2" className="wrap-anywhere">
+            {pageTitle}
+          </Typography>
+          <Typography variant="Caption" tone="muted" className="wrap-anywhere">
+            {tableLabel}
+          </Typography>
         </div>
+        {context}
+        {serviceHref ? (
+          <Button
+            aria-label="Request service"
+            render={<Link href={serviceHref} />}
+            nativeButton={false}
+            role="link"
+            variant="tonal"
+            size="icon-sm"
+          >
+            <Icon name="notifications" />
+          </Button>
+        ) : null}
+        {share ? (
+          <Button
+            aria-label="Share this dish"
+            onClick={sharePage}
+            disabled={isSharing}
+            variant="tonal"
+            size="icon-sm"
+          >
+            <Icon name="share" />
+          </Button>
+        ) : null}
       </div>
       {share ? (
-        <p
+        <Typography
           role="status"
-          className={shareMessage ? "mt-2 text-body-small text-muted-foreground" : "sr-only"}
+          variant="Caption"
+          tone="muted"
+          className={shareMessage ? "mt-1" : "sr-only"}
         >
           {shareMessage}
-        </p>
+        </Typography>
       ) : null}
     </div>
   );

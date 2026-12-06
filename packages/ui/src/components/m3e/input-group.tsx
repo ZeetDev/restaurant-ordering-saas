@@ -5,18 +5,28 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "../../lib/m3e/cn";
+import { controlHeights, type ControlSize } from "../../lib/m3e/control-sizes";
 
 import { Button } from "./button";
 import { Input } from "./input";
 import { Textarea } from "./textarea";
 
-function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
+function InputGroup({
+  className,
+  size = "default",
+  ...props
+}: React.ComponentProps<"div"> & { size?: ControlSize }) {
   return (
     <div
       data-slot="input-group"
+      data-size={size}
       role="group"
       className={cn(
-        "group/input-group relative flex h-control-standard w-full min-w-0 items-center rounded-control-field border-(length:--border-width-control) border-control-outline bg-transparent text-control-value transition-shape outline-none hover:border-control-outline-hover in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-data-[align=block-end]:rounded-md has-data-[align=block-start]:rounded-md has-[[data-slot=input-group-control]:focus-visible]:border-control-outline-focus has-[[data-slot=input-group-control]:focus-visible]:shadow-[inset_0_0_0_1px_var(--md-sys-color-primary)] has-[[data-slot][aria-invalid=true]]:border-control-outline-error has-[textarea]:rounded-control-field has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[textarea]:h-auto has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pr-2 has-[>[data-align=inline-start]]:[&>input]:pl-2",
+        "group/input-group relative flex w-full min-w-0 items-center rounded-control-field border-(length:--border-width-control) border-control-outline bg-transparent text-control-value transition-shape outline-none hover:border-control-outline-hover in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-data-[align=block-end]:rounded-md has-data-[align=block-start]:rounded-md has-[[data-slot=input-group-control]:focus-visible]:border-control-outline-focus has-[[data-slot=input-group-control]:focus-visible]:shadow-[inset_0_0_0_1px_var(--md-sys-color-primary)] has-[[data-slot][aria-invalid=true]]:border-control-outline-error has-[textarea]:h-auto has-[textarea]:rounded-control-field has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pr-2 has-[>[data-align=inline-start]]:[&>input]:pl-2",
+        controlHeights[size],
+        "[--input-group-inner:calc(var(--control-height)-2px)] *:data-[align=inline-end]:py-0 *:data-[align=inline-start]:py-0 **:data-[slot=input-group-button]:max-h-(--input-group-inner) [&_input[data-slot=input-group-control]]:h-full [&_input[data-slot=input-group-control]]:py-0",
+        (size === "xs" || size === "sm") &&
+          "**:data-[slot=input-group-control]:text-control-value-compact [&_[data-slot=input-group-addon]_svg]:size-control-icon-compact",
         className,
       )}
       {...props}
@@ -72,10 +82,16 @@ const inputGroupButtonVariants = cva(
   {
     variants: {
       size: {
-        xs: "h-8 gap-1 px-control-padding-inline-compact [&>svg:not([class*='size-'])]:size-4",
-        sm: "",
-        "icon-xs": "size-8 p-0 has-[>svg]:p-0",
-        "icon-sm": "size-control-compact p-0 has-[>svg]:p-0",
+        xs: "h-control-xs gap-1 px-control-padding-inline-compact [&>svg:not([class*='size-'])]:size-4",
+        sm: controlHeights.sm,
+        md: controlHeights.md,
+        lg: controlHeights.lg,
+        default: controlHeights.default,
+        "icon-xs": "size-control-xs p-0 has-[>svg]:p-0",
+        "icon-sm": "size-control-sm p-0 has-[>svg]:p-0",
+        "icon-md": "size-control-md p-0",
+        "icon-lg": "size-control-lg p-0",
+        icon: "size-control-md p-0",
       },
     },
     defaultVariants: {
@@ -98,6 +114,7 @@ function InputGroupButton({
     <Button
       type={type}
       data-size={size}
+      size={size}
       variant={variant}
       className={cn(inputGroupButtonVariants({ size }), className)}
       {...props}

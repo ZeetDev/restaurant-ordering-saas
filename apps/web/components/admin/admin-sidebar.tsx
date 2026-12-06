@@ -9,6 +9,7 @@ import { StaffSidebar } from "@/components/layout/staff-sidebar";
 import { adminNavigation, getAdminPage } from "@/data/static/admin";
 
 import { AdminActivityBadge } from "./admin-activity";
+import { AdminStorageWidget } from "./admin-storage-widget";
 
 const icons = {
   dashboard: "dashboard",
@@ -42,6 +43,7 @@ export function AdminSidebar({ pathname }: { pathname: string }) {
       panel="manage"
       memberId="aarav-owner"
       context="Restaurant administration"
+      footerWidget={<AdminStorageWidget />}
       items={entries.filter((entry) => entry.href !== "/admin/settings")}
       utilities={entries.filter((entry) => entry.href === "/admin/settings")}
     />

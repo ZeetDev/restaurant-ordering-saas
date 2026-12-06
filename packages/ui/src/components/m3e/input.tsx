@@ -6,6 +6,7 @@ import { Input as InputPrimitive } from "@base-ui/react/input";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "../../lib/m3e/cn";
+import { controlHeights, controlValues } from "../../lib/m3e/control-sizes";
 import { parsePriceInput } from "../../lib/price-input";
 
 import { Icon } from "./icon";
@@ -27,21 +28,31 @@ const inputVariants = cva(
         outlined: outlinedInput,
         price: outlinedInput,
         filled:
-          "rounded-t-control-field border-0 border-b border-on-surface-variant bg-surface-container-highest hover:bg-[color-mix(in_srgb,var(--md-sys-color-on-surface)_8%,var(--md-sys-color-surface-container-highest))] focus-visible:border-control-outline-focus focus-visible:shadow-[inset_0_-1px_0_0_var(--md-sys-color-primary)] disabled:border-on-surface/38 disabled:bg-on-surface/4 aria-invalid:border-control-outline-error",
+          "rounded-t-control-field border-0 border-b border-on-surface-variant bg-surface-container-highest hover:bg-[color-mix(in_srgb,var(--md-sys-color-on-surface)_8%,var(--md-sys-color-surface-container-highest))] focus-visible:border-control-outline-focus focus-visible:shadow-[inset_0_-1px_0_0_var(--md-sys-color-primary)] disabled:border-control-text-disabled disabled:bg-on-surface/4 aria-invalid:border-control-outline-error",
       },
       size: {
-        default:
-          "h-control-standard px-control-padding-inline-standard py-control-padding-block-standard",
-        sm: "h-control-compact px-control-padding-inline-compact py-control-padding-block-compact text-control-value-compact",
+        xs: `${controlHeights.xs} ${controlValues.xs}`,
+        sm: `${controlHeights.sm} ${controlValues.sm}`,
+        md: `${controlHeights.md} ${controlValues.md}`,
+        lg: `${controlHeights.lg} ${controlValues.lg}`,
+        default: `${controlHeights.default} ${controlValues.default}`,
       },
       hasLeftIcon: { true: "", false: "" },
       hasRightIcon: { true: "", false: "" },
     },
     compoundVariants: [
-      { size: "default", hasLeftIcon: true, className: "pl-control-padding-with-icon-standard" },
-      { size: "default", hasRightIcon: true, className: "pr-control-padding-with-icon-standard" },
-      { size: "sm", hasLeftIcon: true, className: "pl-control-padding-with-icon-compact" },
-      { size: "sm", hasRightIcon: true, className: "pr-control-padding-with-icon-compact" },
+      {
+        size: ["default", "md", "lg"],
+        hasLeftIcon: true,
+        className: "pl-control-padding-with-icon-standard",
+      },
+      {
+        size: ["default", "md", "lg"],
+        hasRightIcon: true,
+        className: "pr-control-padding-with-icon-standard",
+      },
+      { size: ["xs", "sm"], hasLeftIcon: true, className: "pl-control-padding-with-icon-compact" },
+      { size: ["xs", "sm"], hasRightIcon: true, className: "pr-control-padding-with-icon-compact" },
     ],
     defaultVariants: {
       variant: "outlined",
@@ -159,7 +170,7 @@ function StyledInput({
   );
   // Existing consumers, including InputGroup and forwarded refs, keep a bare input.
   if (!hasLeftIcon && !hasRightIcon) return input;
-  const small = size === "sm";
+  const small = size === "xs" || size === "sm";
   const iconClassName = cn(
     "pointer-events-none absolute top-1/2 inline-flex -translate-y-1/2 items-center justify-center text-on-surface-variant *:size-full",
     props.disabled && "text-control-text-disabled",

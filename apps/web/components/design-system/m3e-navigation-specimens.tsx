@@ -110,7 +110,7 @@ function TabsExample({
   orientation = "horizontal",
 }: {
   variant: (typeof tabAppearances)[number];
-  size?: "sm" | "default";
+  size?: (typeof sidebarButtonSizes)[number];
   orientation?: "horizontal" | "vertical";
 }) {
   return (
@@ -175,7 +175,7 @@ export function M3eNavigationSpecimens() {
   return (
     <>
       <SpecimenGroup title="Menus" wide>
-        <Specimen name="DropdownMenuItem" note="Items start at 44 px.">
+        <Specimen name="DropdownMenuItem" note="Items use the shared default height.">
           <DropdownMenu>
             <DropdownMenuTrigger render={<Button variant="outlined" />}>
               Menu actions
@@ -200,7 +200,7 @@ export function M3eNavigationSpecimens() {
         </Specimen>
         <Specimen
           name="ContextMenuItem"
-          note="Right-click or press Shift+F10. Items start at 44 px."
+          note="Right-click or press Shift+F10. Items use the shared default height."
         >
           <ContextMenu>
             <ContextMenuTrigger render={<Button variant="outlined" />}>
@@ -266,18 +266,20 @@ export function M3eNavigationSpecimens() {
             key={variant}
             name={`Tabs · ${variant}`}
             measure='[data-slot="tabs-trigger"]'
-            note="Standard horizontal lists are 48 px tall."
+            note="Triggers use the shared default height."
           >
             <TabsExample variant={variant} />
           </Specimen>
         ))}
-        <Specimen
-          name="Tabs · segmented · sm"
-          measure='[data-slot="tabs-trigger"]'
-          note="The small segmented list is 40 px tall."
-        >
-          <TabsExample variant="segmented" size="sm" />
-        </Specimen>
+        {sidebarButtonSizes.map((size) => (
+          <Specimen
+            key={size}
+            name={`Tabs · segmented · ${size}`}
+            measure='[data-slot="tabs-trigger"]'
+          >
+            <TabsExample variant="segmented" size={size} />
+          </Specimen>
+        ))}
         <Specimen name="Tabs · vertical" measure='[data-slot="tabs-trigger"]'>
           <TabsExample variant="primary" orientation="vertical" />
         </Specimen>

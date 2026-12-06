@@ -5,6 +5,7 @@ import * as React from "react";
 import { Select as SelectPrimitive } from "@base-ui/react/select";
 
 import { cn } from "../../lib/m3e/cn";
+import { controlHeights, type ControlSize,controlValues } from "../../lib/m3e/control-sizes";
 
 import {
   Combobox,
@@ -52,7 +53,7 @@ function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
 
 /*
  * M3 select (Compose ExposedDropdownMenuBox / text field tokens). The
- * trigger is a 56dp field in the two field styles:
+ * trigger uses the shared control height in the two field styles:
  *   outlined — 1dp outline, extra-small corners; the label floats into a
  *              notch on the border
  *   filled   — surface-container-highest, extra-small top corners, 1dp
@@ -69,7 +70,7 @@ function SelectTrigger({
   children,
   ...props
 }: SelectPrimitive.Trigger.Props & {
-  size?: "sm" | "default";
+  size?: ControlSize;
   variant?: "outlined" | "filled";
   /** floats above the field, the text field's label position */
   label?: React.ReactNode;
@@ -78,21 +79,20 @@ function SelectTrigger({
   leadingIcon?: React.ReactNode;
 }) {
   const filled = variant === "filled";
+  const compactLabel = size === "xs";
   const trigger = (
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
       data-size={size}
       data-variant={variant}
       className={cn(
-        "group/select-trigger flex w-fit min-w-40 items-center justify-between gap-control-icon-gap text-control-value whitespace-nowrap text-on-surface transition-shape outline-none disabled:cursor-not-allowed data-placeholder:text-on-surface-variant data-[size=default]:h-control-standard data-[size=sm]:h-control-compact data-[size=sm]:text-control-value-compact *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-control-icon-compact",
+        "group/select-trigger flex w-fit min-w-40 items-center justify-between gap-control-icon-gap text-control-value whitespace-nowrap text-on-surface transition-shape outline-none disabled:cursor-not-allowed data-placeholder:text-on-surface-variant *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-control-icon-compact",
+        controlHeights[size],
+        controlValues[size],
         filled
           ? "rounded-t-control-field border-b border-on-surface-variant bg-surface-container-highest hover:border-control-outline-hover focus-visible:border-control-outline-focus focus-visible:shadow-[inset_0_-1px_0_0_var(--md-sys-color-primary)] disabled:border-control-outline-disabled disabled:text-control-text-disabled aria-invalid:border-control-outline-error data-popup-open:border-control-outline-focus data-popup-open:shadow-[inset_0_-1px_0_0_var(--md-sys-color-primary)]"
           : "rounded-control-field border-(length:--border-width-control) border-control-outline bg-transparent hover:border-control-outline-hover focus-visible:border-control-outline-focus focus-visible:shadow-[inset_0_0_0_1px_var(--md-sys-color-primary)] disabled:border-control-outline-disabled disabled:text-control-text-disabled aria-invalid:border-control-outline-error data-popup-open:border-control-outline-focus data-popup-open:shadow-[inset_0_0_0_1px_var(--md-sys-color-primary)]",
-        label && filled
-          ? size === "sm"
-            ? "px-control-padding-inline-compact pt-4 pb-control-padding-block-compact"
-            : "px-control-padding-inline-standard pt-6 pb-control-padding-block-standard"
-          : "px-control-padding-inline-standard py-control-padding-block-standard data-[size=sm]:px-control-padding-inline-compact",
+        label && filled && !compactLabel && "pt-4 pb-0",
         label && "relative",
         leadingIcon && "*:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:flex-1",
         className,
@@ -105,8 +105,8 @@ function SelectTrigger({
           aria-hidden
           className={cn(
             "pointer-events-none absolute text-label-small text-on-surface-variant",
-            filled
-              ? "top-1.5 left-4 group-data-[size=sm]/select-trigger:top-1"
+            filled && !compactLabel
+              ? "top-0 left-4 group-data-[size=sm]/select-trigger:left-3 group-data-[size=xs]/select-trigger:left-3"
               : "top-0 left-3 -translate-y-1/2 bg-surface px-1",
           )}
         >
@@ -198,7 +198,7 @@ function SelectItem({ className, children, ...props }: SelectPrimitive.Item.Prop
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
-        "relative flex min-h-11 w-full cursor-default items-center gap-3 rounded-xs py-control-padding-block-standard pr-10 pl-control-padding-inline-standard text-control-value outline-hidden transition-shape select-none first:rounded-t-md last:rounded-b-md data-highlighted:bg-on-surface/[calc(var(--md-sys-state-focus-opacity)*100%)] data-checked:rounded-md data-checked:bg-tertiary-container data-checked:text-on-tertiary-container data-selected:rounded-md data-selected:bg-tertiary-container data-selected:text-on-tertiary-container data-selected:data-highlighted:bg-[color-mix(in_srgb,var(--md-sys-color-on-tertiary-container)_10%,var(--md-sys-color-tertiary-container))] data-disabled:pointer-events-none data-disabled:opacity-38 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-control-icon-compact *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-control-icon-gap",
+        "relative flex min-h-control-standard w-full cursor-default items-center gap-3 rounded-xs py-control-padding-block-standard pr-10 pl-control-padding-inline-standard text-control-value outline-hidden transition-shape select-none first:rounded-t-md last:rounded-b-md data-highlighted:bg-on-surface/[calc(var(--md-sys-state-focus-opacity)*100%)] data-checked:rounded-md data-checked:bg-tertiary-container data-checked:text-on-tertiary-container data-selected:rounded-md data-selected:bg-tertiary-container data-selected:text-on-tertiary-container data-selected:data-highlighted:bg-[color-mix(in_srgb,var(--md-sys-color-on-tertiary-container)_10%,var(--md-sys-color-tertiary-container))] data-disabled:pointer-events-none data-disabled:opacity-38 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-control-icon-compact *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-control-icon-gap",
         className,
       )}
       {...props}
@@ -235,7 +235,7 @@ type SearchableSelectGroup = {
 
 type SearchableSelectProps = Pick<
   React.ComponentProps<typeof ComboboxInput>,
-  "id" | "placeholder" | "aria-label" | "aria-describedby" | "aria-invalid"
+  "id" | "placeholder" | "aria-label" | "aria-describedby" | "aria-invalid" | "size"
 > & {
   groups: readonly SearchableSelectGroup[];
   leadingIcon?: React.ReactNode;

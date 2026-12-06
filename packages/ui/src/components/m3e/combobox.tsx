@@ -5,6 +5,7 @@ import * as React from "react";
 import { Combobox as ComboboxPrimitive } from "@base-ui/react";
 
 import { cn } from "../../lib/m3e/cn";
+import { controlMinimums, type ControlSize } from "../../lib/m3e/control-sizes";
 
 import { Button } from "./button";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "./input-group";
@@ -66,13 +67,15 @@ function ComboboxInput({
   disabled = false,
   showTrigger = true,
   showClear = false,
+  size = "default",
   ...props
-}: ComboboxPrimitive.Input.Props & {
+}: Omit<ComboboxPrimitive.Input.Props, "size"> & {
+  size?: ControlSize;
   showTrigger?: boolean;
   showClear?: boolean;
 }) {
   return (
-    <InputGroup className={cn("w-auto", className)}>
+    <InputGroup size={size} className={cn("w-auto", className)}>
       <ComboboxPrimitive.Input render={<InputGroupInput disabled={disabled} />} {...props} />
       <InputGroupAddon align="inline-end">
         {showTrigger && (
@@ -121,7 +124,7 @@ function ComboboxContent({
           data-slot="combobox-content"
           data-chips={!!anchor}
           className={cn(
-            "group/combobox-content relative max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-[calc(var(--anchor-width)+(--spacing(7)))] motion-menu overflow-hidden rounded-lg bg-surface-container-low text-on-surface shadow-elevation-2 data-[chips=true]:min-w-(--anchor-width) *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-12 *:data-[slot=input-group]:rounded-md *:data-[slot=input-group]:border-none *:data-[slot=input-group]:bg-surface-container-highest *:data-[slot=input-group]:shadow-none",
+            "group/combobox-content relative max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-[calc(var(--anchor-width)+(--spacing(7)))] motion-menu overflow-hidden rounded-lg bg-surface-container-low text-on-surface shadow-elevation-2 data-[chips=true]:min-w-(--anchor-width) *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-control-standard *:data-[slot=input-group]:rounded-md *:data-[slot=input-group]:border-none *:data-[slot=input-group]:bg-surface-container-highest *:data-[slot=input-group]:shadow-none",
             className,
           )}
           {...props}
@@ -149,7 +152,7 @@ function ComboboxItem({ className, children, ...props }: ComboboxPrimitive.Item.
     <ComboboxPrimitive.Item
       data-slot="combobox-item"
       className={cn(
-        "relative flex min-h-11 w-full cursor-default items-center gap-3 rounded-xs py-control-padding-block-standard pr-10 pl-control-padding-inline-standard text-control-value outline-hidden transition-shape select-none first:rounded-t-md last:rounded-b-md data-highlighted:bg-on-surface/[calc(var(--md-sys-state-focus-opacity)*100%)] data-checked:rounded-md data-checked:bg-tertiary-container data-checked:text-on-tertiary-container data-selected:rounded-md data-selected:bg-tertiary-container data-selected:text-on-tertiary-container data-selected:data-highlighted:bg-[color-mix(in_srgb,var(--md-sys-color-on-tertiary-container)_10%,var(--md-sys-color-tertiary-container))] data-disabled:pointer-events-none data-disabled:opacity-38 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-control-icon-compact",
+        "relative flex min-h-control-standard w-full cursor-default items-center gap-3 rounded-xs py-control-padding-block-standard pr-10 pl-control-padding-inline-standard text-control-value outline-hidden transition-shape select-none first:rounded-t-md last:rounded-b-md data-highlighted:bg-on-surface/[calc(var(--md-sys-state-focus-opacity)*100%)] data-checked:rounded-md data-checked:bg-tertiary-container data-checked:text-on-tertiary-container data-selected:rounded-md data-selected:bg-tertiary-container data-selected:text-on-tertiary-container data-selected:data-highlighted:bg-[color-mix(in_srgb,var(--md-sys-color-on-tertiary-container)_10%,var(--md-sys-color-tertiary-container))] data-disabled:pointer-events-none data-disabled:opacity-38 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-control-icon-compact",
         className,
       )}
       {...props}
@@ -212,13 +215,16 @@ function ComboboxSeparator({ className, ...props }: ComboboxPrimitive.Separator.
 
 function ComboboxChips({
   className,
+  size = "default",
   ...props
-}: React.ComponentPropsWithRef<typeof ComboboxPrimitive.Chips> & ComboboxPrimitive.Chips.Props) {
+}: React.ComponentPropsWithRef<typeof ComboboxPrimitive.Chips> &
+  ComboboxPrimitive.Chips.Props & { size?: ControlSize }) {
   return (
     <ComboboxPrimitive.Chips
       data-slot="combobox-chips"
       className={cn(
-        "flex min-h-control-standard flex-wrap items-center gap-control-icon-gap rounded-control-field border-(length:--border-width-control) border-control-outline bg-transparent px-control-padding-inline-compact py-control-padding-block-standard text-control-value text-on-surface transition-shape outline-none focus-within:border-control-outline-focus focus-within:shadow-[inset_0_0_0_1px_var(--md-sys-color-primary)] hover:border-control-outline-hover has-aria-invalid:border-control-outline-error has-data-[slot=combobox-chip]:not-has-data-[slot=combobox-leading-icon]:px-2",
+        "flex flex-wrap items-center gap-control-icon-gap rounded-control-field border-(length:--border-width-control) border-control-outline bg-transparent px-control-padding-inline-compact py-control-padding-block-compact text-control-value text-on-surface transition-shape outline-none focus-within:border-control-outline-focus focus-within:shadow-[inset_0_0_0_1px_var(--md-sys-color-primary)] hover:border-control-outline-hover has-aria-invalid:border-control-outline-error has-data-[slot=combobox-chip]:not-has-data-[slot=combobox-leading-icon]:px-2",
+        controlMinimums[size],
         className,
       )}
       {...props}
@@ -238,7 +244,7 @@ function ComboboxChip({
     <ComboboxPrimitive.Chip
       data-slot="combobox-chip"
       className={cn(
-        "flex h-8 w-fit items-center justify-center gap-2 rounded-sm border border-outline-variant px-3 text-label-large whitespace-nowrap text-on-surface-variant has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-38 has-data-[slot=combobox-chip-remove]:pr-1",
+        "flex h-control-xs w-fit items-center justify-center gap-2 rounded-sm border border-outline-variant px-3 text-label-large whitespace-nowrap text-on-surface-variant has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-38 has-data-[slot=combobox-chip-remove]:pr-1",
         className,
       )}
       {...props}

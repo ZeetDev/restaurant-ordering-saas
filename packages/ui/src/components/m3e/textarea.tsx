@@ -12,6 +12,7 @@ import { inputVariants } from "./input";
 function Textarea({
   className,
   variant,
+  rows = 1,
   leftIcon,
   fillHeight = false,
   value,
@@ -58,20 +59,23 @@ function Textarea({
     <div
       ref={container}
       data-slot="textarea-container"
-      className={cn("relative w-full min-w-0", fillHeight && "flex min-h-24 flex-1 flex-col")}
+      className={cn(
+        "relative w-full min-w-0",
+        fillHeight && "flex min-h-control-lg flex-1 flex-col",
+      )}
     >
       <textarea
         data-slot="textarea"
         className={cn(
           inputVariants({ variant }),
-          "flex resize-none px-control-padding-inline-standard py-control-padding-block-wide",
+          "flex h-auto resize-y overflow-y-auto px-control-padding-inline-standard py-control-padding-block-standard",
           fillHeight
             ? "field-sizing-fixed min-h-0 flex-1 overflow-x-hidden overflow-y-auto wrap-anywhere"
-            : "field-sizing-content h-auto min-h-24",
+            : "field-sizing-content h-auto",
           hasLeftIcon && "pl-control-padding-with-icon-standard",
           className,
-          "pb-9",
         )}
+        rows={rows}
         value={value}
         defaultValue={defaultValue}
         maxLength={maxLength}
@@ -88,7 +92,7 @@ function Textarea({
           data-slot="textarea-left-icon"
           aria-hidden="true"
           className={cn(
-            "pointer-events-none absolute top-control-padding-block-wide left-control-padding-inline-standard inline-flex size-control-icon-standard items-center justify-center text-on-surface-variant *:size-full",
+            "pointer-events-none absolute top-control-padding-block-standard left-control-padding-inline-standard inline-flex size-control-icon-standard items-center justify-center text-on-surface-variant *:size-full",
             props.disabled && "text-control-text-disabled",
           )}
         >
@@ -97,7 +101,7 @@ function Textarea({
       )}
       <span
         data-slot="textarea-counter"
-        className="pointer-events-none absolute inset-e-4 bottom-2 text-label-medium text-on-surface-variant tabular-nums"
+        className="pointer-events-none mt-1 block px-control-padding-inline-standard text-right text-label-medium text-on-surface-variant tabular-nums"
       >
         <span id={countId} className="sr-only">
           {limit === undefined ? `${count} characters` : `${count} of ${limit} characters`}

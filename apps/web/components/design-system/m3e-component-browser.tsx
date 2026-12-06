@@ -117,6 +117,9 @@ export function M3eComponentBrowser({ component }: { component: string }) {
               </Typography>
               {entry.family !== "resources" && (
                 <Typography variant="Caption" tone="muted">
+                  {entry.id === "textareas"
+                    ? "Resizable fields with comfortable vertical padding."
+                    : "xs 32 px · sm 40 px · md/default 48 px · lg 56 px."}{" "}
                   Dimensions are measured from the rendered controls.
                 </Typography>
               )}
