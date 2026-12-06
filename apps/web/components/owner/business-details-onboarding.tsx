@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useEffectEvent, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 
 import { useHaptics } from "@workspace/ui/behavior/haptics";
@@ -17,6 +17,7 @@ import {
 import { Icon } from "@workspace/ui/components/m3e/icon";
 import { InputGroupAddon } from "@workspace/ui/components/m3e/input-group";
 import { Label } from "@workspace/ui/components/m3e/label";
+import { useM3Theme } from "@workspace/ui/components/m3e/m3-theme-provider";
 import { IconTooltip } from "@workspace/ui/components/m3e/tooltip";
 import { Typography } from "@workspace/ui/components/m3e/typography";
 
@@ -29,8 +30,11 @@ import {
   writeBusinessDetailsDraft,
 } from "@/lib/manual-setup-preview";
 import {
+  hasRequiredBrandingLogos,
   type OnboardingBusinessDetails,
   type OnboardingDetailsStep,
+  type OnboardingProfileStep,
+  type RestaurantBranding,
   validateOnboardingBusinessDetails,
 } from "@/lib/onboarding-business-details";
 
@@ -45,10 +49,10 @@ import { businessTypeIcons } from "@/data/static/onboarding-business-details";
 import { OnboardingAddress } from "./onboarding-address";
 import { OwnerOnboardingShell } from "./owner-onboarding-shell";
 import { OwnerField } from "./owner-setup-fields";
+import { RestaurantBrandingFields } from "./restaurant-branding-fields";
 import { SignupLocationFields } from "./signup-location-fields";
 
 const subscribe = () => () => {};
-
 const businessTypeOptions = businessTypes.map((type) => type.value);
 const businessTypeLabels = Object.fromEntries(
   businessTypes.map((type) => [type.value, type.label]),
@@ -119,27 +123,54 @@ function BusinessDetailsForm({
   initialStep,
 }: {
   initial: OnboardingBusinessDetails;
-  initialStep: OnboardingDetailsStep;
+  initialStep: OnboardingProfileStep;
 }) {
   const [value, setValue] = useState(initial);
   const latest = useRef(initial);
   const [savedSetup] = useState(() => readManualSetupDraft().value);
   const currencyLocked = savedSetup.menu.length > 0;
-  const [step, setStep] = useState<OnboardingDetailsStep>(initialStep);
+  const [step, setStep] = useState<OnboardingProfileStep>(() => {
+    if (initialStep === "branding") {
+      if (Object.keys(validateOnboardingBusinessDetails(initial, "restaurant")).length)
+        return "restaurant";
+      if (Object.keys(validateOnboardingBusinessDetails(initial, "contact")).length)
+        return "contact";
+    }
+    return initialStep;
+  });
+  const [brandingBusy, setBrandingBusy] = useState(false);
+  const submittingBranding = useRef(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submission, setSubmission] = useState(0);
   const [contactNotice, setContactNotice] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
   const router = useRouter();
   const { feedback } = useHaptics();
+  const { theme, setSeedColor } = useM3Theme();
   const [storageWarned, setStorageWarned] = useState(false);
   const completedSteps = ["restaurant", "contact"].filter(
     (entry) =>
       !Object.keys(validateOnboardingBusinessDetails(value, entry as OnboardingDetailsStep)).length,
   );
+  const branding: RestaurantBranding = value.branding ?? {
+    fullLogo: null,
+    iconLogo: null,
+    color: theme.source.primary.toUpperCase(),
+    reviewed: false,
+  };
+  const brandColor = step === "branding" ? value.branding?.color : undefined;
+  const applyBrandColor = useEffectEvent((color: string) => {
+    if (theme.source.primary.toUpperCase() !== color) setSeedColor(color, { variant: "tonalSpot" });
+  });
+  useLayoutEffect(() => {
+    if (brandColor) applyBrandColor(brandColor);
+  }, [brandColor]);
+
+  const logosReady = hasRequiredBrandingLogos(branding);
+  if (branding.reviewed && logosReady) completedSteps.push("branding");
   const readiness = setupReadiness(savedSetup, value);
   completedSteps.push(
-    ...Object.entries(readiness.valid)
+    ...Object.entries(logosReady ? readiness.valid : {})
       .filter(([, valid]) => valid)
       .map(([entry]) => entry),
   );
@@ -177,7 +208,7 @@ function BusinessDetailsForm({
     );
   }
   function save() {
-    if (writeBusinessDetailsDraft(value)) return true;
+    if (writeBusinessDetailsDraft(latest.current)) return true;
     authSnackbar(
       "Your details are kept in this tab, but could not be saved. Keep this tab open.",
       "warning",
@@ -185,14 +216,15 @@ function BusinessDetailsForm({
     feedback("error");
     return false;
   }
-  function openStep(next: OnboardingDetailsStep) {
+  function openStep(next: OnboardingProfileStep) {
     save();
     setStep(next);
     setErrors({});
     feedback("selection");
     router.push(`/onboarding?step=${next}`, { scroll: false });
   }
-  function finish() {
+  async function finish() {
+    if (brandingBusy || submittingBranding.current || (step === "branding" && !logosReady)) return;
     const next = validateOnboardingBusinessDetails(value, step === "restaurant" ? step : undefined);
     setErrors(next);
     setSubmission((current) => current + 1);
@@ -205,8 +237,21 @@ function BusinessDetailsForm({
       openStep("contact");
       return;
     }
-    save();
+    if (step === "contact") {
+      openStep("branding");
+      return;
+    }
     feedback("tap");
+    const nextDetails = { ...latest.current, branding: { ...branding, reviewed: true } };
+    updateDetails(nextDetails);
+    if (localDemoMode) {
+      submittingBranding.current = true;
+      setBrandingBusy(true);
+      const saved = await flushLocalWorkspace();
+      submittingBranding.current = false;
+      setBrandingBusy(false);
+      if (!saved) return;
+    }
     router.push("/onboarding?step=menu");
   }
   const field = (
@@ -230,7 +275,7 @@ function BusinessDetailsForm({
       restaurantName={value.name}
       completedSteps={completedSteps}
       onStepChange={(next) => {
-        if (next === "restaurant" || next === "contact") openStep(next);
+        if (next === "restaurant" || next === "contact" || next === "branding") openStep(next);
         else {
           save();
           feedback("selection");
@@ -239,13 +284,23 @@ function BusinessDetailsForm({
       }}
       headingRef={heading}
       formId="restaurant-onboarding-form"
-      onSaveExit={async () => {
-        if (save() && (!localDemoMode || (await flushLocalWorkspace()))) {
-          feedback("tap");
-          router.push("/");
-        }
-      }}
-      onBack={step === "contact" ? () => openStep("restaurant") : undefined}
+      busy={brandingBusy}
+      continueDisabled={step === "branding" && !logosReady}
+      onSaveExit={
+        step === "branding"
+          ? undefined
+          : async () => {
+              if (save() && (!localDemoMode || (await flushLocalWorkspace()))) {
+                feedback("tap");
+                router.push("/");
+              }
+            }
+      }
+      onBack={
+        step === "restaurant"
+          ? undefined
+          : () => openStep(step === "branding" ? "contact" : "restaurant")
+      }
     >
       <form
         id="restaurant-onboarding-form"
@@ -253,7 +308,7 @@ function BusinessDetailsForm({
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
-          finish();
+          void finish();
         }}
       >
         <AuthValidationSummary errors={errors} prefix="details" submission={submission} />
@@ -294,6 +349,14 @@ function BusinessDetailsForm({
               onChange={(address) => change("address", address)}
             />
           </>
+        ) : step === "branding" ? (
+          <RestaurantBrandingFields
+            value={branding}
+            restaurantName={value.name}
+            busy={brandingBusy}
+            onBusyChange={setBrandingBusy}
+            onChange={(branding) => change("branding", branding)}
+          />
         ) : (
           <>
             {field("email", "Restaurant email (optional)", {
@@ -479,7 +542,7 @@ function BusinessDetailsForm({
 export function BusinessDetailsOnboarding({
   initialStep = "restaurant",
 }: {
-  initialStep?: OnboardingDetailsStep;
+  initialStep?: OnboardingProfileStep;
 }) {
   const hydrated = useSyncExternalStore(
     subscribe,

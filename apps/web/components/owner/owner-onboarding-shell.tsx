@@ -45,6 +45,7 @@ export function OwnerOnboardingShell({
   formId,
   continueLabel = "Next",
   continueDisabled = false,
+  busy = false,
 }: {
   step: OwnerOnboardingStep;
   headingRef: RefObject<HTMLHeadingElement | null>;
@@ -53,12 +54,13 @@ export function OwnerOnboardingShell({
   showStepDescription?: boolean;
   completedSteps?: readonly string[];
   onStepChange?: (step: OwnerOnboardingStep) => void;
-  onSaveExit: () => void;
+  onSaveExit?: () => void;
   onBack?: () => void;
   onContinue?: () => void;
   formId?: string;
   continueLabel?: string;
   continueDisabled?: boolean;
+  busy?: boolean;
 }) {
   const [stepsOpen, setStepsOpen] = useState(false);
   const { feedback } = useHaptics();
@@ -86,7 +88,7 @@ export function OwnerOnboardingShell({
                 isActive={active}
                 aria-current={active ? "step" : undefined}
                 aria-label={`${position + 1}. ${entry.label}${active ? ", current step" : complete ? ", complete" : available ? "" : ", upcoming"}`}
-                disabled={!onStepChange || (!active && !available)}
+                disabled={busy || !onStepChange || (!active && !available)}
                 onClick={() => {
                   if (active) return;
                   setStepsOpen(false);
@@ -127,9 +129,11 @@ export function OwnerOnboardingShell({
         <header>
           <PageContainer className="flex flex-wrap items-center justify-between gap-3 py-5 sm:py-6">
             <ProductBrand />
-            <Button type="button" variant="text" onClick={onSaveExit}>
-              Save & exit
-            </Button>
+            {onSaveExit && (
+              <Button type="button" variant="text" onClick={onSaveExit} disabled={busy}>
+                Save & exit
+              </Button>
+            )}
           </PageContainer>
         </header>
 
@@ -200,7 +204,7 @@ export function OwnerOnboardingShell({
           <div className="mt-8">{children}</div>
           <footer className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-outline-variant/60 pt-6">
             {onBack ? (
-              <Button type="button" variant="text" onClick={onBack}>
+              <Button type="button" variant="text" onClick={onBack} disabled={busy}>
                 <Icon name="arrow_back" aria-hidden="true" />
                 Previous
               </Button>
@@ -212,7 +216,7 @@ export function OwnerOnboardingShell({
               type={formId ? "submit" : "button"}
               form={formId}
               onClick={formId ? undefined : onContinue}
-              disabled={continueDisabled}
+              disabled={continueDisabled || busy}
             >
               {continueLabel}
             </Button>

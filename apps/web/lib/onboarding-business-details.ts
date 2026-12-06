@@ -4,9 +4,49 @@ import { z } from "zod";
 import { businessTypes } from "../data/static/business-locales.ts";
 
 // @ts-expect-error Native Node tests load TypeScript source directly.
+import { isPreviewImage } from "./admin-image.ts";
+// @ts-expect-error Native Node tests load TypeScript source directly.
 import { validateBusinessLocale } from "./business-money.ts";
 // @ts-expect-error Native Node tests load TypeScript source directly.
 import { restaurantPhoneError, restaurantPhoneNumber } from "./restaurant-phone.ts";
+
+const brandColorSchema = z.string().regex(/^#[0-9A-F]{6}$/);
+
+const brandingLogoSchema = z
+  .object({
+    image: z.string().refine(isPreviewImage),
+    colors: z.array(brandColorSchema).max(6),
+  })
+  .strict();
+
+const restaurantBrandingSchema = z
+  .object({
+    fullLogo: brandingLogoSchema.nullable(),
+    iconLogo: brandingLogoSchema.nullable(),
+    color: brandColorSchema,
+    reviewed: z.boolean(),
+  })
+  .strict();
+export type RestaurantBranding = z.infer<typeof restaurantBrandingSchema>;
+
+const legacyBrandingSchema = z
+  .object({
+    logoType: z.enum(["full", "icon"]),
+    logo: brandingLogoSchema.nullable(),
+    color: brandColorSchema,
+    reviewed: z.boolean(),
+  })
+  .strict()
+  .transform(({ logoType, logo, color }): RestaurantBranding => ({
+    fullLogo: logoType === "full" ? logo : null,
+    iconLogo: logoType === "icon" ? logo : null,
+    color,
+    reviewed: false,
+  }));
+
+export function hasRequiredBrandingLogos(branding?: RestaurantBranding) {
+  return !!(branding?.fullLogo && branding.iconLogo);
+}
 
 export const onboardingBusinessDetailsSchema = z
   .object({
@@ -51,6 +91,7 @@ export const onboardingBusinessDetailsSchema = z
     primaryIsWhatsapp: z.boolean().default(true),
     ownerName: z.string().max(80),
     ownerEmail: z.string().max(120),
+    branding: z.union([restaurantBrandingSchema, legacyBrandingSchema]).optional(),
   })
   .strict();
 export type OnboardingBusinessDetails = z.infer<typeof onboardingBusinessDetailsSchema>;
@@ -72,6 +113,7 @@ export function onboardingWhatsapp(value: OnboardingBusinessDetails) {
 }
 
 export type OnboardingDetailsStep = "restaurant" | "contact";
+export type OnboardingProfileStep = OnboardingDetailsStep | "branding";
 
 export function validateOnboardingBusinessDetails(
   value: OnboardingBusinessDetails,

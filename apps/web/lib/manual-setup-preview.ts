@@ -23,6 +23,7 @@ import {
 } from "./business-setup";
 import { guestServicesSchema, maxGuestServices, minGuestServices } from "./guest-services";
 import {
+  hasRequiredBrandingLogos,
   type OnboardingBusinessDetails,
   onboardingBusinessDetailsSchema,
   validateOnboardingBusinessDetails,
@@ -121,12 +122,11 @@ let detailsMemory: OnboardingBusinessDetails | undefined;
 let setupMemory: ManualSetup | undefined;
 let setupIssue = "";
 export function readBusinessDetailsDraft() {
-  if (restaurantPreview.getScope())
-    return (
-      restaurantPreview.getSnapshot().localOnboarding?.details ?? {
-        ...emptyOnboardingBusinessDetails,
-      }
-    );
+  if (restaurantPreview.getScope()) {
+    const details = restaurantPreview.getSnapshot().localOnboarding?.details;
+    if (!details) return { ...emptyOnboardingBusinessDetails };
+    return onboardingBusinessDetailsSchema.safeParse(details).data ?? details;
+  }
   if (detailsMemory) return detailsMemory;
   try {
     const parsed = onboardingBusinessDetailsSchema.safeParse(
@@ -454,9 +454,10 @@ export function importSetupMenu(
 }
 
 export function setupSignature(value: ManualSetup, details: OnboardingBusinessDetails) {
+  const { branding: _branding, ...operationalDetails } = details;
   return compactTestSignature(
     JSON.stringify([
-      details,
+      operationalDetails,
       value.menu,
       value.tableService,
       value.tables,
@@ -515,7 +516,8 @@ export function setupReadiness(value: ManualSetup, details: OnboardingBusinessDe
   return {
     basic,
     valid,
-    ready: basic && Object.values(valid).every(Boolean),
+    ready:
+      basic && hasRequiredBrandingLogos(details.branding) && Object.values(valid).every(Boolean),
     completed: Object.values(valid).filter(Boolean).length,
     total: manualSetupSteps.length,
   };
@@ -558,6 +560,8 @@ export function manualOnboardingDestination(
   if (Object.keys(validateOnboardingBusinessDetails(details, "contact")).length)
     return "/onboarding?step=contact";
   if (value.onboardingCompleted) return "/admin";
+  if (!hasRequiredBrandingLogos(details.branding) || !details.branding?.reviewed)
+    return "/onboarding?step=branding";
   const readiness = setupReadiness(value, details);
   const pending = manualSetupSteps.find((task) => !readiness.valid[task.id]);
   return `/onboarding?step=${pending?.id ?? "team"}`;

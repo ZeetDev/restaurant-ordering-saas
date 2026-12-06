@@ -80,6 +80,12 @@ export const ownerOnboardingSteps = [
     title: "Contact details",
     description: "Add your restaurant phone, WhatsApp and any additional contacts.",
   },
+  {
+    id: "branding",
+    label: "Branding",
+    title: "Restaurant branding",
+    description: "Upload both logos and choose a theme color.",
+  },
   ...manualSetupSteps,
 ] as const;
 export type OwnerOnboardingStep = (typeof ownerOnboardingSteps)[number]["id"];

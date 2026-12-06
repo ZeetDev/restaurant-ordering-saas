@@ -27,6 +27,7 @@ import {
   validateSetupTeam,
 } from "./manual-setup-preview";
 import {
+  hasRequiredBrandingLogos,
   normalizeOnboardingPhones,
   onboardingBusinessDetailsSchema,
 } from "./onboarding-business-details";
@@ -867,6 +868,13 @@ export function applyLocalWorkspaceCommand(
   if (command.type === "localOnboardingSetup")
     command = { ...command, setup: manualSetupSchema.parse(command.setup) };
   const previous = workspace.state;
+  if (
+    command.type === "localOnboardingSetup" &&
+    command.setup.onboardingCompleted &&
+    !previous.localOnboarding?.setup?.onboardingCompleted &&
+    !hasRequiredBrandingLogos(previous.localOnboarding?.details?.branding)
+  )
+    throw new Error("Upload both logos before finishing setup.");
   let next = applyPreviewCommand(previous, command);
   if (
     command.type === "localOnboardingSetup" &&

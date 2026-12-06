@@ -7,6 +7,7 @@ import { emptyBusinessMenuDraft } from "../data/static/business-setup.ts";
 import { guestServiceDefaults } from "../data/static/guest-services.ts";
 import { manualSetupSteps, quickAddMenuExample } from "../data/static/manual-setup.ts";
 import { emptyOnboardingBusinessDetails } from "../data/static/onboarding-business-details.ts";
+import { reviewedBranding } from "../data/static/onboarding-test-fixtures.mjs";
 
 import {
   businessMenuDraftSchema,
@@ -53,6 +54,7 @@ const details = {
   businessType: "cafe",
   address: "7 Market Street",
   phone: "+44 2079460958",
+  branding: reviewedBranding,
 };
 
 test("every supported country has an automatic timezone and browser aliases match", () => {
@@ -236,6 +238,13 @@ test("onboarding completion migrates old drafts and only opens the panel after r
     "/onboarding?step=contact",
   );
   assert.equal(completeManualOnboarding({ ...state, reviewed: [] }, details).ok, false);
+  assert.deepEqual(
+    completeManualOnboarding(state, {
+      ...details,
+      branding: { ...reviewedBranding, iconLogo: null },
+    }),
+    { ok: false, value: state, destination: "/onboarding?step=branding" },
+  );
   const result = completeManualOnboarding(state, details);
   assert.equal(result.ok, true);
   assert.equal(result.destination, "/admin");
@@ -614,8 +623,9 @@ test("old walkthrough signatures compact without losing readiness or duplicating
   const state = configured();
   const image = "data:image/webp;base64," + "A".repeat(680000);
   state.menu = state.menu.map((item) => ({ ...item, details: { ...item.details, image } }));
+  const { branding: _branding, ...legacyDetails } = details;
   const legacySignature = JSON.stringify([
-    details,
+    legacyDetails,
     state.menu,
     state.tableService,
     state.tables,

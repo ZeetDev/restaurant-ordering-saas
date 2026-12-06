@@ -37,7 +37,9 @@ export default async function OnboardingPage({
       requestedTable={typeof table === "string" ? table : undefined}
     />
   ) : (
-    <BusinessDetailsOnboarding initialStep={step === "contact" ? "contact" : "restaurant"} />
+    <BusinessDetailsOnboarding
+      initialStep={step === "contact" || step === "branding" ? step : "restaurant"}
+    />
   );
   return localDemoMode ? <LocalOnboardingBoundary>{content}</LocalOnboardingBoundary> : content;
 }

@@ -15,6 +15,7 @@ import { flushLocalWorkspace } from "@/lib/local-workspace-client";
 import {
   completeManualOnboarding,
   hasSetupMenuDraft,
+  manualOnboardingDestination,
   type ManualSetup,
   minSetupMenuItems,
   previewBill,
@@ -31,6 +32,7 @@ import {
   writeManualSetupDraft,
 } from "@/lib/manual-setup-preview";
 import {
+  hasRequiredBrandingLogos,
   type OnboardingBusinessDetails,
   validateOnboardingBusinessDetails,
 } from "@/lib/onboarding-business-details";
@@ -55,7 +57,8 @@ import {
 import { OwnerOnboardingShell } from "./owner-onboarding-shell";
 
 const subscribe = () => () => {};
-const pathFor = (step: SetupLocation | "restaurant" | "contact") => `/onboarding?step=${step}`;
+const pathFor = (step: SetupLocation | "restaurant" | "contact" | "branding") =>
+  `/onboarding?step=${step}`;
 const tableStepIndex = manualSetupSteps.findIndex((entry) => entry.id === "tables");
 const isAfterTables = (step: string) =>
   manualSetupSteps.findIndex((entry) => entry.id === step) > tableStepIndex;
@@ -253,6 +256,8 @@ function ManualSetupForm({
   const [restored] = useState(readManualSetupDraft);
   const [value, setValue] = useState(restored.value);
   const [details] = useState(readBusinessDetailsDraft);
+  const brandingRequired =
+    !restored.value.onboardingCompleted && !hasRequiredBrandingLogos(details.branding);
   const tableTest = requestedStep === "test" && !!requestedTable;
   const requestedLocation = setupLocation(requestedStep || restored.value.step);
   const redirectToMenu =
@@ -283,7 +288,7 @@ function ManualSetupForm({
     : "";
   const warned = useRef(false);
   useEffect(() => {
-    if (tableTest) return;
+    if (tableTest || brandingRequired) return;
     if (!writeManualSetupDraft({ ...value, step })) {
       if (!warned.current) {
         warned.current = true;
@@ -293,13 +298,17 @@ function ManualSetupForm({
         );
       }
     }
-  }, [value, step, tableTest]);
+  }, [value, step, tableTest, brandingRequired]);
   useEffect(() => {
+    if (brandingRequired) {
+      router.replace(manualOnboardingDestination(restored.value, details), { scroll: false });
+      return;
+    }
     const destination =
       requiredStep ??
       ((requestedStep === "test" || requestedStep === "review") && !tableTest ? "team" : null);
     if (destination) router.replace(pathFor(destination), { scroll: false });
-  }, [requestedStep, requiredStep, router, tableTest]);
+  }, [brandingRequired, details, requestedStep, requiredStep, restored.value, router, tableTest]);
   const update = (change: (value: ManualSetup) => ManualSetup) => {
     setValue(change);
     setErrors({});
@@ -368,9 +377,15 @@ function ManualSetupForm({
     writeManualSetupDraft({ ...value, step });
     if (index === 0) {
       feedback("selection");
-      router.push("/onboarding?step=contact");
+      router.push(pathFor("branding"));
     } else open(manualSetupSteps[index - 1]!.id);
   }
+  if (brandingRequired)
+    return (
+      <PageContainer as="main" size="md" className="py-10" role="status">
+        <Typography>Opening restaurant setup…</Typography>
+      </PageContainer>
+    );
   if (tableTest && !requiredStep)
     return (
       <PageContainer as="main" size="md" className="space-y-6 py-10">
@@ -415,6 +430,9 @@ function ManualSetupForm({
         ...(["restaurant", "contact"] as const).filter(
           (entry) => !Object.keys(validateOnboardingBusinessDetails(details, entry)).length,
         ),
+        ...(details.branding?.reviewed && hasRequiredBrandingLogos(details.branding)
+          ? ["branding"]
+          : []),
         ...Object.entries(readiness.valid)
           .filter(
             ([entry, valid]) => valid && !menuBlocked && !(tablesBlocked && isAfterTables(entry)),
@@ -422,7 +440,7 @@ function ManualSetupForm({
           .map(([entry]) => entry),
       ]}
       onStepChange={(next) => {
-        if (next === "restaurant" || next === "contact") {
+        if (next === "restaurant" || next === "contact" || next === "branding") {
           writeManualSetupDraft({ ...value, step });
           feedback("selection");
           router.push(pathFor(next));

@@ -13,10 +13,11 @@ import {
   walkthroughStages,
 } from "../data/static/manual-setup.ts";
 import { emptyOnboardingBusinessDetails } from "../data/static/onboarding-business-details.ts";
+import { reviewedBranding } from "../data/static/onboarding-test-fixtures.mjs";
 
 import { validateBusinessLocale } from "./business-money.ts";
 import * as setup from "./manual-setup-preview.ts";
-import { validateOnboardingBusinessDetails } from "./onboarding-business-details.ts";
+import * as detailsValidation from "./onboarding-business-details.ts";
 const require = createRequire(import.meta.url);
 function nodes(node, predicate) {
   if (Array.isArray(node)) return node.flatMap((child) => nodes(child, predicate));
@@ -44,6 +45,7 @@ function screen(
     businessType: "cafe",
     address: "7 Market Street",
     phone: "+44 2079460958",
+    branding: reviewedBranding,
   });
   let requestedStep = initialStep;
   let slots = [],
@@ -125,8 +127,7 @@ function screen(
         return { useRouter: () => ({ push: navigateTo, replace: navigateTo }) };
       if (name.endsWith("/haptics")) return { useHaptics: () => ({ feedback() {} }) };
       if (name === "@/lib/manual-setup-preview") return setup;
-      if (name === "@/lib/onboarding-business-details")
-        return { validateOnboardingBusinessDetails };
+      if (name === "@/lib/onboarding-business-details") return detailsValidation;
       if (name === "@/lib/business-money") return { validateBusinessLocale };
       if (name === "@/data/static/manual-setup")
         return { manualSetupSteps, walkthroughStages, ownerOnboardingSteps };
@@ -198,7 +199,7 @@ test("navigation and browser back preserve unfinished menu data and display the 
   assert.equal(app.routes.length, 0);
   assert.ok(component(app.render(), "AuthValidationSummary").props.errors.menuDraft);
   button(app.render(), "Previous").props.onClick();
-  assert.equal(app.routes.at(-1), "/onboarding?step=contact");
+  assert.equal(app.routes.at(-1), "/onboarding?step=branding");
   assert.equal(setup.readManualSetupDraft().value.menuDraft.name, "Unfinished tea");
   app.navigate("menu");
   assert.equal(

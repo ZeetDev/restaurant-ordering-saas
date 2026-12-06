@@ -16,6 +16,8 @@ import {
   businessTypeIcons,
   emptyOnboardingBusinessDetails,
 } from "../data/static/onboarding-business-details.ts";
+import { reviewedBranding, testLogo } from "../data/static/onboarding-test-fixtures.mjs";
+import { themeColors } from "../data/static/theme-options.ts";
 
 import { validateLiveCredentials } from "./auth/validation.ts";
 import * as businessCanvas from "./business-choice-canvas.ts";
@@ -56,7 +58,9 @@ function mount(file, name, props = {}, modules = {}) {
   const slots = [],
     effects = [],
     routes = [],
-    snackbars = [];
+    snackbars = [],
+    appliedColors = [];
+  let themeColor = "#6750A4";
   let cursor = 0;
   const exports = {};
   const source = readFileSync(new URL(`../components/owner/${file}.tsx`, import.meta.url), "utf8");
@@ -121,6 +125,10 @@ function mount(file, name, props = {}, modules = {}) {
           useEffect(fn) {
             effects.push(fn);
           },
+          useLayoutEffect(fn) {
+            effects.push(fn);
+          },
+          useEffectEvent: (callback) => callback,
           useSyncExternalStore: () => true,
         };
       if (specifier === "next/navigation")
@@ -132,6 +140,16 @@ function mount(file, name, props = {}, modules = {}) {
         };
       if (specifier.endsWith("/haptics"))
         return { hapticFeedback() {}, useHaptics: () => ({ feedback() {} }) };
+      if (specifier === "@workspace/ui/components/m3e/m3-theme-provider")
+        return {
+          useM3Theme: () => ({
+            theme: { source: { primary: themeColor } },
+            setSeedColor(color) {
+              themeColor = color;
+              appliedColors.push(color);
+            },
+          }),
+        };
       if (specifier === "@workspace/ui/components/m3e/sonner") {
         const notify = (message) => snackbars.push(message);
         return { toast: { info: notify, success: notify, error: notify } };
@@ -151,6 +169,7 @@ function mount(file, name, props = {}, modules = {}) {
       if (specifier === "@/lib/use-owner-setup")
         return { useOwnerSetup: () => ({ state: null, ready: true }) };
       if (specifier === "@/data/static/manual-setup") return manualFixtures;
+      if (specifier === "@/data/static/theme-options") return { themeColors };
       if (specifier === "@/data/static/business-locales") return locales;
       if (specifier === "@/data/static/onboarding-business-details")
         return { emptyOnboardingBusinessDetails, businessTypeIcons };
@@ -171,6 +190,7 @@ function mount(file, name, props = {}, modules = {}) {
   return {
     routes,
     snackbars,
+    appliedColors,
     render() {
       cursor = 0;
       effects.length = 0;
@@ -191,9 +211,12 @@ const fill = (app, type, id, value) =>
 const submit = (app) => component(app, "form").props.onSubmit({ preventDefault() {} });
 const manual = (step) =>
   mount("manual-setup-onboarding", "ManualSetupOnboarding", { requestedStep: step });
-function reset() {
+function reset(branding = reviewedBranding) {
   savedDrafts.clear();
-  setup.writeBusinessDetailsDraft(structuredClone(emptyOnboardingBusinessDetails));
+  setup.writeBusinessDetailsDraft({
+    ...emptyOnboardingBusinessDetails,
+    branding: branding ?? undefined,
+  });
   setup.writeManualSetupDraft(setup.freshManualSetup());
 }
 
@@ -1400,8 +1423,38 @@ test("the first menu photo becomes the cover when the photo list changes", () =>
   assert.equal(props.draft.details.galleryImages.length, 0);
 });
 
-test("registration, both detail forms and every setup step connect to the owner panel", (t) => {
-  reset();
+test("branding suggests distinct colors from both logos and preserves the selected shade", () => {
+  const props = {
+    value: {
+      ...reviewedBranding,
+      fullLogo: { ...testLogo, colors: ["#00796B", "#CC4510", "#222222"] },
+      iconLogo: { ...testLogo, colors: ["#00796B", "#D04914", "#E0A020"] },
+      color: "#D04914",
+    },
+    restaurantName: "Market Café",
+    busy: false,
+  };
+  const app = mount("restaurant-branding-fields", "RestaurantBrandingFields", props);
+  const swatches = () => nodes(app.render(), (node) => node.type === "FilterChip");
+  const suggestions = () =>
+    nodes(
+      nodes(app.render(), (node) => node.props?.["aria-live"] === "polite")[0],
+      (node) => node.type === "FilterChip",
+    );
+  assert.deepEqual(suggestions().map(content), ["Teal", "#D04914", "#222222", "#E0A020"]);
+  assert.equal(swatches().filter((chip) => content(chip) === "Teal").length, 1);
+  assert.equal(suggestions().find((chip) => content(chip) === "#D04914").props.pressed, true);
+
+  props.value.iconLogo = null;
+  assert.deepEqual(suggestions().map(content), ["Teal", "#CC4510", "#222222"]);
+  assert.equal(
+    swatches().find((chip) => content(chip) === "Current color (#D04914)").props.pressed,
+    true,
+  );
+});
+
+test("registration, restaurant details, branding and setup connect to the owner panel", (t) => {
+  reset(null);
   const registration = mount("owner-signup-form", "OwnerSignupForm");
   fill(registration, "Input", "signup-name", "Alex Morgan");
   fill(registration, "Input", "signup-email", "alex@example.com");
@@ -1441,7 +1494,39 @@ test("registration, both detail forms and every setup step connect to the owner 
     "2079460958",
   );
   submit(contact);
-  assert.equal(contact.routes.at(-1), "/onboarding?step=menu");
+  assert.equal(contact.routes.at(-1), "/onboarding?step=branding");
+
+  const branding = mount("business-details-onboarding", "BusinessDetailsOnboarding", {
+    initialStep: "branding",
+  });
+  const fields = component(branding, "RestaurantBrandingFields");
+  assert.equal(button(branding, "Next").props.disabled, true);
+  assert.equal(button(branding, "Save & exit"), undefined);
+  fields.props.onChange({ ...fields.props.value, iconLogo: testLogo, color: "#00796B" });
+  assert.equal(button(branding, "Next").props.disabled, true);
+  assert.deepEqual(branding.appliedColors, ["#00796B"]);
+  submit(branding);
+  assert.deepEqual(branding.routes, []);
+  assert.equal(
+    setup.manualOnboardingDestination(setup.freshManualSetup(), setup.readBusinessDetailsDraft()),
+    "/onboarding?step=branding",
+  );
+  const deepLink = manual("menu");
+  deepLink.render();
+  assert.equal(deepLink.routes.at(-1), "/onboarding?step=branding");
+  const partial = component(branding, "RestaurantBrandingFields");
+  partial.props.onChange({ ...partial.props.value, fullLogo: testLogo });
+  assert.equal(button(branding, "Next").props.disabled, false);
+  submit(branding);
+  assert.equal(branding.routes.at(-1), "/onboarding?step=menu");
+  assert.equal(setup.readBusinessDetailsDraft().branding.color, "#00796B");
+  assert.equal(setup.readBusinessDetailsDraft().branding.reviewed, true);
+  assert.deepEqual(branding.appliedColors, ["#00796B"]);
+  const restoredBranding = mount("business-details-onboarding", "BusinessDetailsOnboarding", {
+    initialStep: "branding",
+  });
+  restoredBranding.render();
+  assert.deepEqual(restoredBranding.appliedColors, ["#00796B"]);
 
   const menu = manual("menu");
   for (const [index, name] of ["Tea", "Coffee", "Lemonade"].entries()) {
@@ -1537,8 +1622,18 @@ test("Save & exit keeps the draft open when browser storage is full and can be r
   assert.equal(JSON.parse(savedDrafts.get(setup.manualDraftKey)).menuDraft.name, "Unfinished tea");
 });
 
-test("all eight steps share progress, a step sheet and inline navigation", () => {
+test("all nine steps share progress, a step sheet and inline navigation", () => {
   reset();
+  setup.writeBusinessDetailsDraft({
+    ...emptyOnboardingBusinessDetails,
+    country: "GB",
+    currency: "GBP",
+    name: "Market Café",
+    businessType: "cafe",
+    address: "7 Market Street",
+    phone: "2079460958",
+    branding: { ...reviewedBranding, reviewed: false },
+  });
   const imported = setup.importSetupMenu(
     setup.freshManualSetup(),
     JSON.stringify({
@@ -1553,21 +1648,31 @@ test("all eight steps share progress, a step sheet and inline navigation", () =>
   });
   assert.deepEqual(
     manualFixtures.ownerOnboardingSteps.map((entry) => entry.id),
-    ["restaurant", "contact", "menu", "tables", "services", "service", "billing", "team"],
+    [
+      "restaurant",
+      "contact",
+      "branding",
+      "menu",
+      "tables",
+      "services",
+      "service",
+      "billing",
+      "team",
+    ],
   );
   manualFixtures.ownerOnboardingSteps.forEach((entry, index) => {
     const app =
-      index < 2
+      index < 3
         ? mount("business-details-onboarding", "BusinessDetailsOnboarding", {
             initialStep: entry.id,
           })
         : manual(entry.id);
     const tree = app.render();
     const progress = nodes(tree, (node) => node.type === "Progress")[0];
-    assert.equal(progress.props.value, 2);
-    assert.equal(progress.props.max, 8);
+    assert.equal(progress.props.value, 4);
+    assert.equal(progress.props.max, 9);
     const steps = nodes(tree, (node) => node.type === "SidebarMenuButton");
-    assert.equal(steps.length, 8);
+    assert.equal(steps.length, 9);
     assert.equal(steps.filter((node) => node.props["aria-current"] === "step").length, 1);
     assert.equal(steps[index].props.isActive, true);
     assert.ok(component(app, "Sheet"), "steps remain accessible on mobile");
@@ -1585,18 +1690,12 @@ test("all eight steps share progress, a step sheet and inline navigation", () =>
           content(node) === (entry.id === "team" ? "Finish setup" : "Next"),
       ).length,
     );
-    assert.ok(
-      nodes(
-        component(app, "header"),
-        (node) => node.type === "Button" && content(node) === "Save & exit",
-      ).length,
-    );
+    assert.equal(!!button(app, "Save & exit"), entry.id !== "branding");
     assert.equal(nodes(tree, (node) => node.type === "Select").length, 0);
     assert.doesNotMatch(content(tree), /Next: Menu|Setup overview|Finish later/);
-    assert.ok(button(app, "Save & exit"));
     if (entry.id !== "team") assert.ok(button(app, "Next"));
     if (index > 0) assert.ok(button(app, "Previous"));
-    if (index < 2) {
+    if (index < 3) {
       const form = component(app, "form");
       assert.equal(button(app, "Next").props.form, form.props.id);
       assert.equal(button(app, "Next").props.type, "submit");
@@ -1621,7 +1720,7 @@ test("restaurant edits survive remounting before Next and sidebar navigation ret
     menuDraft: { ...value.menuDraft, name: "Unfinished tea" },
   }));
   const steps = nodes(menu.render(), (node) => node.type === "SidebarMenuButton");
-  assert.equal(steps[3].props.disabled, true, "upcoming steps use Next to validate progress");
+  assert.equal(steps[4].props.disabled, true, "upcoming steps use Next to validate progress");
   steps[1].props.onClick();
   assert.equal(menu.routes.at(-1), "/onboarding?step=contact");
   assert.equal(setup.readManualSetupDraft().value.menuDraft.name, "Unfinished tea");

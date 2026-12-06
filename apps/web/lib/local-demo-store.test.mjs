@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 
 import { emptyOnboardingBusinessDetails } from "../data/static/onboarding-business-details.ts";
+import { reviewedBranding, testLogo } from "../data/static/onboarding-test-fixtures.mjs";
 
 import {
   applyLocalWorkspaceCommand,
@@ -93,7 +94,7 @@ test("local accounts reopen their disk-backed workspace and staff invitations ar
       email: "multi@example.test",
       panels: ["kitchen", "cashier"],
     };
-    applyLocalWorkspaceCommand(reopened.token, initial.scope, randomUUID(), {
+    const completeSetup = {
       type: "localOnboardingSetup",
       setup: {
         ...freshManualSetup(),
@@ -102,7 +103,29 @@ test("local accounts reopen their disk-backed workspace and staff invitations ar
         onboardingCompleted: true,
       },
       publishTeam: true,
+    };
+    assert.throws(
+      () => applyLocalWorkspaceCommand(reopened.token, initial.scope, randomUUID(), completeSetup),
+      /Upload both logos/,
+    );
+    const details = localWorkspace(reopened.token).state.localOnboarding.details;
+    const legacy = applyLocalWorkspaceCommand(reopened.token, initial.scope, randomUUID(), {
+      type: "localOnboardingDetails",
+      details: {
+        ...details,
+        branding: { logoType: "icon", logo: testLogo, color: "#00796B", reviewed: true },
+      },
     });
+    assert.deepEqual(legacy.state.localOnboarding.details.branding, {
+      ...reviewedBranding,
+      fullLogo: null,
+      reviewed: false,
+    });
+    applyLocalWorkspaceCommand(reopened.token, initial.scope, randomUUID(), {
+      type: "localOnboardingDetails",
+      details: { ...details, branding: reviewedBranding },
+    });
+    applyLocalWorkspaceCommand(reopened.token, initial.scope, randomUUID(), completeSetup);
     assert.equal((await signInLocalAccount("owner@example.test", password)).destination, "/admin");
     assert.deepEqual(localWorkspace(reopened.token).state.localOnboarding.setup.team, [
       multiPanelStaff,
