@@ -60,8 +60,13 @@ function Progress({
   max = 100,
   variant = "flat",
   thickness,
+  animateOnMount,
   ...props
-}: ProgressPrimitive.Root.Props & { variant?: Variant; thickness?: number }) {
+}: ProgressPrimitive.Root.Props & {
+  variant?: Variant;
+  thickness?: number;
+  animateOnMount?: boolean;
+}) {
   return (
     <ProgressPrimitive.Root
       value={value}
@@ -72,7 +77,13 @@ function Progress({
       {...props}
     >
       {children}
-      <ProgressTrack variant={variant} value={value} max={max} thickness={thickness} />
+      <ProgressTrack
+        variant={variant}
+        value={value}
+        max={max}
+        thickness={thickness}
+        animateOnMount={animateOnMount}
+      />
     </ProgressPrimitive.Root>
   );
 }
@@ -83,6 +94,7 @@ function ProgressTrack({
   value,
   max = 100,
   thickness,
+  animateOnMount,
   ...props
 }: ProgressPrimitive.Track.Props & {
   variant?: Variant;
@@ -90,6 +102,7 @@ function ProgressTrack({
   max?: number;
   /** track height in px (the wave scales with it) */
   thickness?: number;
+  animateOnMount?: boolean;
 }) {
   const ref = React.useRef<HTMLDivElement>(null);
   const width = useWidth(ref);
@@ -143,8 +156,11 @@ function ProgressTrack({
         <div className="flex size-full items-center">
           {fraction > 0 && (
             <div
-              className="relative h-full shrink-0 overflow-hidden rounded-full transition-[width] motion-effects-default"
-              style={{ width: `${fraction * 100}%` }}
+              className={cn(
+                "relative h-full w-(--progress-fill) shrink-0 overflow-hidden rounded-full transition-[width] motion-effects-default motion-reduce:transition-none",
+                animateOnMount && "starting:motion-safe:w-0",
+              )}
+              style={{ "--progress-fill": `${fraction * 100}%` } as React.CSSProperties}
             >
               {wavy ? (
                 <svg

@@ -6,14 +6,8 @@ import Image from "next/image";
 import { SortableList, useSortableListItem } from "@workspace/ui/behavior/sortable-list";
 import { Button } from "@workspace/ui/components/m3e/button";
 import { Checkbox } from "@workspace/ui/components/m3e/checkbox";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@workspace/ui/components/m3e/dropdown-menu";
 import { Icon } from "@workspace/ui/components/m3e/icon";
+import { RecordActionsMenu } from "@workspace/ui/components/m3e/record-actions-menu";
 import { Typography } from "@workspace/ui/components/m3e/typography";
 
 import type { BusinessMenuItem } from "@/lib/business-setup";
@@ -103,43 +97,29 @@ function MenuRow({
           </Typography>
         )}
       </div>
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <Button
-              type="button"
-              size="icon"
-              variant="ghost"
-              aria-label={`Actions for ${item.name}`}
-            />
-          }
-        >
-          <Icon name="more_horiz" />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem onClick={onEdit}>
-            <Icon name="edit" />
-            Edit item
-          </DropdownMenuItem>
-          {moveActions && (
-            <>
-              <DropdownMenuItem disabled={!moveActions.canMoveUp} onClick={moveActions.moveUp}>
-                <Icon name="arrow_upward" />
-                Move up
-              </DropdownMenuItem>
-              <DropdownMenuItem disabled={!moveActions.canMoveDown} onClick={moveActions.moveDown}>
-                <Icon name="arrow_downward" />
-                Move down
-              </DropdownMenuItem>
-            </>
-          )}
-          <DropdownMenuSeparator />
-          <DropdownMenuItem variant="destructive" onClick={onRemove}>
-            <Icon name="delete" />
-            Remove item
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <RecordActionsMenu
+        label={`Actions for ${item.name}`}
+        actions={[
+          { label: "Edit item", icon: "edit", onSelect: onEdit },
+          ...(moveActions
+            ? [
+                {
+                  label: "Move up",
+                  icon: "arrow_upward",
+                  disabled: !moveActions.canMoveUp,
+                  onSelect: moveActions.moveUp,
+                },
+                {
+                  label: "Move down",
+                  icon: "arrow_downward",
+                  disabled: !moveActions.canMoveDown,
+                  onSelect: moveActions.moveDown,
+                },
+              ]
+            : []),
+          { label: "Remove item", icon: "delete", destructive: true, onSelect: onRemove },
+        ]}
+      />
     </li>
   );
 }

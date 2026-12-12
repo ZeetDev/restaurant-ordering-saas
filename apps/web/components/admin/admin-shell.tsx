@@ -3,14 +3,16 @@
 import { type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 
-import { StaffAppShell } from "@/components/layout/app-shell";
-import { StaffSidebarTrigger } from "@/components/layout/staff-sidebar";
+import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
 
-import { adminNavigation, getAdminPage } from "@/data/static/admin";
-import { adminConfigurationHeaders } from "@/data/static/admin-configuration";
+import { StaffAppShell } from "@/components/layout/app-shell";
+import { useDedicatedActor } from "@/components/service/dedicated-workspace-boundary";
+
+import { adminNavigation, adminWorkspacePreview, getAdminPage } from "@/data/static/admin";
+import { adminPageTitles } from "@/data/static/admin-configuration";
+import { adminStaffRoles } from "@/data/static/admin-staff";
 
 import { AdminFooter } from "./admin-footer";
-import { AdminHeader } from "./admin-header";
 import { AdminFeedback, AdminPreviewProvider } from "./admin-preview-provider";
 import { AdminSidebar } from "./admin-sidebar";
 
@@ -24,60 +26,22 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
 function AdminWorkspace({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const state = useRestaurantPreview();
+  const actorId = useDedicatedActor();
+  const actor = state.staff.find((member) => member.id === actorId);
+  const role = adminStaffRoles.find((entry) => entry.value === actor?.role)?.label;
   const currentPage = getAdminPage(pathname) ?? adminNavigation[0];
-  const page = pathname.startsWith("/admin/menu/")
-    ? {
-        ...currentPage,
-        title: pathname === "/admin/menu/new" ? "Create menu item" : "Edit menu item",
-        description: "Create a clear menu item, save a draft or publish it in the preview.",
-      }
-    : currentPage;
-  const configurationHeader = adminConfigurationHeaders[pathname];
-  const detailPage = configurationHeader
-    ? { ...page, ...configurationHeader }
-    : pathname === "/admin/settings/payments"
-      ? {
-          ...page,
-          title: "Payment & bill settings",
-          description: "Review proposed payment methods and a sample bill before saving a draft.",
-        }
-      : pathname === "/admin/menu/options"
-        ? {
-            ...page,
-            title: "Options & add-ons",
-            description: "Configure simple choices and extras for your menu items.",
-          }
-        : pathname === "/admin/menu/import"
-          ? {
-              ...page,
-              title: "Menu import / upload",
-              description: "Review every row before adding it to your menu.",
-            }
-          : pathname.startsWith("/admin/tables/")
-            ? {
-                ...page,
-                title:
-                  pathname === "/admin/tables/print"
-                    ? "Table QR print preview"
-                    : pathname === "/admin/tables/new"
-                      ? "Add table"
-                      : "Table setup & QR print",
-                description: "Review physical table setup and permanent QR identity.",
-              }
-            : pathname.startsWith("/admin/staff/")
-              ? {
-                  ...page,
-                  title:
-                    pathname === "/admin/staff/new"
-                      ? "Add staff member"
-                      : pathname.endsWith("/access")
-                        ? "Staff access"
-                        : "Edit staff member",
-                  description: pathname.endsWith("/access")
-                    ? "Generate personal setup links and review assigned access."
-                    : "Review individual account details and primary role responsibilities.",
-                }
-              : page;
+  const title =
+    adminPageTitles[pathname] ??
+    (pathname.startsWith("/admin/menu/")
+      ? "Edit menu item"
+      : pathname.startsWith("/admin/tables/")
+        ? "Table setup & QR print"
+        : pathname.startsWith("/admin/staff/")
+          ? pathname.endsWith("/access")
+            ? "Staff access"
+            : "Edit staff member"
+          : currentPage.title);
 
   return (
     <>
@@ -89,14 +53,16 @@ function AdminWorkspace({ children }: { children: ReactNode }) {
       </a>
       <StaffAppShell
         sidebar={<AdminSidebar pathname={pathname} />}
-        header={<AdminHeader page={detailPage} navigationTrigger={<StaffSidebarTrigger />} />}
+        header={{
+          title,
+          context: [
+            { icon: "location_on", label: state.adminSetupDrafts.profile.value.outlet },
+            { icon: "verified_user", label: role ?? adminWorkspacePreview.role },
+          ],
+        }}
         footer={<AdminFooter />}
       >
-        <div
-          id="admin-content"
-          tabIndex={-1}
-          className="mx-auto w-full max-w-400 p-5 outline-none sm:p-6 lg:p-8"
-        >
+        <div id="admin-content" tabIndex={-1} className="outline-none">
           <AdminFeedback />
           {children}
         </div>

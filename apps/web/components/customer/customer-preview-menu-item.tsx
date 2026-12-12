@@ -29,7 +29,12 @@ export function CustomerPreviewMenuItem({
   const hydrated = useRestaurantPreviewReady();
   const cartReady = useCustomerSessionReady();
   const item = resolveMenuItem(menu, itemId);
-  const backHref = from === "cart" ? `/r/${restaurantSlug}/cart?from=home` : `/r/${restaurantSlug}`;
+  const backHref =
+    from === "cart"
+      ? `/r/${restaurantSlug}/cart?from=home`
+      : from === "home"
+        ? `/r/${restaurantSlug}`
+        : `/r/${restaurantSlug}/menu`;
   if (!hydrated || !cartReady)
     return (
       <div className="grid gap-5 p-5" aria-busy="true" aria-label="Loading dish details">
@@ -46,7 +51,11 @@ export function CustomerPreviewMenuItem({
         icon={<Icon name="restaurant" className="size-8" />}
         tone="neutral"
         actions={
-          <Button nativeButton={false} role="link" render={<Link href={`/r/${restaurantSlug}`} />}>
+          <Button
+            nativeButton={false}
+            role="link"
+            render={<Link href={`/r/${restaurantSlug}/menu`} />}
+          >
             Back to menu
           </Button>
         }

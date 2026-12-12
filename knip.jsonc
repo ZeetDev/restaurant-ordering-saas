@@ -17,7 +17,6 @@
       "ignoreDependencies": [
         "@hookform/resolvers",
         "@tanstack/react-query",
-        "date-fns",
         "react-hook-form",
         "sonner",
         // Next.js resolves this boundary marker internally; installation is optional.

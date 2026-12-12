@@ -1,6 +1,6 @@
+import { customerCartPricing } from "../data/static/customer-cart";
 import type { CustomerMenuData, MenuItem } from "../data/static/customer-menu";
 
-import { customerCartPricing } from "../data/static/customer-cart";
 import { orderPricing } from "./order-pricing";
 
 type MealPlanLine = { item: MenuItem; quantity: number };

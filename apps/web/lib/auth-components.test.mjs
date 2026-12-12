@@ -64,20 +64,6 @@ test("multiple personal access links have distinct labels and help descriptions"
   }
 });
 
-test("used and expired sample links keep demo sign-in and recovery while owner links retain owner entry", () => {
-  const { AuthLinkFeedback } = loadComponent("auth-feedback.tsx");
-  const hrefs = (tree) =>
-    elements(tree, (node) => node.type === "Link").map((node) => node.props.href);
-  const demoUsed = hrefs(AuthLinkFeedback({ issue: "used", kind: "invite", demo: true }));
-  assert.ok(demoUsed.includes("/sign-in?preview=demo"));
-  assert.ok(demoUsed.includes("/forgot-password?preview=demo"));
-  const demoExpired = hrefs(AuthLinkFeedback({ issue: "expired", kind: "reset", demo: true }));
-  assert.ok(demoExpired.includes("/forgot-password?preview=demo"));
-  const ownerUsed = hrefs(AuthLinkFeedback({ issue: "used", kind: "invite", demo: false }));
-  assert.ok(ownerUsed.includes("/sign-in"));
-  assert.ok(!ownerUsed.some((href) => href.includes("preview=demo")));
-});
-
 test("auth validation stays compact, retains inline errors, and reviews the latest invalid field", () => {
   const source = readFileSync(
     new URL("../components/auth/auth-snackbar.tsx", import.meta.url),

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { staffInvitationEmail } from "./staff-invitation-email.ts";
 import { staffEmailConfig } from "./staff-email.ts";
+import { staffInvitationEmail } from "./staff-invitation-email.ts";
 
 test("invitation emails escape restaurant and staff content and include accessible text and activation links", () => {
   const result = staffInvitationEmail({

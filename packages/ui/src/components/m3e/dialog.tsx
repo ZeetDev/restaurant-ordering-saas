@@ -200,7 +200,7 @@ function DialogTopBar({
       data-slot="dialog-topbar"
       data-divider={divider ? "" : undefined}
       className={cn(
-        "flex h-14 shrink-0 items-center gap-2 border-b border-transparent px-6 data-divider:border-b-outline-variant [&>[data-slot=dialog-close]]:ms-auto [&>[data-slot=dialog-close]]:shrink-0",
+        "flex h-14 shrink-0 items-center gap-2 border-b border-transparent px-6 data-divider:border-b-outline-variant *:data-[slot=dialog-close]:ms-auto *:data-[slot=dialog-close]:shrink-0",
         className,
       )}
       {...props}

@@ -33,15 +33,25 @@ export function CustomerActivityProvider({
   const { orders } = useCustomerCheckout(restaurantSlug);
   const { visit } = useCustomerVisit(restaurantSlug);
   const menu = useCustomerMenu(customerMenu, restaurantSlug);
-  const { epoch } = useRestaurantPreview();
+  const preview = useRestaurantPreview();
+  const { epoch } = preview;
+  const branding = preview.localOnboarding?.details?.branding;
   const activityPrefix = usePreviewActivityScope();
   const events = customerActivity(orders, visit);
   return (
     <CustomerIdentityContext
       value={{
-        name: menu.restaurant.name,
-        tableLabel: menu.restaurant.tableLabel,
-        logo: menu.restaurant.logo,
+        name: preview.localOnboarding?.details?.name?.trim() || menu.restaurant.name,
+        tableLabel:
+          preview.localOnboarding?.setup?.tableService === false
+            ? "Counter service"
+            : menu.restaurant.tableLabel,
+        logo:
+          branding?.iconLogo?.image ||
+          branding?.fullLogo?.image ||
+          menu.restaurant.logo ||
+          preview.adminSetupDrafts.profile.value.logo ||
+          undefined,
       }}
     >
       <ActivityProvider

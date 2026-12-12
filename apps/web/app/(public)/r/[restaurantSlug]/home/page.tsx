@@ -2,9 +2,9 @@ import { redirect } from "next/navigation";
 
 import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata = pageMetadata("Menu", "Customer ordering");
+export const metadata = pageMetadata("Home", "Customer ordering");
 
-export default async function CustomerHomePage({
+export default async function CustomerHomeAliasPage({
   params,
 }: {
   params: Promise<{ restaurantSlug: string }>;

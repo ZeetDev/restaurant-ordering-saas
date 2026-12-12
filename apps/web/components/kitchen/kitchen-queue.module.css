@@ -3,8 +3,6 @@
   display: grid;
   min-width: 0;
   gap: 24px;
-  max-width: 1600px;
-  margin-inline: auto;
 }
 
 .metrics {

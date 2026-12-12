@@ -18,7 +18,7 @@ export function KitchenOrderingNotice() {
   const { orderingPaused, orderingRevision } = useKitchenPreview();
   if (!orderingPaused && !orderingRevision) return null;
   return (
-    <div className="mx-auto mb-6 max-w-400">
+    <div className="mb-6">
       <ActivityRecord ids={["station:ordering"]}>
         <NativeM3Alert variant={"default"} role={"status"}>
           {orderingPaused ? (

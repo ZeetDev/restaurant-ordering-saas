@@ -6,9 +6,7 @@
       "price": "65",
       "details": {
         "dietaryLabel": "Vegetarian",
-        "tags": [
-          "House favourite"
-        ],
+        "tags": ["House favourite"],
         "shortDescription": "Crisp shells with potato, chickpeas, tamarind and spiced mint water.",
         "spiceLabel": "Medium",
         "optionGroups": [
@@ -112,9 +110,7 @@
       "price": "90",
       "details": {
         "dietaryLabel": "Vegetarian",
-        "tags": [
-          "House favourite"
-        ]
+        "tags": ["House favourite"]
       }
     },
     {
@@ -195,9 +191,7 @@
       "price": "110",
       "details": {
         "dietaryLabel": "Vegetarian",
-        "tags": [
-          "House favourite"
-        ]
+        "tags": ["House favourite"]
       }
     },
     {
@@ -278,9 +272,7 @@
       "price": "180",
       "details": {
         "dietaryLabel": "Vegetarian",
-        "tags": [
-          "House favourite"
-        ]
+        "tags": ["House favourite"]
       }
     },
     {
@@ -361,9 +353,7 @@
       "price": "220",
       "details": {
         "dietaryLabel": "Non-vegetarian",
-        "tags": [
-          "House favourite"
-        ]
+        "tags": ["House favourite"]
       }
     },
     {
@@ -444,9 +434,7 @@
       "price": "275",
       "details": {
         "dietaryLabel": "Non-vegetarian",
-        "tags": [
-          "House favourite"
-        ]
+        "tags": ["House favourite"]
       }
     },
     {
@@ -527,9 +515,7 @@
       "price": "175",
       "details": {
         "dietaryLabel": "Vegetarian",
-        "tags": [
-          "House favourite"
-        ]
+        "tags": ["House favourite"]
       }
     },
     {
@@ -610,9 +596,7 @@
       "price": "215",
       "details": {
         "dietaryLabel": "Vegetarian",
-        "tags": [
-          "House favourite"
-        ]
+        "tags": ["House favourite"]
       }
     },
     {
@@ -693,9 +677,7 @@
       "price": "145",
       "details": {
         "dietaryLabel": "Vegetarian",
-        "tags": [
-          "House favourite"
-        ]
+        "tags": ["House favourite"]
       }
     },
     {
@@ -776,9 +758,7 @@
       "price": "240",
       "details": {
         "dietaryLabel": "Non-vegetarian",
-        "tags": [
-          "House favourite"
-        ],
+        "tags": ["House favourite"],
         "shortDescription": "Tandoor-grilled chicken in a silky tomato and butter gravy.",
         "spiceLabel": "Mild",
         "optionGroups": [
@@ -884,9 +864,7 @@
       "price": "295",
       "details": {
         "dietaryLabel": "Non-vegetarian",
-        "tags": [
-          "House favourite"
-        ]
+        "tags": ["House favourite"]
       }
     },
     {
@@ -968,9 +946,7 @@
       "price": "260",
       "details": {
         "dietaryLabel": "Non-vegetarian",
-        "tags": [
-          "House favourite"
-        ]
+        "tags": ["House favourite"]
       }
     },
     {
@@ -1053,9 +1029,7 @@
       "price": "155",
       "details": {
         "dietaryLabel": "Vegetarian",
-        "tags": [
-          "House favourite"
-        ]
+        "tags": ["House favourite"]
       }
     },
     {
@@ -1137,9 +1111,7 @@
       "price": "35",
       "details": {
         "dietaryLabel": "Vegetarian",
-        "tags": [
-          "House favourite"
-        ]
+        "tags": ["House favourite"]
       }
     },
     {
@@ -1220,9 +1192,7 @@
       "price": "150",
       "details": {
         "dietaryLabel": "Vegetarian",
-        "tags": [
-          "House favourite"
-        ]
+        "tags": ["House favourite"]
       }
     },
     {
@@ -1304,9 +1274,7 @@
       "price": "140",
       "details": {
         "dietaryLabel": "Vegetarian",
-        "tags": [
-          "House favourite"
-        ]
+        "tags": ["House favourite"]
       }
     },
     {
@@ -1387,9 +1355,7 @@
       "price": "125",
       "details": {
         "dietaryLabel": "Vegetarian",
-        "tags": [
-          "House favourite"
-        ]
+        "tags": ["House favourite"]
       }
     },
     {
@@ -1472,9 +1438,7 @@
       "price": "210",
       "details": {
         "dietaryLabel": "Vegetarian",
-        "tags": [
-          "House favourite"
-        ]
+        "tags": ["House favourite"]
       }
     },
     {
@@ -1555,9 +1519,7 @@
       "price": "75",
       "details": {
         "dietaryLabel": "Vegetarian",
-        "tags": [
-          "House favourite"
-        ]
+        "tags": ["House favourite"]
       }
     },
     {
@@ -1640,9 +1602,7 @@
       "price": "55",
       "details": {
         "dietaryLabel": "Vegetarian",
-        "tags": [
-          "House favourite"
-        ]
+        "tags": ["House favourite"]
       }
     },
     {

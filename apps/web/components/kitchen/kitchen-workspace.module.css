@@ -1,9 +1,7 @@
 .workspace {
   container: kitchen-workspace / inline-size;
   display: grid;
-  max-width: 1600px;
   gap: 24px;
-  margin-inline: auto;
 }
 
 .panel {

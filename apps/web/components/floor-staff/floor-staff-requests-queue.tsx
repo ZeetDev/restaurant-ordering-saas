@@ -70,7 +70,7 @@ export function FloorStaffRequestsQueue() {
   }
 
   return (
-    <div className="p-5 sm:p-6 lg:p-8">
+    <div>
       <div className={styles.surface}>
         <span className="sr-only" role="status">
           {announcement}

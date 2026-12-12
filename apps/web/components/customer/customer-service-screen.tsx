@@ -66,7 +66,7 @@ export function CustomerServiceScreen({
             <Button
               nativeButton={false}
               role="link"
-              render={<Link href={base} />}
+              render={<Link href={`${base}/menu`} />}
               variant="outline"
             >
               Back to menu
@@ -125,7 +125,6 @@ export function CustomerServiceScreen({
                   haptics.feedback("selection");
                 }}
               >
-                <Icon name="arrow_back" />
                 Change request
               </Button>
             </section>

@@ -3,7 +3,6 @@
 import { type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 
-import { FloorStaffHeader } from "@/components/floor-staff/floor-staff-header";
 import {
   FloorStaffPreviewProvider,
   useFloorStaffPreview,
@@ -11,7 +10,6 @@ import {
 import { FloorStaffSidebar } from "@/components/floor-staff/floor-staff-sidebar";
 import { AppFooter } from "@/components/layout/app-footer";
 import { StaffAppShell } from "@/components/layout/app-shell";
-import { StaffSidebarTrigger } from "@/components/layout/staff-sidebar";
 import { RestaurantRoleAlerts } from "@/components/restaurant-role-alerts";
 import { useDedicatedActor } from "@/components/service/dedicated-workspace-boundary";
 
@@ -40,22 +38,33 @@ function FloorStaffShellContent({ children }: { children: ReactNode }) {
     <>
       <StaffAppShell
         sidebar={<FloorStaffSidebar pathname={pathname} />}
-        header={
-          <FloorStaffHeader
-            {...floorStaffHeaderPreview}
-            readyCount={readyCount}
-            requestCount={requestCount}
-            title={
-              pathname === "/floor-staff/design-states"
-                ? "Design States"
-                : pathname.startsWith("/floor-staff/tables/")
-                  ? "Table Visit Detail"
-                  : (currentPage?.label ?? floorStaffHeaderPreview.title)
-            }
-            description={currentPage?.description ?? floorStaffHeaderPreview.description}
-            navigationTrigger={<StaffSidebarTrigger activity={<FloorActivityBadge compact />} />}
-          />
-        }
+        header={{
+          title:
+            pathname === "/floor-staff/design-states"
+              ? "Design States"
+              : pathname.startsWith("/floor-staff/tables/")
+                ? "Table Visit Detail"
+                : (currentPage?.label ?? floorStaffHeaderPreview.title),
+          navigationActivity: <FloorActivityBadge compact />,
+          shortcuts: [
+            {
+              href: "/floor-staff/ready-to-serve",
+              icon: "done_all",
+              count: readyCount,
+              label: "ready to serve",
+              activity: <FloorActivityBadge group="delivery:Ready" />,
+              current: currentPage?.segment === "ready-to-serve",
+            },
+            {
+              href: "/floor-staff/service-requests",
+              icon: "notifications_active",
+              count: requestCount,
+              label: requestCount === 1 ? "open request" : "open requests",
+              activity: <FloorActivityBadge group="requests:open" />,
+              current: currentPage?.segment === "service-requests",
+            },
+          ],
+        }}
         footer={
           <AppFooter secondary="Restaurant operations workspace">
             © 2026 {floorStaffHeaderPreview.restaurantName}

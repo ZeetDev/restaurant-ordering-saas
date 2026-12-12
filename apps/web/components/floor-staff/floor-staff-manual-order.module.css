@@ -3,7 +3,7 @@
   min-width: 0;
   flex-direction: column;
   gap: 1.5rem;
-  padding: 1.25rem 1.25rem 7rem;
+  padding-bottom: 7rem;
 }
 .page > div:empty {
   display: none;
@@ -251,22 +251,12 @@
   padding: 1.5rem 0;
   text-align: left;
 }
-@media (min-width: 640px) {
-  .page {
-    padding-inline: 1.5rem;
-    padding-top: 1.5rem;
-  }
-}
 @media (min-width: 768px) {
   .tableContext {
     grid-template-columns: minmax(14rem, 20rem) minmax(0, 1fr) auto;
   }
 }
 @media (min-width: 1024px) {
-  .page {
-    padding-inline: 2rem;
-    padding-top: 2rem;
-  }
   .mobileOrder {
     position: sticky;
     inset-inline: auto;
@@ -274,7 +264,7 @@
 }
 @media (min-width: 1280px) {
   .page {
-    padding-bottom: 2rem;
+    padding-bottom: 0;
   }
   .layout {
     grid-template-columns: minmax(0, 1fr) 29rem;

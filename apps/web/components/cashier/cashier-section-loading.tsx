@@ -8,7 +8,7 @@ export function CashierSectionLoading({
   settings?: boolean;
 }) {
   return (
-    <div role="status" aria-label={title} className="space-y-6 p-5 sm:p-6 lg:p-8">
+    <div role="status" aria-label={title} className="space-y-6">
       <Skeleton></Skeleton>
       <div className={settings ? "grid gap-6 xl:grid-cols-2" : "space-y-4"}>
         {settings ? (

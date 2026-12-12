@@ -10,7 +10,7 @@ import { Icon } from "@workspace/ui/components/m3e/icon";
 
 export default function CashierError({ retry }: { retry: () => void }) {
   return (
-    <div className="space-y-4 p-5 sm:p-6 lg:p-8">
+    <div className="space-y-4">
       <NativeM3Alert variant={"destructive"} role={"status"}>
         {<Icon name="error" className="size-4" />}
         <NativeM3AlertTitle>{"Couldn’t load the cashier workspace"}</NativeM3AlertTitle>

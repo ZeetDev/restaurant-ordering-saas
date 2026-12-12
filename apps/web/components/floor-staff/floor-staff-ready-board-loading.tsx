@@ -4,7 +4,7 @@ import styles from "./floor-staff-ready-board.module.css";
 
 export function FloorStaffReadyBoardLoading() {
   return (
-    <div role="status" aria-label="Loading delivery orders" className="p-5 sm:p-6 lg:p-8">
+    <div role="status" aria-label="Loading delivery orders">
       <span className="sr-only">Loading delivery orders…</span>
       <div className={styles.surface} aria-hidden="true">
         <div className={styles.toolbar}>

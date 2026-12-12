@@ -7,6 +7,7 @@ import useEmblaCarousel, { type UseEmblaCarouselType } from "embla-carousel-reac
 import { cn } from "../../lib/m3e/cn";
 
 import { Button } from "./button";
+import { ScrollEdgeFade, type ScrollEdgeFadeProps } from "./scroll-edge-fade";
 import { ChevronLeftIcon, ChevronRightIcon } from "./symbols";
 
 type CarouselApi = UseEmblaCarouselType[1];
@@ -14,11 +15,18 @@ type UseCarouselParameters = Parameters<typeof useEmblaCarousel>;
 type CarouselOptions = UseCarouselParameters[0];
 type CarouselPlugin = UseCarouselParameters[1];
 
+type CarouselEdgeFade = boolean | Omit<ScrollEdgeFadeProps, "children" | "showLeft" | "showRight">;
+
 type CarouselProps = {
   opts?: CarouselOptions;
   plugins?: CarouselPlugin;
   orientation?: "horizontal" | "vertical";
   setApi?: (api: CarouselApi) => void;
+  /**
+   * Soft left/right edge fades for clipped horizontal slides.
+   * Pass `true` for defaults, or ScrollEdgeFade props (`color`, `width`, …).
+   */
+  edgeFade?: CarouselEdgeFade;
 };
 
 type CarouselContextProps = {
@@ -47,6 +55,7 @@ function Carousel({
   opts,
   setApi,
   plugins,
+  edgeFade,
   className,
   children,
   ...props
@@ -60,11 +69,15 @@ function Carousel({
   );
   const [canScrollPrev, setCanScrollPrev] = React.useState(false);
   const [canScrollNext, setCanScrollNext] = React.useState(false);
+  const edgeFadeEnabled = Boolean(edgeFade) && orientation !== "vertical";
 
   const onSelect = React.useCallback((embla: CarouselApi) => {
     if (!embla) return;
-    setCanScrollPrev(embla.canScrollPrev());
-    setCanScrollNext(embla.canScrollNext());
+    // Tiny progress gates avoid a false edge at rest when dragFree/negative
+    // gutters make Embla report a 1px “can scroll” that paints a solid band.
+    const progress = embla.scrollProgress();
+    setCanScrollPrev(embla.canScrollPrev() && progress > 0.012);
+    setCanScrollNext(embla.canScrollNext() && progress < 0.988);
   }, []);
 
   const scrollPrev = React.useCallback(() => {
@@ -99,13 +112,19 @@ function Carousel({
     queueMicrotask(() => onSelect(api));
     api.on("reInit", onSelect);
     api.on("select", onSelect);
+    if (edgeFadeEnabled) api.on("scroll", onSelect);
 
     return () => {
-      api?.off("select", onSelect);
+      api.off("select", onSelect);
+      api.off("reInit", onSelect);
+      if (edgeFadeEnabled) api.off("scroll", onSelect);
     };
-  }, [api, onSelect]);
+  }, [api, onSelect, edgeFadeEnabled]);
 
-  return (
+  const fadeProps: Omit<ScrollEdgeFadeProps, "children" | "showLeft" | "showRight"> =
+    edgeFade && edgeFade !== true ? edgeFade : {};
+
+  const frame = (
     <CarouselContext.Provider
       value={{
         carouselRef,
@@ -120,7 +139,7 @@ function Carousel({
     >
       <div
         onKeyDownCapture={handleKeyDown}
-        className={cn("relative", className)}
+        className={cn("relative", edgeFadeEnabled ? undefined : className)}
         role="region"
         aria-roledescription="carousel"
         data-slot="carousel"
@@ -129,6 +148,21 @@ function Carousel({
         {children}
       </div>
     </CarouselContext.Provider>
+  );
+
+  if (!edgeFadeEnabled) return frame;
+
+  return (
+    <ScrollEdgeFade
+      overflowOnly={false}
+      width={48}
+      {...fadeProps}
+      className={cn(className, fadeProps.className)}
+      showLeft={canScrollPrev}
+      showRight={canScrollNext}
+    >
+      {frame}
+    </ScrollEdgeFade>
   );
 }
 

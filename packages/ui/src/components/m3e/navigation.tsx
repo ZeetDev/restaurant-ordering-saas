@@ -130,7 +130,7 @@ function NavItem({
   ) : (
     // icon in a 56×32dp indicator, label below
     <>
-      <span className="relative grid h-8 w-14 place-items-center text-on-surface-variant transition-colors motion-effects-fast group-data-active/nav-item:text-on-secondary-container">
+      <span className="relative grid h-8 w-14 max-w-full place-items-center text-on-surface-variant transition-colors motion-effects-fast group-data-active/nav-item:text-on-secondary-container">
         <span
           aria-hidden
           className={cn(

@@ -5,7 +5,7 @@ import * as React from "react";
 import { Select as SelectPrimitive } from "@base-ui/react/select";
 
 import { cn } from "../../lib/m3e/cn";
-import { controlHeights, type ControlSize,controlValues } from "../../lib/m3e/control-sizes";
+import { controlHeights, type ControlSize, controlValues } from "../../lib/m3e/control-sizes";
 
 import {
   Combobox,
@@ -86,7 +86,7 @@ function SelectTrigger({
       data-size={size}
       data-variant={variant}
       className={cn(
-        "group/select-trigger flex w-fit min-w-40 items-center justify-between gap-control-icon-gap text-control-value whitespace-nowrap text-on-surface transition-shape outline-none disabled:cursor-not-allowed data-placeholder:text-on-surface-variant *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-control-icon-compact",
+        "group/select-trigger flex w-fit max-w-full min-w-[min(10rem,100%)] items-center justify-between gap-control-icon-gap text-control-value whitespace-nowrap text-on-surface transition-shape outline-none disabled:cursor-not-allowed data-placeholder:text-on-surface-variant *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-control-icon-compact",
         controlHeights[size],
         controlValues[size],
         filled

@@ -17,7 +17,7 @@ import { Icon } from "@workspace/ui/components/m3e/icon";
 
 import { AuthField, fieldDescription } from "@/components/auth/auth-field";
 
-import { adminStaffRoles, type StaffPanel,staffPanels } from "@/data/static/admin-staff";
+import { adminStaffRoles, type StaffPanel, staffPanels } from "@/data/static/admin-staff";
 
 const panelLabel = (panel: StaffPanel) =>
   adminStaffRoles.find((role) => role.value === panel)!.label;

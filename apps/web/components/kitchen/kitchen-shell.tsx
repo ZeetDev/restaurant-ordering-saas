@@ -3,6 +3,7 @@
 import { type ReactNode, useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 
+import { hapticFeedback } from "@workspace/ui/behavior/haptics";
 import {
   Alert as NativeM3Alert,
   AlertDescription as NativeM3AlertDescription,
@@ -10,8 +11,9 @@ import {
 import { Button } from "@workspace/ui/components/m3e/button";
 import { Icon } from "@workspace/ui/components/m3e/icon";
 
+import { useRestaurantPreview } from "@/lib/use-restaurant-preview";
+
 import { StaffAppShell } from "@/components/layout/app-shell";
-import { StaffSidebarTrigger } from "@/components/layout/staff-sidebar";
 import { RestaurantRoleAlerts } from "@/components/restaurant-role-alerts";
 import { useDedicatedActor } from "@/components/service/dedicated-workspace-boundary";
 
@@ -20,7 +22,6 @@ import { getKitchenPage, kitchenStationPreview } from "@/data/static/kitchen";
 import { KitchenActivityBadge } from "./kitchen-activity";
 import { KitchenConnectionLost } from "./kitchen-connection-lost";
 import { KitchenFooter } from "./kitchen-footer";
-import { KitchenHeader } from "./kitchen-header";
 import { KitchenOrderingNotice } from "./kitchen-ordering-notice";
 import { KitchenPreviewProvider, useKitchenPreview } from "./kitchen-preview-provider";
 import { KitchenSidebar } from "./kitchen-sidebar";
@@ -34,9 +35,12 @@ export function KitchenShell({ children }: { children: ReactNode }) {
   );
 }
 
+// @icons volume_off volume_up wifi_off
 function KitchenShellContent({ children }: { children: ReactNode }) {
   const { preferences, session, setSession, setPreferences, disconnected, actionError } =
     useKitchenPreview();
+  const soundAllowed = useRestaurantPreview().adminSetupDrafts.notifications.value.sound;
+  const stationSound = soundAllowed && preferences.newOrderSound;
   const pathname = usePathname();
   const page = getKitchenPage(pathname);
   const lockHeading = useRef<HTMLHeadingElement>(null);
@@ -70,32 +74,32 @@ function KitchenShellContent({ children }: { children: ReactNode }) {
                 onLock={lockStation}
               />
             }
-            header={
-              <KitchenHeader
-                title={disconnected ? "Kitchen Queue" : page.title}
-                description={
-                  disconnected
-                    ? "Saved sample tickets remain readable while changes are paused."
-                    : pathname === "/kitchen/empty"
-                      ? "A quiet kitchen, ready for the next rush."
-                      : page.description
-                }
-                soundEnabled={preferences.newOrderSound}
-                disconnected={disconnected}
-                onToggleSound={() => setPreferences({ newOrderSound: !preferences.newOrderSound })}
-                navigationTrigger={
-                  <StaffSidebarTrigger activity={<KitchenActivityBadge compact group="all" />} />
-                }
-              />
-            }
+            header={{
+              title: disconnected ? "Kitchen Queue" : page.title,
+              navigationActivity: <KitchenActivityBadge compact group="all" />,
+              context: disconnected
+                ? [{ icon: "wifi_off", label: "Offline preview", tone: "error" }]
+                : [{ icon: "info", label: "Design preview" }],
+              action: (
+                <Button
+                  type="button"
+                  size="md"
+                  variant={stationSound ? "tonal" : "outlined"}
+                  aria-pressed={stationSound}
+                  disabled={!soundAllowed}
+                  onClick={() => {
+                    hapticFeedback("selection");
+                    setPreferences({ newOrderSound: !preferences.newOrderSound });
+                  }}
+                >
+                  <Icon name={stationSound ? "volume_up" : "volume_off"} aria-hidden="true" />
+                  {soundAllowed ? "Station sound" : "Sound off in Admin"}
+                </Button>
+              ),
+            }}
             footer={<KitchenFooter />}
           >
-            <div
-              id="kitchen-content"
-              ref={content}
-              tabIndex={-1}
-              className="p-5 outline-none sm:p-6 lg:p-8"
-            >
+            <div id="kitchen-content" ref={content} tabIndex={-1} className="outline-none">
               <div hidden={disconnected} inert={disconnected}>
                 <KitchenOrderingNotice />
                 {actionError && (

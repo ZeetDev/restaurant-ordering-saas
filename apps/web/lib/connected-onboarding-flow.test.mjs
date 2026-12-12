@@ -705,33 +705,33 @@ test("menu filters scope bulk selection and category changes to the shown items"
     onRemove() {},
   };
   const app = mount("manual-menu-list", "ManualMenuList", props);
-  const search = component(app, "Input");
-  search.props.onChange({ currentTarget: { value: "mint herbal" } });
+  const search = component(app, "ListSearchBar");
+  search.props.onValueChange("mint herbal");
   const rows = () => nodes(app.render(), (node) => node.type === "ManualMenuListRows");
   assert.equal(rows()[0].props.items.length, 1);
   assert.equal(rows()[0].props.items[0].name, "Mint tea");
-  component(app, "Checkbox").props.onCheckedChange(true);
+  component(app, "BulkSelectionBar").props.onSelectAll(true);
   const action = (label) =>
-    nodes(app.render(), (node) => node.type === "DropdownMenuItem" && content(node) === label)[0];
-  action("Mark sold out").props.onClick();
+    component(app, "RecordActionsMenu").props.actions.find((action) => action.label === label);
+  action("Mark sold out").onSelect();
   assert.equal(props.value.menu[0].details.available, false);
   assert.equal(props.value.menu[1].details.available, true);
   assert.equal(props.value.menu[2].details.available, true);
-  const selects = () => nodes(app.render(), (node) => node.type === "Select");
+  const selects = () => nodes(app.render(), (node) => node.type === "SingleSelectFilter");
   selects()[1].props.onValueChange("available");
   assert.equal(rows().length, 0);
   selects()[1].props.onValueChange("sold-out");
   assert.equal(rows()[0].props.items[0].name, "Mint tea");
-  component(app, "Checkbox").props.onCheckedChange(true);
-  action("Change category").props.onClick();
+  component(app, "BulkSelectionBar").props.onSelectAll(true);
+  action("Change category").onSelect();
   selects().at(-1).props.onValueChange("Desserts");
   button(app, "Move items").props.onClick();
   assert.equal(props.value.menu[0].category, "Desserts");
   assert.deepEqual(props.value.menu[0].details.categories, ["Desserts"]);
   assert.equal(props.value.menu[1].category, "Drinks");
   button(app, "Clear filters").props.onClick();
-  component(app, "FilterChip").props.onPressedChange(true);
-  selects()[2].props.onValueChange("price-desc");
+  component(app, "GroupByControl").props.onValueChange("category");
+  component(app, "SortControl").props.onValueChange("price-desc");
   assert.deepEqual(
     rows().map(({ props }) => [
       props.category,
@@ -743,7 +743,7 @@ test("menu filters scope bulk selection and category changes to the shown items"
       ["Drinks", ["Lemonade"], false],
     ],
   );
-  selects()[2].props.onValueChange("menu");
+  component(app, "SortControl").props.onValueChange("menu");
   assert.equal(rows()[0].props.canReorder, true);
   rows()[0].props.onReorder(
     rows()[0]
@@ -1042,22 +1042,20 @@ test("table management sorts and groups without losing row identity and scopes b
     Object.assign(controlsProps, component(editor, "ManualTableList").props);
   }
   const inputs = () => nodes(app.render(), (node) => node.type === "Input");
-  const selects = () => nodes(app.render(), (node) => node.type === "Select");
+  const selects = () => nodes(app.render(), (node) => node.type === "SingleSelectFilter");
   const visibleNumbers = () =>
     inputs()
       .filter(({ props }) => /-number$/.test(props.id ?? ""))
       .map(({ props }) => props.value);
   const groupNames = () =>
     nodes(app.render(), (node) => node.type === "h3" || node.props?.as === "h3").map(content);
-  const chip = (text) =>
-    nodes(app.render(), (node) => node.type === "FilterChip" && content(node) === text)[0];
   const action = (text) =>
-    nodes(app.render(), (node) => node.type === "DropdownMenuItem" && content(node) === text)[0];
+    component(app, "RecordActionsMenu").props.actions.find((action) => action.label === text);
 
-  selects()[1].props.onValueChange("number-asc");
+  component(app, "SortControl").props.onValueChange("number-asc");
   assert.deepEqual(visibleNumbers(), ["2", "3", "7", "12"]);
   assert.equal(inputs().find(({ props }) => props.id === "setup-table-0-number").props.value, "12");
-  chip("Group by capacity").props.onPressedChange(true);
+  component(app, "GroupByControl").props.onValueChange("capacity");
   assert.deepEqual(groupNames(), ["4 seats", "8 seats", "Invalid capacity"]);
 
   const capacityField = () =>
@@ -1073,8 +1071,8 @@ test("table management sorts and groups without losing row identity and scopes b
   selects()[0].props.onValueChange("4");
   assert.deepEqual(visibleNumbers(), ["3"]);
   button(app, "Select tables").props.onClick();
-  component(app, "Checkbox").props.onCheckedChange(true);
-  action("Change capacity").props.onClick();
+  component(app, "BulkSelectionBar").props.onSelectAll(true);
+  action("Change capacity").onSelect();
   const bulkField = () => component(app, "OwnerField").props;
   bulkField().onChange({ currentTarget: { value: "0" } });
   submit(app);
@@ -1090,20 +1088,20 @@ test("table management sorts and groups without losing row identity and scopes b
     props.value.tables.map(({ seats }) => seats),
     ["6", "8", "10", "0"],
   );
-  assert.match(content(app.render()), /No matching tables/);
+  assert.equal(component(app, "NoResultsState").props.title, "No matching tables");
 
-  button(app, "Clear filters").props.onClick();
-  inputs()[0].props.onChange({ currentTarget: { value: "12" } });
+  component(app, "NoResultsState").props.action.props.onClick();
+  component(app, "ListSearchBar").props.onValueChange("12");
   assert.deepEqual(visibleNumbers(), ["12"]);
   button(app, "Clear filters").props.onClick();
-  chip("Needs attention").props.onPressedChange(true);
+  component(app, "QuickFilterChips").props.onValueChange(["attention"]);
   assert.deepEqual(visibleNumbers(), ["7"]);
   button(app, "Select tables").props.onClick();
-  component(app, "Checkbox").props.onCheckedChange(true);
-  action("Remove selected").props.onClick();
+  component(app, "BulkSelectionBar").props.onSelectAll(true);
+  action("Remove selected").onSelect();
   component(app, "Dialog").props.onOpenChange(false);
   assert.equal(props.value.tables.length, 4);
-  action("Remove selected").props.onClick();
+  action("Remove selected").onSelect();
   button(app, "Remove tables").props.onClick();
   refresh();
   assert.deepEqual(

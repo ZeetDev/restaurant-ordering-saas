@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { createRequire, registerHooks } from "node:module";
-import { fileURLToPath } from "node:url";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import { runInNewContext } from "node:vm";
+
 import ts from "typescript";
-import { multiSelectOptions, tagKey, uniqueTags, renameTag, reorderTags } from "./multi-select.ts";
+
+import { multiSelectOptions, renameTag, reorderTags, tagKey, uniqueTags } from "./multi-select.ts";
 // Match the existing M3E tests: resolve Google's extensionless internal JS as the bundler does.
 registerHooks({
   resolve(specifier, context, nextResolve) {
@@ -146,7 +148,7 @@ test("controlled selection limits allow removal and disabled/read-only states re
 
 test("labels, form names, errors and IME-safe form protection are exposed", () => {
   const app = mount({ id: "menu-tags", name: "tags", required: true, error: "Pick a tag" });
-  assert.equal(find(app.render(), "Label")[0].props.htmlFor, "menu-tags");
+  assert.equal(find(app.render(), "FieldLabel")[0].props.htmlFor, "menu-tags");
   assert.equal(app.root().props.name, "tags");
   assert.equal(app.root().props.required, true);
   const chips = find(app.render(), "ComboboxValue")[0].props.children([]);

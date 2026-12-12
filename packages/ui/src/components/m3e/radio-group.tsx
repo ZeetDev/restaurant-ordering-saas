@@ -24,10 +24,10 @@ function RadioGroupItem({ className, ...props }: RadioPrimitive.Root.Props) {
       data-slot="radio-group-item"
       className={cn(
         "group/radio-group-item peer state-layer-circle relative flex aspect-square size-5 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-on-surface-variant transition-shape outline-none state-layer-on-surface",
-        "after:absolute after:-inset-3.5 focus-visible:outline-(length:--outline-width-control-focus) focus-visible:outline-offset-10 focus-visible:outline-control-focus-ring",
+        "after:absolute after:-inset-3.5 focus-visible:outline-control-focus focus-visible:outline-offset-10 focus-visible:outline-control-focus-ring",
         "data-checked:border-primary data-checked:state-layer-primary",
         "aria-invalid:border-control-outline-error",
-        "data-disabled:cursor-not-allowed data-disabled:border-on-surface/[calc(var(--opacity-control-disabled)*100%)]",
+        "data-disabled:cursor-not-allowed data-disabled:border-control-text-disabled",
         className,
       )}
       {...props}
@@ -36,7 +36,7 @@ function RadioGroupItem({ className, ...props }: RadioPrimitive.Root.Props) {
       <RadioPrimitive.Indicator
         data-slot="radio-group-indicator"
         keepMounted
-        className="size-2.5 scale-0 rounded-full bg-primary transition-transform motion-spatial-fast group-aria-invalid/radio-group-item:bg-error group-data-disabled/radio-group-item:bg-on-surface/[calc(var(--opacity-control-disabled)*100%)] data-checked:scale-100"
+        className="size-2.5 scale-0 rounded-full bg-primary transition-transform motion-spatial-fast group-aria-invalid/radio-group-item:bg-error group-data-disabled/radio-group-item:bg-control-text-disabled data-checked:scale-100"
       />
     </RadioPrimitive.Root>
   );

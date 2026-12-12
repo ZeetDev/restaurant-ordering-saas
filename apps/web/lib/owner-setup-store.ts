@@ -100,19 +100,3 @@ export function createOwnerSetupStore() {
     },
   };
 }
-
-export const ownerSetup = createOwnerSetupStore();
-let connected = false;
-export function connectOwnerSetup() {
-  if (connected || typeof window === "undefined") return;
-  connected = true;
-  try {
-    ownerSetup.connect(window.localStorage);
-  } catch {
-    ownerSetup.connect();
-  }
-  window.addEventListener("storage", (event) => {
-    if (event.key === storageKey) ownerSetup.refresh();
-  });
-  window.addEventListener("pageshow", () => ownerSetup.refresh());
-}

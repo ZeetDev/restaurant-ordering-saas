@@ -20,7 +20,7 @@ import { Ripple } from "./ripple";
  *   selected: secondary-container, no outline
  */
 const chipVariants = cva(
-  "group/chip state-layer relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-control-icon-gap overflow-hidden rounded-sm px-control-padding-inline-standard text-control-label whitespace-nowrap text-on-surface-variant focus-ring transition-shape outline-none select-none disabled:pointer-events-none disabled:opacity-38 has-data-[slot=chip-leading]:pl-2 has-data-[slot=chip-trailing]:pr-2 **:data-[slot=chip-leading]:text-primary [&>*:not([data-slot=ripple])]:relative",
+  "group/chip state-layer relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-control-icon-gap overflow-hidden rounded-sm px-control-padding-inline-standard text-control-label whitespace-nowrap text-on-surface-variant focus-ring transition-shape outline-none select-none disabled:pointer-events-none disabled:opacity-38 has-data-[slot=chip-leading]:pl-2 **:data-[slot=chip-leading]:text-primary [&>*:not([data-slot=ripple])]:relative",
   {
     variants: {
       variant: {
@@ -140,7 +140,7 @@ function InputChip({
   return (
     <span
       data-slot="input-chip"
-      className={cn(chipVariants({ variant, size }), "cursor-default before:hidden", className)}
+      className={cn(chipVariants({ variant, size }), "cursor-default", className)}
       {...props}
     >
       {leading(icon, size)}
@@ -151,7 +151,7 @@ function InputChip({
           data-slot="chip-trailing"
           aria-label={removeLabel}
           onClick={onRemove}
-          className="state-layer relative -mr-1 inline-grid size-control-icon-standard cursor-pointer place-items-center rounded-control-round focus-ring"
+          className="relative inline-grid size-control-icon-standard cursor-pointer place-items-center rounded-control-round focus-ring"
         >
           <Icon name="close" className={iconClassOf(size)} />
         </button>

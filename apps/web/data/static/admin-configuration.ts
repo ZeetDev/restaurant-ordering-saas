@@ -189,25 +189,17 @@ export const adminLiveRequirements = [
   "Verified public QR domain, deployed assets, tested hardware and desktop/mobile sign-off.",
 ] as const;
 
-export const adminConfigurationHeaders: Record<string, { title: string; description: string }> = {
-  "/admin/menu/categories": {
-    title: "Category setup",
-    description: "Manage customer menu sections, visibility and display order.",
-  },
-  "/admin/setup/profile": {
-    title: "Restaurant profile",
-    description: "Review restaurant identity, outlet and contact details.",
-  },
-  "/admin/setup/ordering": {
-    title: "Ordering & visit rules",
-    description: "Manage guest and staff ordering controls with required visit safeguards.",
-  },
-  "/admin/settings/notifications": {
-    title: "Notifications & devices",
-    description: "Manage role alerts, browser registration and device tests.",
-  },
-  "/admin/settings": {
-    title: "Settings overview",
-    description: "Find restaurant, menu, payment, team and device settings.",
-  },
+export const adminPageTitles: Readonly<Partial<Record<string, string>>> = {
+  "/admin/menu/categories": "Category setup",
+  "/admin/menu/import": "Menu import / upload",
+  "/admin/menu/new": "Create menu item",
+  "/admin/menu/options": "Options & add-ons",
+  "/admin/settings": "Settings overview",
+  "/admin/settings/notifications": "Notifications & devices",
+  "/admin/settings/payments": "Payment & bill settings",
+  "/admin/setup/ordering": "Ordering & visit rules",
+  "/admin/setup/profile": "Restaurant profile",
+  "/admin/staff/new": "Add staff member",
+  "/admin/tables/new": "Add table",
+  "/admin/tables/print": "Table QR print preview",
 };

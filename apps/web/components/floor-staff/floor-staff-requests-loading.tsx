@@ -4,7 +4,7 @@ import styles from "./floor-staff-requests-queue.module.css";
 
 export function FloorStaffRequestsLoading() {
   return (
-    <div role="status" aria-label="Loading service requests" className="p-5 sm:p-6 lg:p-8">
+    <div role="status" aria-label="Loading service requests">
       <span className="sr-only">Loading service requests…</span>
       <div aria-hidden="true" className={styles.surface}>
         <div className={styles.toolbar}>

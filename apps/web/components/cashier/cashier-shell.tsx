@@ -8,7 +8,6 @@ import {
   CashierActivityProvider,
 } from "@/components/cashier/cashier-activity";
 import { CashierFooter } from "@/components/cashier/cashier-footer";
-import { CashierHeader } from "@/components/cashier/cashier-header";
 import {
   CashierPreviewProvider,
   useCashierPreview,
@@ -16,11 +15,10 @@ import {
 import { CashierSessionScreen } from "@/components/cashier/cashier-settings";
 import { CashierSidebar } from "@/components/cashier/cashier-sidebar";
 import { StaffAppShell } from "@/components/layout/app-shell";
-import { StaffSidebarTrigger } from "@/components/layout/staff-sidebar";
 import { RestaurantRoleAlerts } from "@/components/restaurant-role-alerts";
 import { useDedicatedActor } from "@/components/service/dedicated-workspace-boundary";
 
-import { cashierNavigation, getCashierPage } from "@/data/static/cashier";
+import { cashierHref, cashierNavigation, getCashierPage } from "@/data/static/cashier";
 
 export function CashierShell({ children }: { children: ReactNode }) {
   const actorId = useDedicatedActor();
@@ -34,7 +32,7 @@ export function CashierShell({ children }: { children: ReactNode }) {
 }
 
 function CashierShellContent({ children }: { children: ReactNode }) {
-  const { session, preferences } = useCashierPreview();
+  const { session, preferences, billCount, tokenCount } = useCashierPreview();
   const pathname = usePathname();
   const page = getCashierPage(pathname) ?? cashierNavigation[0];
 
@@ -51,15 +49,28 @@ function CashierShellContent({ children }: { children: ReactNode }) {
           <StaffAppShell
             active={session === "active"}
             sidebar={<CashierSidebar pathname={pathname} />}
-            header={
-              <CashierHeader
-                title={page.label}
-                description={page.description}
-                navigationTrigger={
-                  <StaffSidebarTrigger activity={<CashierActivityBadge compact />} />
-                }
-              />
-            }
+            header={{
+              title: page.label,
+              navigationActivity: <CashierActivityBadge compact />,
+              shortcuts: [
+                {
+                  href: cashierHref("bill-requests"),
+                  icon: "receipt_long",
+                  count: billCount,
+                  label: billCount === 1 ? "bill request" : "bill requests",
+                  activity: <CashierActivityBadge group="bill-requests" />,
+                  current: page.segment === "bill-requests",
+                },
+                {
+                  href: cashierHref("counter-tokens"),
+                  icon: "confirmation_number",
+                  count: tokenCount,
+                  label: tokenCount === 1 ? "token" : "tokens",
+                  activity: <CashierActivityBadge group="counter-tokens" />,
+                  current: page.segment === "counter-tokens",
+                },
+              ],
+            }}
             footer={<CashierFooter />}
           >
             <div id="cashier-content" tabIndex={-1} className="outline-none">

@@ -108,11 +108,13 @@ export function RestaurantRoleAlerts({
       <details>
         <summary className="min-h-11 cursor-pointer content-center rounded-full px-3 text-body-small text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
           Station alerts ·{" "}
-          {settings.sound && soundEnabled
-            ? enabled
-              ? "Sound enabled on this browser"
-              : "Sound needs a browser click"
-            : "Sound off in Admin settings"}
+          {!settings.sound
+            ? "Sound off in Admin settings"
+            : !soundEnabled
+              ? "Sound muted on this station"
+              : enabled
+                ? "Sound enabled on this browser"
+                : "Sound needs a browser click"}
         </summary>
         <div className="mt-2 flex flex-wrap items-center gap-3">
           <Button

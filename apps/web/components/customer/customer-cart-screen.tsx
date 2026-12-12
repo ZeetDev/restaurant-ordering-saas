@@ -287,7 +287,7 @@ export function CustomerCartScreen({
                   Your cart is empty
                 </Typography>
                 <Typography variant="B2">Add a dish from the menu to start your order.</Typography>
-                <Button nativeButton={false} role="link" render={<Link href={base} />}>
+                <Button nativeButton={false} role="link" render={<Link href={`${base}/menu`} />}>
                   Browse menu
                 </Button>
               </div>
@@ -352,11 +352,10 @@ export function CustomerCartScreen({
                       <Button
                         nativeButton={false}
                         role="link"
-                        render={<Link href={base} />}
+                        render={<Link href={`${base}/menu`} />}
                         variant="tonal"
                         size="sm"
                       >
-                        <Icon name="add" />
                         Add more dishes
                       </Button>
                     </div>
@@ -393,7 +392,7 @@ export function CustomerCartScreen({
 
                 <section
                   aria-labelledby="cart-pricing"
-                  className="min-w-0 rounded-3xl bg-secondary-container p-4 text-on-secondary-container sm:p-5 min-[700px]:sticky min-[700px]:top-24"
+                  className="min-w-0 rounded-3xl bg-secondary-container p-4 text-on-secondary-container min-[700px]:sticky min-[700px]:top-24 sm:p-5"
                 >
                   <Typography as="h2" id="cart-pricing" variant="S1" className="mb-4">
                     Price details
@@ -422,7 +421,6 @@ export function CustomerCartScreen({
               aria-busy={isSubmitting}
             >
               {isSubmitting ? "Opening…" : unfinished ? "Resume checkout" : "Continue to payment"}
-              <Icon name="arrow_forward" />
             </Button>
           </BottomActionBar>
         ) : null}

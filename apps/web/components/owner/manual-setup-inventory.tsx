@@ -70,6 +70,7 @@ export function ManualMenuSetup({
   onValidation,
   submission,
 }: Props) {
+  const menuHeading = useRef<HTMLHeadingElement>(null);
   const [editorOpen, setEditorOpen] = useState(false);
   const [imageBusy, setImageBusy] = useState(false);
   const [removing, setRemoving] = useState<"draft" | string[] | null>(null);
@@ -166,7 +167,7 @@ export function ManualMenuSetup({
       <section aria-labelledby="saved-menu-title" className="min-w-0 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <Typography as="h2" variant="S1" id="saved-menu-title">
+            <Typography ref={menuHeading} as="h2" variant="S1" id="saved-menu-title" tabIndex={-1}>
               Your menu
             </Typography>
             <Typography as="span" variant="S3" tone="muted">
@@ -246,7 +247,7 @@ export function ManualMenuSetup({
           if (!open) setRemoving(null);
         }}
       >
-        <DialogContent>
+        <DialogContent finalFocus={menuHeading}>
           <DialogHeader>
             <DialogTitle>
               {removing === "draft"

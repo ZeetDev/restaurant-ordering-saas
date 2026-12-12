@@ -81,7 +81,7 @@ export function CustomerStateScreen({
               id="customer-state-heading"
               ref={headingRef}
               tabIndex={-1}
-              className="wrap-anywhere text-pretty outline-none"
+              className="text-pretty wrap-anywhere outline-none"
             >
               {title}
             </Typography>

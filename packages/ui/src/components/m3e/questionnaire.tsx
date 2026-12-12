@@ -5,7 +5,7 @@ import * as React from "react";
 import { Questionnaire as QuestionnairePrimitive } from "@shadcn/react/questionnaire";
 
 import { cn } from "../../lib/m3e/cn";
-import { controlHeights, type ControlSize,controlValues } from "../../lib/m3e/control-sizes";
+import { controlHeights, type ControlSize, controlValues } from "../../lib/m3e/control-sizes";
 
 import { type Button, buttonVariants } from "./button";
 import { CheckIcon } from "./symbols";

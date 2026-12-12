@@ -7,7 +7,7 @@ export const previewNavigation = [
   {
     title: "Customer ordering",
     href: "/r/spice-garden",
-    description: "Browse the menu, build an order and follow a table visit.",
+    description: "Open the table home, browse the menu, and follow a visit.",
   },
   {
     title: "Floor staff",

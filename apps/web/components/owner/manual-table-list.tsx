@@ -3,9 +3,13 @@
 import { type ReactNode, type RefObject, useId, useRef, useState } from "react";
 
 import { useHaptics } from "@workspace/ui/behavior/haptics";
+import {
+  type AppliedFilter,
+  AppliedFilterChips,
+} from "@workspace/ui/components/m3e/applied-filter-chips";
+import { BulkActionBar } from "@workspace/ui/components/m3e/bulk-action-bar";
+import { BulkSelectionBar } from "@workspace/ui/components/m3e/bulk-selection-bar";
 import { Button } from "@workspace/ui/components/m3e/button";
-import { Checkbox } from "@workspace/ui/components/m3e/checkbox";
-import { FilterChip } from "@workspace/ui/components/m3e/chip";
 import {
   Dialog,
   DialogClose,
@@ -15,23 +19,15 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/m3e/dialog";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@workspace/ui/components/m3e/dropdown-menu";
+import { GroupByControl } from "@workspace/ui/components/m3e/group-by-control";
 import { Icon } from "@workspace/ui/components/m3e/icon";
-import { Input } from "@workspace/ui/components/m3e/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@workspace/ui/components/m3e/select";
-import { Typography } from "@workspace/ui/components/m3e/typography";
+import { ListSearchBar } from "@workspace/ui/components/m3e/list-search-bar";
+import { NoResultsState } from "@workspace/ui/components/m3e/no-results-state";
+import { QuickFilterChips } from "@workspace/ui/components/m3e/quick-filter-chips";
+import { RecordActionsMenu } from "@workspace/ui/components/m3e/record-actions-menu";
+import { ResultsCount } from "@workspace/ui/components/m3e/results-count";
+import { SingleSelectFilter } from "@workspace/ui/components/m3e/single-select-filter";
+import { SortControl } from "@workspace/ui/components/m3e/sort-control";
 
 import { type BusinessTableDraft, parseBusinessTableCapacity } from "@/lib/business-setup";
 import {
@@ -73,6 +69,7 @@ export function ManualTableList({
     onEditing: (row: BusinessTableDraft | null) => void,
   ) => ReactNode;
 }) {
+  const searchInput = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [capacity, setCapacity] = useState<number | null>(null);
   const [needsAttention, setNeedsAttention] = useState(false);
@@ -155,136 +152,126 @@ export function ManualTableList({
     );
   }
 
+  function resetFilters() {
+    setQuery("");
+    setCapacity(null);
+    setNeedsAttention(false);
+    setSelected(new Set());
+    feedback("selection");
+  }
+
+  const appliedFilters: AppliedFilter[] = [];
+  if (query.trim())
+    appliedFilters.push({
+      id: "search",
+      label: `Search: ${query.trim()}`,
+      onRemove: () => {
+        setQuery("");
+        setSelected(new Set());
+      },
+    });
+  if (capacity !== null)
+    appliedFilters.push({
+      id: "capacity",
+      label: tableCapacityLabel(capacity),
+      onRemove: () => {
+        setCapacity(null);
+        setSelected(new Set());
+      },
+    });
+  if (needsAttention)
+    appliedFilters.push({
+      id: "attention",
+      label: "Needs attention",
+      onRemove: () => {
+        setNeedsAttention(false);
+        setSelected(new Set());
+      },
+    });
+
   return (
     <>
       {rows.length > 0 && (
         <>
           <div className="grid gap-3" role="group" aria-label="Table display controls">
-            <Input
-              type="search"
-              aria-label="Search tables by number"
-              placeholder="Search table numbers"
-              leftIcon={<Icon name="search" />}
+            <ListSearchBar
+              ref={searchInput}
+              label="Search tables by number"
+              placeholder="12"
               disabled={disabled}
               value={query}
-              onChange={(event) => {
-                setQuery(event.currentTarget.value);
+              onValueChange={(next) => {
+                setQuery(next);
                 setSelected(new Set());
               }}
             />
-            <div className="grid gap-2 sm:grid-cols-2">
-              <Select
-                value={capacity === null ? "all" : String(capacity)}
+            <div className="flex flex-wrap items-center gap-3">
+              <SingleSelectFilter
+                label="Filter by capacity"
+                icon="group"
+                placeholder="Choose a capacity"
                 disabled={disabled}
+                value={capacity === null ? "all" : String(capacity)}
+                options={[
+                  { value: "all", label: "All capacities" },
+                  ...capacityOptions.map((option) => ({
+                    value: String(option),
+                    label: tableCapacityLabel(option),
+                  })),
+                ]}
                 onValueChange={(next) => {
-                  if (!next) return;
                   setCapacity(next === "all" ? null : Number(next));
                   setSelected(new Set());
-                  feedback("selection");
                 }}
-              >
-                <SelectTrigger
-                  className="w-full"
-                  size="sm"
-                  aria-label="Filter by capacity"
-                  leadingIcon={<Icon name="group" />}
-                >
-                  <SelectValue placeholder="Choose a capacity">
-                    {capacity === null ? "All capacities" : tableCapacityLabel(capacity)}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All capacities</SelectItem>
-                  {capacityOptions.map((option) => (
-                    <SelectItem key={option} value={String(option)}>
-                      {tableCapacityLabel(option)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Select
+              />
+              <SortControl
+                label="Sort tables"
+                disabled={disabled}
                 value={sort}
+                options={tableSortOptions}
+                onValueChange={setSort}
+              />
+              <GroupByControl
                 disabled={disabled}
+                value={grouped ? "capacity" : "none"}
+                options={[
+                  { value: "none", label: "None" },
+                  { value: "capacity", label: "Capacity" },
+                ]}
+                onValueChange={(next) => setGrouped(next === "capacity")}
+              />
+              <QuickFilterChips
+                label="Table quick filters"
+                options={[
+                  { value: "attention", label: "Needs attention", icon: "error", disabled },
+                ]}
+                value={needsAttention ? ["attention"] : []}
                 onValueChange={(next) => {
-                  if (!next) return;
-                  setSort(next);
-                  feedback("selection");
-                }}
-              >
-                <SelectTrigger
-                  className="w-full"
-                  size="sm"
-                  aria-label="Sort tables"
-                  leadingIcon={<Icon name="sort" />}
-                >
-                  <SelectValue placeholder="Choose a sort order">
-                    {tableSortOptions.find(({ value }) => value === sort)?.label}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  {tableSortOptions.map(({ value, label }) => (
-                    <SelectItem key={value} value={value}>
-                      {label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <FilterChip
-                icon="grid_view"
-                pressed={grouped}
-                disabled={disabled}
-                onPressedChange={(next) => {
-                  setGrouped(next);
-                  feedback("selection");
-                }}
-              >
-                Group by capacity
-              </FilterChip>
-              <FilterChip
-                icon="error"
-                pressed={needsAttention}
-                disabled={disabled}
-                onPressedChange={(next) => {
-                  setNeedsAttention(next);
+                  setNeedsAttention(next.includes("attention"));
                   setSelected(new Set());
-                  feedback("selection");
                 }}
-              >
-                Needs attention
-              </FilterChip>
-              {filtered && (
-                <Button
-                  type="button"
-                  variant="text"
-                  disabled={disabled}
-                  onClick={() => {
-                    setQuery("");
-                    setCapacity(null);
-                    setNeedsAttention(false);
-                    setSelected(new Set());
-                    feedback("selection");
-                  }}
-                >
+              />
+            </div>
+            <AppliedFilterChips
+              filters={appliedFilters}
+              fallbackFocus={searchInput}
+              disabled={disabled}
+            />
+            {filtered && visibleRows.length > 0 && (
+              <div>
+                <Button variant="text" disabled={disabled} onClick={resetFilters}>
                   Clear filters
                 </Button>
-              )}
-            </div>
+              </div>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2">
-            {filtered && (
-              <Typography variant="Caption" tone="muted" role="status">
-                <SetupValue value={visibleRows.length} /> of <SetupValue value={rows.length} />{" "}
-                shown
-              </Typography>
-            )}
+            <ResultsCount total={visibleRows.length} singular="table" plural="tables" />
             {(visibleRows.length > 0 || selecting) && (
               <Button
                 type="button"
                 variant="outlined"
-                className="ms-auto"
                 disabled={disabled}
                 onClick={() => {
                   setSelecting(!selecting);
@@ -298,42 +285,14 @@ export function ManualTableList({
           </div>
 
           {selecting && visibleRows.length > 0 && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-surface-container px-4 py-2">
-              <Typography as="label" variant="B2" className="inline-flex items-center gap-3">
-                <Checkbox
-                  checked={checked.size === visibleRows.length}
-                  indeterminate={checked.size > 0 && checked.size < visibleRows.length}
-                  disabled={disabled}
-                  onCheckedChange={(next) => select(visibleIds, next)}
-                />
-                Select all shown
-              </Typography>
-              <div className="flex flex-wrap items-center gap-2">
-                <Typography as="span" variant="S3" tone="muted" role="status">
-                  <SetupValue value={checked.size} /> selected
-                </Typography>
-                <DropdownMenu>
-                  <DropdownMenuTrigger
-                    disabled={!checked.size || disabled}
-                    render={<Button ref={bulkTrigger} type="button" variant="tonal" />}
-                  >
-                    Bulk actions
-                    <Icon name="arrow_drop_down" />
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem onClick={() => openAction("capacity")}>
-                      <Icon name="group" />
-                      Change capacity
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem variant="destructive" onClick={() => openAction("remove")}>
-                      <Icon name="delete" />
-                      Remove selected
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
-            </div>
+            <BulkSelectionBar
+              label="Select all shown"
+              showCount={false}
+              disabled={disabled}
+              selectedCount={checked.size}
+              totalCount={visibleRows.length}
+              onSelectAll={(next) => select(visibleIds, next)}
+            />
           )}
 
           {visibleRows.length ? (
@@ -343,16 +302,53 @@ export function ManualTableList({
               setEditingRow,
             )
           ) : (
-            <Typography
-              variant="B2"
-              tone="muted"
-              className="rounded-xl bg-surface-container-low p-4"
-            >
-              No matching tables.
-            </Typography>
+            <NoResultsState
+              title="No matching tables"
+              description="Try a different table number or clear your filters."
+              action={
+                <Button
+                  variant="outlined"
+                  disabled={disabled}
+                  onClick={() => {
+                    searchInput.current?.focus();
+                    resetFilters();
+                  }}
+                >
+                  Clear filters
+                </Button>
+              }
+            />
           )}
         </>
       )}
+
+      <BulkActionBar
+        selectedCount={disabled || !selecting ? 0 : checked.size}
+        onClearSelection={() => {
+          searchInput.current?.focus();
+          setSelected(new Set());
+        }}
+      >
+        <RecordActionsMenu
+          ref={bulkTrigger}
+          label="Table bulk actions"
+          finalFocus={() => bulkTrigger.current ?? searchInput.current ?? focusAfterEdit.current}
+          trigger={
+            <Button type="button" variant="text">
+              Bulk actions <Icon name="arrow_drop_down" />
+            </Button>
+          }
+          actions={[
+            { label: "Change capacity", icon: "group", onSelect: () => openAction("capacity") },
+            {
+              label: "Remove selected",
+              icon: "delete",
+              destructive: true,
+              onSelect: () => openAction("remove"),
+            },
+          ]}
+        />
+      </BulkActionBar>
 
       <Dialog
         open={!!pending}
@@ -360,7 +356,9 @@ export function ManualTableList({
           if (!open) setPending(null);
         }}
       >
-        <DialogContent finalFocus={() => bulkTrigger.current ?? focusAfterEdit.current}>
+        <DialogContent
+          finalFocus={() => bulkTrigger.current ?? searchInput.current ?? focusAfterEdit.current}
+        >
           <DialogHeader>
             <DialogTitle>
               {pending?.action === "capacity" ? "Change table capacity" : "Remove selected tables?"}

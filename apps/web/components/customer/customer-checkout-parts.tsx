@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import Link from "next/link";
 
 import { Button } from "@workspace/ui/components/m3e/button";
@@ -9,6 +8,7 @@ import { Shape } from "@workspace/ui/components/m3e/shape";
 import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
 import { Typography } from "@workspace/ui/components/m3e/typography";
 import { formatMoney } from "@workspace/ui/lib/currency";
+import type { ReactNode } from "react";
 
 import type { Checkout } from "@/lib/customer-checkout";
 import { checkoutPreview } from "@/lib/customer-checkout-adapter";
@@ -88,7 +88,11 @@ export function MissingCheckout({
           {title}
         </Typography>
         <Typography variant="B2">{description}</Typography>
-        <Button nativeButton={false} role="link" render={<Link href={`/r/${restaurantSlug}`} />}>
+        <Button
+          nativeButton={false}
+          role="link"
+          render={<Link href={`/r/${restaurantSlug}/menu`} />}
+        >
           Browse menu
         </Button>
       </div>

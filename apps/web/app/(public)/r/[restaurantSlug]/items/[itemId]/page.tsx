@@ -38,7 +38,9 @@ export default async function CustomerMenuItemPage({
   const backDestination =
     from === "cart"
       ? { href: `/r/${restaurantSlug}/cart?from=home`, label: "Cart" }
-      : { href: `/r/${restaurantSlug}`, label: "Menu" };
+      : from === "home"
+        ? { href: `/r/${restaurantSlug}`, label: "Home" }
+        : { href: `/r/${restaurantSlug}/menu`, label: "Menu" };
 
   return (
     <CustomerMenuItemScreen

@@ -24,8 +24,8 @@ export function CustomerTopBar({
   const count = Object.values(cart).reduce((sum, quantity) => sum + quantity, 0);
 
   return (
-    <div className="flex items-center justify-between gap-2 px-4 py-2.5 min-[375px]:px-5 sm:px-6">
-      <div className="flex min-w-0 items-center gap-2.5">
+    <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 min-[375px]:px-5 sm:px-6">
+      <div className="flex min-w-0 flex-1 basis-40 items-center gap-2.5">
         <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-primary-container text-on-primary-container">
           {logo ? (
             <Image

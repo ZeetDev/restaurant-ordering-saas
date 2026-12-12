@@ -4,7 +4,7 @@ import styles from "@/components/floor-staff/floor-staff-history.module.css";
 
 export default function FloorHistoryLoading() {
   return (
-    <section role="status" aria-label="Loading service history" className="p-5 sm:p-6 lg:p-8">
+    <section role="status" aria-label="Loading service history">
       <span className="sr-only">Loading floor activity and filters…</span>
       <div className={styles.surface} aria-hidden="true">
         <div className={styles.heading}>

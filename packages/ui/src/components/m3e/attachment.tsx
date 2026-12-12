@@ -11,7 +11,7 @@ import { cn } from "../../lib/m3e/cn";
 import { Button } from "./button";
 
 const attachmentVariants = cva(
-  "group/attachment relative flex w-fit max-w-full min-w-0 shrink-0 flex-wrap rounded-2xl border bg-surface-container-low text-on-surface transition-colors focus-within:outline-3 focus-within:outline-secondary has-[>a,>button]:hover:bg-surface-container-low data-[state=error]:border-error data-[state=idle]:border-dashed",
+  "group/attachment relative flex w-fit max-w-full min-w-0 shrink-0 flex-wrap rounded-2xl border bg-surface-container-low text-on-surface transition-colors focus-within:outline-control-focus focus-within:outline-secondary has-[>a,>button]:hover:bg-surface-container-low data-[state=error]:border-error data-[state=idle]:border-dashed",
   {
     variants: {
       size: {

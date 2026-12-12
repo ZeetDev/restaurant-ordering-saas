@@ -12,6 +12,7 @@ export function QuantityControl({
   min = 0,
   max = Infinity,
   disabled = false,
+  size = "icon",
 }: {
   value: number;
   onValueChange: (value: number) => void;
@@ -19,20 +20,22 @@ export function QuantityControl({
   min?: number;
   max?: number;
   disabled?: boolean;
+  size?: "icon" | "icon-sm";
 }) {
+  const compact = size === "icon-sm";
   return (
     <ButtonGroup aria-label={`${label} quantity`}>
       <Button
         type="button"
         variant="tonal"
-        size="icon"
+        size={size}
         aria-label={`Remove one ${label}`}
         disabled={disabled || value <= min}
         onClick={() => onValueChange(Math.max(min, value - 1))}
       >
         <Icon name="remove"></Icon>
       </Button>
-      <ButtonGroupText>
+      <ButtonGroupText className={compact ? "px-2.5 text-label-medium" : undefined}>
         <output aria-label={`${label} quantity`}>
           <span className="sr-only">{value}</span>
           <span aria-hidden="true">
@@ -42,7 +45,7 @@ export function QuantityControl({
       </ButtonGroupText>
       <Button
         type="button"
-        size="icon"
+        size={size}
         aria-label={`Add one ${label}`}
         disabled={disabled || value >= max}
         onClick={() => onValueChange(Math.min(max, value + 1))}

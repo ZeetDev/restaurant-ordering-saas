@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
-import type { Viewport } from "next";
 
+import type { Viewport } from "next";
 import type { ReactNode } from "react";
 
 import { customerPreviewTableNumber } from "@/lib/customer-table-preview";

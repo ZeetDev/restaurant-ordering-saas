@@ -1,6 +1,25 @@
 // @icons widgets
 export const designSystemPages = [
   { id: "m3e", label: "Components", href: "/design-system/m3e", icon: "widgets" },
+  { id: "card", label: "Cards", href: "/design-system/card", icon: "dashboard" },
+  {
+    id: "search-filters",
+    label: "Search & filters",
+    href: "/design-system/search-filters",
+    icon: "search",
+  },
+  {
+    id: "record-actions",
+    label: "Record actions",
+    href: "/design-system/record-actions",
+    icon: "edit_note",
+  },
+  {
+    id: "bulk-action-bar",
+    label: "Bulk action bar",
+    href: "/design-system/bulk-action-bar",
+    icon: "check_circle",
+  },
   { id: "typography", label: "Typography", href: "/design-system/typography", icon: "text_fields" },
   { id: "colors", label: "Theme", href: "/design-system/colors", icon: "palette" },
   { id: "snackbar", label: "Snackbars", href: "/design-system/snackbar", icon: "notifications" },

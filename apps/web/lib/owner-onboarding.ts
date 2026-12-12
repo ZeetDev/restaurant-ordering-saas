@@ -6,7 +6,7 @@ import type { OwnerSetupStep } from "../data/static/owner-onboarding";
 import * as ownerFixtures from "../data/static/owner-onboarding.ts";
 
 // @ts-expect-error Native Node tests load TypeScript source directly.
-import { saveStaffMember, staffContactKey, validateStaffDraft } from "./admin-access.ts";
+import { saveStaffMember, validateStaffDraft } from "./admin-access.ts";
 import type { PreviewAuthLink } from "./auth-preview";
 // @ts-expect-error Native Node tests load TypeScript source directly.
 import * as authPreview from "./auth-preview.ts";
@@ -107,6 +107,7 @@ export const ownerSetupSchema = z
           setupRequests: z.number().int().nonnegative(),
           lastActive: z.string(),
           accessReady: z.boolean().optional(),
+          passwordRevision: z.number().int().nonnegative().optional(),
         }),
       )
       .max(100),
@@ -454,8 +455,4 @@ export function applyOwnerSetup(
   else if (command.type === "authLinkComplete")
     next = completeAuthLink(state, command.token, command.kind, command.at);
   return ownerSetupSchema.parse({ ...next, revision: state.revision + 1 });
-}
-
-export function ownerContactMatches(state: OwnerSetupState, contact: string) {
-  return state.staff.find((member) => staffContactKey(member.contact) === staffContactKey(contact));
 }

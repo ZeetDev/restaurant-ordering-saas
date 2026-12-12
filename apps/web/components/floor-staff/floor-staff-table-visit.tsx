@@ -220,7 +220,7 @@ function TableVisit({ table }: { table: FloorTable }) {
   );
 
   return (
-    <div className={`${styles.surface} p-5 sm:p-6 lg:p-8`}>
+    <div className={`${styles.surface}`}>
       <Button
         render={<Link href="/floor-staff" />}
         nativeButton={false}

@@ -10,19 +10,12 @@
         "dietaryLabel": "Vegetarian",
         "spiceLabel": "Medium",
         "customerLabel": "House favourite",
-        "categories": [
-          "Tandoor"
-        ],
-        "tags": [
-          "Tandoor grilled",
-          "Shareable"
-        ],
+        "categories": ["Tandoor"],
+        "tags": ["Tandoor grilled", "Shareable"],
         "available": true,
         "visible": true,
         "allowInstructions": true,
-        "galleryImages": [
-          "/images/menu/paneer-tikka-sharing-platter.png"
-        ],
+        "galleryImages": ["/images/menu/paneer-tikka-sharing-platter.png"],
         "optionGroups": [
           {
             "id": "size",
@@ -115,13 +108,8 @@
         "dietaryLabel": "Vegetarian",
         "spiceLabel": "Hot",
         "customerLabel": "",
-        "categories": [
-          "Tandoor"
-        ],
-        "tags": [
-          "Pickle masala",
-          "Smoky"
-        ],
+        "categories": ["Tandoor"],
+        "tags": ["Pickle masala", "Smoky"],
         "available": true,
         "visible": true,
         "allowInstructions": true,
@@ -205,19 +193,12 @@
         "dietaryLabel": "Non-vegetarian",
         "spiceLabel": "Mild",
         "customerLabel": "Bestseller",
-        "categories": [
-          "Chicken mains"
-        ],
-        "tags": [
-          "Makhani gravy",
-          "Shareable"
-        ],
+        "categories": ["Chicken mains"],
+        "tags": ["Makhani gravy", "Shareable"],
         "available": true,
         "visible": true,
         "allowInstructions": true,
-        "galleryImages": [
-          "/images/menu/butter-chicken-sharing-bowl.png"
-        ],
+        "galleryImages": ["/images/menu/butter-chicken-sharing-bowl.png"],
         "optionGroups": [
           {
             "id": "size",
@@ -325,13 +306,8 @@
         "dietaryLabel": "Non-vegetarian",
         "spiceLabel": "Medium",
         "customerLabel": "",
-        "categories": [
-          "Chicken mains"
-        ],
-        "tags": [
-          "Tandoor grilled",
-          "Tomato masala"
-        ],
+        "categories": ["Chicken mains"],
+        "tags": ["Tandoor grilled", "Tomato masala"],
         "available": true,
         "visible": true,
         "allowInstructions": true,
@@ -442,19 +418,12 @@
         "dietaryLabel": "Vegetarian",
         "spiceLabel": "Mild",
         "customerLabel": "",
-        "categories": [
-          "Lentils and beans"
-        ],
-        "tags": [
-          "Slow cooked",
-          "Black lentils"
-        ],
+        "categories": ["Lentils and beans"],
+        "tags": ["Slow cooked", "Black lentils"],
         "available": true,
         "visible": true,
         "allowInstructions": true,
-        "galleryImages": [
-          "/images/menu/dal-makhani-sharing-bowl.png"
-        ],
+        "galleryImages": ["/images/menu/dal-makhani-sharing-bowl.png"],
         "optionGroups": [
           {
             "id": "size",
@@ -560,13 +529,8 @@
         "dietaryLabel": "Vegetarian",
         "spiceLabel": "Medium",
         "customerLabel": "",
-        "categories": [
-          "Lentils and beans"
-        ],
-        "tags": [
-          "Roadside style",
-          "Comfort food"
-        ],
+        "categories": ["Lentils and beans"],
+        "tags": ["Roadside style", "Comfort food"],
         "available": true,
         "visible": true,
         "allowInstructions": true,
@@ -666,19 +630,12 @@
         "dietaryLabel": "Vegetarian",
         "spiceLabel": "Medium",
         "customerLabel": "Chef’s pick",
-        "categories": [
-          "Rice and biryani"
-        ],
-        "tags": [
-          "Dum cooked",
-          "Saffron basmati"
-        ],
+        "categories": ["Rice and biryani"],
+        "tags": ["Dum cooked", "Saffron basmati"],
         "available": true,
         "visible": true,
         "allowInstructions": true,
-        "galleryImages": [
-          "/images/menu/vegetable-biryani-sharing-pot.png"
-        ],
+        "galleryImages": ["/images/menu/vegetable-biryani-sharing-pot.png"],
         "optionGroups": [
           {
             "id": "size",
@@ -793,13 +750,8 @@
         "dietaryLabel": "Vegetarian",
         "spiceLabel": "Not specified",
         "customerLabel": "House dessert",
-        "categories": [
-          "Desserts"
-        ],
-        "tags": [
-          "Rose syrup",
-          "Served warm"
-        ],
+        "categories": ["Desserts"],
+        "tags": ["Rose syrup", "Served warm"],
         "available": true,
         "visible": true,
         "allowInstructions": true,
@@ -906,13 +858,8 @@
         "dietaryLabel": "Vegan",
         "spiceLabel": "Mild",
         "customerLabel": "Freshly made",
-        "categories": [
-          "Coolers"
-        ],
-        "tags": [
-          "Fresh lime",
-          "Sparkling"
-        ],
+        "categories": ["Coolers"],
+        "tags": ["Fresh lime", "Sparkling"],
         "available": true,
         "visible": true,
         "allowInstructions": true,
@@ -1026,13 +973,8 @@
         "dietaryLabel": "Vegan",
         "spiceLabel": "Medium",
         "customerLabel": "Tangy cooler",
-        "categories": [
-          "Coolers"
-        ],
-        "tags": [
-          "Tamarind",
-          "Roasted cumin"
-        ],
+        "categories": ["Coolers"],
+        "tags": ["Tamarind", "Roasted cumin"],
         "available": true,
         "visible": true,
         "allowInstructions": true,

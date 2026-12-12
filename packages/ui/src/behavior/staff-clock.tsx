@@ -4,6 +4,12 @@ import { useEffect, useState } from "react";
 
 import { SlidingNumber } from "@workspace/ui/behavior/sliding-number";
 
+const staffTimeFormat = new Intl.DateTimeFormat("en-IN", {
+  hour: "numeric",
+  minute: "2-digit",
+  hour12: true,
+});
+
 /** Client-local clock; keep the initial markup independent of the server timezone. */
 export function StaffClock() {
   const [now, setNow] = useState<Date | null>(null);
@@ -17,10 +23,8 @@ export function StaffClock() {
     };
   }, []);
 
-  const time = now?.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
-  const parts = now
-    ? new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit" }).formatToParts(now)
-    : [];
+  const time = now ? staffTimeFormat.format(now) : undefined;
+  const parts = now ? staffTimeFormat.formatToParts(now) : [];
   return now ? (
     <time
       dateTime={now.toISOString()}

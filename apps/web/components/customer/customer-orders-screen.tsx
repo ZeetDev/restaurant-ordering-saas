@@ -146,7 +146,6 @@ export function CustomerOrdersScreen({ restaurantSlug }: { restaurantSlug: strin
                   render={<Link href={`${base}/checkout`} />}
                 >
                   Resume checkout
-                  <Icon name="arrow_forward" />
                 </Button>
               </section>
             ) : null}
@@ -209,7 +208,7 @@ export function CustomerOrdersScreen({ restaurantSlug }: { restaurantSlug: strin
                 <Typography variant="B2">
                   Once you send an order, you can follow it here.
                 </Typography>
-                <Button nativeButton={false} role="link" render={<Link href={base} />}>
+                <Button nativeButton={false} role="link" render={<Link href={`${base}/menu`} />}>
                   Browse menu
                 </Button>
               </div>
@@ -245,7 +244,7 @@ function OrderTimeline({ status }: { status: CustomerOrder["status"] }) {
               {index < customerOrderStages.length - 1 ? (
                 <span
                   aria-hidden="true"
-                  className={`absolute start-4 top-8 bottom-0 w-px ${reached ? "bg-primary" : "bg-outline-variant"}`}
+                  className={`absolute inset-s-4 top-8 bottom-0 w-px ${reached ? "bg-primary" : "bg-outline-variant"}`}
                 />
               ) : null}
               <div
@@ -370,7 +369,7 @@ export function CustomerOrderScreen({
             <Button
               nativeButton={false}
               role="link"
-              render={<Link href={base} />}
+              render={<Link href={`${base}/menu`} />}
               variant="outline"
             >
               {screen.action}
@@ -478,7 +477,7 @@ export function CustomerOrderScreen({
           <Button
             nativeButton={false}
             role="link"
-            render={<Link href={base} />}
+            render={<Link href={`${base}/menu`} />}
             variant="tonal"
             size="sm"
           >
@@ -517,7 +516,6 @@ export function CustomerOrderScreen({
             render={<Link href={`${base}/orders/${order.orderId}`} />}
           >
             Track order
-            <Icon name="arrow_forward" />
           </Button>
         ) : (
           <Button
@@ -526,7 +524,6 @@ export function CustomerOrderScreen({
             aria-busy={checking}
             variant="tonal"
           >
-            <Icon name="refresh" />
             {checking
               ? "Checking…"
               : order.refundStatus

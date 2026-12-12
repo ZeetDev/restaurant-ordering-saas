@@ -102,7 +102,7 @@ function FieldLabel({ className, ...props }: React.ComponentProps<typeof Label>)
     <Label
       data-slot="field-label"
       className={cn(
-        "group/field-label peer/field-label flex w-fit gap-control-icon-gap leading-snug group-data-[disabled=true]/field:opacity-(--opacity-control-disabled) has-data-checked:border-transparent has-data-checked:bg-secondary-container has-data-checked:text-on-secondary-container has-[>[data-slot=field]]:rounded-lg has-[>[data-slot=field]]:border has-[>[data-slot=field]]:border-outline-variant has-[>[data-slot=field]]:transition-shape has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-on-surface/[calc(var(--opacity-control-hover)*100%)] has-[>[data-slot=field]]:has-focus-visible:outline-(length:--outline-width-control-focus) has-[>[data-slot=field]]:has-focus-visible:outline-offset-(--outline-offset-control-focus) has-[>[data-slot=field]]:has-focus-visible:outline-control-focus-ring *:data-[slot=field]:p-4",
+        "group/field-label peer/field-label flex w-fit gap-control-icon-gap leading-snug group-data-[disabled=true]/field:opacity-control-disabled has-data-checked:border-transparent has-data-checked:bg-secondary-container has-data-checked:text-on-secondary-container has-[>[data-slot=field]]:rounded-lg has-[>[data-slot=field]]:border has-[>[data-slot=field]]:border-outline-variant has-[>[data-slot=field]]:transition-shape has-[>[data-slot=field]]:not-has-button-disabled:hover:bg-on-surface/[calc(var(--opacity-control-hover)*100%)] has-[>[data-slot=field]]:has-focus-visible:outline-control-focus has-[>[data-slot=field]]:has-focus-visible:outline-offset-(--outline-offset-control-focus) has-[>[data-slot=field]]:has-focus-visible:outline-control-focus-ring *:data-[slot=field]:p-4",
         "has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col",
         className,
       )}
@@ -116,7 +116,7 @@ function FieldTitle({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="field-label"
       className={cn(
-        "flex w-fit items-center gap-control-icon-gap text-title-small text-on-surface group-data-[disabled=true]/field:opacity-(--opacity-control-disabled)",
+        "flex w-fit items-center gap-control-icon-gap text-title-small text-on-surface group-data-[disabled=true]/field:opacity-control-disabled",
         className,
       )}
       {...props}

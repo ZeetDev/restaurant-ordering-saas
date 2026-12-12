@@ -13,7 +13,6 @@ import {
   businessMenuDraftSchema,
   setupMenuDetailsSchema,
   validateBusinessMenu,
-  validateBusinessTables,
 } from "./business-setup.ts";
 import {
   describeServiceRequest,

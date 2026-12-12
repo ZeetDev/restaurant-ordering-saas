@@ -1,5 +1,5 @@
-import { CustomerAppShell } from "@/components/layout/app-shell";
 import { CheckoutLoading } from "@/components/customer/customer-checkout-parts";
+import { CustomerAppShell } from "@/components/layout/app-shell";
 
 export default function CustomerOrderingLoading() {
   return (

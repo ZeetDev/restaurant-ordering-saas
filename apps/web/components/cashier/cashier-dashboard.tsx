@@ -299,7 +299,7 @@ export function CashierDashboard() {
   ];
 
   return (
-    <div className="@container mx-auto max-w-400 space-y-6 p-5 sm:p-6 lg:p-8">
+    <div className="@container space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
         <p className="flex items-center gap-2">
           <Icon name="info" aria-hidden="true" className="size-4 shrink-0" />

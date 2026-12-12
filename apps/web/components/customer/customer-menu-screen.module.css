@@ -25,46 +25,6 @@
   object-position: right center;
 }
 
-.rack {
-  display: grid;
-  gap: 0.75rem;
-}
-
-.dish {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(4.5rem, 28%);
-  grid-template-areas: "info image" "actions image";
-  align-items: start;
-  align-content: start;
-  gap: 0.625rem 0.75rem;
-}
-
-.dish:not(:has(.dishImage)) {
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "info" "actions";
-}
-
-.dishImage {
-  grid-area: image;
-  aspect-ratio: 1;
-}
-
-.dishInfo {
-  grid-area: info;
-}
-
-.dishActions {
-  grid-area: actions;
-}
-
-.rack[data-view="compact"] .dish {
-  grid-template-columns: minmax(0, 1fr) minmax(3.5rem, 18%);
-}
-
-.rack[data-view="compact"] .dish:not(:has(.dishImage)) {
-  grid-template-columns: minmax(0, 1fr);
-}
-
 @media (min-width: 42rem) {
   .spotlight {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
@@ -72,31 +32,6 @@
 
   .spotlightArt {
     min-height: 13rem;
-  }
-
-  .rack[data-view="photos"] {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .rack[data-view="photos"] .dish {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto 1fr auto;
-    grid-template-areas: "image" "info" "actions";
-  }
-
-  .rack[data-view="photos"] .dish:not(:has(.dishImage)) {
-    grid-template-rows: 1fr auto;
-    grid-template-areas: "info" "actions";
-  }
-
-  .rack[data-view="photos"] .dishImage {
-    aspect-ratio: 2.4;
-  }
-}
-
-@media (max-width: 23rem) {
-  .dish:has(.dishImage) {
-    grid-template-areas: "info image" "actions actions";
   }
 }
 

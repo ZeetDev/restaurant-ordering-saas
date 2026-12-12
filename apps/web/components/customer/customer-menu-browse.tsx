@@ -10,12 +10,10 @@ import {
   useState,
 } from "react";
 
-type MenuBrowse = {
-  category: string | null;
-  query: string;
-  vegetarian: boolean;
-  view: "photos" | "compact";
-};
+import { type CustomerMenuBrowse, defaultCustomerMenuBrowse } from "@/lib/customer-menu-discovery";
+
+import { customerMenuBatchSize } from "@/data/static/customer-menu-controls";
+
 type ItemDraft = {
   selections?: Record<string, string[]>;
   quantity?: number;
@@ -23,10 +21,9 @@ type ItemDraft = {
 };
 const emptyItemDraft: ItemDraft = {};
 
-const defaultBrowse: MenuBrowse = { category: null, query: "", vegetarian: false, view: "photos" };
 const BrowseContext = createContext<{
-  browse: MenuBrowse;
-  changeBrowse: (update: Partial<MenuBrowse>) => void;
+  browse: CustomerMenuBrowse;
+  changeBrowse: (update: Partial<CustomerMenuBrowse>) => void;
   scrollPosition: RefObject<number | null>;
 } | null>(null);
 const ItemDraftContext = createContext<{
@@ -36,14 +33,19 @@ const ItemDraftContext = createContext<{
 } | null>(null);
 
 export function CustomerMenuBrowseProvider({ children }: { children: ReactNode }) {
-  const [browse, setBrowse] = useState(defaultBrowse);
+  const [browse, setBrowse] = useState(defaultCustomerMenuBrowse);
   const [drafts, setDrafts] = useState<Record<string, ItemDraft>>({});
   const scrollPosition = useRef<number | null>(null);
   return (
     <BrowseContext
       value={{
         browse,
-        changeBrowse: (update) => setBrowse((current) => ({ ...current, ...update })),
+        changeBrowse: (update) =>
+          setBrowse((current) => ({
+            ...current,
+            ...update,
+            limit: update.limit ?? customerMenuBatchSize,
+          })),
         scrollPosition,
       }}
     >
@@ -94,7 +96,7 @@ export function useCustomerMenuBrowse(restaurantSlug: string) {
       }
     });
     const saveScroll = () => {
-      if (window.location.pathname === `/r/${restaurantSlug}`) {
+      if (window.location.pathname === `/r/${restaurantSlug}/menu`) {
         scrollPosition.current = window.scrollY;
       }
     };

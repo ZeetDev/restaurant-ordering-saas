@@ -299,6 +299,7 @@ export function StaffSidebarTrigger({ activity }: { activity?: ReactNode }) {
     <Button
       variant="ghost"
       size="icon"
+      shape="square"
       aria-label={isMobile ? "Open navigation" : expanded ? "Collapse sidebar" : "Expand sidebar"}
       data-staff-navigation-trigger
       aria-expanded={expanded}

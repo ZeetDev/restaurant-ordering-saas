@@ -9,8 +9,8 @@ import { emptyOnboardingBusinessDetails } from "../data/static/onboarding-busine
 import { reviewedBranding, testLogo } from "../data/static/onboarding-test-fixtures.mjs";
 
 import {
-  applyLocalWorkspaceCommand,
   activateLocalStaff,
+  applyLocalWorkspaceCommand,
   changeLocalAccountPassword,
   createLocalStaffAccess,
   localDemoIdentity,
@@ -18,10 +18,10 @@ import {
   localStaffCredentials,
   localWorkspace,
   manageLocalStaffAccess,
-  redeemLocalStaffCode,
-  rememberLocalStaffPanel,
   redeemLocalLink,
+  redeemLocalStaffCode,
   registerLocalOwner,
+  rememberLocalStaffPanel,
   signInLocalAccount,
   signOutLocalAccount,
 } from "./local-demo-store.ts";

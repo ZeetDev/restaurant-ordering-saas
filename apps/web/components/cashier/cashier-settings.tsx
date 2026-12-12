@@ -83,7 +83,7 @@ export function CashierSettings() {
     ));
   }
   return (
-    <div className="mx-auto max-w-400 space-y-6 p-5 sm:p-6 lg:p-8">
+    <div className="space-y-6">
       <CashierPreviewNotice />
       <div className={styles.settings}>
         <form

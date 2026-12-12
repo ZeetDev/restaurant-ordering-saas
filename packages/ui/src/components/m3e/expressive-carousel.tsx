@@ -131,7 +131,7 @@ function ExpressiveCarousel({
           role="group"
           aria-label="Carousel items"
           tabIndex={0}
-          className="flex snap-x snap-mandatory scrollbar-none overflow-x-auto overscroll-x-contain scroll-smooth focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-secondary [&::-webkit-scrollbar]:hidden"
+          className="flex snap-x snap-mandatory scrollbar-none overflow-x-auto overscroll-x-contain scroll-smooth focus-visible:outline-control-focus focus-visible:outline-offset-2 focus-visible:outline-secondary [&::-webkit-scrollbar]:hidden"
           style={{ gap, height }}
         >
           {items.map((child, i) => (
@@ -180,7 +180,7 @@ function ExpressiveCarousel({
           else return;
           e.preventDefault();
         }}
-        className="grid snap-x snap-mandatory scrollbar-none overflow-x-auto overscroll-x-contain focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-secondary [&::-webkit-scrollbar]:hidden"
+        className="grid snap-x snap-mandatory scrollbar-none overflow-x-auto overscroll-x-contain focus-visible:outline-control-focus focus-visible:outline-offset-2 focus-visible:outline-secondary [&::-webkit-scrollbar]:hidden"
         style={{ height }}
       >
         {/* scroll range and snap points: one per step */}

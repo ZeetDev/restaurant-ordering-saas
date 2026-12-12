@@ -4,7 +4,7 @@ import styles from "./floor-staff-bill-queue.module.css";
 
 export function FloorStaffQueueLoading({ label }: { label: string }) {
   return (
-    <div role="status" aria-label={label} className="p-5 sm:p-6 lg:p-8">
+    <div role="status" aria-label={label}>
       <span className="sr-only">{label}…</span>
       <div className={styles.surface} aria-hidden="true">
         <div className={styles.toolbar}>

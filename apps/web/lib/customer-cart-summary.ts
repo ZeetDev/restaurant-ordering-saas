@@ -36,3 +36,28 @@ export function getCustomerCartSummary(
     hasUnavailableItems: selected.some((item) => !item.available),
   };
 }
+
+export type CustomerCartPreview = {
+  id: string;
+  name: string;
+  image: string;
+  imageAlt: string;
+};
+
+/** Compact dish previews for the guest cart dock (thumbs + overflow). */
+export function getCustomerCartPreviews(
+  items: MenuItem[],
+  cart: Record<string, number>,
+  limit = 2,
+) {
+  const selected = items.filter((item) => item.available && (cart[item.id] ?? 0) > 0);
+  return {
+    previews: selected.slice(0, limit).map((item) => ({
+      id: item.id,
+      name: item.name,
+      image: item.image,
+      imageAlt: item.imageAlt,
+    })),
+    overflow: Math.max(0, selected.length - limit),
+  };
+}

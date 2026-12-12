@@ -98,6 +98,35 @@ natural letter and word spacing.
 
 ## M3E component selection before building
 
+**Check the design system first on every UI task, including every new prompt and
+new chat.** Before creating or changing a page, card, widget, form, or interaction,
+review the relevant examples under
+`apps/web/app/(public)/design-system/` and their rendered `/design-system` pages.
+Use this gallery as the project's component and composition reference alongside
+`DESIGN.md`.
+
+- Start with `/design-system` and inspect the sections relevant to the task.
+  For cards, check `/design-system/card`, including Foundations, Guest ordering,
+  Staff operations, Owner & admin, and States. For other UI, check the relevant
+  native M3E, typography, buttons, badges, search/filter, record-action, bulk-action,
+  and feedback examples already present in the gallery.
+- Follow each example to its implementation in
+  `apps/web/components/design-system/` and the shared component source in
+  `packages/ui/src/components/m3e/`. Reuse the existing components, supported
+  variants, compositions, and shared behavior that fit the requested workflow.
+  Keep native controls imported directly from `@workspace/ui/components/m3e/*`.
+- Carry the relevant focus, pressed, selected, disabled, loading, empty,
+  unavailable, pending, confirmed, and retry states into the implementation.
+  Check compact and wide layouts and light and dark themes where applicable.
+- When a reusable pattern is missing, extend the shared design system and add
+  a gallery example as part of the feature. Keep sample records and simulated
+  results in the design preview, and connect app compositions to their authorized
+  data and actions.
+
+If the rendered gallery is unavailable, inspect its route, showcase, and shared
+component source, continue the implementation, and report the rendered checks
+that remain unverified.
+
 For every UI implementation task, including in a new chat, inspect the available
 components in `packages/ui/src/components/m3e/` before choosing the screen's
 controls. Think through the user's task, content, hierarchy, device sizes, and
@@ -209,6 +238,11 @@ even when the prompt does not mention the file.
 This requirement applies to Codex, Cursor, Claude, and any other coding agent working in
 this repository. `CLAUDE.md` imports this file, and Cursor and Codex load `AGENTS.md`
 directly.
+
+- When a screen uses `FilterPanel` (for example Find your dish), keep **Clear all**
+  only inside that panel footer. Do not add a second Clear all on the page toolbar,
+  beside filter chips, or next to sort/group/view controls. Guests remove individual
+  applied chips with each chip’s dismiss control; bulk clear stays in the filter sheet.
 
 ## Customer ordering design phase
 
@@ -383,6 +417,31 @@ view acknowledgement, and the floor event adapter.
 - Customer-facing menu items with an image region must use a real local image asset. Never
   ship an empty image box, blank placeholder, or broken remote image as finished UI.
 
+## Horizontal scroll edge fades (all surfaces)
+
+Whenever a horizontal carousel, chip rail, or scroll strip can clip slides at the
+left or right edge, use the shared edge-fade system. Do not invent page-local
+fade overlays or one-off edge divs.
+
+- For M3E `Carousel`, pass `edgeFade` (`true` or props such as `color` / `width`).
+  Import `Carousel` from `@workspace/ui/components/m3e/carousel`. Customer
+  place-order rails must set `edgeFade` on every horizontal carousel (menu
+  category chips, home favourites, categories, services, and any later guest rail).
+- For non-carousel horizontal overflow, wrap with `ScrollEdgeFade` from
+  `@workspace/ui/components/m3e/scroll-edge-fade`. The shared component fades
+  with same-hue relative-color alpha stops. Do not paint bare `transparent`
+  color stops in app code — they mix through black and read as a hard grey band.
+- `color` is optional: omit / `"auto"` samples the nearest opaque parent
+  background. Pass a token (`background`, `surface-container`, …) or any CSS
+  color to override. Put **full** page-gutter bleed on the carousel /
+  `ScrollEdgeFade` wrapper (e.g. `-mx-4 px-4` matching the section `px-4`) so
+  the veil starts at the screen edge — never only `-mx-1` on an inset rail.
+- Tune `width`, `height`, `opacity`, `easing`, `side`, and `zIndex` through props.
+  Prefer ~44–52px with `easing="ease"`. Carousel `edgeFade` follows Embla
+  overflow with a small scroll-progress gate so a false start edge never paints.
+- Fades are decorative (`aria-hidden`, `pointer-events-none`) and must not block
+  taps on chips, cards, or carousel drag.
+
 ## Shared page container (non-admin pages)
 
 Whenever creating a non-admin page, use `PageContainer` from
@@ -416,3 +475,14 @@ Keep the searchable M3E combobox for fields that need filtering or custom entry.
 In the onboarding menu item editor, put drag handles directly on the choice-group
 rows. Keep the keyboard and up/down controls available and preserve the order
 when the item is saved. Keep dependent groups after the group they follow.
+
+<!-- BEGIN:turborepo-agent-rules -->
+
+# This is NOT the Turborepo you know
+
+Turborepo configuration, task behavior, and CLI commands can vary between installed versions and may differ from your training data. Resolve the `turbo` package from this file's directory or relevant workspace; in monorepos, it may not be visible from the repository root. For example, run `node -p "require.resolve('turbo/package.json')"` from a workspace that depends on `turbo`.
+
+Read `docs/README.md` inside that installed package first, then read the relevant pages from its `docs/` directory before changing Turborepo configuration or commands. Heed deprecation notices. These bundled docs match the installed package version and are available without network access.
+
+This block is written and re-added by `turbo` before repository-scoped commands when an AI agent is detected. In the Turborepo source repository, its template is defined in `crates/turborepo-cli/src/cli/agent_guidance.rs`. Removing the managed block while updates are enabled means a later qualifying invocation will add it again. Set `"agentGuidance": false` in the root `turbo.json` or `turbo.jsonc` to opt out; this does not remove an existing block. Keep the block committed with your work to avoid an uncommitted change on the next agent invocation.
+<!-- END:turborepo-agent-rules -->

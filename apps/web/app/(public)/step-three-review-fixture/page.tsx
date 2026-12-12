@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+
 import { Button } from "@workspace/ui/components/m3e/button";
 import { DatePicker, DatePickerModal } from "@workspace/ui/components/m3e/date-picker";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@workspace/ui/components/m3e/input-otp";
@@ -16,11 +17,23 @@ export default function Fixture() {
         <SearchResult onClick={() => setResult("Chosen tea")}>Tea</SearchResult>
       </SearchView>
       <InputOTP maxLength={4} aria-label="Verification code">
-        <InputOTPGroup>{[0, 1, 2, 3].map(index => <InputOTPSlot key={index} index={index} />)}</InputOTPGroup>
+        <InputOTPGroup>
+          {[0, 1, 2, 3].map((index) => (
+            <InputOTPSlot key={index} index={index} />
+          ))}
+        </InputOTPGroup>
       </InputOTP>
       <DatePicker disabled label="Disabled date field" />
-      <DatePickerModal defaultView="input" trigger={<Button>Open date picker</Button>} onConfirm={(date) => setResult(new Intl.DateTimeFormat("en-US").format(date))} />
-      <TimePickerModal value={{hours:9,minutes:30}} trigger={<Button>Open time picker</Button>} onConfirm={(time) => setResult(time.hours + ":" + time.minutes)} />
+      <DatePickerModal
+        defaultView="input"
+        trigger={<Button>Open date picker</Button>}
+        onConfirm={(date) => setResult(new Intl.DateTimeFormat("en-US").format(date))}
+      />
+      <TimePickerModal
+        value={{ hours: 9, minutes: 30 }}
+        trigger={<Button>Open time picker</Button>}
+        onConfirm={(time) => setResult(time.hours + ":" + time.minutes)}
+      />
       <output>{result}</output>
     </main>
   );

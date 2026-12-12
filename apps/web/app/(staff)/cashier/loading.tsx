@@ -2,11 +2,7 @@ import { Skeleton } from "@workspace/ui/components/m3e/skeleton";
 
 export default function CashierLoading() {
   return (
-    <div
-      role="status"
-      aria-label="Loading cashier dashboard"
-      className="space-y-6 p-5 sm:p-6 lg:p-8"
-    >
+    <div role="status" aria-label="Loading cashier dashboard" className="space-y-6">
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {[1, 2, 3, 4].map((key) => (
           <Skeleton key={key}></Skeleton>

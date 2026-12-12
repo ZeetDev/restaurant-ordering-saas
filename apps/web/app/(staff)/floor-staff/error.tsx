@@ -21,7 +21,7 @@ export default function FloorStaffError({
     console.error("Floor service render failed", error);
   }, [error]);
   return (
-    <section className="max-w-2xl space-y-5 p-5 sm:p-6 lg:p-8">
+    <section className="max-w-2xl space-y-5">
       <NativeM3Alert variant={"destructive"} role={"status"}>
         {<Icon name="warning" className="size-4" />}
         <NativeM3AlertTitle>{"Couldn’t load this floor screen"}</NativeM3AlertTitle>

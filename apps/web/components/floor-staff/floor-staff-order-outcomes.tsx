@@ -18,7 +18,7 @@ import { FloorMoney, FloorOrderItems } from "./floor-staff-service-shared";
 
 export function FloorStaffOrderOutcomes({ returnTable }: { returnTable?: number }) {
   return (
-    <section className="space-y-6 p-5 sm:p-6 lg:p-8" aria-labelledby="order-outcomes-title">
+    <section className="space-y-6" aria-labelledby="order-outcomes-title">
       <Button
         render={<Link href={returnTable ? `/floor-staff/tables/${returnTable}` : "/floor-staff"} />}
         nativeButton={false}

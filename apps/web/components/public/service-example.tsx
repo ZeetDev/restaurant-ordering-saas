@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import Autoplay from "embla-carousel-autoplay";
 
 import { useHaptics } from "@workspace/ui/behavior/haptics";
 import { Badge } from "@workspace/ui/components/m3e/badge";
@@ -27,6 +26,7 @@ import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Shape, type ShapeName } from "@workspace/ui/components/m3e/shape";
 import { Typography } from "@workspace/ui/components/m3e/typography";
 import { cn } from "@workspace/ui/lib/m3e/cn";
+import Autoplay from "embla-carousel-autoplay";
 
 import { publicFlowSteps } from "@/data/static/public-site";
 
@@ -104,11 +104,11 @@ function FlowFinalePanel({
   prefersReducedMotion: boolean;
   onCreateAccount: () => void;
 }) {
-  const [shapeReady, setShapeReady] = useState(prefersReducedMotion);
+  const [shapeReady, setShapeReady] = useState(false);
+  const ready = prefersReducedMotion || shapeReady;
 
   useEffect(() => {
     if (prefersReducedMotion) {
-      setShapeReady(true);
       return;
     }
     const id = window.setTimeout(() => setShapeReady(true), 40);
@@ -126,13 +126,13 @@ function FlowFinalePanel({
         className={cn(
           "flex min-h-0 flex-1 flex-col items-center justify-start gap-3 overflow-y-auto pt-1 text-center",
           "transition-[opacity,transform] motion-spatial-default",
-          shapeReady ? "translate-y-0 scale-100 opacity-100" : "translate-y-3 scale-95 opacity-0",
+          ready ? "translate-y-0 scale-100 opacity-100" : "translate-y-3 scale-95 opacity-0",
           "motion-reduce:translate-y-0 motion-reduce:scale-100 motion-reduce:opacity-100",
         )}
       >
         <div className="relative aspect-square w-44 shrink-0 sm:w-48">
           <Shape
-            name={shapeReady ? "soft-burst" : "circle"}
+            name={ready ? "soft-burst" : "circle"}
             aria-hidden="true"
             className="pointer-events-none absolute inset-[12%] size-auto bg-on-primary"
           />
@@ -443,7 +443,7 @@ export function ServiceExample({ className }: { className?: string }) {
                   variant="ghost"
                   size="icon"
                   aria-label="Back to last step"
-                  className="absolute top-(--dialog-padding) left-(--dialog-padding) before:hidden bg-on-primary/15 text-on-primary hover:bg-on-primary/25"
+                  className="absolute top-(--dialog-padding) left-(--dialog-padding) bg-on-primary/15 text-on-primary before:hidden hover:bg-on-primary/25"
                   onClick={() => {
                     hapticFeedback("selection");
                     setOpenStep(stepCount - 1);
@@ -462,7 +462,7 @@ export function ServiceExample({ className }: { className?: string }) {
                       "absolute top-(--dialog-padding) right-(--dialog-padding) before:hidden",
                       isFinale
                         ? "bg-on-primary/15 text-on-primary hover:bg-on-primary/25"
-                        : "bg-on-surface/12 hover:bg-on-surface/20",
+                        : "bg-control-outline-disabled hover:bg-on-surface/20",
                     )}
                   />
                 }

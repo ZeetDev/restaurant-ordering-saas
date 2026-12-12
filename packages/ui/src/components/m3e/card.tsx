@@ -2,6 +2,7 @@
 
 import * as React from "react";
 
+import { useRender } from "@base-ui/react/use-render";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "../../lib/m3e/cn";
@@ -49,21 +50,25 @@ function Card({
   variant,
   interactive,
   children,
+  render,
   ...props
-}: React.ComponentProps<"div"> &
+}: useRender.ComponentProps<"div"> &
   VariantProps<typeof cardVariants> & { size?: "default" | "sm" | "lg" }) {
-  return (
-    <div
-      data-slot="card"
-      data-size={size}
-      data-variant={variant ?? "filled"}
-      className={cn(cardVariants({ variant, interactive }), className)}
-      {...props}
-    >
-      {interactive && <Ripple />}
-      {children}
-    </div>
-  );
+  return useRender({
+    defaultTagName: "div",
+    render,
+    state: { slot: "card", size, variant: variant ?? "filled" },
+    props: {
+      ...props,
+      className: cn(cardVariants({ variant, interactive }), className),
+      children: (
+        <>
+          {interactive && <Ripple />}
+          {children}
+        </>
+      ),
+    },
+  });
 }
 
 function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
@@ -109,10 +114,13 @@ function CardAction({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-function CardContent({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div data-slot="card-content" className={cn("px-(--card-spacing)", className)} {...props} />
-  );
+function CardContent({ className, render, ...props }: useRender.ComponentProps<"div">) {
+  return useRender({
+    defaultTagName: "div",
+    render,
+    state: { slot: "card-content" },
+    props: { ...props, className: cn("px-(--card-spacing)", className) },
+  });
 }
 
 function CardFooter({ className, ...props }: React.ComponentProps<"div">) {

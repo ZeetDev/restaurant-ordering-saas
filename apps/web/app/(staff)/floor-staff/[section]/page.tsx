@@ -19,7 +19,7 @@ export default async function FloorSectionPreview({
   if (!screen) notFound();
 
   return (
-    <section aria-label={`${screen.label} design status`} className="max-w-xl p-5 sm:p-6 lg:p-8">
+    <section aria-label={`${screen.label} design status`} className="max-w-xl">
       <h2 className={"text-title-large"}>This screen is coming next</h2>
       <p className={"text-body-medium"}>
         The {screen.label.toLowerCase()} screen is still being designed. Use the navigation to

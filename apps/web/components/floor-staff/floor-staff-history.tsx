@@ -494,7 +494,7 @@ export function FloorStaffHistory() {
   ).length;
 
   return (
-    <section aria-label="Floor history" className="p-5 sm:p-6 lg:p-8">
+    <section aria-label="Floor history">
       <div className={styles.surface}>
         <FloorPreviewNotice showFeedback={false} />
         <div className={styles.heading}>

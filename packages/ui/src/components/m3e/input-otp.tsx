@@ -5,7 +5,7 @@ import * as React from "react";
 import { OTPInput, OTPInputContext } from "input-otp";
 
 import { cn } from "../../lib/m3e/cn";
-import { type ControlSize,controlSquares } from "../../lib/m3e/control-sizes";
+import { type ControlSize, controlSquares } from "../../lib/m3e/control-sizes";
 
 import { RemoveIcon } from "./symbols";
 

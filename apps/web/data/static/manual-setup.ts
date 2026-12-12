@@ -89,13 +89,6 @@ export const ownerOnboardingSteps = [
   ...manualSetupSteps,
 ] as const;
 export type OwnerOnboardingStep = (typeof ownerOnboardingSteps)[number]["id"];
-export const manualWorkspaceSections = [
-  { id: "overview", label: "Overview", icon: "dashboard" },
-  { id: "menu", label: "Menu", icon: "restaurant" },
-  { id: "tables", label: "Tables", icon: "table_restaurant" },
-  { id: "team", label: "Team", icon: "group" },
-  { id: "business", label: "Business", icon: "storefront" },
-] as const;
 export const serviceDays = [
   "Monday",
   "Tuesday",

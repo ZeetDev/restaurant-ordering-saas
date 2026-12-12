@@ -101,7 +101,7 @@ function PaymentStatus({
 
 function PaymentFacts({ payment, amount }: { payment: string; amount: number }) {
   return (
-    <dl className="grid min-w-0 grid-cols-2 gap-x-3 gap-y-3 rounded-xl bg-surface-container-low p-3 text-on-surface">
+    <dl className="grid min-w-0 grid-cols-2 gap-3 rounded-xl bg-surface-container-low p-3 text-on-surface">
       <div>
         <Typography as="dt" variant="Caption" tone="muted">
           Payment
@@ -600,7 +600,6 @@ export function CustomerPaymentScreen({
                   variant="outline"
                 >
                   {step === "upi" ? "Other UPI options" : "Use a UPI ID"}
-                  <Icon name="chevron_right" />
                 </Button>
               </>
             )}
@@ -738,7 +737,6 @@ export function CustomerPaymentScreen({
           aria-busy={busy}
         >
           {busy ? busyLabel : actionLabel}
-          <Icon name={waiting ? "refresh" : "arrow_forward"} />
         </Button>
       </BottomActionBar>
       <span className="sr-only" role="status">

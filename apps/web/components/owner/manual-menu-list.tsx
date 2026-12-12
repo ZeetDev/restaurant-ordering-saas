@@ -1,11 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { useHaptics } from "@workspace/ui/behavior/haptics";
+import {
+  type AppliedFilter,
+  AppliedFilterChips,
+} from "@workspace/ui/components/m3e/applied-filter-chips";
+import { BulkActionBar } from "@workspace/ui/components/m3e/bulk-action-bar";
+import { BulkSelectionBar } from "@workspace/ui/components/m3e/bulk-selection-bar";
 import { Button } from "@workspace/ui/components/m3e/button";
-import { Checkbox } from "@workspace/ui/components/m3e/checkbox";
-import { FilterChip } from "@workspace/ui/components/m3e/chip";
 import {
   Dialog,
   DialogClose,
@@ -15,22 +19,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/m3e/dialog";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@workspace/ui/components/m3e/dropdown-menu";
+import { GroupByControl } from "@workspace/ui/components/m3e/group-by-control";
 import { Icon } from "@workspace/ui/components/m3e/icon";
-import { Input } from "@workspace/ui/components/m3e/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@workspace/ui/components/m3e/select";
+import { ListSearchBar } from "@workspace/ui/components/m3e/list-search-bar";
+import { NoResultsState } from "@workspace/ui/components/m3e/no-results-state";
+import { RecordActionsMenu } from "@workspace/ui/components/m3e/record-actions-menu";
+import { ResultsCount } from "@workspace/ui/components/m3e/results-count";
+import { SingleSelectFilter } from "@workspace/ui/components/m3e/single-select-filter";
+import { SortControl } from "@workspace/ui/components/m3e/sort-control";
 import { Typography } from "@workspace/ui/components/m3e/typography";
 
 import type { BusinessMenuItem } from "@/lib/business-setup";
@@ -51,7 +47,6 @@ import type { ManualSetup } from "@/lib/manual-setup-preview";
 import { authSnackbar } from "@/components/auth/auth-snackbar";
 
 import { ManualMenuListRows } from "./manual-menu-list-rows";
-import { SetupValue } from "./owner-setup-fields";
 
 export function ManualMenuList({
   value,
@@ -66,6 +61,8 @@ export function ManualMenuList({
   onEdit: (item: BusinessMenuItem) => void;
   onRemove: (ids: string[]) => void;
 }) {
+  const searchInput = useRef<HTMLInputElement>(null);
+  const bulkTrigger = useRef<HTMLButtonElement>(null);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string | null>(null);
   const [status, setStatus] = useState<ManualMenuStatus>("all");
@@ -114,216 +111,133 @@ export function ManualMenuList({
     feedback("selection");
   }
 
+  const appliedFilters: AppliedFilter[] = [];
+  if (query.trim())
+    appliedFilters.push({
+      id: "search",
+      label: `Search: ${query.trim()}`,
+      onRemove: () => {
+        setQuery("");
+        setSelection(new Set());
+      },
+    });
+  if (activeCategory)
+    appliedFilters.push({
+      id: "category",
+      label: activeCategory,
+      onRemove: () => {
+        setCategory(null);
+        setSelection(new Set());
+      },
+    });
+  if (status !== "all")
+    appliedFilters.push({
+      id: "status",
+      label: manualMenuStatusOptions.find((option) => option.value === status)!.label,
+      onRemove: () => {
+        setStatus("all");
+        setSelection(new Set());
+      },
+    });
+
   return (
     <div className="space-y-4">
       <div className="grid gap-3" role="group" aria-label="Menu display controls">
-        <Input
-          type="search"
-          aria-label="Search menu items"
-          placeholder="Search names, categories or tags"
-          leftIcon={<Icon name="search" />}
+        <ListSearchBar
+          ref={searchInput}
+          label="Search menu items"
+          placeholder="Paneer, starters or vegan"
           value={query}
-          onChange={(event) => {
-            setQuery(event.currentTarget.value);
+          onValueChange={(next) => {
+            setQuery(next);
             setSelection(new Set());
           }}
         />
-        <div className="grid gap-2 sm:grid-cols-3">
-          <Select
+        <div className="flex flex-wrap items-center gap-3">
+          <SingleSelectFilter
+            label="Filter by category"
+            icon="grid_view"
+            placeholder="Choose a category"
             value={activeCategory ? `category:${activeCategory}` : "all"}
+            options={[
+              { value: "all", label: "All categories" },
+              ...categories.map((name) => ({ value: `category:${name}`, label: name })),
+            ]}
             onValueChange={(next) => {
-              if (!next) return;
               setCategory(next === "all" ? null : next.slice("category:".length));
               setSelection(new Set());
-              feedback("selection");
             }}
-          >
-            <SelectTrigger
-              className="w-full"
-              size="sm"
-              aria-label="Filter by category"
-              leadingIcon={<Icon name="grid_view" />}
-            >
-              <SelectValue placeholder="Choose a category">
-                {activeCategory ?? "All categories"}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All categories</SelectItem>
-              {categories.map((name) => (
-                <SelectItem key={name} value={`category:${name}`}>
-                  {name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Select
+          />
+          <SingleSelectFilter
+            label="Filter by status"
+            icon="visibility"
+            placeholder="Choose a status"
             value={status}
+            options={manualMenuStatusOptions}
             onValueChange={(next) => {
-              if (!next) return;
               setStatus(next);
               setSelection(new Set());
-              feedback("selection");
             }}
-          >
-            <SelectTrigger
-              className="w-full"
-              size="sm"
-              aria-label="Filter by status"
-              leadingIcon={<Icon name="visibility" />}
-            >
-              <SelectValue placeholder="Choose a status">
-                {manualMenuStatusOptions.find((option) => option.value === status)?.label}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              {manualMenuStatusOptions.map(({ value: option, label }) => (
-                <SelectItem key={option} value={option}>
-                  {label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Select
+          />
+          <SortControl
+            label="Sort menu items"
             value={sort}
-            onValueChange={(next) => {
-              if (!next) return;
-              setSort(next);
-              feedback("selection");
-            }}
-          >
-            <SelectTrigger
-              className="w-full"
-              size="sm"
-              aria-label="Sort menu items"
-              leadingIcon={<Icon name="sort" />}
-            >
-              <SelectValue placeholder="Choose a sort order">
-                {manualMenuSortOptions.find((option) => option.value === sort)?.label}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              {manualMenuSortOptions.map(({ value: option, label }) => (
-                <SelectItem key={option} value={option}>
-                  {label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            options={manualMenuSortOptions}
+            onValueChange={setSort}
+          />
+          <GroupByControl
+            value={grouped ? "category" : "none"}
+            options={[
+              { value: "none", label: "None" },
+              { value: "category", label: "Category" },
+            ]}
+            onValueChange={(next) => setGrouped(next === "category")}
+          />
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <FilterChip
-              size="md"
-              icon="grid_view"
-              pressed={grouped}
-              onPressedChange={(next) => {
-                setGrouped(next);
-                feedback("selection");
-              }}
-            >
-              Group by category
-            </FilterChip>
-            {filtered && (
-              <Button variant="text" onClick={resetFilters}>
-                Clear filters
-              </Button>
-            )}
-          </div>
-          {filtered && (
-            <Typography variant="Caption" tone="muted" role="status">
-              <SetupValue value={visible.length} /> of <SetupValue value={value.menu.length} />{" "}
-              shown
-            </Typography>
+        <AppliedFilterChips filters={appliedFilters} fallbackFocus={searchInput} />
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <ResultsCount total={visible.length} singular="item" plural="items" />
+          {filtered && visible.length > 0 && (
+            <Button variant="text" onClick={resetFilters}>
+              Clear filters
+            </Button>
           )}
         </div>
       </div>
 
       {visible.length === 0 ? (
-        <div className="rounded-xl bg-surface-container-low p-5">
-          <Typography as="h3" variant="S2">
-            No matching items
-          </Typography>
-          <Typography variant="B2" tone="muted" className="mt-1">
-            Try a different search or clear your filters.
-          </Typography>
-        </div>
+        <NoResultsState
+          title="No matching items"
+          description="Try a different search or clear your filters."
+          action={
+            <Button
+              variant="outlined"
+              onClick={() => {
+                searchInput.current?.focus();
+                resetFilters();
+              }}
+            >
+              Clear filters
+            </Button>
+          }
+        />
       ) : (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-surface-container px-3 py-2">
-            <Typography as="label" variant="B2" className="inline-flex min-w-0 items-center gap-2">
-              <Checkbox
-                checked={checked.size === visible.length}
-                indeterminate={checked.size > 0 && checked.size < visible.length}
-                onCheckedChange={(next) => select(visibleIds, next)}
-              />
-              Select all shown
+          <BulkSelectionBar
+            label="Select all shown"
+            showCount={false}
+            selectedCount={checked.size}
+            totalCount={visible.length}
+            onSelectAll={(next) => select(visibleIds, next)}
+          >
+            <Typography variant="Caption" tone="muted">
+              {sort !== "menu"
+                ? "Choose Menu order to rearrange items."
+                : grouped
+                  ? "Drag within a category to reorder."
+                  : "Drag rows to set the menu order."}
             </Typography>
-            {checked.size > 0 ? (
-              <div className="flex flex-wrap items-center gap-2">
-                <Typography as="span" variant="S3" tone="muted" role="status">
-                  <SetupValue value={checked.size} /> selected
-                </Typography>
-                <DropdownMenu>
-                  <DropdownMenuTrigger render={<Button type="button" variant="tonal" />}>
-                    Bulk actions
-                    <Icon name="arrow_drop_down" />
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem
-                      onClick={() =>
-                        applyEdit({ available: true }, "Selected items marked available.")
-                      }
-                    >
-                      Mark available
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() =>
-                        applyEdit({ available: false }, "Selected items marked sold out.")
-                      }
-                    >
-                      Mark sold out
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() =>
-                        applyEdit({ visible: true }, "Selected items shown to guests.")
-                      }
-                    >
-                      Show to guests
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() =>
-                        applyEdit({ visible: false }, "Selected items hidden from guests.")
-                      }
-                    >
-                      Hide from guests
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() => {
-                        setDestination(null);
-                        setCategoryOpen(true);
-                        feedback("tap");
-                      }}
-                    >
-                      Change category
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem variant="destructive" onClick={() => onRemove([...checked])}>
-                      Remove selected
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
-            ) : (
-              <Typography variant="Caption" tone="muted">
-                {sort !== "menu"
-                  ? "Choose Menu order to rearrange items."
-                  : grouped
-                    ? "Drag within a category to reorder."
-                    : "Drag rows to set the menu order."}
-              </Typography>
-            )}
-          </div>
+          </BulkSelectionBar>
 
           {groups.map(([name, items]) => (
             <ManualMenuListRows
@@ -345,34 +259,87 @@ export function ManualMenuList({
         </>
       )}
 
+      <BulkActionBar
+        selectedCount={checked.size}
+        onClearSelection={() => {
+          searchInput.current?.focus();
+          setSelection(new Set());
+        }}
+      >
+        <RecordActionsMenu
+          ref={bulkTrigger}
+          label="Menu bulk actions"
+          finalFocus={() => bulkTrigger.current ?? searchInput.current}
+          trigger={
+            <Button type="button" variant="text">
+              Bulk actions <Icon name="arrow_drop_down" />
+            </Button>
+          }
+          actions={[
+            {
+              label: "Mark available",
+              icon: "check_circle",
+              onSelect: () => {
+                searchInput.current?.focus();
+                applyEdit({ available: true }, "Selected items marked available.");
+              },
+            },
+            {
+              label: "Mark sold out",
+              icon: "inventory_2",
+              onSelect: () => {
+                searchInput.current?.focus();
+                applyEdit({ available: false }, "Selected items marked sold out.");
+              },
+            },
+            {
+              label: "Show to guests",
+              icon: "visibility",
+              onSelect: () => {
+                searchInput.current?.focus();
+                applyEdit({ visible: true }, "Selected items shown to guests.");
+              },
+            },
+            {
+              label: "Hide from guests",
+              icon: "visibility_off",
+              onSelect: () => {
+                searchInput.current?.focus();
+                applyEdit({ visible: false }, "Selected items hidden from guests.");
+              },
+            },
+            {
+              label: "Change category",
+              icon: "grid_view",
+              onSelect: () => {
+                setDestination(null);
+                setCategoryOpen(true);
+              },
+            },
+            {
+              label: "Remove selected",
+              icon: "delete",
+              destructive: true,
+              onSelect: () => onRemove([...checked]),
+            },
+          ]}
+        />
+      </BulkActionBar>
+
       <Dialog open={categoryOpen} onOpenChange={setCategoryOpen}>
-        <DialogContent>
+        <DialogContent finalFocus={() => bulkTrigger.current ?? searchInput.current}>
           <DialogHeader>
             <DialogTitle>Change primary category</DialogTitle>
             <DialogDescription>Move the selected items to an existing category.</DialogDescription>
           </DialogHeader>
-          <Select
+          <SingleSelectFilter
+            label="Destination category"
+            icon="grid_view"
+            placeholder="Choose a destination category"
             value={destination}
-            onValueChange={(next) => {
-              setDestination(next);
-              feedback("selection");
-            }}
-          >
-            <SelectTrigger
-              className="w-full"
-              aria-label="Destination category"
-              leadingIcon={<Icon name="grid_view" />}
-            >
-              <SelectValue placeholder="Choose a destination category">{destination}</SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              {categories.map((name) => (
-                <SelectItem key={name} value={name}>
-                  {name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            options={categories.map((name) => ({ value: name, label: name }))}
+            onValueChange={setDestination}
+          />
           <DialogFooter>
             <DialogClose render={<Button variant="text" />}>Cancel</DialogClose>
             <Button

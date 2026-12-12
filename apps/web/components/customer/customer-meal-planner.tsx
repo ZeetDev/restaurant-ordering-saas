@@ -58,7 +58,6 @@ export function CustomerMealPlanner({
           <Button type="button" variant="tonal" size="sm" onClick={() => hapticFeedback("tap")} />
         }
       >
-        <Icon name="auto_awesome" />
         Plan a meal
       </SheetTrigger>
       <SheetContent
@@ -194,7 +193,6 @@ function MealOptions({
                     hapticFeedback("selection");
                   }}
                 >
-                  <Icon name="refresh" />
                   Try another
                 </Button>
               ) : null}
@@ -261,10 +259,7 @@ function MealOptions({
               <CustomerMoney value={meal.total} />
             </Typography>
           </div>
-          <Button onClick={() => setError(!onAdd(meal))}>
-            <Icon name="add_shopping_cart" />
-            Add meal to cart
-          </Button>
+          <Button onClick={() => setError(!onAdd(meal))}>Add meal to cart</Button>
         </SheetFooter>
       ) : null}
     </>

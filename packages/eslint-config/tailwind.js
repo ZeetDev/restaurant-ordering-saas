@@ -3,6 +3,10 @@ import { fileURLToPath } from "node:url";
 import betterTailwindcss from "eslint-plugin-better-tailwindcss";
 import { defineConfig } from "eslint/config";
 
+// The plugin's synckit workers compile the M3E stylesheet on first use and
+// regularly exceed the 30s default on Windows; reads happen lazily at lint time.
+process.env.SYNCKIT_TIMEOUT ??= "120000";
+
 const tailwindDirectory = fileURLToPath(new URL("../ui/", import.meta.url));
 const tailwindEntryPoint = fileURLToPath(new URL("../ui/src/styles/globals.css", import.meta.url));
 

@@ -13,6 +13,7 @@ import {
 } from "@workspace/ui/components/m3e/alert";
 import { Badge } from "@workspace/ui/components/m3e/badge";
 import { Button } from "@workspace/ui/components/m3e/button";
+import { Carousel, CarouselContent, CarouselItem } from "@workspace/ui/components/m3e/carousel";
 import { Icon } from "@workspace/ui/components/m3e/icon";
 import { Item as NativeM3Item } from "@workspace/ui/components/m3e/item";
 import { Typography } from "@workspace/ui/components/m3e/typography";
@@ -179,8 +180,7 @@ export function BusinessSetupWizard({
     showStep(next);
   }
   async function saveExit() {
-    if (await execute({ type: "progress", step, draft: draft() }))
-      router.push("/admin");
+    if (await execute({ type: "progress", step, draft: draft() })) router.push("/admin");
   }
   async function saveItem(itemDraft: BusinessMenuDraft) {
     if (!validate(validateBusinessMenu(itemDraft, profile.currency))) return;
@@ -382,8 +382,47 @@ export function BusinessSetupWizard({
       <PageContainer className="grid gap-8 py-6 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-12 lg:py-10">
         <aside className="min-w-0">
           <nav aria-label="Account and business setup">
-            <ol className="flex gap-2 overflow-x-auto pb-3 lg:grid lg:gap-2">
-              <li className="flex min-h-12 shrink-0 items-center gap-3 px-4 text-label-large text-muted-foreground">
+            <div className="pb-3 lg:hidden">
+              <Carousel opts={{ align: "start", dragFree: true }}>
+                <CarouselContent className="-ml-2">
+                  <CarouselItem className="basis-auto pl-2">
+                    <div className="flex min-h-12 items-center gap-3 px-4 text-label-large text-muted-foreground">
+                      <span className="flex size-7 items-center justify-center rounded-full bg-secondary-container text-primary">
+                        <Icon name="check" aria-hidden="true" className="size-4" />
+                      </span>
+                      <Typography as="span" variant="S3" tone="muted">
+                        Account<span className="sr-only"> complete</span>
+                      </Typography>
+                    </div>
+                  </CarouselItem>
+                  {businessSetupSteps.map((entry, i) => (
+                    <CarouselItem key={entry.id} className="basis-auto pl-2">
+                      <NativeM3Item
+                        render={
+                          <button
+                            type="button"
+                            disabled={disabled}
+                            aria-current={entry.id === step ? "step" : undefined}
+                            onClick={() => void navigate(entry.id)}
+                          />
+                        }
+                      >
+                        <Typography
+                          as="span"
+                          variant="Caption"
+                          className={`flex size-7 shrink-0 items-center justify-center rounded-full ${entry.id === step ? "bg-primary text-primary-foreground" : "border border-border"}`}
+                        >
+                          {i + 2}
+                        </Typography>
+                        {entry.label}
+                      </NativeM3Item>
+                    </CarouselItem>
+                  ))}
+                </CarouselContent>
+              </Carousel>
+            </div>
+            <ol className="hidden gap-2 lg:grid">
+              <li className="flex min-h-12 items-center gap-3 px-4 text-label-large text-muted-foreground">
                 <span className="flex size-7 items-center justify-center rounded-full bg-secondary-container text-primary">
                   <Icon name="check" aria-hidden="true" className="size-4" />
                 </span>
@@ -392,7 +431,7 @@ export function BusinessSetupWizard({
                 </Typography>
               </li>
               {businessSetupSteps.map((entry, i) => (
-                <li key={entry.id} className="shrink-0">
+                <li key={entry.id}>
                   <NativeM3Item
                     render={
                       <button

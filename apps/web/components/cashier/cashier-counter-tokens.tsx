@@ -120,7 +120,7 @@ export function CashierCounterTokens({ initialTokenId }: { initialTokenId?: stri
     });
   }
   return (
-    <div className="mx-auto max-w-400 space-y-6 p-5 sm:p-6 lg:p-8">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
         {selected ? (
           <Link

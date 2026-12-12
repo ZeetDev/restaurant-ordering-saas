@@ -21,8 +21,8 @@ import {
 } from "@workspace/ui/components/m3e/field";
 import { Icon } from "@workspace/ui/components/m3e/icon";
 import { RadioGroup, RadioGroupItem } from "@workspace/ui/components/m3e/radio-group";
-import { formatMoney } from "@workspace/ui/lib/currency";
 import { Typography } from "@workspace/ui/components/m3e/typography";
+import { formatMoney } from "@workspace/ui/lib/currency";
 
 import { useCustomerCart, useCustomerMenu, useCustomerSessionKey } from "@/lib/customer-cart";
 import { configuredItemId, normalizeMenuSelections } from "@/lib/menu-options";
@@ -156,7 +156,7 @@ export function CustomerMenuItemScreen({
           >
             {photo ? (
               <div className="min-w-0">
-                <div className="relative aspect-16/9 overflow-hidden rounded-3xl bg-primary-container min-[660px]:aspect-4/3">
+                <div className="relative aspect-video overflow-hidden rounded-3xl bg-primary-container min-[660px]:aspect-4/3">
                   <CustomerMenuPhoto
                     src={photo.src}
                     alt={photo.alt}
@@ -214,7 +214,7 @@ export function CustomerMenuItemScreen({
                 as="h1"
                 variant="H1"
                 id="dish-title"
-                className="wrap-anywhere text-pretty"
+                className="text-pretty wrap-anywhere"
               >
                 {item.name}
               </Typography>
@@ -377,7 +377,7 @@ export function CustomerMenuItemScreen({
                   nativeButton={false}
                   role="link"
                   variant="outline"
-                  render={<Link href={base} />}
+                  render={<Link href={`${base}/menu`} />}
                 >
                   Back to menu
                 </Button>
@@ -401,7 +401,6 @@ export function CustomerMenuItemScreen({
               disabled={isNavigating}
               aria-busy={isNavigating}
             >
-              <Icon name="shopping_bag" />
               {isNavigating ? "Saving…" : cartQuantity ? "Save changes" : "Add to cart"}
             </Button>
           </BottomActionBar>
